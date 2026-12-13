@@ -334,3 +334,25 @@ select, select option {
 ::view-transition-new(root) {
   animation-duration: 380ms;
 }
+
+@keyframes gl-tick-draw {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.gl-tick-path {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  animation: gl-tick-draw 400ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-tick-path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}

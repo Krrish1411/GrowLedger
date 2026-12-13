@@ -8,6 +8,8 @@ import { formatCurrency } from '../../utils/formatters';
 import { formatDateISO } from '../../utils/dates';
 import { round2 } from '../../domain/fx';
 import { getEffectivePresets } from '../../domain/householdPrefs';
+import { tapFeedback } from '../../utils/haptics';
+import { SuccessTick } from '../../ui/SuccessTick';
 import { ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 
 import type { SimpleLang } from '../../i18n/simple';
@@ -154,8 +156,10 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
       });
 
       const formatted = formatCurrency(preset.amount, account.currency, numberFormat);
+      tapFeedback();
       toast({
         message: `Saved ${preset.label} ${formatted}`,
+        icon: <SuccessTick size={18} />,
         action: {
           label: 'Undo',
           onClick: async () => {

@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 
 export interface ToastOptions {
   message: string;
+  icon?: React.ReactNode;
   action?: {
     label: string;
     onClick: () => void | Promise<void>;
@@ -66,9 +67,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               key={t.id}
               className="pointer-events-auto px-4 py-3 rounded-2xl bg-card border border-line text-ink shadow-2xl flex items-center justify-between gap-3 anim-pop"
             >
-              <span className="text-sm font-medium text-ink leading-snug flex-1">
-                {t.message}
-              </span>
+              <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                {t.icon && <span className="shrink-0 flex items-center">{t.icon}</span>}
+                <span className="text-sm font-medium text-ink leading-snug">
+                  {t.message}
+                </span>
+              </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 {t.action && (
                   <button

@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
+import { SuccessTick } from '../../ui/SuccessTick';
+import { tapFeedback } from '../../utils/haptics';
 import { useVault } from '../../context/VaultContext';
 import { useToast } from '../../ui/Toast';
 import { formatCurrency } from '../../utils/formatters';
@@ -47,8 +49,10 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
   const [countedText, setCountedText] = useState('');
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [savedFeedbackMsg, setSavedFeedbackMsg] = useState('');
   const [showSplit, setShowSplit] = useState(false);
   const [splitRows, setSplitRows] = useState<DraftSplitRow[]>([]);
+  const closeTimerRef = useRef<number | null>(null);
 
   const numberFormat = activeVault?.numberFormat || 'indian';
   const defaultGroceriesCatId = useMemo(
@@ -62,12 +66,26 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
   );
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      return;
+    }
     setCountedText('');
     setError('');
     setIsSaving(false);
+    setSavedFeedbackMsg('');
     setShowSplit(false);
     setSplitRows([]);
+
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
   }, [isOpen]);
 
   const parsedCounted = useMemo(() => {
@@ -123,8 +141,13 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
       } catch {
         // non-fatal preference update
       }
-      toast({ message: labels?.equalHint || 'Cash balance already matches.' });
-      onClose();
+      tapFeedback();
+      const equalMsg = labels?.equalHint || 'Cash balance already matches.';
+      toast({ message: equalMsg, icon: <SuccessTick size={18} /> });
+      setSavedFeedbackMsg(equalMsg);
+      closeTimerRef.current = window.setTimeout(() => {
+        onClose();
+      }, 700);
       return;
     }
 
@@ -180,8 +203,11 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
       await updateHouseholdPrefs({ lastCountedAt: todayISO });
 
       const formattedAmt = formatCurrency(result.amount, account.currency, numberFormat);
+      const msg = isSpent ? `Saved ${formattedAmt} expense` : `Saved ${formattedAmt} cash correction`;
+      tapFeedback();
       toast({
-        message: isSpent ? `Saved ${formattedAmt} expense` : `Saved ${formattedAmt} cash correction`,
+        message: msg,
+        icon: <SuccessTick size={18} />,
         action: {
           label: 'Undo',
           onClick: async () => {
@@ -189,7 +215,10 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
           },
         },
       });
-      onClose();
+      setSavedFeedbackMsg(msg);
+      closeTimerRef.current = window.setTimeout(() => {
+        onClose();
+      }, 700);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Could not save cash count.';
       setError(msg);
@@ -218,7 +247,14 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
       )}`}
     >
       <form onSubmit={handleSave} className="space-y-4">
-        {error && (
+        {savedFeedbackMsg ? (
+          <div className="py-10 flex flex-col items-center justify-center gap-3 text-center">
+            <SuccessTick size={52} />
+            <p className="text-lg font-bold text-ink">{savedFeedbackMsg}</p>
+          </div>
+        ) : (
+          <>
+            {error && (
           <div className="p-3 rounded-xl bg-flare-soft border border-flare/30 text-flare-text text-sm font-medium">
             {error}
           </div>
@@ -363,6 +399,8 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
             {isSaving ? 'Saving…' : labels?.saveLabel || 'Save'}
           </Button>
         </div>
+          </>
+        )}
       </form>
     </Modal>
   );
