@@ -8,6 +8,7 @@ import { Button } from '../components/common/Button';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { QuickAddModal } from '../components/transactions/QuickAddModal';
 import { Modal } from '../components/common/Modal';
+import { DashboardSkeleton } from '../ui/Skeleton';
 import { HouseholdCashCard } from '../components/household/HouseholdCashCard';
 import { findHouseholdCashAccount } from '../domain/householdCash';
 import { formatCurrency, formatCompactCurrency } from '../utils/formatters';
@@ -56,7 +57,7 @@ export const DashboardView: React.FC = () => {
   const navigate = useNavigate();
   const goTo = (route: string) => navigate(route.startsWith('#') ? route.slice(1) : route);
 
-  const { activeVault, accounts, transactions, categories, peopleLedger, budgets, goals, assets, liabilities, plannedExpenses } =
+  const { activeVault, accounts, transactions, categories, peopleLedger, budgets, goals, assets, liabilities, plannedExpenses, isDecrypting } =
     useVault();
   const { isPrivacyMode, togglePrivacy } = usePrivacy();
 
@@ -232,6 +233,10 @@ export const DashboardView: React.FC = () => {
   const currentMonthLabel = useMemo(() => {
     return new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric' }).format(new Date());
   }, []);
+
+  if (isDecrypting) {
+    return <DashboardSkeleton />;
+  }
 
   return (
     <div className="space-y-4 w-full max-w-[1600px] mx-auto px-1 sm:px-2 pb-12 anim-fade">
