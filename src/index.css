@@ -356,3 +356,40 @@ select, select option {
     animation: none;
   }
 }
+
+@keyframes gl-route-old {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes gl-route-new {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html.gl-route-transition::view-transition-old(root) {
+  animation: gl-route-old 180ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+html.gl-route-transition::view-transition-new(root) {
+  animation: gl-route-new 180ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.gl-route-transition::view-transition-old(root),
+  html.gl-route-transition::view-transition-new(root) {
+    animation: none;
+  }
+}

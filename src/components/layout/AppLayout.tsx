@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { flushSync } from 'react-dom';
+import { useNavigate, useLocation, useOutlet } from 'react-router-dom';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
@@ -51,6 +52,56 @@ export const AppLayout: React.FC = () => {
   const { isSimple } = useLens();
   const navigate = useNavigate();
   const location = useLocation();
+  const currentOutlet = useOutlet();
+  const [displayedRoute, setDisplayedRoute] = useState<{
+    pathname: string;
+    element: React.ReactNode;
+  }>(() => ({ pathname: location.pathname, element: currentOutlet }));
+  const transitionSeqRef = useRef(0);
+  const lastLiveOutletRef = useRef<{ pathname: string; element: React.ReactNode }>({
+    pathname: location.pathname,
+    element: currentOutlet,
+  });
+
+  if (displayedRoute.pathname === location.pathname) {
+    lastLiveOutletRef.current = { pathname: location.pathname, element: currentOutlet };
+  }
+
+  useEffect(() => {
+    if (location.pathname === displayedRoute.pathname) return;
+
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    const reducedMotion = Boolean(
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    );
+
+    if (typeof doc.startViewTransition !== 'function' || reducedMotion) {
+      setDisplayedRoute({ pathname: location.pathname, element: currentOutlet });
+      return;
+    }
+
+    const seq = ++transitionSeqRef.current;
+    document.documentElement.classList.add('gl-route-transition');
+    try {
+      const vt = doc.startViewTransition(() => {
+        flushSync(() => {
+          setDisplayedRoute({ pathname: location.pathname, element: currentOutlet });
+        });
+      });
+      vt.finished
+        .catch(() => {})
+        .finally(() => {
+          if (transitionSeqRef.current === seq) {
+            document.documentElement.classList.remove('gl-route-transition');
+          }
+        });
+    } catch {
+      document.documentElement.classList.remove('gl-route-transition');
+      setDisplayedRoute({ pathname: location.pathname, element: currentOutlet });
+    }
+  }, [location.pathname, currentOutlet, displayedRoute.pathname]);
   const isFitScreenView = location.pathname === '/notes' || location.pathname === '/documents';
   const isDemoMode = Boolean(activeVault?.isDemo || activeVault?.name.toLowerCase().includes('demo'));
 
@@ -474,7 +525,9 @@ export const AppLayout: React.FC = () => {
         )}
 
         <main className={`flex-1 w-full min-h-0 ${isFitScreenView ? 'px-2 sm:px-4 lg:px-6 py-2 sm:py-3 flex flex-col overflow-hidden' : 'px-3 sm:px-6 lg:px-8 py-5'}`}>
-          <Outlet />
+          {displayedRoute.pathname === location.pathname
+            ? currentOutlet
+            : lastLiveOutletRef.current.element}
         </main>
       </div>
 
