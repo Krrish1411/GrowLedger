@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
 import type { VaultMeta } from '../types';
 import { db } from '../db';
+import { unlockDelayMs } from '../utils/passwordStrength';
 import {
   deriveKey,
   verifyKey,
@@ -118,9 +119,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const targetVault = (await db.vaults.get(vaultId)) || allVaults.find((v) => v.id === vaultId);
     if (!targetVault) return false;
 
+    const failKey = `growledger_unlock_fail_${vaultId}`;
+    let failCount = 0;
+    try {
+      const rawCount = localStorage.getItem(failKey);
+      const parsed = Number(rawCount);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        failCount = Math.floor(parsed);
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    const delayMs = unlockDelayMs(failCount);
+    if (delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+
+    const resetFailCount = () => {
+      try {
+        localStorage.removeItem(failKey);
+      } catch {
+        // ignore storage errors
+      }
+    };
+
+    const recordFailure = () => {
+      try {
+        localStorage.setItem(failKey, String(failCount + 1));
+      } catch {
+        // ignore storage errors
+      }
+    };
+
     try {
       const migrationResult = await autoMigrateVaultTo600k(targetVault, password);
       if (migrationResult.isValid) {
+        resetFailCount();
         lastUnlockTimeRef.current = Date.now();
         setIsDecoyMode(false);
         activeVaultRef.current = targetVault;
@@ -148,6 +183,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const decoyKey = await deriveKey(password, targetVault.salt, DEFAULT_PBKDF2_ITERATIONS);
           const isDecoyValid = await verifyKey(decoyKey, blob.verifier);
           if (isDecoyValid) {
+            resetFailCount();
             lastUnlockTimeRef.current = Date.now();
             setIsDecoyMode(true);
             activeVaultRef.current = targetVault;
@@ -163,6 +199,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (targetVault.decoyConfig?.enabled && targetVault.decoyConfig.pinHash) {
         const enteredHash = await hashStringSHA256(password);
         if (enteredHash === targetVault.decoyConfig.pinHash) {
+          resetFailCount();
           lastUnlockTimeRef.current = Date.now();
           setIsDecoyMode(true);
           const decoyKey = await deriveKey(password, targetVault.salt);
@@ -174,9 +211,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
+      recordFailure();
       return false;
     } catch (err) {
       console.error('Error during vault unlock:', err);
+      recordFailure();
       return false;
     }
   };

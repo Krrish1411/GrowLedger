@@ -10,6 +10,7 @@ import { Select } from '../components/common/Select';
 import { Card } from '../components/common/Card';
 import { Modal } from '../components/common/Modal';
 import { PasswordStrengthMeter } from '../components/security/PasswordStrengthMeter';
+import { passwordStrength } from '../utils/passwordStrength';
 import { OnboardingModal } from '../components/security/OnboardingModal';
 import { SyncMergedVaultModal } from '../components/vault/SyncMergedVaultModal';
 import { changeVaultPassword, deleteVaultCompletely } from '../services/storage';
@@ -1343,6 +1344,40 @@ export const SettingsView: React.FC = () => {
                 />
 
                 {newPassword && <PasswordStrengthMeter password={newPassword} />}
+
+                {newPassword && (() => {
+                  const pwCheck = passwordStrength(newPassword);
+                  const barColors = [
+                    'bg-flare',
+                    'bg-flare',
+                    'bg-mari',
+                    'bg-pine',
+                    'bg-pine',
+                  ];
+                  return (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-muted">Strength check:</span>
+                        <span className="font-bold text-ink">{pwCheck.label}</span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1 h-1.5">
+                        {[1, 2, 3, 4].map((step) => (
+                          <div
+                            key={step}
+                            className={`rounded-full ${
+                              pwCheck.score >= step ? barColors[pwCheck.score] : 'bg-line'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      {pwCheck.isShortOrAllDigits && (
+                        <p className="text-xs font-semibold text-mari-text bg-mari-soft border border-mari/30 rounded-lg px-2.5 py-1.5">
+                          Short or all-digit passwords can be guessed offline
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <Input
                   type="password"
