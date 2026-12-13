@@ -3,7 +3,7 @@ import { cn } from '../../utils/cn';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline' | 'accent' | 'dark';
-  size?: 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm';
+  size?: 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm' | 'touch';
   isLoading?: boolean;
 }
 
@@ -39,6 +39,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       lg: 'text-sm px-5 py-2.5 gap-2.5 min-h-[44px]',
       icon: 'p-2.5 min-w-[38px] min-h-[38px]',
       'icon-sm': 'p-1.5 min-w-[30px] min-h-[30px]',
+      touch: 'min-h-[44px] px-4 text-sm gap-2',
     };
 
     return (

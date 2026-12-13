@@ -5,6 +5,7 @@ import { useToast } from '../ui/Toast';
 import { useConfirmSheet } from '../ui/ConfirmSheet';
 import { Input } from '../components/common/Input';
 import { Select } from '../components/common/Select';
+import { Button } from '../components/common/Button';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { QuickAddModal } from '../components/transactions/QuickAddModal';
 import { EditTransactionModal } from '../components/transactions/EditTransactionModal';
@@ -687,32 +688,38 @@ export const TransactionsView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="touch"
             onClick={handleExportCSV}
-            className="px-3.5 py-2 rounded-xl border border-line bg-card hover:bg-moss active:scale-[0.97] text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer transition-all"
             title="Export filtered records as CSV"
           >
-            <Download className="w-3.5 h-3.5 text-pine-600" />
+            <Download className="w-4 h-4 text-pine-600" />
             <span>Export CSV</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            type="button"
+            variant="secondary"
+            size="touch"
             onClick={handleExportExcel}
-            className="px-3.5 py-2 rounded-xl border border-line bg-card hover:bg-moss active:scale-[0.97] text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer transition-all"
             title="Export filtered records as Excel (.xlsx)"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-pine-600" />
+            <FileSpreadsheet className="w-4 h-4 text-pine-600" />
             <span>Export Excel</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            type="button"
+            variant="primary"
+            size="touch"
             onClick={() => setIsQuickAddOpen(true)}
-            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
           >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add Entry</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -733,7 +740,7 @@ export const TransactionsView: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setTypeFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center ${
                   typeFilter === tab.id
                     ? 'bg-card text-ink font-bold shadow-xs border border-line'
                     : 'text-muted hover:text-ink'

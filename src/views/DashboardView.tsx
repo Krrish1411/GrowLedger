@@ -338,7 +338,7 @@ export const DashboardView: React.FC = () => {
             <button
               type="button"
               onClick={toggleShowLiquidCash}
-              className="text-xs font-bold px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-pine-100 transition-colors cursor-pointer border border-white/20 flex items-center gap-1"
+              className="min-h-[44px] text-xs font-bold px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-pine-100 transition-colors cursor-pointer border border-white/20 flex items-center gap-1.5"
               title="Toggle between Available to spend and Total Liquid Cash"
             >
               <Wallet className="w-3 h-3 text-pine-200" />
@@ -369,7 +369,7 @@ export const DashboardView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsSpendableWhyOpen(true)}
-              className="underline text-pine-100 hover:text-white font-semibold cursor-pointer"
+              className="min-h-[44px] inline-flex items-center px-1.5 underline text-pine-100 hover:text-white font-semibold cursor-pointer"
             >
               Why this number?
             </button>
