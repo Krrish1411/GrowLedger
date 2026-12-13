@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
 
       <aside
         className={cn(
-          'fixed md:sticky top-0 left-0 z-40 h-screen h-[100dvh] max-h-screen w-64 flex flex-col shrink-0',
+          'fixed inset-y-0 left-0 md:sticky md:top-0 z-40 h-[100dvh] max-h-[100dvh] w-64 flex flex-col shrink-0 overflow-hidden',
           'bg-card border-r border-line',
           'transition-transform duration-200 ease-out md:translate-x-0',
           isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
@@ -167,7 +167,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
         </div>
 
         {/* Navigation Sections */}
-        <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-3.5 space-y-4" aria-label="Main navigation">
+        <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-3.5 pb-6 space-y-4" aria-label="Main navigation">
           {groups.map((group) => (
             <div key={group.label} className="space-y-1">
               <div className="px-3 py-1 text-xs font-bold text-muted uppercase tracking-wider select-none">
@@ -213,18 +213,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
           ))}
 
           {!isPro && (
-            <div className="px-1 pt-2">
+            <div className="px-1 pt-2 pb-2">
               <button
                 type="button"
                 onClick={() => setLens('pro')}
                 className="w-full text-left p-3 rounded-inner bg-card2 border border-line hover:border-pine transition-colors cursor-pointer space-y-1"
               >
                 <div className="flex items-center gap-1.5 text-xs font-bold text-pine-text">
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
                   <span>Unlock Pro Tools</span>
                 </div>
                 <p className="text-sm text-muted leading-snug">
-                  Assets, loans, calculators, notes, documents & statement import.
+                  Assets, loans, calculators, notes, documents &amp; statement import.
                 </p>
               </button>
             </div>

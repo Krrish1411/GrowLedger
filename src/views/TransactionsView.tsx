@@ -34,6 +34,7 @@ import {
   FileSpreadsheet,
   ChevronDown,
   ChevronRight,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 export type UnifiedEntryFlow = 'inflow' | 'outflow' | 'transfer';
@@ -100,6 +101,12 @@ export const TransactionsView: React.FC = () => {
   const [accountFilter, setAccountFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [dateRangePreset, setDateRangePreset] = useState<string>('all-time');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  const activeFilterCount =
+    (accountFilter !== 'all' ? 1 : 0) +
+    (categoryFilter !== 'all' ? 1 : 0) +
+    (dateRangePreset !== 'all-time' ? 1 : 0);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [txToEdit, setTxToEdit] = useState<Transaction | null>(null);
   const [peopleEntryToEdit, setPeopleEntryToEdit] = useState<PeopleLedgerEntry | null>(null);
@@ -737,19 +744,39 @@ export const TransactionsView: React.FC = () => {
             ))}
           </div>
 
-          {/* Search bar */}
-          <div className="flex-1 max-w-md">
-            <Input
-              placeholder="Search notes, contacts, accounts, categories…"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              leftIcon={<Search className="w-4 h-4" />}
-            />
+          {/* Search bar + Mobile Filters toggle */}
+          <div className="flex-1 max-w-md flex items-center gap-2">
+            <div className="flex-1 min-w-0">
+              <Input
+                placeholder="Search notes, contacts, accounts, categories…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                leftIcon={<Search className="w-4 h-4" />}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowMobileFilters((prev) => !prev)}
+              aria-expanded={showMobileFilters}
+              className="md:hidden min-h-[44px] px-3 rounded-xl border border-line bg-card text-xs font-bold text-ink hover:border-pine flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-pine-text" />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-pine text-white text-[11px] font-mono leading-none">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
-        {/* Account + Category + Date Range Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-line">
+        {/* Account + Category + Date Range Row (collapsible below md) */}
+        <div
+          className={`${
+            showMobileFilters ? 'grid' : 'hidden'
+          } md:grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-line`}
+        >
           <Select
             label="Account"
             value={accountFilter}
