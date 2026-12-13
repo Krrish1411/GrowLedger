@@ -810,6 +810,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
         isOpen={isOpen}
         onClose={onClose}
         maxWidth="xl"
+        swipeToClose
         title={
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-moss border border-line grid place-items-center">

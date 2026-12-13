@@ -232,6 +232,7 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       maxWidth="sm"
+      swipeToClose
       title={
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-pine-soft text-pine-text flex items-center justify-center shrink-0">

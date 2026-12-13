@@ -308,6 +308,7 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
           isOpen={isEditOpen}
           onClose={() => setIsEditOpen(false)}
           maxWidth="md"
+          swipeToClose
           title={labels?.title || 'Quick Expense Buttons'}
           description={`Add, edit, delete, or reorder up to ${MAX_PRESETS} quick buttons.`}
         >

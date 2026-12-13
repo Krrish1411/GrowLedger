@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -14,6 +14,8 @@ export interface ModalProps {
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
   /** If true, clicking the backdrop does NOT close the modal */
   preventBackdropClose?: boolean;
+  /** Optional mobile (<640px) swipe-down on the header to dismiss */
+  swipeToClose?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -24,13 +26,24 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = 'md',
   preventBackdropClose = false,
+  swipeToClose = false,
 }) => {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const modalContainerRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStateRef = useRef<{ startY: number; startTime: number; pointerId: number } | null>(null);
+
   useBodyScrollLock(isOpen);
+
+  useEffect(() => {
+    setDragY(0);
+    setIsDragging(false);
+    dragStateRef.current = null;
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -73,6 +86,45 @@ export const Modal: React.FC<ModalProps> = ({
 
   if (!isOpen) return null;
 
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+  const handleHeaderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!swipeToClose || typeof window === 'undefined' || window.innerWidth >= 640) return;
+    if ((e.target as HTMLElement).closest('button, a, input, select, textarea')) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    dragStateRef.current = {
+      startY: e.clientY,
+      startTime: performance.now(),
+      pointerId: e.pointerId,
+    };
+    setIsDragging(true);
+  };
+
+  const handleHeaderPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (!state || e.pointerId !== state.pointerId) return;
+    const rawDelta = e.clientY - state.startY;
+    const clamped = rawDelta < 0 ? Math.max(-14, rawDelta * 0.15) : rawDelta;
+    setDragY(clamped);
+  };
+
+  const finishHeaderDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    const state = dragStateRef.current;
+    if (!state || e.pointerId !== state.pointerId) return;
+    const delta = Math.max(0, e.clientY - state.startY);
+    const elapsed = Math.max(1, performance.now() - state.startTime);
+    const velocity = delta / elapsed;
+    dragStateRef.current = null;
+    setIsDragging(false);
+    setDragY(0);
+
+    if (!cancelled && (delta > 90 || (delta > 28 && velocity > 0.55))) {
+      onCloseRef.current();
+    }
+  };
+
   const maxWidthClasses = {
     sm: 'max-w-sm',
     md: 'max-w-md sm:max-w-lg',
@@ -100,6 +152,17 @@ export const Modal: React.FC<ModalProps> = ({
       <div className="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
         <div
           ref={modalContainerRef}
+          style={
+            swipeToClose
+              ? {
+                  transform: dragY !== 0 ? `translateY(${dragY}px)` : undefined,
+                  transition:
+                    !isDragging && !prefersReducedMotion
+                      ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)'
+                      : 'none',
+                }
+              : undefined
+          }
           className={cn(
             'relative w-full transform overflow-hidden text-left',
             // On mobile: full-width bottom sheet with rounded top corners
@@ -117,30 +180,47 @@ export const Modal: React.FC<ModalProps> = ({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Modal Header */}
-          <div className="flex items-start justify-between pb-4 mb-4 border-b border-line">
-            <div className="pr-4">
-              {title && (
-                <h3
-                  id="modal-title"
-                  className="text-base font-bold font-display text-ink tracking-tight"
-                >
-                  {title}
-                </h3>
-              )}
-              {description && (
-                <p className="text-sm text-muted mt-1 leading-relaxed">
-                  {description}
-                </p>
-              )}
+          <div
+            onPointerDown={handleHeaderPointerDown}
+            onPointerMove={handleHeaderPointerMove}
+            onPointerUp={(e) => finishHeaderDrag(e, false)}
+            onPointerCancel={(e) => finishHeaderDrag(e, true)}
+            className={cn(
+              'pb-4 mb-4 border-b border-line',
+              swipeToClose && 'touch-none sm:touch-auto select-none sm:select-auto'
+            )}
+          >
+            {swipeToClose && (
+              <div
+                className="sm:hidden w-10 h-1 rounded-full bg-line mx-auto -mt-1.5 mb-3"
+                aria-hidden="true"
+              />
+            )}
+            <div className="flex items-start justify-between">
+              <div className="pr-4">
+                {title && (
+                  <h3
+                    id="modal-title"
+                    className="text-base font-bold font-display text-ink tracking-tight"
+                  >
+                    {title}
+                  </h3>
+                )}
+                {description && (
+                  <p className="text-sm text-muted mt-1 leading-relaxed">
+                    {description}
+                  </p>
+                )}
+              </div>
+              <button
+                ref={closeButtonRef}
+                onClick={onClose}
+                aria-label="Close dialog"
+                className="flex-shrink-0 p-1.5 rounded-xl text-muted hover:text-ink hover:bg-moss transition-colors cursor-pointer -mt-0.5 -mr-0.5"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              ref={closeButtonRef}
-              onClick={onClose}
-              aria-label="Close dialog"
-              className="flex-shrink-0 p-1.5 rounded-xl text-muted hover:text-ink hover:bg-moss transition-colors cursor-pointer -mt-0.5 -mr-0.5"
-            >
-              <X className="w-4 h-4" />
-            </button>
           </div>
 
           {/* Modal Body */}
