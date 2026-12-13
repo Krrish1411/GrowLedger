@@ -117,6 +117,11 @@ export const TransactionsView: React.FC = () => {
   } | null>(null);
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [expandedSplitIds, setExpandedSplitIds] = useState<Set<string>>(new Set());
+  const [visibleCount, setVisibleCount] = useState(100);
+
+  useEffect(() => {
+    setVisibleCount(100);
+  }, [searchQuery, typeFilter, accountFilter, categoryFilter, dateRangePreset]);
 
   const baseCurrency = activeVault?.currency || 'INR';
   const numberFormat = activeVault?.numberFormat || 'indian';
@@ -364,7 +369,7 @@ export const TransactionsView: React.FC = () => {
     liabilityLookup,
   ]);
 
-  // 3. Summary of filtered items
+  // 3. Summary of filtered items (covers all matching records, not just visible page)
   const filteredSummary = useMemo(() => {
     let income = 0;
     let expense = 0;
@@ -374,6 +379,12 @@ export const TransactionsView: React.FC = () => {
     });
     return { income, expense, net: income - expense, count: filteredEntries.length };
   }, [filteredEntries]);
+
+  const visibleEntries = useMemo(
+    () => filteredEntries.slice(0, visibleCount),
+    [filteredEntries, visibleCount]
+  );
+  const remainingEntries = Math.max(0, filteredEntries.length - visibleEntries.length);
 
   // 4. Delete & Edit Handlers
   const handleDeleteEntry = async (entry: UnifiedLedgerEntry) => {
@@ -955,7 +966,7 @@ export const TransactionsView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line/60">
-                  {filteredEntries.map((entry) => {
+                  {visibleEntries.map((entry) => {
                     const acc = entry.accountId ? accountLookup.get(entry.accountId) : undefined;
                     const toAcc = entry.toAccountId ? accountLookup.get(entry.toAccountId) : undefined;
                     const isOutflow = entry.flow === 'outflow';
@@ -1156,7 +1167,7 @@ export const TransactionsView: React.FC = () => {
 
             {/* Mobile Cards View (Zero horizontal scroll, compact and touch-friendly) */}
             <div className="md:hidden divide-y divide-line/60">
-              {filteredEntries.map((entry) => {
+              {visibleEntries.map((entry) => {
                 const acc = entry.accountId ? accountLookup.get(entry.accountId) : undefined;
                 const toAcc = entry.toAccountId ? accountLookup.get(entry.toAccountId) : undefined;
                 const isOutflow = entry.flow === 'outflow';
@@ -1307,6 +1318,24 @@ export const TransactionsView: React.FC = () => {
                 );
               })}
             </div>
+
+            {remainingEntries > 0 && (
+              <div className="p-4 border-t border-line bg-moss/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span className="text-xs font-medium text-muted">
+                  Showing {visibleEntries.length.toLocaleString('en-IN')} of{' '}
+                  {filteredEntries.length.toLocaleString('en-IN')} entries
+                </span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="touch"
+                  onClick={() => setVisibleCount((c) => c + 100)}
+                  className="w-full sm:w-auto"
+                >
+                  Load {Math.min(100, remainingEntries)} more
+                </Button>
+              </div>
+            )}
           </>
         )}
       </div>
