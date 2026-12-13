@@ -45,6 +45,7 @@ export const AppLayout: React.FC = () => {
     plannedExpenses,
     notes,
     folders,
+    householdPrefs,
   } = useVault();
   const { togglePrivacy } = usePrivacy();
   const { isSimple } = useLens();
@@ -127,6 +128,7 @@ export const AppLayout: React.FC = () => {
           plannedExpenses,
           notes,
           folders,
+          householdPrefs,
         },
         sessionKey
       )
@@ -203,6 +205,7 @@ export const AppLayout: React.FC = () => {
     plannedExpenses,
     notes,
     folders,
+    householdPrefs,
   ]);
 
   const effectiveShortcuts = useMemo(

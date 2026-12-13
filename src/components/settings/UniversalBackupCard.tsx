@@ -40,6 +40,7 @@ export const UniversalBackupCard: React.FC = () => {
     plannedExpenses,
     notes,
     folders,
+    householdPrefs,
     reloadVaultData,
   } = useVault();
 
@@ -56,6 +57,7 @@ export const UniversalBackupCard: React.FC = () => {
     plannedExpenses,
     notes,
     folders,
+    householdPrefs,
   });
 
   const [autoBackupOnClose, setAutoBackupOnClose] = useState<boolean>(() => {

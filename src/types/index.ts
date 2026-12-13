@@ -430,7 +430,29 @@ export type RecordType =
   | 'doc_folder'
   | 'plan'
   | 'note'
-  | 'folder';
+  | 'folder'
+  | 'household_prefs';
+
+export interface HouseholdPresetItem {
+  label: string;
+  amount: number;
+}
+
+export interface HouseholdReminderPref {
+  enabled: boolean;
+  time: string;
+}
+
+export interface HouseholdPrefsRecord {
+  id: string;
+  vaultId: string;
+  weeklyHouseholdBudget?: number;
+  presets?: HouseholdPresetItem[];
+  reminder?: HouseholdReminderPref;
+  simpleLang?: 'en' | 'hi' | 'gu';
+  lastCountedAt?: string;
+  updatedAt: string;
+}
 
 // Encrypted Row in Dexie IndexedDB
 export interface EncryptedRecord {
@@ -457,6 +479,7 @@ export interface VaultData {
   plannedExpenses?: PlannedExpense[];
   notes?: VaultNote[];
   folders?: NoteFolder[];
+  householdPrefs?: HouseholdPrefsRecord;
 }
 
 export interface FinancialRatios {

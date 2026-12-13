@@ -7,6 +7,7 @@ import { Button } from '../common/Button';
 import { formatCurrency } from '../../utils/formatters';
 import { formatDateISO } from '../../utils/dates';
 import { round2 } from '../../domain/fx';
+import { getEffectivePresets } from '../../domain/householdPrefs';
 import { ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 
 import type { SimpleLang } from '../../i18n/simple';
@@ -116,10 +117,10 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
   lang = 'en',
   labels,
 }) => {
-  const { addTransaction, deleteTransaction } = useVault();
+  const { addTransaction, deleteTransaction, householdPrefs, updateHouseholdPrefs } = useVault();
   const { toast } = useToast();
 
-  const [presets, setPresets] = useState<HouseholdPreset[]>(() => loadHouseholdPresets(vaultId));
+  const presets = getEffectivePresets(householdPrefs, vaultId);
   const [isSavingTx, setIsSavingTx] = useState(false);
 
   // Edit / Reorder Sheet State
@@ -221,7 +222,7 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
     setEditError('');
   };
 
-  const handleSavePresets = (e: React.FormEvent) => {
+  const handleSavePresets = async (e: React.FormEvent) => {
     e.preventDefault();
     const sanitized = draftPresets
       .map((p) => ({ label: p.label.trim(), amount: round2(Number(p.amount) || 0) }))
@@ -239,8 +240,7 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
     }
 
     const finalPresets = sanitized.slice(0, MAX_PRESETS);
-    saveHouseholdPresets(vaultId, finalPresets);
-    setPresets(finalPresets);
+    await updateHouseholdPrefs({ presets: finalPresets });
     setIsEditOpen(false);
   };
 

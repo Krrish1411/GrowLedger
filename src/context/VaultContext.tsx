@@ -21,6 +21,7 @@ import type {
   VaultNote,
   NoteFolder,
   VaultData,
+  HouseholdPrefsRecord,
 } from '../types';
 import { useAuth } from './AuthContext';
 import { FEATURES } from '../config/features';
@@ -39,6 +40,11 @@ import { generateThumbnail } from '../utils/imageCompressor';
 import { decryptData, encryptData, verifyKey } from '../services/crypto';
 import { generateDemoDataset, buildDemoHouseholdSeed } from '../services/demoData';
 import { generateDueRecurringTransactions } from '../domain/recurring';
+import {
+  buildMigratedHouseholdPrefs,
+  mergeHouseholdPrefs,
+  type HouseholdPrefsPatch,
+} from '../domain/householdPrefs';
 import { isTxAfterBaseline, formatDateISO, parseSafeDate } from '../utils/dates';
 import { generateStarterCategories } from '../utils/categories';
 import { suggestCategoryIcon } from '../components/common/IconRenderer';
@@ -65,6 +71,7 @@ interface VaultContextType {
   plannedExpenses: PlannedExpense[];
   notes: VaultNote[];
   folders: NoteFolder[];
+  householdPrefs?: HouseholdPrefsRecord;
   isDecrypting: boolean;
 
   // Account Operations
@@ -191,6 +198,7 @@ interface VaultContextType {
 
   // Vault Settings Operations
   updateVaultSettings: (updatedSettings: Partial<VaultMeta>) => Promise<void>;
+  updateHouseholdPrefs: (patch: HouseholdPrefsPatch) => Promise<HouseholdPrefsRecord>;
 
   // Data Migration Recovery
   needsMigrationRecovery: boolean;
@@ -215,6 +223,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [plannedExpenses, setPlannedExpenses] = useState<PlannedExpense[]>([]);
   const [notes, setNotes] = useState<VaultNote[]>([]);
   const [folders, setFolders] = useState<NoteFolder[]>([]);
+  const [householdPrefs, setHouseholdPrefs] = useState<HouseholdPrefsRecord | undefined>(undefined);
   const [documentFolders, setDocumentFolders] = useState<DocumentFolder[]>(DEFAULT_DOCUMENT_FOLDERS);
   const [isDecrypting, setIsDecrypting] = useState<boolean>(false);
   const [needsMigrationRecovery, setNeedsMigrationRecovery] = useState<boolean>(false);
@@ -246,6 +255,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   notesRef.current = notes;
   const foldersRef = useRef<NoteFolder[]>(folders);
   foldersRef.current = folders;
+  const householdPrefsRef = useRef<HouseholdPrefsRecord | undefined>(householdPrefs);
+  householdPrefsRef.current = householdPrefs;
 
   // Self-heal and auto-rebalance unbalanced settlements (e.g. 2k + 2k holding vs 4k return)
   const rebalancePeopleSettlements = async (
@@ -474,6 +485,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const plans: PlannedExpense[] = [];
       const nts: VaultNote[] = [];
       const fldrs: NoteFolder[] = [];
+      let loadedHouseholdPrefs: HouseholdPrefsRecord | undefined;
 
       let failedDecryptionCount = 0;
       await Promise.all(
@@ -521,6 +533,13 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 break;
               case 'folder':
                 fldrs.push(await decryptData<NoteFolder>(row.iv, row.ciphertext, sessionKey));
+                break;
+              case 'household_prefs':
+                loadedHouseholdPrefs = await decryptData<HouseholdPrefsRecord>(
+                  row.iv,
+                  row.ciphertext,
+                  sessionKey
+                );
                 break;
             }
           } catch (err) {
@@ -756,6 +775,16 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       foldersRef.current = loadedFolders;
       setNotes(loadedNotes);
       setFolders(loadedFolders);
+
+      if (!loadedHouseholdPrefs) {
+        const migratedPrefs = buildMigratedHouseholdPrefs(activeVault.id);
+        if (migratedPrefs) {
+          loadedHouseholdPrefs = migratedPrefs;
+          await saveEncryptedRecord('household_prefs', migratedPrefs, sessionKey);
+        }
+      }
+      householdPrefsRef.current = loadedHouseholdPrefs;
+      setHouseholdPrefs(loadedHouseholdPrefs);
     } catch (err) {
       console.error('Error loading vault data:', err);
     } finally {
@@ -3220,6 +3249,22 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Vault Settings Operations
+  const updateHouseholdPrefs = async (
+    patch: HouseholdPrefsPatch
+  ): Promise<HouseholdPrefsRecord> => {
+    if (!activeVault || !sessionKey) throw new Error('Vault is locked');
+    const nextRecord = mergeHouseholdPrefs(
+      householdPrefsRef.current,
+      activeVault.id,
+      patch
+    );
+    householdPrefsRef.current = nextRecord;
+    setHouseholdPrefs(nextRecord);
+    await saveEncryptedRecord('household_prefs', nextRecord, sessionKey);
+    scheduleBroadcast();
+    return nextRecord;
+  };
+
   const updateVaultSettings = async (updatedSettings: Partial<VaultMeta>): Promise<void> => {
     if (!activeVault) return;
     const updated: VaultMeta = {
@@ -3270,6 +3315,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         plannedExpenses,
         notes,
         folders,
+        householdPrefs,
         isDecrypting,
         addAccount,
         updateAccount,
@@ -3330,6 +3376,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         addFolder,
         deleteFolder,
         updateVaultSettings,
+        updateHouseholdPrefs,
         needsMigrationRecovery,
         recoverVaultData,
         dismissMigrationRecovery,

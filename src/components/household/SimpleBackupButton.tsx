@@ -64,6 +64,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
     plannedExpenses,
     notes,
     folders,
+    householdPrefs,
   } = useVault();
   const { toast } = useToast();
 
@@ -91,6 +92,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
         plannedExpenses,
         notes,
         folders,
+        householdPrefs,
       };
       const encryptedJson = await exportVaultEncryptedWithKey(
         activeVault,

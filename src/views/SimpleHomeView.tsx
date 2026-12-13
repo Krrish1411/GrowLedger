@@ -13,21 +13,22 @@ import { CountCashSheet } from '../components/household/CountCashSheet';
 import { PresetChips } from '../components/household/PresetChips';
 import { SimpleBackupButton } from '../components/household/SimpleBackupButton';
 import { QuickAddModal, type TransactionEntryMode } from '../components/transactions/QuickAddModal';
-import { getSimpleLang, setSimpleLang, tSimple, type SimpleLang } from '../i18n/simple';
+import { tSimple, type SimpleLang } from '../i18n/simple';
+import { getEffectiveSimpleLang } from '../domain/householdPrefs';
 import { ArrowDownLeft, ArrowUpRight, Calculator, PlusCircle, Banknote } from 'lucide-react';
 
 export const SimpleHomeView: React.FC = () => {
-  const { activeVault, accounts, transactions, addAccount } = useVault();
+  const { activeVault, accounts, transactions, addAccount, householdPrefs, updateHouseholdPrefs } =
+    useVault();
   const { setLens } = useLens();
   const { isPrivacyMode } = usePrivacy();
   const { toast } = useToast();
 
-  const [lang, setLangState] = useState<SimpleLang>(() => getSimpleLang());
+  const lang = getEffectiveSimpleLang(householdPrefs);
   const [isCreating, setIsCreating] = useState(false);
 
   const handleChangeLang = (next: SimpleLang) => {
-    setLangState(next);
-    setSimpleLang(next);
+    void updateHouseholdPrefs({ simpleLang: next });
   };
   const [isCountOpen, setIsCountOpen] = useState(false);
   const [quickAddMode, setQuickAddMode] = useState<TransactionEntryMode | null>(null);

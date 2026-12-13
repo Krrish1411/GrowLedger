@@ -1,14 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { SlidersHorizontal, Share2, Check, X } from 'lucide-react';
 import type { Account, Transaction } from '../../types';
-import {
-  getWeeklyHouseholdBudget,
-  setWeeklyHouseholdBudget,
-  weeklyEnvelope,
-} from '../../domain/envelope';
+import { weeklyEnvelope } from '../../domain/envelope';
+import { getEffectiveWeeklyBudget } from '../../domain/householdPrefs';
 import { formatCurrency } from '../../utils/formatters';
 import { useToast } from '../../ui/Toast';
 import { usePrivacy } from '../../context/PrivacyContext';
+import { useVault } from '../../context/VaultContext';
 
 interface WeeklyEnvelopeBarProps {
   vaultId: string;
@@ -40,9 +38,10 @@ export const WeeklyEnvelopeBar: React.FC<WeeklyEnvelopeBarProps> = ({
 }) => {
   const { toast } = useToast();
   const { isPrivacyMode } = usePrivacy();
+  const { householdPrefs, updateHouseholdPrefs } = useVault();
   const shareCardRef = useRef<HTMLDivElement>(null);
 
-  const [budget, setBudget] = useState<number>(() => getWeeklyHouseholdBudget(vaultId));
+  const budget = getEffectiveWeeklyBudget(householdPrefs, vaultId);
   const [isEditing, setIsEditing] = useState(false);
   const [draftBudget, setDraftBudget] = useState(() => (budget > 0 ? String(budget) : ''));
   const [isSharing, setIsSharing] = useState(false);
@@ -52,12 +51,11 @@ export const WeeklyEnvelopeBar: React.FC<WeeklyEnvelopeBarProps> = ({
     [transactions, account.id, budget]
   );
 
-  const handleSaveBudget = (e: React.FormEvent) => {
+  const handleSaveBudget = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = Number(draftBudget);
     const next = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-    setWeeklyHouseholdBudget(vaultId, next);
-    setBudget(next);
+    await updateHouseholdPrefs({ weeklyHouseholdBudget: next });
     setIsEditing(false);
   };
 

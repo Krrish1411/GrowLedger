@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { BellRing, Clock } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useVault } from '../../context/VaultContext';
+import { getEffectiveReminder } from '../../domain/householdPrefs';
 import { isNativeMobile } from '../../utils/native';
 import {
   cancelDailyHouseholdReminder,
@@ -12,42 +14,12 @@ interface ReminderConfig {
   time: string; // HH:MM
 }
 
-const REMINDER_KEY_PREFIX = 'growledger_household_reminder_';
-
-function loadReminderConfig(vaultId: string): ReminderConfig {
-  if (typeof localStorage === 'undefined' || !vaultId) {
-    return { enabled: false, time: '20:00' };
-  }
-  try {
-    const raw = localStorage.getItem(`${REMINDER_KEY_PREFIX}${vaultId}`);
-    if (!raw) return { enabled: false, time: '20:00' };
-    const parsed = JSON.parse(raw);
-    return {
-      enabled: Boolean(parsed?.enabled),
-      time:
-        typeof parsed?.time === 'string' && /^\d{2}:\d{2}$/.test(parsed.time)
-          ? parsed.time
-          : '20:00',
-    };
-  } catch {
-    return { enabled: false, time: '20:00' };
-  }
-}
-
-function saveReminderConfig(vaultId: string, config: ReminderConfig): void {
-  if (typeof localStorage === 'undefined' || !vaultId) return;
-  try {
-    localStorage.setItem(`${REMINDER_KEY_PREFIX}${vaultId}`, JSON.stringify(config));
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export const HouseholdReminderCard: React.FC = () => {
   const { activeVault } = useAuth();
+  const { householdPrefs, updateHouseholdPrefs } = useVault();
   const vaultId = activeVault?.id || '';
 
-  const [config, setConfig] = useState<ReminderConfig>(() => loadReminderConfig(vaultId));
+  const config = getEffectiveReminder(householdPrefs, vaultId);
   const [statusMessage, setStatusMessage] = useState('');
 
   // On web, hide the card if notifications are unsupported
@@ -61,8 +33,7 @@ export const HouseholdReminderCard: React.FC = () => {
     setStatusMessage('');
     if (!next.enabled) {
       await cancelDailyHouseholdReminder(vaultId);
-      saveReminderConfig(vaultId, next);
-      setConfig(next);
+      await updateHouseholdPrefs({ reminder: next });
       return;
     }
 
@@ -73,16 +44,14 @@ export const HouseholdReminderCard: React.FC = () => {
     const result = await scheduleDailyHouseholdReminder(vaultId, hour, minute);
     if (result.permissionDenied) {
       const reverted = { ...next, enabled: false };
-      saveReminderConfig(vaultId, reverted);
-      setConfig(reverted);
+      await updateHouseholdPrefs({ reminder: reverted });
       setStatusMessage(
         'Notification permission is denied. Please allow notifications in device settings.'
       );
       return;
     }
 
-    saveReminderConfig(vaultId, next);
-    setConfig(next);
+    await updateHouseholdPrefs({ reminder: next });
     if (!isNativeMobile) {
       setStatusMessage(
         'Saved preference. Daily background reminders run automatically on the Android app.'

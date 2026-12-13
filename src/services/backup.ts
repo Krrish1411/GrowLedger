@@ -229,6 +229,10 @@ export async function importVaultEncrypted(
     { type: 'plan', items: parsed.data.plannedExpenses || [] },
     { type: 'note', items: (parsed.data as any).notes || [] },
     { type: 'folder', items: (parsed.data as any).folders || [] },
+    {
+      type: 'household_prefs',
+      items: parsed.data.householdPrefs ? [parsed.data.householdPrefs] : [],
+    },
   ];
 
   for (const group of types) {
@@ -316,6 +320,10 @@ export async function importPlainSnapshot(
     { type: 'plan', items: data.plannedExpenses || [] },
     { type: 'note', items: (data as any).notes || [] },
     { type: 'folder', items: (data as any).folders || [] },
+    {
+      type: 'household_prefs',
+      items: data.householdPrefs ? [data.householdPrefs] : [],
+    },
   ];
 
   for (const group of types) {
