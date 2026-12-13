@@ -1400,6 +1400,46 @@ export const SettingsView: React.FC = () => {
             </div>
           </div>
 
+          {/* Auto-lock time */}
+          <div className="space-y-3">
+            <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted px-1 flex items-center gap-2">
+              <Lock className="w-4 h-4 text-pine-text" />
+              <span>Auto-lock time</span>
+            </h3>
+
+            <div className="rounded-2xl border border-line bg-card w-full p-5 sm:p-6 space-y-3 shadow-sm lift">
+              <p className="text-sm text-muted leading-relaxed">
+                Lock this vault automatically after no activity for:
+              </p>
+
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Auto-lock time">
+                {([1, 5, 15, 30, 60] as const).map((mins) => {
+                  const currentMins = activeVault?.autoLockMinutes ?? 5;
+                  const isActive = currentMins === mins;
+                  return (
+                    <button
+                      key={mins}
+                      type="button"
+                      onClick={() => void updateVaultSettings({ autoLockMinutes: mins })}
+                      aria-pressed={isActive}
+                      className={`min-h-[44px] px-4 rounded-xl text-sm font-bold border transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-pine text-white border-pine shadow-btn'
+                          : 'bg-card2 text-ink border-line hover:border-pine'
+                      }`}
+                    >
+                      {mins} min
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="text-xs font-medium text-mari-text bg-mari-soft border border-mari/30 rounded-xl px-3 py-2">
+                Longer time is easier but less safe if your phone is lost.
+              </p>
+            </div>
+          </div>
+
           {/* Duress PIN & Decoy Vault */}
           <div className="space-y-3">
             <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted px-1 flex items-center gap-2">
