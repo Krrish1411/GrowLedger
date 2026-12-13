@@ -40,7 +40,8 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
   account,
   labels,
 }) => {
-  const { activeVault, categories, addTransaction, deleteTransaction } = useVault();
+  const { activeVault, categories, addTransaction, deleteTransaction, updateHouseholdPrefs } =
+    useVault();
   const { toast } = useToast();
 
   const [countedText, setCountedText] = useState('');
@@ -117,6 +118,11 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
       return;
     }
     if (result.kind === 'equal') {
+      try {
+        await updateHouseholdPrefs({ lastCountedAt: formatDateISO(new Date()) });
+      } catch {
+        // non-fatal preference update
+      }
       toast({ message: labels?.equalHint || 'Cash balance already matches.' });
       onClose();
       return;
@@ -171,6 +177,7 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
         splits: builtSplits,
         note: isSpent ? 'Household expense (cash count)' : 'Cash balance correction',
       });
+      await updateHouseholdPrefs({ lastCountedAt: todayISO });
 
       const formattedAmt = formatCurrency(result.amount, account.currency, numberFormat);
       toast({

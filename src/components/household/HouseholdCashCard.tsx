@@ -3,6 +3,7 @@ import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { QuickAddModal } from '../transactions/QuickAddModal';
 import { CountCashSheet } from './CountCashSheet';
+import { CountNudge } from './CountNudge';
 import { WeeklyEnvelopeBar } from './WeeklyEnvelopeBar';
 import { PresetChips } from './PresetChips';
 import { useVault } from '../../context/VaultContext';
@@ -134,6 +135,17 @@ export const HouseholdCashCard: React.FC = () => {
           </div>
         )}
       </Card>
+
+      {activeVault && (
+        <div className="mt-3">
+          <CountNudge
+            vaultId={activeVault.id}
+            account={cashAccount}
+            transactions={transactions}
+            onOpenCount={() => setIsCountOpen(true)}
+          />
+        </div>
+      )}
 
       {isCountOpen && (
         <CountCashSheet

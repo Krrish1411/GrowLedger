@@ -41,6 +41,10 @@ const SIMPLE_DICT: Record<SimpleLang, Record<string, string>> = {
     lastBackupToday: 'Last backup: Today',
     lastBackupDays: 'Last backup: {days} days ago',
     backupReminderOld: 'Please take a backup soon (over 14 days)',
+    nudgeDaysTitle: '{days} days since cash was counted. Count now?',
+    nudgeNeverTitle: 'Count your household cash once to match your balance.',
+    nudgeCountNow: 'Count now',
+    nudgeDismissToday: 'Not today',
   },
   hi: {
     gharKaCash: 'घर का कैश',
@@ -80,6 +84,10 @@ const SIMPLE_DICT: Record<SimpleLang, Record<string, string>> = {
     lastBackupToday: 'आख़िरी बैकअप: आज',
     lastBackupDays: 'आख़िरी बैकअप: {days} दिन पहले',
     backupReminderOld: 'कृपया जल्द बैकअप लें (14 दिन से ज़्यादा हो गए)',
+    nudgeDaysTitle: '{days} दिन से कैश की गिनती नहीं हुई। अभी करें?',
+    nudgeNeverTitle: 'बैलेंस मिलाने के लिए अभी घर का कैश गिनें।',
+    nudgeCountNow: 'अभी गिनें',
+    nudgeDismissToday: 'आज नहीं',
   },
   gu: {
     gharKaCash: 'ઘરનું કેશ',
@@ -119,6 +127,10 @@ const SIMPLE_DICT: Record<SimpleLang, Record<string, string>> = {
     lastBackupToday: 'છેલ્લું બેકઅપ: આજે',
     lastBackupDays: 'છેલ્લું બેકઅપ: {days} દિવસ પહેલાં',
     backupReminderOld: 'કૃપા કરીને જલ્દી બેકઅપ લો (14 દિવસથી વધુ થયા)',
+    nudgeDaysTitle: '{days} દિવસથી રોકડ ગણાઈ નથી. હમણાં ગણીએ?',
+    nudgeNeverTitle: 'હિસાબ મેળવવા માટે ઘરનું કેશ એકવાર ગણો.',
+    nudgeCountNow: 'હમણાં ગણો',
+    nudgeDismissToday: 'આજે નહીં',
   },
 };
 

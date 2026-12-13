@@ -185,3 +185,34 @@ export function getEffectiveLastCountedAt(
   if (prefs?.lastCountedAt) return prefs.lastCountedAt;
   return readLegacyLocalStorageLastCount(vaultId) ?? null;
 }
+
+function toUtcDayMs(input: Date | string): number | null {
+  if (input instanceof Date) {
+    if (Number.isNaN(input.getTime())) return null;
+    return Date.UTC(input.getFullYear(), input.getMonth(), input.getDate());
+  }
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input.trim());
+  if (m) {
+    const y = Number(m[1]);
+    const mo = Number(m[2]) - 1;
+    const d = Number(m[3]);
+    return Date.UTC(y, mo, d);
+  }
+  const parsed = new Date(input);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+}
+
+/**
+ * Returns whole calendar days since `lastISO` was counted, or null if never counted.
+ */
+export function daysSinceCount(
+  lastISO: string | null | undefined,
+  today: Date | string = new Date()
+): number | null {
+  if (!lastISO || !lastISO.trim()) return null;
+  const lastMs = toUtcDayMs(lastISO);
+  const todayMs = toUtcDayMs(today);
+  if (lastMs === null || todayMs === null) return null;
+  return Math.max(0, Math.floor((todayMs - lastMs) / 86400000));
+}

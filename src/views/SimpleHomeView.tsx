@@ -10,6 +10,7 @@ import {
 } from '../domain/householdCash';
 import { WeeklyEnvelopeBar } from '../components/household/WeeklyEnvelopeBar';
 import { CountCashSheet } from '../components/household/CountCashSheet';
+import { CountNudge } from '../components/household/CountNudge';
 import { PresetChips } from '../components/household/PresetChips';
 import { SimpleBackupButton } from '../components/household/SimpleBackupButton';
 import { QuickAddModal, type TransactionEntryMode } from '../components/transactions/QuickAddModal';
@@ -78,6 +79,18 @@ export const SimpleHomeView: React.FC = () => {
             </button>
           ))}
         </div>
+
+        {/* Gentle 2+ day cash-count nudge */}
+        {activeVault && cashAccount && (
+          <CountNudge
+            vaultId={activeVault.id}
+            account={cashAccount}
+            transactions={transactions}
+            onOpenCount={() => setIsCountOpen(true)}
+            lang={lang}
+            largeText
+          />
+        )}
 
         {/* Top Balance Display */}
         <div className="rounded-3xl border border-line bg-card p-5 sm:p-6 shadow-card space-y-4">

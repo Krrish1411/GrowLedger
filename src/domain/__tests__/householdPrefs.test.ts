@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';
 import {
   buildMigratedHouseholdPrefs,
+  daysSinceCount,
   getEffectivePresets,
   getEffectiveReminder,
   getEffectiveWeeklyBudget,
@@ -89,5 +90,14 @@ describe('householdPrefs domain & encrypted backup round-trip', () => {
 
     const dbRows = await db.records.where('vaultId').equals(restored.vault.id).toArray();
     expect(dbRows.some((r) => r.type === 'household_prefs')).toBe(true);
+  });
+
+  it('computes daysSinceCount accurately for null, same day, and past days', () => {
+    expect(daysSinceCount(null, '2026-12-13')).toBeNull();
+    expect(daysSinceCount(undefined, '2026-12-13')).toBeNull();
+    expect(daysSinceCount('', '2026-12-13')).toBeNull();
+    expect(daysSinceCount('2026-12-13', '2026-12-13')).toBe(0);
+    expect(daysSinceCount('2026-12-11', '2026-12-13')).toBe(2);
+    expect(daysSinceCount('2026-12-08', '2026-12-13')).toBe(5);
   });
 });
