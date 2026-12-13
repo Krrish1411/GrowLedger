@@ -1,4 +1,4 @@
-import type { Account, Category, CurrencyCode } from '../types';
+import type { Account, Category, CurrencyCode, Transaction } from '../types';
 import { round2 } from './fx';
 
 export type ReconcileSpendResult =
@@ -67,4 +67,21 @@ export function findGroceriesCategoryId(categories: Category[]): string | undefi
       cat.name.toLowerCase().includes('grocer')
   );
   return match?.id;
+}
+
+/**
+ * Filters transactions to entries touching `accountId` on `todayISO`, newest first.
+ */
+export function filterTodayHouseholdTx(
+  transactions: Transaction[],
+  accountId: string,
+  todayISO: string
+): Transaction[] {
+  return transactions
+    .filter(
+      (tx) =>
+        tx.date === todayISO &&
+        (tx.accountId === accountId || tx.toAccountId === accountId)
+    )
+    .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
 }

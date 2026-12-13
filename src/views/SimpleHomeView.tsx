@@ -12,6 +12,7 @@ import { WeeklyEnvelopeBar } from '../components/household/WeeklyEnvelopeBar';
 import { CountCashSheet } from '../components/household/CountCashSheet';
 import { CountNudge } from '../components/household/CountNudge';
 import { PresetChips } from '../components/household/PresetChips';
+import { TodayEntries } from '../components/household/TodayEntries';
 import { SimpleBackupButton } from '../components/household/SimpleBackupButton';
 import { QuickAddModal, type TransactionEntryMode } from '../components/transactions/QuickAddModal';
 import { tSimple, type SimpleLang } from '../i18n/simple';
@@ -201,6 +202,12 @@ export const SimpleHomeView: React.FC = () => {
                 />
               </div>
             )}
+
+            <TodayEntries
+              account={cashAccount}
+              numberFormat={numberFormat}
+              lang={lang}
+            />
           </div>
         )}
       </div>

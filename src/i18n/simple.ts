@@ -45,6 +45,11 @@ const SIMPLE_DICT: Record<SimpleLang, Record<string, string>> = {
     nudgeNeverTitle: 'Count your household cash once to match your balance.',
     nudgeCountNow: 'Count now',
     nudgeDismissToday: 'Not today',
+    todayEntriesTitle: "Today's entries",
+    todayEntriesEmpty: 'No entries today yet.',
+    viewAllEntries: 'See all',
+    entryDeletedToast: 'Deleted "{label}"',
+    undo: 'Undo',
   },
   hi: {
     gharKaCash: 'घर का कैश',
@@ -88,6 +93,11 @@ const SIMPLE_DICT: Record<SimpleLang, Record<string, string>> = {
     nudgeNeverTitle: 'बैलेंस मिलाने के लिए अभी घर का कैश गिनें।',
     nudgeCountNow: 'अभी गिनें',
     nudgeDismissToday: 'आज नहीं',
+    todayEntriesTitle: 'आज की एंट्री',
+    todayEntriesEmpty: 'आज अभी कोई एंट्री नहीं है।',
+    viewAllEntries: 'सब देखें',
+    entryDeletedToast: '"{label}" हटाया गया',
+    undo: 'वापस लाएं',
   },
   gu: {
     gharKaCash: 'ઘરનું કેશ',
@@ -131,6 +141,11 @@ const SIMPLE_DICT: Record<SimpleLang, Record<string, string>> = {
     nudgeNeverTitle: 'હિસાબ મેળવવા માટે ઘરનું કેશ એકવાર ગણો.',
     nudgeCountNow: 'હમણાં ગણો',
     nudgeDismissToday: 'આજે નહીં',
+    todayEntriesTitle: 'આજની એન્ટ્રીઓ',
+    todayEntriesEmpty: 'આજે હજી કોઈ એન્ટ્રી નથી.',
+    viewAllEntries: 'બધું જુઓ',
+    entryDeletedToast: '"{label}" દૂર કર્યું',
+    undo: 'પાછું લાવો',
   },
 };
 

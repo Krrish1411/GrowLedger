@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import type { Account, Category } from '../../types';
+import type { Account, Category, Transaction } from '../../types';
 import {
   buildHouseholdCashAccountInput,
+  filterTodayHouseholdTx,
   findGroceriesCategoryId,
   findHouseholdCashAccount,
   reconcileSpend,
@@ -82,5 +83,28 @@ describe('householdCash domain helpers', () => {
 
     expect(findGroceriesCategoryId([hiddenGrocery, incomeGrocery])).toBeUndefined();
     expect(findGroceriesCategoryId([hiddenGrocery, incomeGrocery, foodGrocery])).toBe('c-food');
+  });
+
+  it('filterTodayHouseholdTx returns only transactions for accountId on todayISO, newest first', () => {
+    const mkTx = (overrides: Partial<Transaction>): Transaction => ({
+      id: 't-1',
+      vaultId: 'v1',
+      date: '2026-12-13',
+      amount: 100,
+      type: 'expense',
+      currency: 'INR',
+      accountId: 'h-cash',
+      updatedAt: '2026-12-13T09:00:00Z',
+      ...overrides,
+    });
+    const list = [
+      mkTx({ id: 't-old', date: '2026-12-12' }),
+      mkTx({ id: 't-other', accountId: 'bank-1' }),
+      mkTx({ id: 't-1', updatedAt: '2026-12-13T08:00:00Z' }),
+      mkTx({ id: 't-transfer-in', accountId: 'bank-1', toAccountId: 'h-cash', type: 'transfer', updatedAt: '2026-12-13T11:00:00Z' }),
+    ];
+
+    const filtered = filterTodayHouseholdTx(list, 'h-cash', '2026-12-13');
+    expect(filtered.map((t) => t.id)).toEqual(['t-transfer-in', 't-1']);
   });
 });
