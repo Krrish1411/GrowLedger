@@ -25,6 +25,8 @@ interface WeeklyEnvelopeBarProps {
     sharedToast?: string;
     formatLeftLine?: (leftFormatted: string, daysLeft: number) => string;
     formatOverLine?: (overFormatted: string, daysLeft: number) => string;
+    formatLeftLastDay?: (leftFormatted: string) => string;
+    formatOverLastDay?: (overFormatted: string) => string;
   };
 }
 
@@ -118,13 +120,21 @@ export const WeeklyEnvelopeBar: React.FC<WeeklyEnvelopeBarProps> = ({
     : formatCurrency(Math.abs(stats.left), account.currency, numberFormat);
 
   const summarySentence =
-    stats.left >= 0
+    stats.daysLeft === 0
+      ? stats.left >= 0
+        ? labels?.formatLeftLastDay
+          ? labels.formatLeftLastDay(leftFormatted)
+          : `${leftFormatted} left · last day of the week`
+        : labels?.formatOverLastDay
+        ? labels.formatOverLastDay(overFormatted)
+        : `${overFormatted} over budget · last day of the week`
+      : stats.left >= 0
       ? labels?.formatLeftLine
         ? labels.formatLeftLine(leftFormatted, stats.daysLeft)
-        : `${leftFormatted} left this week · ${stats.daysLeft} days left`
+        : `${leftFormatted} left this week · ${stats.daysLeft} ${stats.daysLeft === 1 ? 'day' : 'days'} left`
       : labels?.formatOverLine
       ? labels.formatOverLine(overFormatted, stats.daysLeft)
-      : `${overFormatted} over weekly budget · ${stats.daysLeft} days left`;
+      : `${overFormatted} over weekly budget · ${stats.daysLeft} ${stats.daysLeft === 1 ? 'day' : 'days'} left`;
 
   if (isEditing) {
     return (

@@ -126,6 +126,10 @@ export const SimpleHomeView: React.FC = () => {
                       tSimple(lang, 'weeklyLeft', { left, days }),
                     formatOverLine: (over, days) =>
                       tSimple(lang, 'weeklyOver', { over, days }),
+                    formatLeftLastDay: (left) =>
+                      tSimple(lang, 'weeklyLeftLastDay', { left }),
+                    formatOverLastDay: (over) =>
+                      tSimple(lang, 'weeklyOverLastDay', { over }),
                   }}
                 />
               )}

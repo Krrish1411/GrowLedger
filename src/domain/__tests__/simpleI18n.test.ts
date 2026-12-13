@@ -28,4 +28,16 @@ describe('Simple Mode i18n dictionary', () => {
     );
     expect(tSimple('hi', 'nonexistent_key')).toBe('nonexistent_key');
   });
+
+  it('has last-day weekly envelope keys in en, hi, and gu with {left} placeholder', () => {
+    for (const lang of ['en', 'hi', 'gu'] as const) {
+      const leftMsg = tSimple(lang, 'weeklyLeftLastDay', { left: '₹999' });
+      expect(leftMsg).toContain('₹999');
+      expect(leftMsg).not.toBe('weeklyLeftLastDay');
+
+      const overMsg = tSimple(lang, 'weeklyOverLastDay', { over: '₹250' });
+      expect(overMsg).toContain('₹250');
+      expect(overMsg).not.toBe('weeklyOverLastDay');
+    }
+  });
 });
