@@ -420,3 +420,20 @@ html.gl-route-transition::view-transition-new(root) {
     background-image: none;
   }
 }
+
+.gl-press {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.gl-press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-press {
+    transition: none;
+  }
+  .gl-press:active {
+    transform: none;
+  }
+}

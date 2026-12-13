@@ -177,7 +177,7 @@ export const ExpensePresetChips: React.FC<ExpensePresetChipsProps> = ({
                 openEditor();
               }}
               onClick={() => handleChipClick(preset)}
-              className="px-2.5 py-1.5 rounded-xl border border-line bg-card2 hover:border-pine hover:bg-pine-soft/40 text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all select-none"
+              className="px-2.5 py-1.5 rounded-xl border border-line bg-card2 hover:border-pine hover:bg-pine-soft/40 text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer gl-press transition-colors select-none"
               title="Tap to fill expense, hold to edit or reorder"
             >
               <span className="truncate max-w-[140px]">{preset.label}</span>

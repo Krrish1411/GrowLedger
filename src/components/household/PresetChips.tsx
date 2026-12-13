@@ -288,7 +288,7 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
                 openEditor(idx);
               }}
               onClick={() => handleChipClick(preset)}
-              className={`min-h-[48px] px-4 py-2 rounded-2xl border border-line bg-card2 hover:border-pine hover:bg-pine-soft/40 text-ink font-semibold flex items-center gap-2 cursor-pointer active:scale-[0.97] transition-all select-none ${
+              className={`min-h-[48px] px-4 py-2 rounded-2xl border border-line bg-card2 hover:border-pine hover:bg-pine-soft/40 text-ink font-semibold flex items-center gap-2 cursor-pointer gl-press transition-colors select-none ${
                 largeText ? 'text-lg' : 'text-sm'
               }`}
               title="Tap to add expense, hold to edit amount"

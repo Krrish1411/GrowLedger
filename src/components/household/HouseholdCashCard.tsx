@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
+import { AnimatedNumber } from '../common/AnimatedNumber';
 import { QuickAddModal } from '../transactions/QuickAddModal';
 import { CountCashSheet } from './CountCashSheet';
 import { CountNudge } from './CountNudge';
@@ -9,7 +10,6 @@ import { PresetChips } from './PresetChips';
 import { useVault } from '../../context/VaultContext';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { useToast } from '../../ui/Toast';
-import { formatCurrency } from '../../utils/formatters';
 import {
   buildHouseholdCashAccountInput,
   findHouseholdCashAccount,
@@ -89,9 +89,15 @@ export const HouseholdCashCard: React.FC = () => {
           </div>
 
           <div className="text-3xl sm:text-4xl font-mono font-extrabold text-ink tracking-tight">
-            {isPrivacyMode
-              ? '₹ ••••'
-              : formatCurrency(cashAccount.balance, cashAccount.currency, numberFormat)}
+            {isPrivacyMode ? (
+              '₹ ••••'
+            ) : (
+              <AnimatedNumber
+                value={cashAccount.balance}
+                currency={cashAccount.currency}
+                numberFormat={numberFormat}
+              />
+            )}
           </div>
         </div>
 
