@@ -9,7 +9,9 @@ import {
   hashStringSHA256,
   DEFAULT_PBKDF2_ITERATIONS,
   LEGACY_PBKDF2_ITERATIONS,
+  PASSWORDLESS_SECRET,
 } from '../services/crypto';
+import { shouldAutoOpen } from '../utils/passwordless';
 import { autoMigrateVaultTo600k } from '../services/storage';
 
 interface AuthContextType {
@@ -17,6 +19,7 @@ interface AuthContextType {
   allVaults: VaultMeta[];
   isUnlocked: boolean;
   isDecoyMode: boolean;
+  isPasswordless: boolean;
   unlockWaitUntil: number | null;
   sessionKey: CryptoKey | null;
   isLoading: boolean;
@@ -41,6 +44,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const lockTimerRef = useRef<number | null>(null);
   const lastUnlockTimeRef = useRef<number>(0);
   const isUnlockingRef = useRef<boolean>(false);
+  const autoOpenTriedRef = useRef<boolean>(false);
 
   const activeVaultRef = useRef<VaultMeta | null>(activeVault);
   activeVaultRef.current = activeVault;
@@ -106,8 +110,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await refreshVaultList(false);
   }, [refreshVaultList]);
 
-  // Lock the active session: wipe sessionKey and reset state
+  // Lock the active session: wipe sessionKey and reset state (no-op for passwordless vaults)
   const lockVault = useCallback(() => {
+    if (activeVaultRef.current?.passwordless) {
+      return;
+    }
     setSessionKey(null);
     setIsDecoyMode(false);
     if (lockTimerRef.current) {
@@ -157,9 +164,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     };
 
+    let targetVault: VaultMeta | undefined;
     try {
       // Always fetch fresh from IndexedDB to ensure updated salt/verifier are used after password changes
-      const targetVault = (await db.vaults.get(vaultId)) || allVaults.find((v) => v.id === vaultId);
+      targetVault = (await db.vaults.get(vaultId)) || allVaults.find((v) => v.id === vaultId);
       if (!targetVault) return false;
 
       const migrationResult = await autoMigrateVaultTo600k(targetVault, password);
@@ -182,8 +190,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return true;
       }
 
-      // Check opaque encrypted decoy blob (no plaintext pinHash or enabled tell in VaultMeta)
-      const decoyBlobRow = await db.appConfig.get(`decoy_blob_${vaultId}`);
+      // Check opaque encrypted decoy blob (skip for passwordless vaults)
+      const decoyBlobRow = targetVault.passwordless
+        ? null
+        : await db.appConfig.get(`decoy_blob_${vaultId}`);
       if (decoyBlobRow?.value) {
         const blob = JSON.parse(decoyBlobRow.value) as {
           verifier: string;
@@ -205,8 +215,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      // Legacy fallback if older vault still has decoyConfig.pinHash
-      if (targetVault.decoyConfig?.enabled && targetVault.decoyConfig.pinHash) {
+      // Legacy fallback if older vault still has decoyConfig.pinHash (skip for passwordless vaults)
+      if (!targetVault.passwordless && targetVault.decoyConfig?.enabled && targetVault.decoyConfig.pinHash) {
         const enteredHash = await hashStringSHA256(password);
         if (enteredHash === targetVault.decoyConfig.pinHash) {
           resetFailCount();
@@ -221,15 +231,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      const next = recordFailure();
-      const wait = unlockDelayMs(next.count);
-      await sleepWithWaitBanner(wait);
+      if (!targetVault.passwordless) {
+        const next = recordFailure();
+        const wait = unlockDelayMs(next.count);
+        await sleepWithWaitBanner(wait);
+      }
       return false;
     } catch (err) {
       console.error('Error during vault unlock:', err);
-      const next = recordFailure();
-      const wait = unlockDelayMs(next.count);
-      await sleepWithWaitBanner(wait);
+      if (!targetVault?.passwordless) {
+        const next = recordFailure();
+        const wait = unlockDelayMs(next.count);
+        await sleepWithWaitBanner(wait);
+      }
       return false;
     } finally {
       isUnlockingRef.current = false;
@@ -248,9 +262,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setActiveVault(vault);
   };
 
+  // Auto-open passwordless vault once on app startup
+  useEffect(() => {
+    if (isLoading || isUnlocked) return;
+    const candidate = shouldAutoOpen(allVaults, activeVault?.id, autoOpenTriedRef.current);
+    if (candidate) {
+      autoOpenTriedRef.current = true;
+      void unlockVaultWithPassword(candidate.id, PASSWORDLESS_SECRET);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoading, isUnlocked, allVaults, activeVault]);
+
   // Setup auto-lock inactivity timer
   useEffect(() => {
-    if (!isUnlocked || !activeVault) return;
+    if (!isUnlocked || !activeVault || activeVault.passwordless) return;
 
     const rawMinutes = Number(activeVault.autoLockMinutes);
     if (rawMinutes === 0) return; // Explicitly configured as "never lock"
@@ -284,7 +309,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Tab switch / window blur auto-lock
   useEffect(() => {
-    if (!isUnlocked) return;
+    if (!isUnlocked || activeVault?.passwordless) return;
 
     const handleVisibilityChange = () => {
       // 10-second grace period prevents browser password autofill modals,
@@ -302,7 +327,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [isUnlocked, lockVault]);
+  }, [isUnlocked, activeVault, lockVault]);
+
+  const isPasswordless = Boolean(activeVault?.passwordless);
 
   return (
     <AuthContext.Provider
@@ -318,6 +345,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setActiveVaultMeta,
         setSessionCredentials,
         isDecoyMode,
+        isPasswordless,
         unlockWaitUntil,
         exitDemoVault,
       }}
