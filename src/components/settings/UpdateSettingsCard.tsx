@@ -2,7 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { RefreshCw, Download, ExternalLink, CheckCircle2, AlertCircle, Sparkles, ShieldCheck } from 'lucide-react';
 import { Button } from '../common/Button';
 import { APP_VERSION, APP_CHANNEL, AppDistribution, AppVersionInfo } from '../../types';
-import { detectDistribution, fetchRemoteVersionInfo, isNewerVersion } from '../../services/updater';
+import {
+  detectDistribution,
+  fetchRemoteVersionInfo,
+  isNewerVersion,
+  isAutoUpdateEnabled,
+  setAutoUpdateEnabled,
+} from '../../services/updater';
 import { UpdateModal } from '../common/UpdateModal';
 
 export const UpdateSettingsCard: React.FC = () => {
@@ -11,6 +17,13 @@ export const UpdateSettingsCard: React.FC = () => {
   const [checkStatus, setCheckStatus] = useState<'idle' | 'latest' | 'available' | 'offline'>('idle');
   const [latestData, setLatestData] = useState<AppVersionInfo | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [autoUpdate, setAutoUpdate] = useState<boolean>(() => isAutoUpdateEnabled());
+
+  const handleToggleAutoUpdate = () => {
+    const next = !autoUpdate;
+    setAutoUpdate(next);
+    setAutoUpdateEnabled(next);
+  };
 
   useEffect(() => {
     detectDistribution().then(setDist);
@@ -100,6 +113,32 @@ export const UpdateSettingsCard: React.FC = () => {
             <span className="font-bold text-xs text-amber-500 block">Beta & Pre-Release</span>
             <span className="text-sm text-muted block">Daily 24h Background Check</span>
           </div>
+        </div>
+
+        {/* Daily Auto-Check Toggle */}
+        <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-moss/40 border border-line">
+          <div className="space-y-0.5">
+            <span className="text-xs font-bold text-ink block">Automatic Daily Update Check</span>
+            <p className="text-xs text-muted">
+              Checks GitHub once a day for a new version. No personal data is sent.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoUpdate}
+            aria-label="Automatic Daily Update Check"
+            onClick={handleToggleAutoUpdate}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
+              autoUpdate ? 'bg-pine-600 border-pine-600' : 'bg-card border-line'
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform ${
+                autoUpdate ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
         </div>
 
         {/* Action & Status Row */}

@@ -1,5 +1,8 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { AppDistribution, AppVersionInfo, APP_VERSION } from '../types';
+import { isPackagedNativeApp } from '../utils/runtime';
+
+const AUTO_UPDATE_KEY = 'khataghar_auto_update_check';
 
 const GITHUB_RELEASES_API = 'https://api.github.com/repos/Krrish1411/GrowLedger/releases';
 const FALLBACK_VERSION_URL = 'https://raw.githubusercontent.com/Krrish1411/GrowLedger/main/public/version.json';
@@ -257,6 +260,28 @@ export async function fetchRemoteVersionInfo(): Promise<AppVersionInfo> {
   };
 }
 
+export function isAutoUpdateEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const stored = localStorage.getItem(AUTO_UPDATE_KEY);
+    if (isPackagedNativeApp()) {
+      return stored !== 'false';
+    }
+    return stored === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function setAutoUpdateEnabled(enabled: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(AUTO_UPDATE_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // ignore storage errors
+  }
+}
+
 /**
  * Silent daily background update checker.
  * Executes at most once every 24 hours on launch.
@@ -264,10 +289,7 @@ export async function fetchRemoteVersionInfo(): Promise<AppVersionInfo> {
  */
 export async function checkDailyUpdate(currentVersion: string = APP_VERSION): Promise<AppVersionInfo | null> {
   try {
-    // Opt-in only: do not make automatic network requests unless user enables background update checks
-    const isOptedIn =
-      typeof window !== 'undefined' && localStorage.getItem('khataghar_auto_update_check') === 'true';
-    if (!isOptedIn) {
+    if (!isAutoUpdateEnabled()) {
       return null;
     }
 
