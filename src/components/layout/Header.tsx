@@ -40,7 +40,7 @@ const CURATED_PALETTES: Array<{ id: CuratedPalette; name: string; color: string 
 ];
 
 export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMenu, onOpenWelcome, onOpenSearch }) => {
-  const { activeVault, allVaults, lockVault, unlockVaultWithPassword } = useAuth();
+  const { activeVault, allVaults, lockVault, unlockVaultWithPassword, isPasswordless } = useAuth();
   const { isPrivacyMode, togglePrivacy } = usePrivacy();
   const { palette, setPalette, effectiveTheme, setMode } = useTheme();
   const { lens, setLens } = useLens();
@@ -293,15 +293,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
             </button>
           )}
 
-          {/* Lock Session Button */}
-          <button
-            onClick={lockVault}
-            title="Lock Vault immediately"
-            className="p-2 rounded-xl bg-card border border-line text-muted hover:text-flare-600 hover:border-flare-300 transition-colors cursor-pointer"
-            aria-label="Lock Vault"
-          >
-            <Lock className="w-3.5 h-3.5" />
-          </button>
+          {/* Lock Session Button (hidden for passwordless vaults) */}
+          {!isPasswordless && (
+            <button
+              onClick={lockVault}
+              title="Lock Vault immediately"
+              className="p-2 rounded-xl bg-card border border-line text-muted hover:text-flare-600 hover:border-flare-300 transition-colors cursor-pointer"
+              aria-label="Lock Vault"
+            >
+              <Lock className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
