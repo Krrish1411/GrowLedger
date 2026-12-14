@@ -74,7 +74,10 @@ export const ImportView: React.FC = () => {
   const { confirm: confirmSheet } = useConfirmSheet();
 
   const [activeTab, setActiveTab] = useState<'statement' | 'sms'>('statement');
-  const [selectedAccountId, setSelectedAccountId] = useState(accounts.length > 0 ? accounts[0].id : '');
+  const [selectedAccountId, setSelectedAccountId] = useState(() => {
+    const preferred = accounts.find((a) => a.type !== 'credit_card') || accounts[0];
+    return preferred ? preferred.id : '';
+  });
 
   // Statement CSV State
   const [csvFileName, setCsvFileName] = useState('');
@@ -89,8 +92,27 @@ export const ImportView: React.FC = () => {
   // SMS Import State
   const [smsRawText, setSmsRawText] = useState('');
   const [parsedSMSList, setParsedSMSList] = useState<ParsedSMSResult[]>([]);
-  const [smsAccountId, setSmsAccountId] = useState(accounts.length > 0 ? accounts[0].id : '');
+  const [smsAccountId, setSmsAccountId] = useState(() => {
+    const preferred = accounts.find((a) => a.type !== 'credit_card') || accounts[0];
+    return preferred ? preferred.id : '';
+  });
   const [selectedSMSIndices, setSelectedSMSIndices] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    if (accounts.length === 0) return;
+    if (!accounts.some((a) => a.id === selectedAccountId)) {
+      const preferred = accounts.find((a) => a.type !== 'credit_card') || accounts[0];
+      if (preferred) setSelectedAccountId(preferred.id);
+    }
+  }, [accounts, selectedAccountId]);
+
+  useEffect(() => {
+    if (accounts.length === 0) return;
+    if (!accounts.some((a) => a.id === smsAccountId)) {
+      const preferred = accounts.find((a) => a.type !== 'credit_card') || accounts[0];
+      if (preferred) setSmsAccountId(preferred.id);
+    }
+  }, [accounts, smsAccountId]);
 
   // Last Import Batch tracking for 1-Click Rollback / Undo
   const [lastImportBatch, setLastImportBatch] = useState<{
@@ -1063,12 +1085,17 @@ export const ImportView: React.FC = () => {
               <div className="p-4 bg-moss/70 rounded-2xl border border-line">
                 <Select
                   label="Assign Statement Transactions to Primary Account"
-                  value={selectedAccountId}
+                  value={accounts.some((a) => a.id === selectedAccountId) ? selectedAccountId : ''}
                   onChange={(e: any) => setSelectedAccountId(e.target.value)}
-                  options={accounts.map((a: Account) => ({
-                    value: a.id,
-                    label: `${a.name} (${a.currency} ${a.balance.toFixed(2)})${a.balanceAsOfDate ? ` [Baseline: ${a.balanceAsOfDate}, Opening: ₹${a.initialBalance ?? 0}]` : ''}`,
-                  }))}
+                  options={[
+                    ...(!accounts.some((a) => a.id === selectedAccountId)
+                      ? [{ value: '', label: 'Choose account' }]
+                      : []),
+                    ...accounts.map((a: Account) => ({
+                      value: a.id,
+                      label: `${a.name} (${a.currency} ${a.balance.toFixed(2)})${a.balanceAsOfDate ? ` [Baseline: ${a.balanceAsOfDate}, Opening: ₹${a.initialBalance ?? 0}]` : ''}`,
+                    })),
+                  ]}
                 />
                 {selectedAccount && (
                   <p className="text-sm text-muted mt-2 flex items-center gap-1.5">
@@ -1084,7 +1111,12 @@ export const ImportView: React.FC = () => {
                 <Button variant="ghost" size="sm" onClick={() => setStep('upload')}>
                   Cancel
                 </Button>
-                <Button variant="primary" size="sm" onClick={handleProceedToReview}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleProceedToReview}
+                  disabled={!accounts.some((a) => a.id === selectedAccountId)}
+                >
                   <span>Review & Customize Transactions</span>
                   <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </Button>
@@ -1113,6 +1145,9 @@ export const ImportView: React.FC = () => {
                   </div>
                   <p className="text-sm text-muted mt-0.5">
                     Assign categories, change types (Transfer, Loan EMI, Asset Buy/Sell, Loan Received, People Ledger), or split multi-item expenses.
+                  </p>
+                  <p className="text-xs font-semibold text-pine-text mt-1">
+                    Importing into: {selectedAccount?.name || 'Choose account'}
                   </p>
                 </div>
 
