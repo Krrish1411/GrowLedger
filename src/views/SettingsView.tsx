@@ -18,6 +18,7 @@ import { isAcceptablePassword, deriveKey, encryptData, generateVerifier, DEFAULT
 import { db } from '../db';
 import { NotificationSettingsCard } from '../components/settings/NotificationSettingsCard';
 import { HouseholdReminderCard } from '../components/settings/HouseholdReminderCard';
+import { PasswordProtectionCard } from '../components/settings/PasswordProtectionCard';
 import type { CurrencyCode, NumberFormatType, Account, Transaction, Category } from '../types';
 import {
   Settings,
@@ -1309,6 +1310,8 @@ export const SettingsView: React.FC = () => {
       {/* TAB 2: Security & Camouflage */}
       {activeTab === 'security' && (
         <div className="space-y-6">
+          <PasswordProtectionCard />
+
           {/* Master Password Re-Encryption */}
           <div className="space-y-3">
             <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted px-1 flex items-center gap-2">
