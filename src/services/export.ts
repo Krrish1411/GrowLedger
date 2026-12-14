@@ -13,6 +13,7 @@ import type {
   VaultMeta,
 } from '../types';
 import { formatRawNumber, CURRENCY_SYMBOLS } from '../utils/formatters';
+import { pdfSafeText } from '../utils/pdfText';
 import { formatReadableDate } from '../utils/dates';
 import { downloadFile } from './backup';
 
@@ -346,6 +347,51 @@ export async function exportTransactionsToExcel(
 // Card Background: [248, 250, 252]
 // Line / Border: [226, 232, 240]
 
+function sanitizeTableRow(row: unknown): unknown {
+  if (!Array.isArray(row)) return row;
+  return row.map((cell) => {
+    if (typeof cell === 'string' || typeof cell === 'number') {
+      return pdfSafeText(cell);
+    }
+    if (cell && typeof cell === 'object' && 'content' in cell) {
+      const obj = cell as { content?: string | number };
+      return {
+        ...obj,
+        content: obj.content !== undefined ? pdfSafeText(obj.content) : obj.content,
+      };
+    }
+    return cell;
+  });
+}
+
+function wrapPdfDocSafe(doc: jsPDF): jsPDF {
+  const originalText = doc.text.bind(doc) as (...args: unknown[]) => jsPDF;
+  (doc as unknown as { text: (...args: unknown[]) => jsPDF }).text = (
+    text: unknown,
+    ...rest: unknown[]
+  ) => {
+    const safeText = Array.isArray(text)
+      ? text.map((line) => (typeof line === 'string' ? pdfSafeText(line) : line))
+      : typeof text === 'string'
+      ? pdfSafeText(text)
+      : text;
+    return originalText(safeText, ...rest);
+  };
+  return doc;
+}
+
+function wrapAutoTableSafe<T extends (doc: jsPDF, opts: any) => void>(autoTableFn: T): T {
+  return ((doc: jsPDF, opts: any) => {
+    const safeOpts = {
+      ...opts,
+      ...(Array.isArray(opts?.head) ? { head: opts.head.map(sanitizeTableRow) } : {}),
+      ...(Array.isArray(opts?.body) ? { body: opts.body.map(sanitizeTableRow) } : {}),
+      ...(Array.isArray(opts?.foot) ? { foot: opts.foot.map(sanitizeTableRow) } : {}),
+    };
+    return autoTableFn(doc, safeOpts);
+  }) as T;
+}
+
 function drawInstitutionalHeader(
   doc: jsPDF,
   vault: VaultMeta,
@@ -426,12 +472,15 @@ function drawRunningFooter(doc: jsPDF, vault: VaultMeta) {
 // Export 1: Standard Financial Report PDF (P&L, Top Categories, Key Transactions)
 export async function exportFinancialReportPDF(data: ReportExportData) {
   const { default: jsPDF } = await import('jspdf');
-  const { default: autoTable } = await import('jspdf-autotable');
-  const doc = new jsPDF({
-    orientation: 'portrait',
-    unit: 'mm',
-    format: 'a4',
-  });
+  const { default: rawAutoTable } = await import('jspdf-autotable');
+  const autoTable = wrapAutoTableSafe(rawAutoTable);
+  const doc = wrapPdfDocSafe(
+    new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+    })
+  );
 
   const { vault, periodLabel, transactions, categories, summary, accounts, liabilities } = data;
   const catMap = new Map(categories.map((c) => [c.id, c.name]));
@@ -553,12 +602,15 @@ export async function exportFinancialReportPDF(data: ReportExportData) {
 // Export 2: Look-Alike Institutional Dossier & Balance Sheet PDF
 export async function exportComprehensiveDossierPDF(data: ComprehensiveReportData) {
   const { default: jsPDF } = await import('jspdf');
-  const { default: autoTable } = await import('jspdf-autotable');
-  const doc = new jsPDF({
-    orientation: 'portrait',
-    unit: 'mm',
-    format: 'a4',
-  });
+  const { default: rawAutoTable } = await import('jspdf-autotable');
+  const autoTable = wrapAutoTableSafe(rawAutoTable);
+  const doc = wrapPdfDocSafe(
+    new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+    })
+  );
 
   const {
     vault,
