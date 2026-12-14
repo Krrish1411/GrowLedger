@@ -7,7 +7,6 @@ import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { Input } from '../common/Input';
 import { OnboardingModal } from '../security/OnboardingModal';
-import { PWAInstallModal } from '../common/PWAInstallModal';
 import type { VaultMeta } from '../../types';
 import {
   Eye,

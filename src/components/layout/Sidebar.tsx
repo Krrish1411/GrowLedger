@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { PWAInstallModal } from '../common/PWAInstallModal';
+import { isNativeApp } from '../../utils/runtime';
 import { useLens } from '../../context/LensContext';
 import {
   Home,
@@ -231,16 +232,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
           )}
         </nav>
 
-        {/* Install Offline App CTA */}
-        <div className="px-3 pb-2 shrink-0">
-          <button
-            onClick={() => setIsInstallOpen(true)}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-btn bg-pine-soft hover:opacity-90 border border-line text-xs font-bold text-pine-text transition-all cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 shrink-0" />
-            <span>Install Offline App</span>
-          </button>
-        </div>
+        {/* Install Offline App CTA (hidden when running inside native or installed standalone app) */}
+        {!isNativeApp() && (
+          <div className="px-3 pb-2 shrink-0">
+            <button
+              onClick={() => setIsInstallOpen(true)}
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-btn bg-pine-soft hover:opacity-90 border border-line text-xs font-bold text-pine-text transition-all cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 shrink-0" />
+              <span>Install Offline App</span>
+            </button>
+          </div>
+        )}
 
         {/* Bottom Status Badge & Author Attribution */}
         <div className="p-3 border-t border-line shrink-0 space-y-1.5">
@@ -256,7 +259,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
         </div>
       </aside>
 
-      {isInstallOpen && <PWAInstallModal isOpen={isInstallOpen} onClose={() => setIsInstallOpen(false)} />}
+      {!isNativeApp() && isInstallOpen && (
+        <PWAInstallModal isOpen={isInstallOpen} onClose={() => setIsInstallOpen(false)} />
+      )}
     </>
   );
 };
