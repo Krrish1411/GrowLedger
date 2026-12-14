@@ -30,6 +30,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [currency, setCurrency] = useState<CurrencyCode>('INR');
   const [numberFormat, setNumberFormat] = useState<NumberFormatType>('indian');
   const [fyStartMonth, setFyStartMonth] = useState<number>(4); // April Indian FY
+  const [skipPassword, setSkipPassword] = useState(false);
   const [error, setError] = useState('');
   const [isCreating, setIsCreating] = useState(false);
 
@@ -39,14 +40,16 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       setError('Please provide a name for this vault');
       return;
     }
-    const acceptability = isAcceptablePassword(password);
-    if (!acceptability.valid) {
-      setError(acceptability.reason || 'High-end password required (min 10 characters, uppercase, lowercase, numbers, and symbols).');
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
+    if (!skipPassword) {
+      const acceptability = isAcceptablePassword(password);
+      if (!acceptability.valid) {
+        setError(acceptability.reason || 'High-end password required (min 10 characters, uppercase, lowercase, numbers, and symbols).');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('Passwords do not match');
+        return;
+      }
     }
 
     setIsCreating(true);
@@ -55,7 +58,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     try {
       const { vault, key } = await createVault({
         name: vaultName.trim(),
-        password,
+        password: skipPassword ? '' : password,
+        ...(skipPassword ? { passwordless: true } : {}),
         currency,
         numberFormat,
         fyStartMonth,
@@ -110,28 +114,50 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           required
         />
 
-        <div className="space-y-2">
-          <Input
-            type="password"
-            label="Master Password (Crucial)"
-            placeholder="At least 8 characters"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            leftIcon={<KeyRound className="w-4 h-4" />}
+        <div className="min-h-[48px] flex items-start gap-3 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10">
+          <input
+            id="onboarding-skip-password"
+            type="checkbox"
+            checked={skipPassword}
+            onChange={(e) => setSkipPassword(e.target.checked)}
+            className="w-6 h-6 mt-0.5 shrink-0 accent-amber-600 cursor-pointer"
           />
-          <PasswordStrengthMeter password={password} />
+          <label htmlFor="onboarding-skip-password" className="cursor-pointer space-y-0.5">
+            <span className="block text-sm font-semibold text-ink">
+              Skip password (not recommended)
+            </span>
+            <span className="block text-xs text-amber-800 dark:text-amber-200 leading-snug">
+              No password means anyone who opens this app on this device can read your data. Use only on a phone or computer only you use.
+            </span>
+          </label>
         </div>
 
-        <Input
-          type="password"
-          label="Confirm Master Password"
-          placeholder="Repeat master password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          required
-          leftIcon={<KeyRound className="w-4 h-4" />}
-        />
+        {!skipPassword && (
+          <>
+            <div className="space-y-2">
+              <Input
+                type="password"
+                label="Master Password (Crucial)"
+                placeholder="At least 8 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                leftIcon={<KeyRound className="w-4 h-4" />}
+              />
+              <PasswordStrengthMeter password={password} />
+            </div>
+
+            <Input
+              type="password"
+              label="Confirm Master Password"
+              placeholder="Repeat master password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              leftIcon={<KeyRound className="w-4 h-4" />}
+            />
+          </>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <Select
@@ -179,7 +205,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <span>Zero-Server Cryptographic Isolation</span>
           </div>
           <p className="leading-relaxed text-xs">
-            Your master password is never transmitted anywhere. An AES-256-GCM key is derived locally using PBKDF2 with 600,000+ SHA-256 iterations (OWASP standard).
+            {skipPassword
+              ? 'This vault will open without a password. You can add a password later from Settings.'
+              : 'Your master password is never transmitted anywhere. An AES-256-GCM key is derived locally using PBKDF2 with 600,000+ SHA-256 iterations (OWASP standard).'}
           </p>
         </Surface>
 

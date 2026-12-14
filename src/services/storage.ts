@@ -30,6 +30,7 @@ import {
   decryptData,
   DEFAULT_PBKDF2_ITERATIONS,
   LEGACY_PBKDF2_ITERATIONS,
+  PASSWORDLESS_SECRET,
 } from './crypto';
 import { generateStarterCategories } from '../utils/categories';
 
@@ -66,6 +67,7 @@ export function generateUUID(): string {
 export interface CreateVaultParams {
   name: string;
   password: string;
+  passwordless?: boolean;
   currency?: CurrencyCode;
   numberFormat?: NumberFormatType;
   fyStartMonth?: number;
@@ -81,7 +83,8 @@ export async function createVault(params: CreateVaultParams): Promise<{
 }> {
   const vaultId = generateUUID();
   const salt = generateSalt();
-  const key = await deriveKey(params.password, salt);
+  const secretToDerive = params.passwordless ? PASSWORDLESS_SECRET : params.password;
+  const key = await deriveKey(secretToDerive, salt);
   const verifier = await generateVerifier(key);
 
   const vault: VaultMeta = {
@@ -90,6 +93,7 @@ export async function createVault(params: CreateVaultParams): Promise<{
     salt,
     verifier,
     iterations: DEFAULT_PBKDF2_ITERATIONS,
+    ...(params.passwordless ? { passwordless: true } : {}),
     createdAt: new Date().toISOString(),
     currency: params.currency || 'INR',
     numberFormat: params.numberFormat || 'indian',
