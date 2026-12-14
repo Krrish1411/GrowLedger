@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
 import type { VaultMeta } from '../types';
 import { db } from '../db';
-import { unlockDelayMs } from '../utils/passwordStrength';
+import { unlockDelayMs, readFailState, nextFailState, type UnlockFailState } from '../utils/passwordStrength';
 import {
   deriveKey,
   verifyKey,
@@ -38,6 +38,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const lockTimerRef = useRef<number | null>(null);
   const lastUnlockTimeRef = useRef<number>(0);
+  const isUnlockingRef = useRef<boolean>(false);
 
   const activeVaultRef = useRef<VaultMeta | null>(activeVault);
   activeVaultRef.current = activeVault;
@@ -115,25 +116,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Unlock with password (or opaque decoy PIN)
   const unlockVaultWithPassword = async (vaultId: string, password: string): Promise<boolean> => {
-    // Always fetch fresh from IndexedDB to ensure updated salt/verifier are used after password changes
-    const targetVault = (await db.vaults.get(vaultId)) || allVaults.find((v) => v.id === vaultId);
-    if (!targetVault) return false;
+    if (isUnlockingRef.current) return false;
+    isUnlockingRef.current = true;
 
     const failKey = `growledger_unlock_fail_${vaultId}`;
-    let failCount = 0;
+    let failState: UnlockFailState = { count: 0, lastAt: Date.now() };
     try {
-      const rawCount = localStorage.getItem(failKey);
-      const parsed = Number(rawCount);
-      if (Number.isFinite(parsed) && parsed > 0) {
-        failCount = Math.floor(parsed);
-      }
+      failState = readFailState(localStorage.getItem(failKey), Date.now());
     } catch {
       // ignore storage errors
-    }
-
-    const delayMs = unlockDelayMs(failCount);
-    if (delayMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
 
     const resetFailCount = () => {
@@ -144,15 +135,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     };
 
-    const recordFailure = () => {
+    const recordFailure = (): UnlockFailState => {
+      const next = nextFailState(failState, Date.now());
       try {
-        localStorage.setItem(failKey, String(failCount + 1));
+        localStorage.setItem(failKey, JSON.stringify(next));
       } catch {
         // ignore storage errors
       }
+      return next;
     };
 
     try {
+      // Always fetch fresh from IndexedDB to ensure updated salt/verifier are used after password changes
+      const targetVault = (await db.vaults.get(vaultId)) || allVaults.find((v) => v.id === vaultId);
+      if (!targetVault) return false;
+
       const migrationResult = await autoMigrateVaultTo600k(targetVault, password);
       if (migrationResult.isValid) {
         resetFailCount();
@@ -211,12 +208,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      recordFailure();
+      const next = recordFailure();
+      const wait = unlockDelayMs(next.count);
+      if (wait > 0) {
+        await new Promise((resolve) => setTimeout(resolve, wait));
+      }
       return false;
     } catch (err) {
       console.error('Error during vault unlock:', err);
-      recordFailure();
+      const next = recordFailure();
+      const wait = unlockDelayMs(next.count);
+      if (wait > 0) {
+        await new Promise((resolve) => setTimeout(resolve, wait));
+      }
       return false;
+    } finally {
+      isUnlockingRef.current = false;
     }
   };
 

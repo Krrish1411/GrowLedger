@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { passwordStrength, unlockDelayMs } from '../../utils/passwordStrength';
+import {
+  passwordStrength,
+  unlockDelayMs,
+  readFailState,
+  nextFailState,
+  UNLOCK_FAIL_TTL_MS,
+} from '../../utils/passwordStrength';
 
 describe('unlockDelayMs exponential backoff', () => {
   it('returns 0ms for fewer than 5 failures', () => {
@@ -33,5 +39,34 @@ describe('passwordStrength evaluator', () => {
     expect(strong.score).toBe(4);
     expect(strong.label).toBe('Very Strong');
     expect(strong.isShortOrAllDigits).toBe(false);
+  });
+});
+
+describe('readFailState & nextFailState', () => {
+  it('reads legacy plain-number strings as active failure count', () => {
+    const now = 1_700_000_000_000;
+    expect(readFailState('4', now)).toEqual({ count: 4, lastAt: now });
+    expect(readFailState(null, now)).toEqual({ count: 0, lastAt: now });
+  });
+
+  it('expires stored failure count after 15 minutes', () => {
+    const t0 = 1_700_000_000_000;
+    const raw = JSON.stringify({ count: 7, lastAt: t0 });
+    expect(readFailState(raw, t0 + UNLOCK_FAIL_TTL_MS - 1)).toEqual({ count: 7, lastAt: t0 });
+    expect(readFailState(raw, t0 + UNLOCK_FAIL_TTL_MS + 1)).toEqual({
+      count: 0,
+      lastAt: t0 + UNLOCK_FAIL_TTL_MS + 1,
+    });
+  });
+
+  it('increments within window and resets after expiry', () => {
+    const t0 = 1_700_000_000_000;
+    const first = nextFailState({ count: 4, lastAt: t0 }, t0 + 1000);
+    expect(first).toEqual({ count: 5, lastAt: t0 + 1000 });
+    expect(unlockDelayMs(first.count)).toBe(2000);
+
+    const expired = nextFailState({ count: 7, lastAt: t0 }, t0 + UNLOCK_FAIL_TTL_MS + 5);
+    expect(expired).toEqual({ count: 1, lastAt: t0 + UNLOCK_FAIL_TTL_MS + 5 });
+    expect(unlockDelayMs(expired.count)).toBe(0);
   });
 });
