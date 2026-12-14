@@ -839,7 +839,7 @@ export const ReportsView: React.FC = () => {
       ) : (
         <>
           {/* FINANCIAL INTELLIGENCE & ACTIONABLE INSIGHTS HUB */}
-          <section id="insights-hub" className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-4 shadow-sm lift">
+          <section id="insights-hub" data-pdf-block className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-4 shadow-sm lift">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3.5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-mari-100 dark:bg-mari-950/60 border border-mari-400/40 grid place-items-center text-mari-700 dark:text-mari-300 shrink-0">
@@ -930,7 +930,7 @@ export const ReportsView: React.FC = () => {
           1. Executive KPI Summary
         </h2>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div data-pdf-block className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
           <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-pine-700 dark:text-pine-400">
@@ -1004,7 +1004,7 @@ export const ReportsView: React.FC = () => {
         </div>
 
         {/* EMERGENCY RUNWAY SURVIVAL METER */}
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift space-y-4">
+        <div data-pdf-block className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3.5">
             <div className="flex items-center gap-3">
               <div
@@ -1193,7 +1193,7 @@ export const ReportsView: React.FC = () => {
           </span>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift">
+        <div data-pdf-block className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line">
             <div>
               <h3 className="font-display font-bold text-sm text-ink">
@@ -1300,7 +1300,7 @@ export const ReportsView: React.FC = () => {
           3. Cashflow Variance Matrix ({selectedRange.label} vs Prior Equivalent Period)
         </h2>
 
-        <div className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm lift">
+        <div data-pdf-block className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm lift">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
@@ -1435,7 +1435,7 @@ export const ReportsView: React.FC = () => {
           4. Category Spend Intelligence
         </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div data-pdf-block className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Donut Chart */}
           <div className="rounded-2xl border border-line bg-card p-5 space-y-2 shadow-sm lift">
             <div className="flex items-center justify-between">
@@ -1568,7 +1568,7 @@ export const ReportsView: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div data-pdf-block className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* 1. Savings Rate */}
           {(() => {
             const meta = getRatioMeta('savingsRate');
@@ -1990,7 +1990,7 @@ export const ReportsView: React.FC = () => {
           <Badge tone={cashflowStats.radarTone}>{cashflowStats.radarStatus}</Badge>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-5 space-y-5 shadow-sm lift">
+        <div data-pdf-block className="rounded-2xl border border-line bg-card p-5 space-y-5 shadow-sm lift">
           {/* Top Velocity Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3.5 rounded-xl bg-moss/50 border border-line">
@@ -2126,7 +2126,7 @@ export const ReportsView: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-5 space-y-5 shadow-sm lift">
+        <div data-pdf-block className="rounded-2xl border border-line bg-card p-5 space-y-5 shadow-sm lift">
           {/* Period Summary Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-moss/60 border border-line">
             <div>

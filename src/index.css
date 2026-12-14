@@ -437,3 +437,19 @@ html.gl-route-transition::view-transition-new(root) {
     transform: none;
   }
 }
+
+.pdf-capturing .truncate {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.pdf-capturing [class*="line-clamp"] {
+  -webkit-line-clamp: unset;
+  display: block;
+}
+
+.pdf-capturing * {
+  animation: none !important;
+  transition: none !important;
+}

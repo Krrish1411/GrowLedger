@@ -924,39 +924,8 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
     throw new Error(`Element with id "${elementId}" not found for visual report capture.`);
   }
 
-  // Generate high-resolution canvas at 2x retina scale preserving exact CSS layouts and charts
   const { default: html2canvas } = await import('html2canvas');
   const { default: jsPDF } = await import('jspdf');
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    useCORS: true,
-    logging: false,
-    backgroundColor: theme === 'white-paper' ? '#ffffff' : '#0e1615',
-    onclone: (clonedDoc) => {
-      if (theme === 'white-paper') {
-        const target = clonedDoc.getElementById(elementId);
-        if (target) {
-          clonedDoc.documentElement.classList.remove('dark');
-          target.classList.remove('dark');
-          target.style.backgroundColor = '#ffffff';
-          target.style.color = '#0f172a';
-          const allEls = target.querySelectorAll('*');
-          allEls.forEach((el) => {
-            const htmlEl = el as HTMLElement;
-            const computed = getComputedStyle(htmlEl);
-            if (
-              computed.backgroundColor.includes('rgb(14, 22, 21)') ||
-              computed.backgroundColor.includes('rgb(15, 23, 42)') ||
-              computed.backgroundColor.includes('rgb(2, 6, 23)') ||
-              computed.backgroundColor.includes('rgb(24, 34, 30)')
-            ) {
-              htmlEl.style.backgroundColor = '#f8fafc';
-            }
-          });
-        }
-      }
-    },
-  });
 
   const pdf = new jsPDF('p', 'mm', 'a4');
   const pageWidth = 210;
@@ -964,66 +933,100 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
   const margin = 10;
   const contentWidth = pageWidth - margin * 2; // 190mm
   const contentHeight = pageHeight - margin * 2; // 277mm
+  const blockGap = 4;
 
-  const totalPdfHeight = (canvas.height * contentWidth) / canvas.width;
+  const blockEls = Array.from(element.querySelectorAll<HTMLElement>('[data-pdf-block]'));
+  const targets = blockEls.length > 0 ? blockEls : [element];
 
-  if (totalPdfHeight <= contentHeight) {
-    const imgData = canvas.toDataURL('image/jpeg', 0.96);
-    pdf.addImage(imgData, 'JPEG', margin, margin, contentWidth, totalPdfHeight);
-  } else {
-    // Multi-page slicing at exact A4 canvas height increments
-    const pageCanvasHeight = Math.floor((canvas.width * contentHeight) / contentWidth);
-    let renderedHeight = 0;
+  element.classList.add('pdf-capturing');
+  try {
+    let cursorY = margin;
     let pageNum = 0;
 
-    while (renderedHeight < canvas.height) {
-      const sliceHeight = Math.min(pageCanvasHeight, canvas.height - renderedHeight);
-
-      const sliceCanvas = document.createElement('canvas');
-      sliceCanvas.width = canvas.width;
-      sliceCanvas.height = sliceHeight;
-      const ctx = sliceCanvas.getContext('2d');
-
-      if (ctx) {
-        ctx.fillStyle = theme === 'white-paper' ? '#ffffff' : '#0e1615';
-        ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
-        ctx.drawImage(
-          canvas,
-          0,
-          renderedHeight,
-          canvas.width,
-          sliceHeight,
-          0,
-          0,
-          canvas.width,
-          sliceHeight
-        );
-      }
-
-      const sliceData = sliceCanvas.toDataURL('image/jpeg', 0.95);
-      const slicePdfHeight = (sliceHeight * contentWidth) / canvas.width;
-
-      if (pageNum > 0) {
-        pdf.addPage();
-      }
-
-      pdf.addImage(sliceData, 'JPEG', margin, margin, contentWidth, slicePdfHeight);
-
+    const addFooter = (pIdx: number) => {
       pdf.setFontSize(8);
       pdf.setTextColor(140, 140, 140);
-      pdf.text(
-        `GrowLedger Snapshot • Page ${pageNum + 1}`,
-        pageWidth / 2,
-        pageHeight - 4,
-        { align: 'center' }
-      );
+      pdf.text(`GrowLedger Snapshot • Page ${pIdx + 1}`, pageWidth / 2, pageHeight - 4, { align: 'center' });
+    };
 
-      renderedHeight += sliceHeight;
-      pageNum++;
+    for (const block of targets) {
+      const canvas = await html2canvas(block, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: theme === 'white-paper' ? '#ffffff' : '#0e1615',
+        onclone: (clonedDoc) => {
+          clonedDoc.body.classList.add('pdf-capturing');
+          const clonedRoot = clonedDoc.getElementById(elementId);
+          if (clonedRoot) clonedRoot.classList.add('pdf-capturing');
+          if (theme === 'white-paper') {
+            clonedDoc.documentElement.classList.remove('dark');
+            if (clonedRoot) {
+              clonedRoot.classList.remove('dark');
+              clonedRoot.style.backgroundColor = '#ffffff';
+              clonedRoot.style.color = '#0f172a';
+            }
+          }
+        },
+      });
+
+      if (canvas.width === 0 || canvas.height === 0) continue;
+
+      const blockPdfHeight = (canvas.height * contentWidth) / canvas.width;
+      const remaining = margin + contentHeight - cursorY;
+
+      // Never split a block across pages unless it is taller than one full page
+      if (blockPdfHeight <= contentHeight) {
+        if (blockPdfHeight > remaining && cursorY > margin) {
+          addFooter(pageNum);
+          pdf.addPage();
+          pageNum++;
+          cursorY = margin;
+        }
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        pdf.addImage(imgData, 'JPEG', margin, cursorY, contentWidth, blockPdfHeight);
+        cursorY += blockPdfHeight + blockGap;
+      } else {
+        // Oversized single block: start on a fresh page if needed, then slice
+        if (cursorY > margin) {
+          addFooter(pageNum);
+          pdf.addPage();
+          pageNum++;
+          cursorY = margin;
+        }
+        const pageCanvasHeight = Math.floor((canvas.width * contentHeight) / contentWidth);
+        let renderedHeight = 0;
+        while (renderedHeight < canvas.height) {
+          const sliceHeight = Math.min(pageCanvasHeight, canvas.height - renderedHeight);
+          const sliceCanvas = document.createElement('canvas');
+          sliceCanvas.width = canvas.width;
+          sliceCanvas.height = sliceHeight;
+          const ctx = sliceCanvas.getContext('2d');
+          if (ctx) {
+            ctx.fillStyle = theme === 'white-paper' ? '#ffffff' : '#0e1615';
+            ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+            ctx.drawImage(canvas, 0, renderedHeight, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
+          }
+          const sliceData = sliceCanvas.toDataURL('image/jpeg', 0.95);
+          const slicePdfHeight = (sliceHeight * contentWidth) / canvas.width;
+          pdf.addImage(sliceData, 'JPEG', margin, margin, contentWidth, slicePdfHeight);
+          renderedHeight += sliceHeight;
+          if (renderedHeight < canvas.height) {
+            addFooter(pageNum);
+            pdf.addPage();
+            pageNum++;
+          } else {
+            cursorY = margin + slicePdfHeight + blockGap;
+          }
+        }
+      }
     }
-  }
 
-  pdf.save(filename);
+    addFooter(pageNum);
+    pdf.save(filename);
+  } finally {
+    element.classList.remove('pdf-capturing');
+  }
 }
 
 
