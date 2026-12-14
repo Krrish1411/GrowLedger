@@ -119,3 +119,28 @@ Each item below has an explicit readiness gate and must remain unimplemented unt
 8. **I8 — Multi-Phone Encrypted Sync**
    - **Scope:** Share household updates across family phones without public relays.
    - **Gate:** Never rebuild cloud relays; if ever needed, use encrypted `.khataghar` export/import over WhatsApp or offline QR-chunk transfer.
+
+---
+
+## Phase E: Security, Import and Platform Features (added 14 Dec 2026)
+
+Every item has a readiness gate. None of these may be built until the owner says "start E<n>".
+
+1. **E1 — Fingerprint / Face Unlock (Android first)**
+   - **Scope:** After a normal password unlock, the user can switch on "Unlock with fingerprint". The vault password is stored in Android Keystore (hardware-backed) and released only after a successful biometric check. Password always stays as fallback. Desktop (Windows Hello / Touch ID) is a separate, later job.
+   - **Why gated:** needs a native plugin, a real Android phone for testing (cannot be tested in a browser), careful handling of lockout cases (new fingerprint added, biometric disabled, device lock removed), and a safe path when the biometric fails. Mistakes can lock people out of their own vault.
+   - **Rules:** never store the password in localStorage/IndexedDB; never auto-enable; decoy and passwordless vaults must not use it; show a clear message and password fallback on every failure.
+   - **Gate:** Phases A-D shipped, owner has a spare Android phone to test, and at least one family member asks for it.
+
+2. **E2 — Import Excel (.xlsx) bank statements**
+   - **Scope:** `src/views/ImportView.tsx` accepts only `.csv,.txt` today. Add `.xlsx`: lazy-load `exceljs`, read the first sheet into rows, then feed the same "map columns" and "review" steps (including the strict date parsing from step D2).
+   - **Gate:** Phase D2 (strict dates) shipped; collect 2-3 real bank Excel samples first.
+
+3. **E3 — Import bank PDF statements**
+   - **Scope:** Extract rows from bank PDF statements.
+   - **Why gated:** every bank has its own layout; needs real sample PDFs and an on-device parser (large). Privacy rule: parsing must stay on the device.
+   - **Gate:** Only after E2, and only with real samples from the banks the family uses.
+
+4. **E4 — Optional "Skip password" polish**
+   - **Scope:** Show a small "No password" badge in the vault switcher for passwordless vaults, and a yearly reminder in Settings: "Your vault has no password. Add one?"
+   - **Gate:** Phase C shipped.
