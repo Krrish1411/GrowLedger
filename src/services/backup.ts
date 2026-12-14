@@ -202,6 +202,7 @@ export async function importVaultEncrypted(
     id: generateUUID(),
     name: newVaultNameOverride || `${parsed.vault.name} (Restored)`,
     isPrimary: false,
+    passwordless: false,
     createdAt: new Date().toISOString(),
   };
 
@@ -298,6 +299,7 @@ export async function importPlainSnapshot(
     autoLockMinutes: sourceMeta.autoLockMinutes ?? 15,
     exchangeRates: sourceMeta.exchangeRates || { USD: 83.5, EUR: 90.2, GBP: 105.4, AED: 22.7, SGD: 62.1, CAD: 61.2, AUD: 54.8 },
     isPrimary: false,
+    passwordless: false,
     createdAt: new Date().toISOString(),
     salt: newVaultSalt,
     verifier,

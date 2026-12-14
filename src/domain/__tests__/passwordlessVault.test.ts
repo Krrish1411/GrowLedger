@@ -1,5 +1,9 @@
+import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';
 import { shouldAutoOpen } from '../../utils/passwordless';
+import { createVault } from '../../services/storage';
+import { deriveKey, verifyKey, PASSWORDLESS_SECRET } from '../../services/crypto';
+import { exportVaultEncrypted, importVaultEncrypted } from '../../services/backup';
 import type { VaultMeta } from '../../types';
 
 const makeVault = (overrides: Partial<VaultMeta>): VaultMeta => ({
@@ -36,5 +40,38 @@ describe('shouldAutoOpen', () => {
     const v1 = makeVault({ id: 'v1', isPrimary: false, passwordless: false });
     const v2 = makeVault({ id: 'v2', isPrimary: true, passwordless: true });
     expect(shouldAutoOpen([v1, v2], null, false)?.id).toBe('v2');
+  });
+});
+
+describe('passwordless vault creation & backup', () => {
+  it('creates a passwordless vault that verifies with PASSWORDLESS_SECRET', async () => {
+    const { vault, data } = await createVault({
+      name: 'Family Quick Vault',
+      password: '',
+      passwordless: true,
+    });
+    expect(vault.passwordless).toBe(true);
+    const derived = await deriveKey(PASSWORDLESS_SECRET, vault.salt, vault.iterations);
+    const ok = await verifyKey(derived, vault.verifier);
+    expect(ok).toBe(true);
+    expect(data.accounts.length).toBeGreaterThan(0);
+  });
+
+  it('backup export requires explicit passphrase and restores as password-protected by default', async () => {
+    const { vault, data } = await createVault({
+      name: 'NoPass Vault',
+      password: '',
+      passwordless: true,
+    });
+
+    const backupPass = 'Backup#Pass99';
+    const json = await exportVaultEncrypted(vault, data, backupPass);
+
+    await expect(importVaultEncrypted(json, PASSWORDLESS_SECRET)).rejects.toThrow();
+
+    const restored = await importVaultEncrypted(json, backupPass, 'Restored Protected');
+    expect(restored.vault.name).toBe('Restored Protected');
+    expect(restored.vault.passwordless).toBe(false);
+    expect(shouldAutoOpen([restored.vault], restored.vault.id, false)).toBeNull();
   });
 });
