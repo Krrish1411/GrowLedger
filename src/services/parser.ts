@@ -1,6 +1,7 @@
 // Client-side statement CSV/XLSX parser and Indian UPI SMS regex extractor for Khata Ghar
 
 import type { Transaction, CurrencyCode } from '../types';
+import { parseStatementDate } from '../utils/dates';
 
 export interface ColumnMapping {
   dateCol: number;
@@ -49,6 +50,7 @@ export interface StagedTransaction {
   linkedLiabilityId?: string;
   referenceNumber?: string;
   isDuplicate?: boolean;
+  invalidDate?: boolean;
   selected: boolean;
 }
 
@@ -261,7 +263,9 @@ export function processStatementRows(
     }
 
     const rawDate = row[mapping.dateCol] || '';
-    const date = normalizeDateString(rawDate);
+    const parsedDate = parseStatementDate(rawDate);
+    const invalidDate = parsedDate === null;
+    const date = parsedDate ?? (rawDate.trim() || '');
     const description = (row[mapping.descCol] || 'Transaction').trim();
 
     let amount = 0;
@@ -297,7 +301,7 @@ export function processStatementRows(
     if (amount <= 0) return;
 
     // Check duplicate using date, amount, and text fingerprint
-    const isDuplicate = existingTransactions.some((t) => {
+    const isDuplicate = !invalidDate && existingTransactions.some((t) => {
       const sameDate = t.date === date;
       const sameAmount = Math.abs(t.amount - amount) < 0.01;
       if (!sameDate || !sameAmount) return false;
@@ -322,7 +326,8 @@ export function processStatementRows(
       currency,
       categoryGuess: mapping.categoryCol ? row[mapping.categoryCol] : undefined,
       isDuplicate,
-      selected: !isDuplicate, // Uncheck duplicates by default
+      invalidDate,
+      selected: !invalidDate && !isDuplicate, // Uncheck duplicates & invalid dates by default
     });
   });
 

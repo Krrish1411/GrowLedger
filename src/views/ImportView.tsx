@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useToast } from '../ui/Toast';
@@ -232,14 +232,18 @@ export const ImportView: React.FC = () => {
     setStep('review');
   };
 
-  // Toggle single transaction selection
+  // Toggle single transaction selection (cannot select rows with invalid dates)
   const toggleStagedSelection = (id: string) => {
-    setStagedTxs((prev) => prev.map((t) => (t.id === id ? { ...t, selected: !t.selected } : t)));
+    setStagedTxs((prev) =>
+      prev.map((t) => (t.id === id && !t.invalidDate ? { ...t, selected: !t.selected } : t))
+    );
   };
 
-  // Toggle all transactions
+  // Toggle all transactions (never select rows with invalid dates)
   const toggleSelectAllStaged = (selectAll: boolean) => {
-    setStagedTxs((prev) => prev.map((t) => ({ ...t, selected: selectAll })));
+    setStagedTxs((prev) =>
+      prev.map((t) => ({ ...t, selected: t.invalidDate ? false : selectAll }))
+    );
   };
 
   // Toggle inflow/outflow manually for a transaction
@@ -1198,6 +1202,16 @@ export const ImportView: React.FC = () => {
                 </div>
               </div>
 
+              {/* Invalid Date Summary Banner */}
+              {stagedTxs.some((t) => t.invalidDate) && (
+                <div className="px-4 py-2.5 bg-rose-50 dark:bg-rose-950/30 border-b border-rose-200 dark:border-rose-800/50 flex items-center gap-2.5 text-xs text-rose-700 dark:text-rose-200 font-semibold">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>
+                    {stagedTxs.filter((t) => t.invalidDate).length} rows have invalid dates and are skipped
+                  </span>
+                </div>
+              )}
+
               {/* Baseline Date Protection Banner */}
               {preBaselineTxs.length > 0 && selectedAccount?.balanceAsOfDate && (
                 <div className="px-4 py-2.5 bg-amber-50/80 dark:bg-amber-950/30 border-b border-amber-200/70 dark:border-amber-800/50 flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200">
@@ -1312,12 +1326,19 @@ export const ImportView: React.FC = () => {
                           <input
                             type="checkbox"
                             checked={t.selected}
+                            disabled={Boolean(t.invalidDate)}
                             onChange={() => toggleStagedSelection(t.id)}
-                            className="rounded text-pine-600 focus:ring-pine-500 w-4 h-4 cursor-pointer"
+                            className="rounded text-pine-600 focus:ring-pine-500 w-4 h-4 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           />
                         </td>
                         <td className="py-2.5 px-3 font-mono whitespace-nowrap text-muted">
-                          {formatReadableDate(t.date)}
+                          {t.invalidDate ? (
+                            <span className="text-rose-600 font-semibold">
+                              {t.date || 'Empty'} — Invalid date, fix or skip
+                            </span>
+                          ) : (
+                            formatReadableDate(t.date)
+                          )}
                         </td>
                         <td className="py-2.5 px-3 font-semibold text-ink truncate max-w-xs" title={t.description}>
                           {t.description}

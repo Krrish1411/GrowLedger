@@ -59,6 +59,74 @@ export function formatReadableDate(dateStr: string | number | Date | null | unde
   });
 }
 
+const STATEMENT_MONTH_MAP: Record<string, number> = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+
+function buildStrictISODate(year: number, month: number, day: number): string | null {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
+  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900 || year > 2199) return null;
+  const dt = new Date(year, month - 1, day);
+  if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+    return null;
+  }
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Strictly parses a statement date string into YYYY-MM-DD, returning null for impossible dates
+ * (e.g. 31/11/26 or 29/02/25). Accepts dd/mm/yy, dd/mm/yyyy, dd-mm-yyyy, dd-Mon-yyyy, yyyy-mm-dd.
+ */
+export function parseStatementDate(raw: string): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const cleaned = raw.trim().replace(/['"]/g, '');
+  if (!cleaned) return null;
+
+  // yyyy-mm-dd
+  const isoMatch = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (isoMatch) {
+    return buildStrictISODate(Number(isoMatch[1]), Number(isoMatch[2]), Number(isoMatch[3]));
+  }
+
+  // dd/mm/yy, dd/mm/yyyy, dd-mm-yyyy, dd.mm.yyyy
+  const dmyMatch = cleaned.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2}|\d{4})$/);
+  if (dmyMatch) {
+    const day = Number(dmyMatch[1]);
+    const month = Number(dmyMatch[2]);
+    let year = Number(dmyMatch[3]);
+    if (dmyMatch[3].length === 2) {
+      year = year <= 69 ? 2000 + year : 1900 + year;
+    }
+    return buildStrictISODate(year, month, day);
+  }
+
+  // dd-Mon-yyyy or dd-Mon-yy (also spaces or slashes)
+  const monMatch = cleaned.match(/^(\d{1,2})[\s\-/]([A-Za-z]{3})[\s\-/](\d{2}|\d{4})$/);
+  if (monMatch) {
+    const day = Number(monMatch[1]);
+    const month = STATEMENT_MONTH_MAP[monMatch[2].toLowerCase()];
+    if (!month) return null;
+    let year = Number(monMatch[3]);
+    if (monMatch[3].length === 2) {
+      year = year <= 69 ? 2000 + year : 1900 + year;
+    }
+    return buildStrictISODate(year, month, day);
+  }
+
+  return null;
+}
+
 // Format readable date and time e.g. "02 Sep 2026 • 04:30 PM"
 export function formatReadableDateTime(dateStr: string | number | Date | null | undefined): string {
   if (!dateStr) return '';
