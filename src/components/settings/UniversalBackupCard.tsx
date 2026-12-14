@@ -476,7 +476,7 @@ export const UniversalBackupCard: React.FC = () => {
         <form onSubmit={handlePasswordProtectedExport} className="space-y-4">
           <div className="p-3 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 flex items-center gap-2 text-xs text-pine-800 dark:text-pine-300">
             <ShieldCheck className="w-4 h-4 text-pine-600 shrink-0" />
-            <span>Encrypted with PBKDF2 (100,000 iterations) + AES-256-GCM. Safe for cloud storage.</span>
+            <span>Encrypted with PBKDF2 (600,000 iterations) + AES-256-GCM. Safe for cloud storage.</span>
           </div>
 
           <div className="space-y-3">

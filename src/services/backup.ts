@@ -25,6 +25,7 @@ export interface BackupHeader {
   exportDate: string;
   salt: string;
   iv: string;
+  iterations?: number;
 }
 
 export interface BackupFileStructure {
@@ -90,6 +91,7 @@ export async function exportVaultEncrypted(
       exportDate: new Date().toISOString(),
       salt,
       iv: bufferToHex(iv),
+      iterations: DEFAULT_PBKDF2_ITERATIONS,
     },
     ciphertext: bufferToBase64(ciphertextBuffer),
   };
@@ -164,7 +166,10 @@ export async function importVaultEncrypted(
     candidateSecrets.push(normalized);
   }
 
-  const candidateIterations = [DEFAULT_PBKDF2_ITERATIONS, LEGACY_PBKDF2_ITERATIONS];
+  const preferredIterations = backupObj.header.iterations ?? DEFAULT_PBKDF2_ITERATIONS;
+  const candidateIterations = Array.from(
+    new Set([preferredIterations, DEFAULT_PBKDF2_ITERATIONS, LEGACY_PBKDF2_ITERATIONS])
+  );
 
   for (const secret of candidateSecrets) {
     for (const iter of candidateIterations) {
