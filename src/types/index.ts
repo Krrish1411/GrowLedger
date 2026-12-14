@@ -34,6 +34,7 @@ export interface VaultMeta {
   customShortcuts?: Record<string, string>; // User customized keyboard shortcuts mapped by action ID
   isMerged?: boolean; // True if this is a consolidated merged multi-vault
   mergedSourceVaultIds?: string[]; // IDs of the constituent source vaults merged into this enclave
+  passwordless?: boolean; // True if vault uses the built-in automatic open secret (no user password)
 }
 
 export type AccountType = 'bank' | 'cash' | 'credit_card' | 'wallet' | 'upi' | 'investment' | 'other';

@@ -3,6 +3,7 @@
 
 export const DEFAULT_PBKDF2_ITERATIONS = 600000;
 export const LEGACY_PBKDF2_ITERATIONS = 250000;
+export const PASSWORDLESS_SECRET = 'growledger-passwordless-vault-v1';
 const KEY_LENGTH = 256;
 const VERIFIER_PLAINTEXT = 'KHATA_GHAR_VAULT_KEY_VERIFIER_V1';
 
