@@ -8,6 +8,7 @@ import { LensProvider, useLens } from './context/LensContext';
 import { VaultProvider } from './context/VaultContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { LockScreen } from './components/security/LockScreen';
+import { UnlockWaitBanner } from './components/security/UnlockWaitBanner';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { PageSkeleton } from './ui/Skeleton';
 import { ToastProvider } from './ui/Toast';
@@ -56,7 +57,12 @@ const AuthenticatedApp: React.FC = () => {
   }
 
   if (!isUnlocked) {
-    return <LockScreen />;
+    return (
+      <>
+        <LockScreen />
+        <UnlockWaitBanner />
+      </>
+    );
   }
 
   return (

@@ -17,6 +17,7 @@ interface AuthContextType {
   allVaults: VaultMeta[];
   isUnlocked: boolean;
   isDecoyMode: boolean;
+  unlockWaitUntil: number | null;
   sessionKey: CryptoKey | null;
   isLoading: boolean;
   unlockVaultWithPassword: (vaultId: string, password: string) => Promise<boolean>;
@@ -35,6 +36,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [sessionKey, setSessionKey] = useState<CryptoKey | null>(null);
   const [isDecoyMode, setIsDecoyMode] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [unlockWaitUntil, setUnlockWaitUntil] = useState<number | null>(null);
 
   const lockTimerRef = useRef<number | null>(null);
   const lastUnlockTimeRef = useRef<number>(0);
@@ -145,6 +147,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return next;
     };
 
+    const sleepWithWaitBanner = async (waitMs: number) => {
+      if (waitMs <= 0) return;
+      setUnlockWaitUntil(Date.now() + waitMs);
+      try {
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      } finally {
+        setUnlockWaitUntil(null);
+      }
+    };
+
     try {
       // Always fetch fresh from IndexedDB to ensure updated salt/verifier are used after password changes
       const targetVault = (await db.vaults.get(vaultId)) || allVaults.find((v) => v.id === vaultId);
@@ -153,6 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const migrationResult = await autoMigrateVaultTo600k(targetVault, password);
       if (migrationResult.isValid) {
         resetFailCount();
+        setUnlockWaitUntil(null);
         lastUnlockTimeRef.current = Date.now();
         setIsDecoyMode(false);
         activeVaultRef.current = targetVault;
@@ -210,17 +223,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const next = recordFailure();
       const wait = unlockDelayMs(next.count);
-      if (wait > 0) {
-        await new Promise((resolve) => setTimeout(resolve, wait));
-      }
+      await sleepWithWaitBanner(wait);
       return false;
     } catch (err) {
       console.error('Error during vault unlock:', err);
       const next = recordFailure();
       const wait = unlockDelayMs(next.count);
-      if (wait > 0) {
-        await new Promise((resolve) => setTimeout(resolve, wait));
-      }
+      await sleepWithWaitBanner(wait);
       return false;
     } finally {
       isUnlockingRef.current = false;
@@ -309,6 +318,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setActiveVaultMeta,
         setSessionCredentials,
         isDecoyMode,
+        unlockWaitUntil,
         exitDemoVault,
       }}
     >
