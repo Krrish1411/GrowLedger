@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { lazy } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -10,7 +10,6 @@ import { AppLayout } from './components/layout/AppLayout';
 import { LockScreen } from './components/security/LockScreen';
 import { UnlockWaitBanner } from './components/security/UnlockWaitBanner';
 import { ErrorBoundary } from './ui/ErrorBoundary';
-import { PageSkeleton } from './ui/Skeleton';
 import { ToastProvider } from './ui/Toast';
 import { ConfirmSheetProvider } from './ui/ConfirmSheet';
 
@@ -69,30 +68,28 @@ const AuthenticatedApp: React.FC = () => {
     <VaultProvider>
       <ErrorBoundary>
         <HashRouter>
-          <Suspense fallback={<PageSkeleton />}>
-            <Routes>
-              <Route path="/" element={<AppLayout />}>
-                <Route index element={<HomeRoute />} />
-                <Route path="accounts" element={<AccountsView />} />
-                <Route path="transactions" element={<TransactionsView />} />
-                <Route path="people" element={<PeopleLedgerView />} />
-                <Route path="plans" element={<PlansView />} />
-                <Route path="budgets" element={<BudgetsGoalsView />} />
-                <Route path="assets" element={<AssetsLiabilitiesView />} />
-                <Route path="reports" element={<ReportsView />} />
-                <Route path="calculators" element={<CalculatorsView />} />
-                <Route path="health-score" element={<HealthScoreView />} />
-                <Route path="notes" element={<NotesView />} />
-                <Route path="import" element={<ImportView />} />
-                <Route path="documents" element={<DocumentsView />} />
-                <Route path="family" element={<FamilyOverviewView />} />
-                <Route path="settings" element={<SettingsView />} />
-                <Route path="security-privacy" element={<SecurityPrivacyView />} />
-                <Route path="monthly-review" element={<MonthlyReviewView />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Route>
-            </Routes>
-          </Suspense>
+          <Routes>
+            <Route path="/" element={<AppLayout />}>
+              <Route index element={<HomeRoute />} />
+              <Route path="accounts" element={<AccountsView />} />
+              <Route path="transactions" element={<TransactionsView />} />
+              <Route path="people" element={<PeopleLedgerView />} />
+              <Route path="plans" element={<PlansView />} />
+              <Route path="budgets" element={<BudgetsGoalsView />} />
+              <Route path="assets" element={<AssetsLiabilitiesView />} />
+              <Route path="reports" element={<ReportsView />} />
+              <Route path="calculators" element={<CalculatorsView />} />
+              <Route path="health-score" element={<HealthScoreView />} />
+              <Route path="notes" element={<NotesView />} />
+              <Route path="import" element={<ImportView />} />
+              <Route path="documents" element={<DocumentsView />} />
+              <Route path="family" element={<FamilyOverviewView />} />
+              <Route path="settings" element={<SettingsView />} />
+              <Route path="security-privacy" element={<SecurityPrivacyView />} />
+              <Route path="monthly-review" element={<MonthlyReviewView />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
         </HashRouter>
       </ErrorBoundary>
     </VaultProvider>

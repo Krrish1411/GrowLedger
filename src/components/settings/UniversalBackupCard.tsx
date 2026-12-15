@@ -8,6 +8,8 @@ import { useVault } from '../../context/VaultContext';
 import { exportVaultEncrypted, importVaultEncrypted, importPlainSnapshot } from '../../services/backup';
 import { buildPostSaveToastOptions, saveAppFile } from '../../services/fileSaver';
 import { SimpleBackupButton } from '../household/SimpleBackupButton';
+import { getStoredAutoBackupLimit, setStoredAutoBackupLimit } from '../../domain/accountLifecycle';
+import { isPackagedNativeApp } from '../../utils/runtime';
 import type { VaultData } from '../../types';
 import {
   Download,
@@ -71,6 +73,9 @@ export const UniversalBackupCard: React.FC = () => {
     }
   });
 
+  const [autoBackupLimit, setAutoBackupLimit] = useState<number>(() => getStoredAutoBackupLimit());
+  const isNativeDesktopOrAndroid = isPackagedNativeApp();
+
   const handleToggleAutoBackupOnClose = (checked: boolean) => {
     setAutoBackupOnClose(checked);
     try {
@@ -78,6 +83,16 @@ export const UniversalBackupCard: React.FC = () => {
     } catch {
       // ignore storage errors
     }
+  };
+
+  const handleChangeRetentionLimit = (limit: number) => {
+    const clamped = setStoredAutoBackupLimit(limit);
+    setAutoBackupLimit(clamped);
+    toast({
+      message: isNativeDesktopOrAndroid
+        ? `Auto-backup retention set to last ${clamped} files`
+        : `Saved preference (${clamped}); clear older downloads manually in browser`,
+    });
   };
 
   // Export Plain Modal
@@ -380,28 +395,59 @@ export const UniversalBackupCard: React.FC = () => {
           </div>
         </div>
 
-        {/* Auto-Backup on Close Toggle */}
-        <div className="pt-3 mt-1 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-ink">Auto-Backup on App / Tab Close</span>
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-pine-soft text-pine-text">
-                {autoBackupOnClose ? 'Active' : 'Paused'}
-              </span>
+        {/* Auto-Backup on Close Toggle & Retention Limit */}
+        <div className="pt-3 mt-1 border-t border-line space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-ink">Auto-Backup on App / Tab Close</span>
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-pine-soft text-pine-text">
+                  {autoBackupOnClose ? 'Active' : 'Paused'}
+                </span>
+              </div>
+              <p className="text-sm text-muted">
+                Desktop saves to <code className="font-mono font-bold text-ink">Documents/GrowLedger Backups</code> and Android saves to <code className="font-mono font-bold text-ink">Downloads/GrowLedger</code> automatically on exit as an <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file (unlocks with your Master Password).
+              </p>
             </div>
-            <p className="text-sm text-muted">
-              Desktop saves to <code className="font-mono font-bold text-ink">Documents/GrowLedger Backups</code> and Android saves to <code className="font-mono font-bold text-ink">Downloads/GrowLedger</code> automatically on exit as an <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file (unlocks with your Master Password).
+            <label className="relative inline-flex items-center cursor-pointer shrink-0 self-start sm:self-center">
+              <input
+                type="checkbox"
+                checked={autoBackupOnClose}
+                onChange={(e) => handleToggleAutoBackupOnClose(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine-700" />
+            </label>
+          </div>
+
+          <div className="p-3 rounded-xl bg-moss/40 border border-line space-y-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span className="text-xs font-bold text-ink">
+                Max Auto-Backup Files Kept (Auto-Prune)
+              </span>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Max auto-backup files kept">
+                {[5, 10, 15, 20, 30].map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => handleChangeRetentionLimit(num)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                      autoBackupLimit === num
+                        ? 'bg-pine text-on-accent border-pine'
+                        : 'bg-card border-line text-ink hover:border-pine/50'
+                    }`}
+                  >
+                    Last {num}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="text-xs text-muted">
+              {isNativeDesktopOrAndroid
+                ? `Automatically deletes oldest GrowLedger-AutoBackup files beyond the latest ${autoBackupLimit}.`
+                : 'Browser note: Web browsers cannot delete previously downloaded files for security reasons. Please clear old auto-backup files from your browser Downloads folder manually.'}
             </p>
           </div>
-          <label className="relative inline-flex items-center cursor-pointer shrink-0 self-start sm:self-center">
-            <input
-              type="checkbox"
-              checked={autoBackupOnClose}
-              onChange={(e) => handleToggleAutoBackupOnClose(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine-700" />
-          </label>
         </div>
 
         {/* Security Tip Alert Box matching reference */}

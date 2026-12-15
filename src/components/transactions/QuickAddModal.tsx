@@ -359,6 +359,15 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
     setAmount(String(nextVal));
   };
 
+  const rememberLastAccount = (id: string) => {
+    if (!id) return;
+    try {
+      localStorage.setItem('growledger_last_account_id', id);
+    } catch {
+      // ignore
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const numAmount = parseSmartAmount(amount);
@@ -430,6 +439,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
             notes: note.trim() || undefined,
           });
         }
+        rememberLastAccount(accountId);
         onClose();
         return;
       } catch (err: any) {
@@ -559,6 +569,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
             notes: `Group split share for ${note.trim() || 'Group Bill'} (Total Bill: ₹${numAmount})`,
           });
         }
+        rememberLastAccount(accountId);
         onClose();
         return;
       }
@@ -588,6 +599,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           date,
           notes: `Directly paid for my expense (${categories.find((c) => c.id === categoryId)?.name || 'Expense'}): ${note.trim() || ''}`.trim(),
         });
+        rememberLastAccount(accountId);
         onClose();
         return;
       }
@@ -604,6 +616,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           date,
           note: note.trim() || `Asset redemption / sale`,
         });
+        rememberLastAccount(accountId);
         onClose();
         return;
       }
@@ -622,6 +635,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           linkedLiabilityId: selectedLiabilityId || undefined,
           subType: 'loan_received',
         });
+        rememberLastAccount(accountId);
         onClose();
         return;
       }
@@ -706,13 +720,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
         }
       }
 
-      if (accountId) {
-        try {
-          localStorage.setItem('growledger_last_account_id', accountId);
-        } catch {
-          // ignore
-        }
-      }
+      rememberLastAccount(accountId);
       setAttachments([]);
       onClose();
     } catch (err: any) {

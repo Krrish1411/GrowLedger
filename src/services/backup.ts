@@ -274,13 +274,21 @@ export async function downloadFile(
   content: string,
   filename: string,
   mimeType: string = 'application/json',
-  options?: { replaceExisting?: boolean; notifyToast?: boolean; toastMessage?: string }
+  options?: {
+    replaceExisting?: boolean;
+    prunePrefix?: string;
+    maxRetained?: number;
+    notifyToast?: boolean;
+    toastMessage?: string;
+  }
 ): Promise<SaveFileResult> {
   return saveAppFile({
     content,
     filename,
     mimeType,
     replaceExisting: options?.replaceExisting,
+    prunePrefix: options?.prunePrefix,
+    maxRetained: options?.maxRetained,
     notifyToast: options?.notifyToast,
     toastMessage: options?.toastMessage,
   });

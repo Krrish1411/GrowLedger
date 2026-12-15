@@ -16,7 +16,6 @@ import {
   FolderLock,
   Layers,
   Settings,
-  ShieldCheck,
   Shield,
   IndianRupee,
   CalendarClock,
@@ -88,7 +87,6 @@ const PRO_GROUPS = [
     label: 'System',
     items: [
       { path: '/settings', label: 'Settings', icon: Settings },
-      { path: '/security-privacy', label: 'Security & Lock', icon: ShieldCheck },
     ],
   },
 ];

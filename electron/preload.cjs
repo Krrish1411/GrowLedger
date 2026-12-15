@@ -26,7 +26,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getMemoryUsage: () => ipcRenderer.invoke('system-memory-usage'),
     clearCache: () => ipcRenderer.invoke('system-clear-cache'),
     openExternal: (url) => ipcRenderer.invoke('open-external', url),
-    saveAutoBackup: (filename, content) => ipcRenderer.invoke('save-auto-backup', filename, content),
+    saveAutoBackup: (filename, content, maxBackups) =>
+      ipcRenderer.invoke('save-auto-backup', filename, content, maxBackups),
   },
 
   notification: {

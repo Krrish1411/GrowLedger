@@ -10,10 +10,10 @@ import { QuickAddModal } from '../components/transactions/QuickAddModal';
 import { Modal } from '../components/common/Modal';
 import { DashboardSkeleton } from '../ui/Skeleton';
 import { HouseholdCashCard } from '../components/household/HouseholdCashCard';
-import { findHouseholdCashAccount } from '../domain/householdCash';
 import { formatCurrency, formatCompactCurrency } from '../utils/formatters';
 import { computeDerivedFinancials } from '../utils/financials';
 import { isOperatingExpenseTx } from '../domain/moneyEngine';
+import { isTouchOrMobileViewport } from '../utils/runtime';
 import type { Category } from '../types';
 import {
   ArrowUpRight,
@@ -86,7 +86,7 @@ export const DashboardView: React.FC = () => {
 
   // Visible accounts on dashboard (excludes accounts where isVisibleOnDashboard === false)
   const visibleAccounts = useMemo(() => accounts.filter((a) => a.isVisibleOnDashboard !== false), [accounts]);
-  const householdCashAccount = useMemo(() => findHouseholdCashAccount(accounts), [accounts]);
+  const isTouchMobile = isTouchOrMobileViewport();
 
   // Compute all derived financials & 8-month series via unified moneyEngine
   const d = useMemo(
@@ -194,11 +194,25 @@ export const DashboardView: React.FC = () => {
     return peopleLedger.filter((p) => p.status !== 'closed').slice(0, 5);
   }, [peopleLedger]);
 
-  const recentTransactions = useMemo(() => {
-    return [...transactions]
-      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+  const recentEntries = useMemo(() => {
+    const txItems = transactions.map((tx) => ({
+      kind: 'tx' as const,
+      id: `tx-${tx.id}`,
+      date: tx.date,
+      sortKey: `${tx.date}|${tx.updatedAt || tx.id}`,
+      tx,
+    }));
+    const peopleItems = peopleLedger.map((p) => ({
+      kind: 'people' as const,
+      id: `pl-${p.id}`,
+      date: p.date,
+      sortKey: `${p.date}|${p.updatedAt || p.id}`,
+      person: p,
+    }));
+    return [...txItems, ...peopleItems]
+      .sort((a, b) => b.date.localeCompare(a.date) || b.sortKey.localeCompare(a.sortKey))
       .slice(0, 6);
-  }, [transactions]);
+  }, [transactions, peopleLedger]);
 
   // Categorized breakdown for Monthly Outflow Breakdown modal (current month operating expenses, split-aware)
   const categoryBreakdown = useMemo(() => {
@@ -375,8 +389,13 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <div className="text-xs text-pine-200/90 font-medium mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-            {transactions.length === 0 ? (
+            {transactions.length === 0 && peopleLedger.length === 0 ? (
               <span>No entries yet — tap Record Entry to add your first transaction.</span>
+            ) : transactions.length === 0 ? (
+              <span>
+                {peopleLedger.length} people ledger {peopleLedger.length === 1 ? 'entry' : 'entries'} active ·{' '}
+                <b className="text-white num">{formatCompactCurrency(d.availableToSpend, baseCurrency, numberFormat, isPrivacyMode)}</b> left to spend.
+              </span>
             ) : (
               <span>
                 This month: <b className="text-white num">{formatCompactCurrency(d.thisMonthIncome, baseCurrency, numberFormat, isPrivacyMode)}</b> in,{' '}
@@ -567,20 +586,20 @@ export const DashboardView: React.FC = () => {
                   {formatCompactCurrency(Math.abs(deltaNW), baseCurrency, numberFormat, isPrivacyMode)} vs last month
                 </div>
 
-                {/* The exact PaisaBook formula breakdown */}
+                {/* The exact PaisaBook formula breakdown (pureDebtTotal separates debt from Others' Money) */}
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs num">
                   <span className="font-bold text-pine-700 dark:text-pine-400">
                     +{formatCompactCurrency(d.totalAssets, baseCurrency, numberFormat, isPrivacyMode)} assets
                   </span>
                   <span className="text-muted">−</span>
                   <span className="font-semibold text-flare-600">
-                    {formatCompactCurrency(d.totalLiabilities, baseCurrency, numberFormat, isPrivacyMode)} owed
+                    {formatCompactCurrency(d.pureDebtTotal, baseCurrency, numberFormat, isPrivacyMode)} owed
                   </span>
                   {d.reservedTotal > 0 && (
                     <>
                       <span className="text-muted">−</span>
                       <span className="font-semibold text-mari-600">
-                        {formatCompactCurrency(d.reservedTotal, baseCurrency, numberFormat, isPrivacyMode)} others' money
+                        {formatCompactCurrency(d.reservedTotal, baseCurrency, numberFormat, isPrivacyMode)} others&apos; money
                       </span>
                     </>
                   )}
@@ -602,16 +621,18 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }))}
-              className="hidden sm:flex px-2.5 py-1 rounded-xl border border-line bg-moss/60 hover:bg-moss text-muted hover:text-ink text-xs font-semibold items-center gap-1.5 cursor-pointer transition-all"
-              title="View Keyboard Shortcuts (?)"
-            >
-              <Keyboard className="w-3.5 h-3.5" />
-              <span>Keys</span>
-              <kbd className="px-1 py-0.2 rounded bg-card border border-line text-xs font-mono text-muted">?</kbd>
-            </button>
+            {!isTouchMobile && (
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }))}
+                className="hidden sm:flex px-2.5 py-1 rounded-xl border border-line bg-moss/60 hover:bg-moss text-muted hover:text-ink text-xs font-semibold items-center gap-1.5 cursor-pointer transition-all"
+                title="View Keyboard Shortcuts (?)"
+              >
+                <Keyboard className="w-3.5 h-3.5" />
+                <span>Keys</span>
+                <kbd className="px-1 py-0.2 rounded bg-card border border-line text-xs font-mono text-muted">?</kbd>
+              </button>
+            )}
             <Badge tone="pine" icon={<TrendingUp className="w-3 h-3" />}>
               {formatCompactCurrency(d.liquidBalance, baseCurrency, numberFormat, isPrivacyMode)} liquid
             </Badge>
@@ -759,11 +780,9 @@ export const DashboardView: React.FC = () => {
           </div>
         )}
 
-        {householdCashAccount && (
-          <div className="pt-1">
-            <HouseholdCashCard />
-          </div>
-        )}
+        <div className="pt-1">
+          <HouseholdCashCard />
+        </div>
       </section>
 
       {/* 4. NOT YOUR MONEY (Custodial Funds) (Widget 2) */}
@@ -979,9 +998,9 @@ export const DashboardView: React.FC = () => {
         </div>
 
         <Card className="px-4 py-0.5">
-          {recentTransactions.length === 0 ? (
+          {recentEntries.length === 0 ? (
             <div className="py-8 text-center text-xs text-muted space-y-2">
-              <p>No transactions recorded yet.</p>
+              <p>No entries recorded yet.</p>
               <button
                 onClick={() => {
                   setQuickAddType('expense');
@@ -993,14 +1012,53 @@ export const DashboardView: React.FC = () => {
               </button>
             </div>
           ) : (
-            recentTransactions.map((tx) => {
+            recentEntries.map((entry) => {
+              if (entry.kind === 'people') {
+                const p = entry.person;
+                const acc = p.accountId ? accMap.get(p.accountId) : undefined;
+                const typeLabel =
+                  p.type === 'holding'
+                    ? 'Holding for them'
+                    : p.type === 'borrowed'
+                    ? 'Borrowed'
+                    : 'Lent';
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onClick={() => goTo('/people')}
+                    className="ledger-row w-full text-left flex items-center gap-3 py-2.5 hover:bg-moss/40 transition-colors rounded-lg px-1 -mx-1 cursor-pointer"
+                  >
+                    <span className="w-9 h-9 rounded-xl grid place-items-center shrink-0 border bg-mari-soft text-mari-text border-mari/30">
+                      <Users className="w-4 h-4" />
+                    </span>
+
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13.5px] font-semibold text-ink/90 truncate">
+                        {p.contactName} · {typeLabel}
+                      </span>
+                      <span className="block text-xs text-muted truncate">
+                        {acc?.name || 'People Ledger'} · {p.date}
+                        {p.notes ? ` · ${p.notes}` : ''}
+                      </span>
+                    </span>
+
+                    <span className="num font-bold text-[14px] text-mari-text">
+                      {p.type === 'lent' ? '−' : '+'}
+                      {formatCurrency(p.amount, p.currency || baseCurrency, numberFormat, isPrivacyMode)}
+                    </span>
+                  </button>
+                );
+              }
+
+              const tx = entry.tx;
               const cat = tx.categoryId ? catMap.get(tx.categoryId) : undefined;
               const acc = accMap.get(tx.accountId);
               const toAcc = tx.toAccountId ? accMap.get(tx.toAccountId) : undefined;
               const isIncome = tx.type === 'income';
 
               return (
-                <div key={tx.id} className="ledger-row flex items-center gap-3 py-2.5">
+                <div key={entry.id} className="ledger-row flex items-center gap-3 py-2.5">
                   <span
                     className={`w-9 h-9 rounded-xl grid place-items-center shrink-0 border ${
                       isIncome

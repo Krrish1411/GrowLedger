@@ -56,6 +56,7 @@ export interface Account {
   color?: string;
   notes?: string;
   documentIds?: string[];
+  displayOrder?: number;
   updatedAt: string;
 }
 

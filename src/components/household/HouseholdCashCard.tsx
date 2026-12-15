@@ -14,7 +14,7 @@ import {
   buildHouseholdCashAccountInput,
   findHouseholdCashAccount,
 } from '../../domain/householdCash';
-import { Banknote, PlusCircle, Calculator } from 'lucide-react';
+import { Banknote, PlusCircle, Calculator, ArrowUpRight } from 'lucide-react';
 
 export const HouseholdCashCard: React.FC = () => {
   const { activeVault, accounts, transactions, addAccount } = useVault();
@@ -24,6 +24,7 @@ export const HouseholdCashCard: React.FC = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [isCountOpen, setIsCountOpen] = useState(false);
   const [isAddCashOpen, setIsAddCashOpen] = useState(false);
+  const [isLogSpendOpen, setIsLogSpendOpen] = useState(false);
 
   const baseCurrency = activeVault?.currency || 'INR';
   const numberFormat = activeVault?.numberFormat || 'indian';
@@ -110,15 +111,24 @@ export const HouseholdCashCard: React.FC = () => {
           />
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <Button
             type="button"
             variant="secondary"
             onClick={() => setIsAddCashOpen(true)}
             className="min-h-[48px] w-full text-sm font-bold"
           >
-            <PlusCircle className="w-4 h-4 mr-2 text-pine-text" />
+            <PlusCircle className="w-4 h-4 mr-1.5 text-pine-text" />
             <span>Add Cash</span>
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setIsLogSpendOpen(true)}
+            className="min-h-[48px] w-full text-sm font-bold"
+          >
+            <ArrowUpRight className="w-4 h-4 mr-1.5 text-flare-text" />
+            <span>Log Spend</span>
           </Button>
           <Button
             type="button"
@@ -126,7 +136,7 @@ export const HouseholdCashCard: React.FC = () => {
             onClick={() => setIsCountOpen(true)}
             className="min-h-[48px] w-full text-sm font-bold"
           >
-            <Calculator className="w-4 h-4 mr-2" />
+            <Calculator className="w-4 h-4 mr-1.5" />
             <span>Count Cash</span>
           </Button>
         </div>
@@ -166,6 +176,15 @@ export const HouseholdCashCard: React.FC = () => {
           isOpen={isAddCashOpen}
           onClose={() => setIsAddCashOpen(false)}
           initialType="income"
+          initialAccountId={cashAccount.id}
+        />
+      )}
+
+      {isLogSpendOpen && (
+        <QuickAddModal
+          isOpen={isLogSpendOpen}
+          onClose={() => setIsLogSpendOpen(false)}
+          initialType="expense"
           initialAccountId={cashAccount.id}
         />
       )}

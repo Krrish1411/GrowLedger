@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-15 — Release v2.2.0: Casio MJ-12D, Zero-Reload Navigation, Editorial Reports, Custom Themes & Linux Fixes
+- Upgraded `CalculatorsView` to a full 12-digit **Casio MJ-12D** engine (`src/domain/casioCalc.ts` with `M+/M-/MR/MC`, `GT`, `MU`, 150-step `CHK/CRT` tape, keyboard shortcuts, and 1-tap copy everywhere); fixed Sidebar blank-screen navigation via permanently mounted shell + route preloading; moved Security Architecture into Settings; and hid desktop shortcut panels on touch/mobile viewports.
+- Fixed Dashboard Net Worth holding math (`pureDebtTotal` vs `reservedTotal`), People Recent Entries display, unconditional `HouseholdCashCard` + Log Spend, zero-start `CountCashSheet` Starting Balance prompt, `AccountModal` cash field hiding + progressive disclosure, account reordering + 3-option `DeleteAccountModal`, and `QuickAddModal` last-account persistence.
+- Redesigned `ReportsView` into 5 editorial tabs; added WCAG AA `'custom'` accent color picker (`src/utils/themeColor.ts`); added configurable Auto-Backup retention (`5–30`, default `10`) across Electron & Android `Downloads/GrowLedger` with native Share continuity; fixed Linux `.AppImage`/`.deb`/`.tar.gz` download links & Welcome header overflow; bumped to `v2.2.0` (`10/10` node tests, `98/98` Vitest, Playwright verified).
+
 ## 2026-12-15 — Android `Downloads/GrowLedger` Native Saver, Multi-Notice Feedback & Settings Contact Card
 - Built `GrowLedgerFilesPlugin.java` + `src/services/fileSaver.ts` so all Android backups (manual, One-Tap Simple Mode, Auto-Backup) and all CSV/XLSX/PDF/PNG/Document exports write reliably into `Downloads/GrowLedger` without broad storage permissions, displaying the exact path toast + Share button only on real write success (also fixed `SimpleBackupButton` `documentFolders` omission and Android Auto-Backup same-day deduplication).
 - Upgraded `updater.ts`, `NoticeModal.tsx`, and `public/notice.json` for backward-compatible multi-notice queues (`notices[]` + legacy root notice) and added `v2.1.1-feedback-welcome` inviting bug reports and feature requests.

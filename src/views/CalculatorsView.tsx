@@ -2,7 +2,28 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { formatCurrency, formatCompactCurrency } from '../utils/formatters';
-import { evaluateBasicMath } from '../utils/mathEval';
+import { isTouchOrMobileViewport } from '../utils/runtime';
+import {
+  createInitialCasioState,
+  casioDigit,
+  casioBackspace,
+  casioClearEntry,
+  casioAllClear,
+  casioToggleSign,
+  casioOperator,
+  casioPercent,
+  casioEquals,
+  casioMemoryAdd,
+  casioMemorySubtract,
+  casioMemoryRecall,
+  casioMemoryClear,
+  casioGrandTotal,
+  casioCheckStep,
+  casioStartCorrect,
+  formatCasioNumber,
+  type CasioState,
+  type CasioHistoryEntry,
+} from '../domain/casioCalc';
 import {
   Calculator,
   TrendingUp,
@@ -22,22 +43,24 @@ import {
   Delete,
   Trash2,
   History,
+  ChevronUp,
+  ChevronDown,
+  RotateCcw,
 } from 'lucide-react';
 
 type CalcType = 'basic' | 'sip' | 'loan' | 'lumpsum' | 'stepup' | 'swp' | 'fire';
 
 const CALC_STORAGE_KEY = 'khataghar_calc_state_v1';
 
-interface BasicHistoryEntry {
+interface LegacyBasicHistoryEntry {
   expr: string;
   result: string;
 }
 
 interface PersistedCalcState {
   activeTab: CalcType;
-  basicExpr: string;
-  basicDisplay: string;
-  basicHistory: BasicHistoryEntry[];
+  casioState?: CasioState;
+  basicHistory?: LegacyBasicHistoryEntry[];
   sipMonthly: number;
   sipRate: number;
   sipYears: number;
@@ -79,16 +102,43 @@ export const CalculatorsView: React.FC = () => {
 
   const baseCurrency = activeVault?.currency || 'INR';
   const numberFormat = activeVault?.numberFormat || 'indian';
+  const isTouchMobile = isTouchOrMobileViewport();
 
   const saved = useMemo(() => loadPersistedCalcState(), []);
 
   const [activeTab, setActiveTab] = useState<CalcType>(saved.activeTab ?? 'basic');
 
-  // 0. Basic Calculator State
-  const [basicExpr, setBasicExpr] = useState<string>(saved.basicExpr ?? '');
-  const [basicDisplay, setBasicDisplay] = useState<string>(saved.basicDisplay ?? '0');
-  const [basicHistory, setBasicHistory] = useState<BasicHistoryEntry[]>(saved.basicHistory ?? []);
-  const [basicCopied, setBasicCopied] = useState(false);
+  // 0. Casio MJ-12D 12-Digit Calculator State
+  const [casio, setCasio] = useState<CasioState>(() => {
+    if (saved.casioState && typeof saved.casioState.display === 'string') {
+      return {
+        ...createInitialCasioState(),
+        ...saved.casioState,
+        checkIndex: null,
+        correctMode: false,
+      };
+    }
+    const migratedHistory: CasioHistoryEntry[] = (saved.basicHistory || []).map((item, idx) => ({
+      id: `legacy-${idx}-${item.result}`,
+      expression: item.expr,
+      result: item.result,
+      numericResult: Number(item.result) || 0,
+      steps: [],
+      timestamp: Date.now() - idx * 1000,
+    }));
+    return createInitialCasioState(migratedHistory);
+  });
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const copyAmount = useCallback((valueText: string, badgeId: string) => {
+    const clean = String(valueText).replace(/^=\s*/, '').trim();
+    if (!clean || clean === 'Error') return;
+    navigator.clipboard?.writeText(clean).catch(() => undefined);
+    setCopiedId(badgeId);
+    setTimeout(() => {
+      setCopiedId((prev) => (prev === badgeId ? null : prev));
+    }, 1500);
+  }, []);
 
   // 1. SIP State (Return rate starts from 0%)
   const [sipMonthly, setSipMonthly] = useState<number>(saved.sipMonthly ?? 10000);
@@ -126,14 +176,12 @@ export const CalculatorsView: React.FC = () => {
   const [fireExpectedReturn, setFireExpectedReturn] = useState<number>(saved.fireExpectedReturn ?? 10);
   const [fireSwr, setFireSwr] = useState<number>(saved.fireSwr ?? 4.0);
 
-  // Persist all calculator inputs & basic calc state across route changes
+  // Persist all calculator inputs & Casio state across route changes
   useEffect(() => {
     try {
       const payload: PersistedCalcState = {
         activeTab,
-        basicExpr,
-        basicDisplay,
-        basicHistory,
+        casioState: casio,
         sipMonthly,
         sipRate,
         sipYears,
@@ -163,7 +211,7 @@ export const CalculatorsView: React.FC = () => {
       // ignore storage quota errors
     }
   }, [
-    activeTab, basicExpr, basicDisplay, basicHistory,
+    activeTab, casio,
     sipMonthly, sipRate, sipYears,
     loanAmount, loanRate, loanTenureYears, loanPrepaymentMonthly,
     lumpAmount, lumpRate, lumpYears,
@@ -172,54 +220,48 @@ export const CalculatorsView: React.FC = () => {
     fireMonthlyExpense, fireCurrentSavings, fireMonthlySavings, fireExpectedReturn, fireSwr,
   ]);
 
-  const basicLivePreview = useMemo(() => {
-    if (!basicExpr) return null;
-    return evaluateBasicMath(basicExpr);
-  }, [basicExpr]);
-
-  const handleBasicKey = useCallback((key: string) => {
-    if (key === 'C') {
-      setBasicExpr('');
-      setBasicDisplay('0');
-      return;
-    }
-    if (key === 'BACK') {
-      setBasicExpr((prev) => {
-        const next = prev.slice(0, -1);
-        setBasicDisplay(next || '0');
-        return next;
-      });
-      return;
-    }
-    if (key === '=') {
-      const target = basicExpr || basicDisplay;
-      const result = evaluateBasicMath(target);
-      if (result !== null) {
-        const formatted = String(result);
-        setBasicHistory((prev) => [{ expr: target, result: formatted }, ...prev].slice(0, 15));
-        setBasicExpr(formatted);
-        setBasicDisplay(formatted);
-      } else {
-        setBasicDisplay('Error');
+  const handleCasioKey = useCallback((key: string) => {
+    setCasio((prev) => {
+      switch (key) {
+        case 'AC':
+          return casioAllClear(prev);
+        case 'C':
+          return casioClearEntry(prev);
+        case 'BACK':
+          return casioBackspace(prev);
+        case '+/-':
+          return casioToggleSign(prev);
+        case '%':
+          return casioPercent(prev);
+        case '=':
+          return casioEquals(prev);
+        case '+':
+        case '-':
+        case '×':
+        case '÷':
+        case 'MU':
+          return casioOperator(prev, key);
+        case 'M+':
+          return casioMemoryAdd(prev);
+        case 'M-':
+          return casioMemorySubtract(prev);
+        case 'MR':
+          return casioMemoryRecall(prev);
+        case 'MC':
+          return casioMemoryClear(prev);
+        case 'GT':
+          return casioGrandTotal(prev);
+        case 'CHECK_PREV':
+          return casioCheckStep(prev, 'prev');
+        case 'CHECK_NEXT':
+          return casioCheckStep(prev, 'next');
+        case 'CORRECT':
+          return casioStartCorrect(prev);
+        default:
+          return casioDigit(prev, key);
       }
-      return;
-    }
-    const operators = ['+', '-', '×', '÷'];
-    setBasicExpr((prev) => {
-      const base = prev === '' && basicDisplay !== '0' && basicDisplay !== 'Error' && operators.includes(key)
-        ? basicDisplay
-        : prev;
-      // Avoid consecutive binary operators (replace last operator instead)
-      if (operators.includes(key) && base.length > 0 && operators.includes(base[base.length - 1])) {
-        const next = base.slice(0, -1) + key;
-        setBasicDisplay(next);
-        return next;
-      }
-      const next = base + key;
-      setBasicDisplay(next);
-      return next;
     });
-  }, [basicExpr, basicDisplay]);
+  }, []);
 
   useEffect(() => {
     document.body.dataset.basicCalcActive = activeTab === 'basic' ? 'true' : 'false';
@@ -235,33 +277,57 @@ export const CalculatorsView: React.FC = () => {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (/^[0-9.]$/.test(e.key)) {
         e.preventDefault();
-        handleBasicKey(e.key);
+        handleCasioKey(e.key);
       } else if (e.key === '+' || e.key === '-') {
         e.preventDefault();
-        handleBasicKey(e.key);
+        handleCasioKey(e.key);
       } else if (e.key === '*') {
         e.preventDefault();
-        handleBasicKey('×');
+        handleCasioKey('×');
       } else if (e.key === '/') {
         e.preventDefault();
-        handleBasicKey('÷');
+        handleCasioKey('÷');
       } else if (e.key === '%') {
         e.preventDefault();
-        handleBasicKey('%');
+        handleCasioKey('%');
       } else if (e.key === 'Enter' || e.key === '=') {
         e.preventDefault();
-        handleBasicKey('=');
+        handleCasioKey('=');
       } else if (e.key === 'Backspace') {
         e.preventDefault();
-        handleBasicKey('BACK');
+        handleCasioKey('BACK');
+      } else if (e.key === 'Delete') {
+        e.preventDefault();
+        handleCasioKey('C');
       } else if (e.key === 'Escape') {
         e.preventDefault();
-        handleBasicKey('C');
+        handleCasioKey('AC');
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        handleCasioKey('CHECK_PREV');
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        handleCasioKey('CHECK_NEXT');
+      } else if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        handleCasioKey('GT');
+      } else if (e.key === 'm') {
+        e.preventDefault();
+        handleCasioKey('M+');
+      } else if (e.key === 'M') {
+        e.preventDefault();
+        handleCasioKey('M-');
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        handleCasioKey('MR');
+      } else if (e.key === 'u' || e.key === 'U') {
+        e.preventDefault();
+        handleCasioKey('MU');
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeTab, handleBasicKey]);
+  }, [activeTab, handleCasioKey]);
 
   // ------------------------------------------------------------------
   // COMPUTATIONS
@@ -564,7 +630,7 @@ export const CalculatorsView: React.FC = () => {
       </div>
 
       {/* ------------------------------------------------------------- */}
-      {/* 0. BASIC NORMAL CALCULATOR (Persistent across navigation)     */}
+      {/* 0. CASIO MJ-12D 12-DIGIT DESK CALCULATOR                      */}
       {/* ------------------------------------------------------------- */}
       {activeTab === 'basic' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -572,45 +638,128 @@ export const CalculatorsView: React.FC = () => {
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                 <Calculator className="w-4 h-4 text-pine-text" />
-                <span>Standard Calculator</span>
+                <span>Casio MJ-12D • 12-Digit</span>
               </h3>
               <span className="text-xs font-medium text-muted">
-                Auto-saved across tabs
+                {casio.correctMode
+                  ? 'Editing Step — press CORRECT or ='
+                  : casio.checkIndex !== null
+                  ? `Reviewing Step ${casio.checkIndex + 1} of ${casio.steps.length}`
+                  : '150-Step Check & Correct'}
               </span>
             </div>
 
-            {/* Display */}
-            <div className="rounded-xl bg-card2 border border-line p-4 text-right space-y-1">
-              <div className="text-xs font-mono text-muted min-h-[18px] break-all">
-                {basicExpr || '0'}
-              </div>
-              <div className="text-3xl sm:text-4xl font-mono font-extrabold text-ink tracking-tight break-all">
-                {basicDisplay}
-              </div>
-              {basicLivePreview !== null && String(basicLivePreview) !== basicDisplay && (
-                <div className="text-sm font-mono font-bold text-pine-text">
-                  = {basicLivePreview}
+            {/* Interactive LCD Screen (Click to copy current value) */}
+            <div className="rounded-xl bg-card2 border border-line p-4 space-y-2">
+              {/* Top Casio Status Strip */}
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    disabled={casio.memory === 0}
+                    onClick={() => copyAmount(formatCasioNumber(casio.memory), 'mem')}
+                    title={casio.memory !== 0 ? 'Tap to copy Memory (M)' : 'Memory empty'}
+                    className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold transition-colors ${
+                      casio.memory !== 0
+                        ? 'bg-pine text-on-accent cursor-pointer'
+                        : 'bg-moss/70 text-muted/60 cursor-default'
+                    }`}
+                  >
+                    {copiedId === 'mem'
+                      ? 'M Copied!'
+                      : `M${casio.memory !== 0 ? `: ${formatCasioNumber(casio.memory)}` : ''}`}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={casio.grandTotal === 0}
+                    onClick={() => copyAmount(formatCasioNumber(casio.grandTotal), 'gt')}
+                    title={casio.grandTotal !== 0 ? 'Tap to copy Grand Total (GT)' : 'Grand Total empty'}
+                    className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold transition-colors ${
+                      casio.grandTotal !== 0
+                        ? 'bg-sky-600 text-white cursor-pointer'
+                        : 'bg-moss/70 text-muted/60 cursor-default'
+                    }`}
+                  >
+                    {copiedId === 'gt'
+                      ? 'GT Copied!'
+                      : `GT${casio.grandTotal !== 0 ? `: ${formatCasioNumber(casio.grandTotal)}` : ''}`}
+                  </button>
+
+                  {casio.steps.length > 0 && (
+                    <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-moss text-ink border border-line">
+                      STEP {String((casio.checkIndex ?? casio.steps.length - 1) + 1).padStart(2, '0')}/
+                      {String(casio.steps.length).padStart(2, '0')}
+                    </span>
+                  )}
+
+                  {casio.correctMode && (
+                    <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500 text-white animate-pulse">
+                      CRT
+                    </span>
+                  )}
                 </div>
-              )}
+
+                {casio.pendingOperator && (
+                  <span className="px-2 py-0.5 rounded bg-pine-soft text-pine-text text-xs font-mono font-extrabold">
+                    {casio.pendingOperator}
+                  </span>
+                )}
+              </div>
+
+              {/* Expression / Step Context Line */}
+              <div className="text-right text-xs font-mono text-muted min-h-[18px] truncate">
+                {casio.checkIndex !== null && casio.steps[casio.checkIndex]
+                  ? `Step ${casio.checkIndex + 1}: ${casio.steps[casio.checkIndex].displayText} (${casio.steps[casio.checkIndex].operator}) • Running ${formatCasioNumber(casio.steps[casio.checkIndex].runningResult)}`
+                  : casio.steps.length > 0
+                  ? casio.steps
+                      .slice(-6)
+                      .map((s, idx, arr) =>
+                        idx < arr.length - 1 && s.operator !== '='
+                          ? `${s.displayText} ${s.operator}`
+                          : s.displayText
+                      )
+                      .join(' ')
+                  : 'Tap LCD value anytime to copy'}
+              </div>
+
+              {/* Primary 12-Digit Tap-to-Copy Display */}
+              <button
+                type="button"
+                onClick={() => copyAmount(casio.display, 'lcd')}
+                title="Click to copy amount"
+                className="w-full text-right group cursor-pointer focus:outline-none"
+              >
+                <div className="flex items-center justify-end gap-2">
+                  {copiedId === 'lcd' && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pine-soft text-pine-text text-xs font-bold">
+                      <Check className="w-3 h-3" />
+                      Copied
+                    </span>
+                  )}
+                  <span className="text-3xl sm:text-4xl font-mono font-extrabold text-ink tracking-tight break-all group-hover:text-pine-text transition-colors tabular-nums">
+                    {casio.display}
+                  </span>
+                </div>
+              </button>
             </div>
 
             {/* Quick Copy & Send to Financial Calculators */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  const val = basicLivePreview !== null ? String(basicLivePreview) : basicDisplay;
-                  navigator.clipboard?.writeText(val);
-                  setBasicCopied(true);
-                  setTimeout(() => setBasicCopied(false), 1800);
-                }}
+                onClick={() => copyAmount(casio.display, 'btn-copy')}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-card2 hover:bg-moss text-xs font-bold text-ink cursor-pointer transition-all"
               >
-                {basicCopied ? <Check className="w-3.5 h-3.5 text-pine-text" /> : <Copy className="w-3.5 h-3.5 text-pine-text" />}
-                <span>{basicCopied ? 'Copied!' : 'Copy Value'}</span>
+                {copiedId === 'btn-copy' ? (
+                  <Check className="w-3.5 h-3.5 text-pine-text" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 text-pine-text" />
+                )}
+                <span>{copiedId === 'btn-copy' ? 'Copied!' : 'Copy Value'}</span>
               </button>
               {(() => {
-                const numericVal = basicLivePreview ?? Number(basicDisplay);
+                const numericVal = Number(casio.display);
                 if (!Number.isFinite(numericVal) || numericVal <= 0) return null;
                 return (
                   <>
@@ -649,65 +798,215 @@ export const CalculatorsView: React.FC = () => {
               })()}
             </div>
 
-            {/* Keypad */}
-            <div className="grid grid-cols-4 gap-2.5">
-              {[
-                { label: 'C', key: 'C', variant: 'danger' },
-                { label: '⌫', key: 'BACK', variant: 'muted' },
-                { label: '%', key: '%', variant: 'muted' },
-                { label: '÷', key: '÷', variant: 'op' },
-                { label: '7', key: '7', variant: 'num' },
-                { label: '8', key: '8', variant: 'num' },
-                { label: '9', key: '9', variant: 'num' },
-                { label: '×', key: '×', variant: 'op' },
-                { label: '4', key: '4', variant: 'num' },
-                { label: '5', key: '5', variant: 'num' },
-                { label: '6', key: '6', variant: 'num' },
-                { label: '-', key: '-', variant: 'op' },
-                { label: '1', key: '1', variant: 'num' },
-                { label: '2', key: '2', variant: 'num' },
-                { label: '3', key: '3', variant: 'num' },
-                { label: '+', key: '+', variant: 'op' },
-                { label: '00', key: '00', variant: 'num' },
-                { label: '0', key: '0', variant: 'num' },
-                { label: '.', key: '.', variant: 'num' },
-                { label: '=', key: '=', variant: 'eq' },
-              ].map((btn) => {
-                const cls =
-                  btn.variant === 'eq'
-                    ? 'bg-pine-700 hover:bg-pine-600 text-white font-extrabold shadow-sm'
-                    : btn.variant === 'op'
-                    ? 'bg-pine-soft text-pine-text font-extrabold hover:opacity-90'
-                    : btn.variant === 'danger'
-                    ? 'bg-flare-soft text-flare-text font-extrabold hover:opacity-90'
-                    : btn.variant === 'muted'
-                    ? 'bg-card2 text-ink font-bold hover:bg-moss border border-line'
-                    : 'bg-card2 text-ink font-bold hover:bg-moss border border-line';
-                return (
-                  <button
-                    key={btn.key}
-                    type="button"
-                    onClick={() => handleBasicKey(btn.key)}
-                    className={`h-13 py-3.5 rounded-xl text-lg font-mono transition-all active:scale-95 cursor-pointer flex items-center justify-center ${cls}`}
-                  >
-                    {btn.key === 'BACK' ? <Delete className="w-5 h-5" /> : btn.label}
-                  </button>
-                );
-              })}
+            {/* Casio MJ-12D Keypad */}
+            <div className="space-y-2">
+              {/* Row 1: Check, Correct, Pricing & Sign Strip (6 keys) */}
+              <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCasioKey('CHECK_PREV')}
+                  disabled={casio.steps.length === 0}
+                  title="Check previous step (Arrow Up)"
+                  className="min-h-[44px] rounded-xl border border-line bg-card2 hover:bg-moss disabled:opacity-40 text-[11px] font-bold text-ink flex flex-col items-center justify-center cursor-pointer transition-all active:scale-95"
+                >
+                  <ChevronUp className="w-3.5 h-3.5" />
+                  <span>CHK</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCasioKey('CHECK_NEXT')}
+                  disabled={casio.steps.length === 0}
+                  title="Check next step (Arrow Down)"
+                  className="min-h-[44px] rounded-xl border border-line bg-card2 hover:bg-moss disabled:opacity-40 text-[11px] font-bold text-ink flex flex-col items-center justify-center cursor-pointer transition-all active:scale-95"
+                >
+                  <ChevronDown className="w-3.5 h-3.5" />
+                  <span>CHK</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCasioKey('CORRECT')}
+                  disabled={casio.steps.length === 0}
+                  title="Edit selected step and recalculate"
+                  className={`min-h-[44px] rounded-xl border text-[11px] font-extrabold flex items-center justify-center cursor-pointer transition-all active:scale-95 disabled:opacity-40 ${
+                    casio.correctMode
+                      ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/40 hover:bg-amber-500/25'
+                  }`}
+                >
+                  CRT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCasioKey('MU')}
+                  title="Mark-Up pricing: Cost [MU] Margin% [=]"
+                  className={`min-h-[44px] rounded-xl border text-xs font-extrabold flex items-center justify-center cursor-pointer transition-all active:scale-95 ${
+                    casio.pendingOperator === 'MU'
+                      ? 'bg-pine text-on-accent border-pine'
+                      : 'bg-card2 text-ink border-line hover:bg-moss'
+                  }`}
+                >
+                  MU
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCasioKey('GT')}
+                  title="Grand Total (press twice consecutively to clear GT)"
+                  className={`min-h-[44px] rounded-xl border text-xs font-extrabold flex items-center justify-center cursor-pointer transition-all active:scale-95 ${
+                    casio.gtJustPressed
+                      ? 'bg-sky-600 text-white border-sky-600'
+                      : 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-400/35 hover:bg-sky-500/20'
+                  }`}
+                >
+                  GT
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCasioKey('+/-')}
+                  title="Toggle positive / negative sign"
+                  className="min-h-[44px] rounded-xl border border-line bg-card2 hover:bg-moss text-xs font-bold text-ink flex items-center justify-center cursor-pointer transition-all active:scale-95"
+                >
+                  +/-
+                </button>
+              </div>
+
+              {/* Rows 2–6: Standard 5-Column Casio Desk Matrix */}
+              <div className="grid grid-cols-5 gap-2">
+                {[
+                  { label: 'MC', key: 'MC', variant: 'mem' },
+                  { label: 'MR', key: 'MR', variant: 'mem' },
+                  { label: 'M-', key: 'M-', variant: 'mem' },
+                  { label: 'M+', key: 'M+', variant: 'mem' },
+                  { label: 'AC', key: 'AC', variant: 'danger' },
+                  { label: '7', key: '7', variant: 'num' },
+                  { label: '8', key: '8', variant: 'num' },
+                  { label: '9', key: '9', variant: 'num' },
+                  { label: '⌫', key: 'BACK', variant: 'muted' },
+                  { label: 'C', key: 'C', variant: 'danger' },
+                  { label: '4', key: '4', variant: 'num' },
+                  { label: '5', key: '5', variant: 'num' },
+                  { label: '6', key: '6', variant: 'num' },
+                  { label: '×', key: '×', variant: 'op' },
+                  { label: '÷', key: '÷', variant: 'op' },
+                  { label: '1', key: '1', variant: 'num' },
+                  { label: '2', key: '2', variant: 'num' },
+                  { label: '3', key: '3', variant: 'num' },
+                  { label: '+', key: '+', variant: 'op' },
+                  { label: '-', key: '-', variant: 'op' },
+                  { label: '0', key: '0', variant: 'num' },
+                  { label: '00', key: '00', variant: 'num' },
+                  { label: '.', key: '.', variant: 'num' },
+                  { label: '%', key: '%', variant: 'muted' },
+                  { label: '=', key: '=', variant: 'eq' },
+                ].map((btn) => {
+                  const isActiveOp =
+                    (btn.variant === 'op' && casio.pendingOperator === btn.key && casio.waitingForOperand) || false;
+                  const cls =
+                    btn.variant === 'eq'
+                      ? 'bg-pine text-on-accent font-extrabold shadow-sm hover:opacity-95'
+                      : btn.variant === 'op'
+                      ? isActiveOp
+                        ? 'bg-pine text-on-accent font-extrabold'
+                        : 'bg-pine-soft text-pine-text font-extrabold hover:opacity-90'
+                      : btn.variant === 'danger'
+                      ? 'bg-flare-soft text-flare-text font-extrabold hover:opacity-90'
+                      : btn.variant === 'mem'
+                      ? 'bg-moss/80 text-ink font-bold border border-line hover:bg-moss text-sm'
+                      : btn.variant === 'muted'
+                      ? 'bg-card2 text-ink font-bold hover:bg-moss border border-line'
+                      : 'bg-card2 text-ink font-bold hover:bg-moss border border-line';
+                  return (
+                    <button
+                      key={btn.key}
+                      type="button"
+                      onClick={() => handleCasioKey(btn.key)}
+                      className={`min-h-[48px] py-2.5 rounded-xl text-base sm:text-lg font-mono transition-all active:scale-95 cursor-pointer flex items-center justify-center ${cls}`}
+                    >
+                      {btn.key === 'BACK' ? <Delete className="w-5 h-5" /> : btn.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {!isTouchMobile && (
+              <p className="text-[11px] text-muted pt-1">
+                Keyboard: digits, <code className="font-mono">+ - * / %</code>, <code className="font-mono">Enter</code> (=), <code className="font-mono">↑ ↓</code> (Check), <code className="font-mono">M / m</code> (M-/M+), <code className="font-mono">R</code> (MR), <code className="font-mono">G</code> (GT), <code className="font-mono">U</code> (MU), <code className="font-mono">Esc</code> (AC)
+              </p>
+            )}
           </div>
 
-          {/* Calculation Tape / History */}
-          <div className="lg:col-span-6 p-5 sm:p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col">
-            <div className="flex items-center justify-between border-b border-line pb-3 mb-4">
+          {/* Right Column: Live 150-Step Tape + Saved History (Tap any amount to copy) */}
+          <div className="lg:col-span-6 p-5 sm:p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col space-y-5">
+            {/* Active Step Audit Tape */}
+            {casio.steps.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
+                    Current Tape ({casio.steps.length} Steps) — Tap CRT to edit step
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => copyAmount(casio.display, 'step-total')}
+                    className="text-xs font-bold text-pine-text hover:underline cursor-pointer"
+                  >
+                    {copiedId === 'step-total' ? 'Copied!' : 'Copy Result'}
+                  </button>
+                </div>
+                <div className="max-h-40 overflow-y-auto space-y-1 pr-1">
+                  {casio.steps.map((step, idx) => {
+                    const isSelected = casio.checkIndex === idx;
+                    return (
+                      <div
+                        key={step.id}
+                        className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border text-xs font-mono transition-colors ${
+                          isSelected
+                            ? 'border-pine bg-pine-soft/50 text-ink font-bold'
+                            : 'border-line/70 bg-card2 text-muted'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCasio((prev) => ({
+                              ...prev,
+                              checkIndex: idx,
+                              display: formatCasioNumber(step.value),
+                              currentValue: step.value,
+                              waitingForOperand: true,
+                              correctMode: false,
+                            }))
+                          }
+                          className="flex items-center gap-2 text-left flex-1 min-w-0 cursor-pointer"
+                        >
+                          <span className="text-[11px] opacity-70">#{String(idx + 1).padStart(2, '0')}</span>
+                          <span className="text-ink font-semibold truncate">{step.displayText}</span>
+                          <span className="text-pine-text font-bold">{step.operator}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => copyAmount(formatCasioNumber(step.runningResult), `step-${step.id}`)}
+                          title="Tap to copy running amount"
+                          className="px-2 py-0.5 rounded bg-moss hover:bg-pine-soft text-ink font-bold cursor-pointer shrink-0"
+                        >
+                          {copiedId === `step-${step.id}` ? 'Copied' : `= ${formatCasioNumber(step.runningResult)}`}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Saved History */}
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                 <History className="w-4 h-4 text-pine-text" />
                 <span>Saved Calculation Tape</span>
               </h3>
-              {basicHistory.length > 0 && (
+              {casio.history.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setBasicHistory([])}
+                  onClick={() => setCasio((prev) => ({ ...prev, history: [] }))}
                   className="inline-flex items-center gap-1 text-xs font-bold text-flare-text hover:underline cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -716,31 +1015,63 @@ export const CalculatorsView: React.FC = () => {
               )}
             </div>
 
-            {basicHistory.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center py-12 text-muted space-y-2">
+            {casio.history.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center text-center py-10 text-muted space-y-2">
                 <Calculator className="w-8 h-8 opacity-60" />
-                <p className="text-sm font-semibold text-ink">No calculations yet</p>
+                <p className="text-sm font-semibold text-ink">No completed calculations yet</p>
                 <p className="text-sm text-muted max-w-xs">
-                  Your recent calculations are saved automatically here — even if you switch to Transactions, Accounts, or Settings.
+                  Tap any number on the calculator LCD, step tape, or saved history to copy it in one click.
                 </p>
               </div>
             ) : (
-              <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-                {basicHistory.map((item, idx) => (
-                  <button
-                    key={`${item.expr}-${idx}`}
-                    type="button"
-                    onClick={() => {
-                      setBasicExpr(item.result);
-                      setBasicDisplay(item.result);
-                    }}
-                    className="w-full text-left p-3 rounded-xl border border-line bg-card2 hover:border-pine/50 transition-all cursor-pointer flex items-center justify-between gap-3"
+              <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                {casio.history.map((item) => (
+                  <div
+                    key={item.id}
+                    className="w-full p-3 rounded-xl border border-line bg-card2 hover:border-pine/50 transition-all flex items-center justify-between gap-2"
                   >
-                    <span className="text-sm font-mono text-muted truncate">{item.expr}</span>
-                    <span className="text-base font-mono font-extrabold text-pine-text shrink-0">
-                      = {item.result}
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => copyAmount(item.result, item.id)}
+                      title="Tap to copy result amount"
+                      className="flex-1 min-w-0 text-left flex items-center justify-between gap-3 cursor-pointer"
+                    >
+                      <span className="text-sm font-mono text-muted truncate">{item.expression}</span>
+                      <span className="text-base font-mono font-extrabold text-pine-text shrink-0 flex items-center gap-1.5">
+                        {copiedId === item.id ? (
+                          <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-pine text-on-accent">
+                            <Check className="w-3 h-3" />
+                            Copied
+                          </span>
+                        ) : (
+                          <>
+                            <span>= {item.result}</span>
+                            <Copy className="w-3.5 h-3.5 opacity-60" />
+                          </>
+                        )}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCasio((prev) => ({
+                          ...prev,
+                          display: item.result,
+                          currentValue: item.numericResult,
+                          steps: item.steps || [],
+                          checkIndex: null,
+                          correctMode: false,
+                          waitingForOperand: false,
+                          justEvaluated: true,
+                        }))
+                      }
+                      title="Recall onto calculator"
+                      aria-label="Recall calculation"
+                      className="p-1.5 rounded-lg border border-line bg-card hover:bg-moss text-muted hover:text-ink cursor-pointer shrink-0"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 ))}
               </div>
             )}

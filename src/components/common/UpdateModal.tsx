@@ -103,6 +103,26 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
     }
   };
 
+  const linuxFormatLinks = [
+    {
+      label: '.AppImage (Universal)',
+      url: data.downloads.linux || githubReleaseUrl,
+      primary: dist === 'linux-appimage',
+    },
+    {
+      label: '.deb (Ubuntu / Debian)',
+      url: data.downloads.linuxDeb || data.downloads.linux || githubReleaseUrl,
+      primary: dist === 'linux-deb',
+    },
+    {
+      label: '.tar.gz (Arch / CachyOS / Portable)',
+      url: data.downloads.linuxTar || data.downloads.linux || githubReleaseUrl,
+      primary: dist === 'linux-tar',
+    },
+  ];
+
+  const isLinuxDist = dist.startsWith('linux');
+
   return (
     <Modal
       isOpen={open}
@@ -136,9 +156,9 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
           <div className="p-4 rounded-2xl bg-mari-soft border border-mari/45 flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-mari-text shrink-0 mt-0.5" />
             <div className="space-y-1 text-xs text-ink">
-              <div className="font-bold">Reinstall Required For This Release</div>
+              <div className="font-bold">Reinstall Required For Older Android Keys</div>
               <p className="leading-relaxed text-ink/90">
-                Before installing this update on Android: first export a <b>.growledger</b> backup in Settings, uninstall the older app, install the new APK, and restore your backup.
+                Upgrading from Android v2.0.0 or earlier? First export a <b>.growledger</b> backup in Settings, uninstall the older APK, install the new APK, and restore your backup. Users already on v2.1.0+ can install over the existing app.
               </p>
             </div>
           </div>
@@ -172,20 +192,83 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
           </div>
 
           {dist === 'web' ? (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-moss/60 border border-line">
+            <div className="space-y-2.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-moss/60 border border-line">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-bold text-ink">{targetFilename}</div>
+                  <div className="text-xs text-muted">{helperNote}</div>
+                </div>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleReloadApp}
+                  className="gap-1.5 font-bold shrink-0 self-start sm:self-auto"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Reload App</span>
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {data.downloads.android && (
+                  <button
+                    type="button"
+                    onClick={() => openExternalLink(data.downloads.android!)}
+                    className="px-2.5 py-1 rounded-lg border border-line bg-card2 text-xs font-semibold text-ink hover:border-pine cursor-pointer"
+                  >
+                    Android .apk
+                  </button>
+                )}
+                {data.downloads.windows && (
+                  <button
+                    type="button"
+                    onClick={() => openExternalLink(data.downloads.windows!)}
+                    className="px-2.5 py-1 rounded-lg border border-line bg-card2 text-xs font-semibold text-ink hover:border-pine cursor-pointer"
+                  >
+                    Windows .exe
+                  </button>
+                )}
+                {linuxFormatLinks.map((fmt) => (
+                  <button
+                    key={fmt.label}
+                    type="button"
+                    onClick={() => openExternalLink(fmt.url)}
+                    className="px-2.5 py-1 rounded-lg border border-line bg-card2 text-xs font-semibold text-ink hover:border-pine cursor-pointer"
+                  >
+                    Linux {fmt.label.split(' ')[0]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : isLinuxDist ? (
+            <div className="space-y-2.5">
               <div className="space-y-0.5">
                 <div className="text-xs font-bold text-ink">{targetFilename}</div>
-                <div className="text-xs text-muted">{helperNote}</div>
+                <div className="text-xs text-muted">
+                  Choose the Linux package for your distro (Ubuntu/Debian .deb, Universal .AppImage, or Arch/CachyOS .tar.gz).
+                </div>
               </div>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleReloadApp}
-                className="gap-1.5 font-bold shrink-0 self-start sm:self-auto"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Reload App</span>
-              </Button>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {linuxFormatLinks.map((fmt) => (
+                  <a
+                    key={fmt.label}
+                    href={fmt.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      openExternalLink(fmt.url);
+                    }}
+                    className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                      fmt.primary
+                        ? 'bg-pine-600 hover:bg-pine-700 text-white shadow-sm'
+                        : 'border border-line bg-card2 hover:border-pine text-ink'
+                    }`}
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{fmt.label}</span>
+                  </a>
+                ))}
+              </div>
             </div>
           ) : targetDownloadUrl ? (
             <div className="space-y-2.5">

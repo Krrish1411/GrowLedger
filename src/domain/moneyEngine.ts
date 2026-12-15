@@ -40,6 +40,7 @@ export interface DerivedFinancials {
   creditOutstanding: number;
   totalAssets: number;
   totalLiabilities: number;
+  pureDebtTotal: number;
   reservedHolding: number;
   reservedBorrowed: number;
   reservedLiquidTotal: number;
@@ -207,7 +208,8 @@ export function computeMoneySummary(input: MoneyEngineInput): DerivedFinancials 
       extraAssetsVal +
       givenOutTotal
   );
-  const totalLiabilities = round2(creditOutstanding + overdraftDebt + extraLiabVal + reservedTotal);
+  const pureDebtTotal = round2(creditOutstanding + overdraftDebt + extraLiabVal);
+  const totalLiabilities = round2(pureDebtTotal + reservedTotal);
   const netWorth = round2(totalAssets - totalLiabilities);
 
   // 4. Month-indexed transactions for O(1) monthly lookups
@@ -449,6 +451,7 @@ export function computeMoneySummary(input: MoneyEngineInput): DerivedFinancials 
     creditOutstanding,
     totalAssets,
     totalLiabilities,
+    pureDebtTotal,
     reservedHolding,
     reservedBorrowed,
     givenOutTotal,

@@ -7,7 +7,7 @@ import { useVault } from '../../context/VaultContext';
 import { formatCurrency } from '../../utils/formatters';
 import { isTxAfterBaseline, formatDateISO } from '../../utils/dates';
 import type { Account, AccountType, AccountTag, CurrencyCode } from '../../types';
-import { Landmark, Wallet, ShieldCheck } from 'lucide-react';
+import { Landmark, Wallet, ShieldCheck, StickyNote, Paperclip, Building2 } from 'lucide-react';
 import { AttachmentField, type AttachmentItem } from '../documents/AttachmentField';
 
 interface AccountModalProps {
@@ -70,6 +70,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showBankMeta, setShowBankMeta] = useState(
+    Boolean(accountToEdit?.institutionName || accountToEdit?.accountNumberLast4)
+  );
+  const [showNotesAttachments, setShowNotesAttachments] = useState(
+    Boolean(accountToEdit?.notes || attachments.length > 0)
+  );
 
   // Calculate activity since baseline date
   const ledgerActivity = useMemo(() => {
@@ -123,6 +129,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     try {
       const finalDate = balanceAsOfDate || formatDateISO(new Date());
       let targetAccId = accountToEdit ? accountToEdit.id : '';
+      const isCashAccount = type === 'cash';
+      const cleanedInstitution = isCashAccount ? undefined : institutionName.trim() || undefined;
+      const cleanedLast4 = isCashAccount ? undefined : accountNumberLast4.trim() || undefined;
+
       if (accountToEdit) {
         // Recompute current balance = new fixed initial balance + ledger activity post-baseline
         const finalCurrentBalance = Math.round((finalInitial + ledgerActivity + Number.EPSILON) * 100) / 100;
@@ -137,8 +147,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           balanceAsOfDate: finalDate,
           tag,
           isVisibleOnDashboard,
-          institutionName: institutionName.trim() || undefined,
-          accountNumberLast4: accountNumberLast4.trim() || undefined,
+          institutionName: cleanedInstitution,
+          accountNumberLast4: cleanedLast4,
           notes: notes.trim() || undefined,
         });
       } else {
@@ -151,8 +161,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           balanceAsOfDate: finalDate,
           tag,
           isVisibleOnDashboard,
-          institutionName: institutionName.trim() || undefined,
-          accountNumberLast4: accountNumberLast4.trim() || undefined,
+          institutionName: cleanedInstitution,
+          accountNumberLast4: cleanedLast4,
           notes: notes.trim() || undefined,
         });
         targetAccId = newAcc.id;
@@ -329,23 +339,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <Input
-            label="Bank / Institution (Optional)"
-            placeholder="e.g. HDFC Bank, ICICI"
-            value={institutionName}
-            onChange={(e) => setInstitutionName(e.target.value)}
-          />
-
-          <Input
-            label="Last 4 Digits (Optional)"
-            placeholder="e.g. 4821"
-            maxLength={4}
-            value={accountNumberLast4}
-            onChange={(e) => setAccountNumberLast4(e.target.value)}
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
           <Select
             label="Tag (Household / Personal)"
             value={tag}
@@ -369,20 +362,79 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           </div>
         </div>
 
-        <Input
-          label="Notes (Optional)"
-          placeholder="e.g. Primary salary account"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
+        {/* Progressive Disclosure Toggle Pills */}
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {type !== 'cash' && (
+            <button
+              type="button"
+              onClick={() => setShowBankMeta((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                showBankMeta || institutionName || accountNumberLast4
+                  ? 'border-pine/50 bg-pine-soft text-pine-text'
+                  : 'border-line bg-card2 text-muted hover:text-ink'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span>{showBankMeta ? 'Hide Bank Details' : '+ Bank / Card Details'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowNotesAttachments((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+              showNotesAttachments || notes || attachments.length > 0
+                ? 'border-pine/50 bg-pine-soft text-pine-text'
+                : 'border-line bg-card2 text-muted hover:text-ink'
+            }`}
+          >
+            {attachments.length > 0 ? <Paperclip className="w-3.5 h-3.5" /> : <StickyNote className="w-3.5 h-3.5" />}
+            <span>
+              {showNotesAttachments
+                ? 'Hide Notes & Files'
+                : attachments.length > 0
+                ? `Notes & Files (${attachments.length})`
+                : '+ Notes / Passbook'}
+            </span>
+          </button>
+        </div>
 
-        <AttachmentField
-          label="Bank Passbooks, Cheques & KYC Records"
-          attachments={attachments}
-          onChange={setAttachments}
-          entityType="account"
-          defaultFolderId="bank"
-        />
+        {type !== 'cash' && (showBankMeta || institutionName || accountNumberLast4) && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-card2/60 border border-line anim-pop">
+            <Input
+              label="Bank / Institution (Optional)"
+              placeholder="e.g. HDFC Bank, ICICI"
+              value={institutionName}
+              onChange={(e) => setInstitutionName(e.target.value)}
+            />
+
+            <Input
+              label="Last 4 Digits (Optional)"
+              placeholder="e.g. 4821"
+              maxLength={4}
+              value={accountNumberLast4}
+              onChange={(e) => setAccountNumberLast4(e.target.value)}
+            />
+          </div>
+        )}
+
+        {(showNotesAttachments || notes || attachments.length > 0) && (
+          <div className="space-y-3 p-3 rounded-2xl bg-card2/60 border border-line anim-pop">
+            <Input
+              label="Notes (Optional)"
+              placeholder="e.g. Primary salary account"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+
+            <AttachmentField
+              label="Bank Passbooks, Cheques & KYC Records"
+              attachments={attachments}
+              onChange={setAttachments}
+              entityType="account"
+              defaultFolderId="bank"
+            />
+          </div>
+        )}
 
         <div className="flex items-center justify-end gap-2 pt-2">
           <Button type="button" variant="ghost" onClick={onClose}>

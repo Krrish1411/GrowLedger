@@ -62,6 +62,13 @@ import { FeedbackSupportCard } from '../components/settings/FeedbackSupportCard'
 import { UpdateSettingsCard } from '../components/settings/UpdateSettingsCard';
 import { SupportCoffeeModal } from '../components/common/SupportCoffeeModal';
 import { ReconciliationDiffModal } from '../components/accounts/ReconciliationDiffModal';
+import { SecurityPrivacyView } from '../views/SecurityPrivacyView';
+import { isTouchOrMobileViewport } from '../utils/runtime';
+import {
+  CUSTOM_ACCENT_SWATCHES,
+  generateThemeTokens,
+  sanitizeHexColor,
+} from '../utils/themeColor';
 
 export const SettingsView: React.FC = () => {
   const { activeVault, sessionKey, lockVault, refreshVaultList, setActiveVaultMeta, setSessionCredentials } =
@@ -86,9 +93,11 @@ export const SettingsView: React.FC = () => {
     loadDemoData,
     reconcileAccounts,
   } = useVault();
-  const { palette, setPalette, mode, setMode } = useTheme();
+  const { palette, setPalette, mode, setMode, customAccentHex, setCustomAccentHex, effectiveTheme } = useTheme();
   const { lens, setLens } = useLens();
   const confirm = useConfirm();
+  const isTouchMobile = isTouchOrMobileViewport();
+  const [isSecurityArchOpen, setIsSecurityArchOpen] = useState(false);
 
   const [vaultNameInput, setVaultNameInput] = useState(activeVault?.name || '');
   const [vaultNameSuccess, setVaultNameSuccess] = useState('');
@@ -656,13 +665,14 @@ export const SettingsView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted mb-2">
-                  Curated Palette
+                  Curated Palette &amp; Custom Accent
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { id: 'pine', label: 'Pine', preview: '#12855A', badge: 'Warm Paper' },
                     { id: 'neel', label: 'Neel', preview: '#4F46E5', badge: 'Indigo' },
                     { id: 'gulal', label: 'Gulal', preview: '#A21D6B', badge: 'Plum' },
+                    { id: 'custom', label: 'Custom', preview: customAccentHex, badge: 'Any Color' },
                   ].map((p) => (
                     <button
                       key={p.id}
@@ -687,6 +697,60 @@ export const SettingsView: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {palette === 'custom' && (() => {
+              const tokens = generateThemeTokens(customAccentHex, effectiveTheme);
+              return (
+                <div className="pt-3 border-t border-line space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-ink">Pick Any Accent Color (Auto-Contrast WCAG AA)</span>
+                    <span className="text-[11px] font-mono text-muted">
+                      Text {tokens.accentContrastOnSurface}:1 • Button {tokens.buttonTextContrast}:1
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {CUSTOM_ACCENT_SWATCHES.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => setCustomAccentHex(hex)}
+                        title={hex}
+                        aria-label={`Select accent ${hex}`}
+                        className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
+                          customAccentHex.toUpperCase() === hex.toUpperCase()
+                            ? 'border-ink scale-110 ring-2 ring-pine/30'
+                            : 'border-white/40 hover:scale-105'
+                        }`}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                    <label className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl border border-line bg-card2 text-xs font-mono text-ink cursor-pointer">
+                      <input
+                        type="color"
+                        value={customAccentHex}
+                        onChange={(e) => setCustomAccentHex(e.target.value)}
+                        aria-label="Custom accent color picker"
+                        className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer p-0"
+                      />
+                      <input
+                        type="text"
+                        value={customAccentHex}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (/^#?[0-9a-fA-F]{6}$/.test(v)) {
+                            setCustomAccentHex(sanitizeHexColor(v, customAccentHex));
+                          }
+                        }}
+                        onBlur={(e) => setCustomAccentHex(sanitizeHexColor(e.target.value, customAccentHex))}
+                        maxLength={7}
+                        aria-label="Custom accent hex code"
+                        className="w-16 bg-transparent font-mono text-xs font-bold text-ink focus:outline-none uppercase"
+                      />
+                    </label>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Number System */}
@@ -1192,8 +1256,9 @@ export const SettingsView: React.FC = () => {
         />
       </div>
 
-      {/* ── KEYBOARD SHORTCUTS CUSTOMIZATION ─────────────────────── */}
-      <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift">
+      {/* ── KEYBOARD SHORTCUTS CUSTOMIZATION (Desktop only) ────────── */}
+      {!isTouchMobile && (
+        <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift">
         <div className="flex items-center justify-between pb-2 border-b border-line gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <Keyboard className="w-4 h-4 text-pine-600" />
@@ -1305,7 +1370,8 @@ export const SettingsView: React.FC = () => {
             );
           })}
         </div>
-      </div>
+        </div>
+      )}
 
           {/* End of General Formatting Cards */}
         </div>
@@ -1314,6 +1380,30 @@ export const SettingsView: React.FC = () => {
       {/* TAB 2: Security & Camouflage */}
       {activeTab === 'security' && (
         <div className="space-y-6">
+          <div className="rounded-2xl border border-line bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-pine-soft border border-line grid place-items-center text-pine-text shrink-0">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="font-display font-bold text-sm text-ink">
+                  Security Architecture &amp; Cryptography Spec
+                </h3>
+                <p className="text-xs text-muted mt-0.5">
+                  PBKDF2-SHA256 (600,000+ iterations), AES-256-GCM per-record encryption, and what stays on-device.
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsSecurityArchOpen(true)}
+            >
+              Inspect Crypto Spec
+            </Button>
+          </div>
+
           <PasswordProtectionCard />
 
           {/* Master Password Re-Encryption */}
@@ -1805,6 +1895,17 @@ export const SettingsView: React.FC = () => {
               </Button>
             </div>
           </div>
+        </Modal>
+      )}
+      {/* Security Architecture Pop-up Modal */}
+      {isSecurityArchOpen && (
+        <Modal
+          isOpen={isSecurityArchOpen}
+          onClose={() => setIsSecurityArchOpen(false)}
+          title="Security & Cryptography Architecture"
+          maxWidth="2xl"
+        >
+          <SecurityPrivacyView />
         </Modal>
       )}
     </div>

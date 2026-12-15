@@ -45,15 +45,34 @@ jobs:
             # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.
 
             <!-- [REINSTALL_REQUIRED] -->
-            - ⚠️ **Android Users (One-Time Key Upgrade):** First open Settings → Backup and save a `.growledger` backup file.
-            - 📲 Uninstall the old `v2.0.0` Android app, install the new `GrowLedger-Android-${{ github.ref_name }}.apk`, and restore your `.growledger` backup.
-            - ✅ Future updates after this release will install normally without uninstalling.
-            - 🏠 **Simple Mode & Household Cash:** Added big-button Simple Mode (`English / हिन्दी / ગુજરાતી`), Household Cash box with *Count Cash* reconciliation, weekly envelope + shareable image card, reorderable quick expenses, 2-day cash-count reminders, Today's Entries with Undo, and 1-tap encrypted backups.
-            - 🔐 **Security, Passwordless & Audit Hardening:** Added optional passwordless quick-open vaults, 2x faster vault unlock, post-failure unlock cooldown, password strength meter, `1–60m` auto-lock options, private GitHub-Secrets Android signing, minimal on-demand Android permissions, remote `notice.json` announcements, CA accounting fixes, and 100-row Transactions / 25-row People Ledger table pagination.
+            - ⚠️ **Android Users on v2.0.0 or Earlier (Old Key Upgrade):** First open **Settings → Backup** and save a `.growledger` backup file, uninstall the older APK, install `GrowLedger-Android-${{ github.ref_name }}.apk`, and restore your backup. *(Users already on `v2.1.0+` can update directly without uninstalling.)*
+            - 🧮 **Casio MJ-12D Calculator:** Added full 12-digit `M+ / M- / MR / MC`, `GT`, `MU`, 150-step `CHECK ▲/▼` & `CORRECT`, plus 1-tap copy on LCD & tape rows.
+            - ⚡ **Zero-Reload Sidebar, Dashboard & QuickAdd Fixes:** Eliminated page flicker on navigation, fixed Holding-for-Other Net Worth breakdown + People Recent Entries + `₹0` Count Cash Starting Balance prompt, added Household Cash quick Log Spend, and persisted last-used account everywhere.
+            - 🎨 **Editorial Reports, Custom Themes & Account Lifecycle:** 5-tab accounting Reports Hub, WCAG AA custom accent color picker, account reordering + 3-option Delete Account wizard, configurable Auto-Backup retention (`5–30`), Android Share Sheet continuity, and fixed Linux `.AppImage` / `.deb` / `.tar.gz` download links.
 
             ---
 
-            ### 🆕 What's New Since v2.0.0
+            ### 🆕 What's New in v2.2.0 (Since v2.1.0)
+
+            #### 🧮 Casio MJ-12D Desk Calculator & Everyday Usability
+            - **12-Digit Casio Desk Matrix:** Full `M+`, `M-`, `MR`, `MC`, `GT`, `MU`, `CHECK ▲/▼` (150 steps), `CORRECT`, `+/-`, `00`, `%`, `AC`, `C/⌫` with desktop keyboard shortcuts.
+            - **Tap-to-Copy Everywhere:** Click any LCD total, tape step, or saved history row to copy straight to clipboard.
+            - **Zero-Reload Navigation & Clean Mobile Layout:** Permanently mounted shell with background route preloading removes blank flashes; Security Spec moved cleanly into Settings; desktop shortcut badges auto-hide on mobile/touch viewports.
+
+            #### 🏠 Dashboard, Accounts & QuickAdd Intelligence
+            - **Holding-for-Others Net Worth Fix:** Pure personal debt (`pureDebtTotal`) is separated from custodian holdings (`reservedTotal`) so `₹10K` held for someone else never looks like personal wealth.
+            - **Household Cash Upgrades:** Unconditional Dashboard presence with a 1-tap **Log Spend** action, plus an explicit *Set as Starting Cash Balance* vs *Record as Cash Added* prompt when counting from `₹0`.
+            - **Accounts & Delete Wizard:** Cash accounts automatically hide Bank/Last-4 fields, accounts can be reordered everywhere (`displayOrder`), `QuickAdd` remembers your last account across every tab, and deleting an account offers **Preserve** (default), **1-Click Move** (existing or new account), or **Delete All**.
+
+            #### 📊 Reports Hub, Themes, Backups & Linux Fixes
+            - **Editorial Reports Redesign:** Organized into 5 focused tabs (`P&L Statement`, `Overview & Runway`, `Cashflow & Mix`, `16 Ratios & Insights`, `Retrospective Audit`) with clean tabular statements and intact CSV/Excel/PDF exports.
+            - **Custom Color Theme Engine:** Pick any accent color with swatches or hex input and automatic Light/Dark WCAG AA contrast.
+            - **Auto-Backup Retention & Native Share:** Choose `Last 5 / 10 / 15 / 20 / 30` auto-backups on Desktop and Android `Downloads/GrowLedger`, plus instant Share Sheet support on Android backups and universal first-open `notice.json` checks across all platforms.
+            - **Fixed Linux Downloads:** Corrected `.AppImage` (`x86_64`), `.deb` (`amd64`), and `.tar.gz` (`x64`) release URLs with live GitHub Release asset resolution.
+
+            ---
+
+            ### 🏠 Highlights From v2.1.0 & Foundation
 
             #### 🏠 Simple Mode & Family Daily Cash
             - **Household Cash & "Count Cash":** Track daily home cash in seconds by counting what is left instead of typing every receipt.
@@ -64,7 +83,7 @@ jobs:
 
             #### 🔐 Security, Privacy & Platform Updates
             - **Fresh Android Release Key & Minimal Permissions:** Rotated APK signing out of the repository into GitHub Secrets, and removed broad Android storage/media/audio permissions (`READ_MEDIA_*`, `READ/WRITE_EXTERNAL_STORAGE`, `MODIFY_AUDIO_SETTINGS`) so attachments use the system picker with zero upfront gallery access.
-            - **Remote Announcement Support (`public/notice.json`):** Read-only notice pop-ups fetched safely from `raw.githubusercontent.com` when auto-checks are enabled, dismissed once per announcement ID.
+            - **Remote Announcement Support (`public/notice.json`):** Read-only notice pop-ups fetched safely from `raw.githubusercontent.com` across Web, PWA, Desktop, and Android, dismissed once per announcement ID.
             - **Passwordless Vaults & Stronger Unlock:** Optional "Skip password" mode for everyday ease (backups still enforce passphrases), zero delay on valid passwords, exponential backoff after 5 wrong tries, password strength meter, and `1 / 5 / 15 / 30 / 60 min` auto-lock selector.
             - **Full Security Audit:** Replaced `document.write()` preview and blocked unsafe Markdown URLs, added CSV formula-injection protection, hardened Electron auto-backup path containment, and disabled Android mixed content.
 

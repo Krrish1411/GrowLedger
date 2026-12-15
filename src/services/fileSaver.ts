@@ -8,6 +8,8 @@ export interface AndroidSaveFileParams {
   encoding: 'utf8' | 'base64';
   subfolder?: string;
   replaceExisting?: boolean;
+  prunePrefix?: string;
+  maxRetained?: number;
 }
 
 export interface AndroidSaveFileResponse {
@@ -38,6 +40,8 @@ export interface SaveFileOptions {
   mimeType?: string;
   subfolder?: string;
   replaceExisting?: boolean;
+  prunePrefix?: string;
+  maxRetained?: number;
   notifyToast?: boolean;
   toastMessage?: string;
 }
@@ -204,6 +208,8 @@ export async function saveAppFile(options: SaveFileOptions): Promise<SaveFileRes
       encoding,
       subfolder,
       replaceExisting: Boolean(options.replaceExisting),
+      prunePrefix: options.prunePrefix,
+      maxRetained: options.maxRetained,
     });
 
     if (!nativeRes || !nativeRes.displayPath) {

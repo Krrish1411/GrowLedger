@@ -449,22 +449,19 @@ export function filterAndSortPendingNotices(
 
 /**
  * Fetches optional read-only remote announcements from public/notice.json on GitHub.
- * Respects isAutoUpdateEnabled(), sends zero user data, and shows each notice id at most once.
+ * Runs across all platforms (Web, PWA, Desktop, Android) on first open and every 6 hours,
+ * sends zero user data, and shows each notice id at most once.
  */
 export async function fetchPendingRemoteNotices(
   currentVersion: string = APP_VERSION,
   force: boolean = false
 ): Promise<RemoteNoticeInfo[]> {
   try {
-    if (!force && !isAutoUpdateEnabled()) {
-      return [];
-    }
-
     const lastCheckStr = typeof localStorage !== 'undefined' ? localStorage.getItem(LAST_NOTICE_CHECK_KEY) : null;
     const lastCheck = lastCheckStr ? parseInt(lastCheckStr, 10) : 0;
     const now = Date.now();
 
-    if (!force && now - lastCheck < NOTICE_CHECK_INTERVAL_MS) {
+    if (!force && lastCheck > 0 && now - lastCheck < NOTICE_CHECK_INTERVAL_MS) {
       return [];
     }
 

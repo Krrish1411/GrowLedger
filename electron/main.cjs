@@ -183,8 +183,10 @@ function registerIpcHandlers() {
     return false;
   });
 
-  ipcMain.handle('save-auto-backup', async (_event, filename, content) => {
+  ipcMain.handle('save-auto-backup', async (_event, filename, content, maxBackups) => {
     try {
+      const parsedLimit = Number.isFinite(Number(maxBackups)) ? Math.round(Number(maxBackups)) : 10;
+      const retentionLimit = Math.max(5, Math.min(30, parsedLimit));
       const baseOnly = path.basename(String(filename || 'GrowLedger-AutoBackup.growledger'));
       const sanitized = baseOnly
         .replace(/[^a-zA-Z0-9._-]/g, '_')
@@ -198,13 +200,13 @@ function registerIpcHandlers() {
         return { ok: false, error: 'Invalid backup path' };
       }
       fs.writeFileSync(targetPath, String(content || ''), 'utf8');
-      // Keep only the latest 10 auto-backups
+      // Keep only the latest N auto-backups (configurable 5..30, default 10)
       const files = fs
         .readdirSync(backupsDir)
         .filter((f) => f.startsWith('GrowLedger-AutoBackup-'))
         .sort()
         .reverse();
-      for (const oldFile of files.slice(10)) {
+      for (const oldFile of files.slice(retentionLimit)) {
         try {
           const oldPath = path.resolve(backupsDir, path.basename(oldFile));
           if (oldPath.startsWith(backupsDir + path.sep)) {
@@ -212,7 +214,7 @@ function registerIpcHandlers() {
           }
         } catch {}
       }
-      return { ok: true, path: targetPath };
+      return { ok: true, path: targetPath, retainedLimit: retentionLimit };
     } catch (e) {
       console.warn('Auto-backup write error:', e);
       return { ok: false };

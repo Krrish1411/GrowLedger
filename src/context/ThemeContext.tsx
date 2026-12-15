@@ -1,6 +1,11 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  DEFAULT_CUSTOM_ACCENT,
+  generateThemeTokens,
+  sanitizeHexColor,
+} from '../utils/themeColor';
 
-export type CuratedPalette = 'pine' | 'neel' | 'gulal';
+export type CuratedPalette = 'pine' | 'neel' | 'gulal' | 'custom';
 export type ColorMode = 'light' | 'dark' | 'system';
 
 // Backward-compatible union for legacy callers
@@ -17,15 +22,32 @@ export type ThemePalette =
 
 export type Theme = ThemePalette | 'dark' | 'light' | 'system';
 
+const PALETTE_STORAGE_KEY = 'khata_ghar_palette';
+const MODE_STORAGE_KEY = 'khata_ghar_mode';
+const CUSTOM_ACCENT_STORAGE_KEY = 'growledger_custom_accent_hex';
+
+const CUSTOM_CSS_VAR_KEYS = [
+  '--pine',
+  '--pine-strong',
+  '--pine-soft',
+  '--pine-text',
+  '--on-accent',
+  '--hero-a',
+  '--hero-b',
+  '--hero-c',
+];
+
 interface ThemeContextType {
   theme: Theme;
   effectiveTheme: 'dark' | 'light';
   currentPalette: ThemePalette;
   palette: CuratedPalette;
   mode: ColorMode;
+  customAccentHex: string;
   setTheme: (theme: Theme) => void;
   setPalette: (palette: CuratedPalette) => void;
   setMode: (mode: ColorMode) => void;
+  setCustomAccentHex: (hex: string) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -41,22 +63,28 @@ function mapLegacyTheme(saved: string | null): { palette: CuratedPalette; mode: 
   if (saved === 'dusk') return { palette: 'neel', mode: 'dark' };
   if (saved === 'berry') return { palette: 'gulal', mode: 'dark' };
   if (saved === 'system') return { palette: 'pine', mode: 'system' };
-  if (saved === 'neel' || saved === 'gulal') return { palette: saved, mode: 'light' };
+  if (saved === 'neel' || saved === 'gulal' || saved === 'custom') return { palette: saved, mode: 'light' };
   return { palette: 'pine', mode: 'light' };
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [palette, setPaletteState] = useState<CuratedPalette>(() => {
-    const savedPal = localStorage.getItem('khata_ghar_palette') as CuratedPalette | null;
-    if (savedPal === 'pine' || savedPal === 'neel' || savedPal === 'gulal') return savedPal;
+    const savedPal = localStorage.getItem(PALETTE_STORAGE_KEY) as CuratedPalette | null;
+    if (savedPal === 'pine' || savedPal === 'neel' || savedPal === 'gulal' || savedPal === 'custom') {
+      return savedPal;
+    }
     return mapLegacyTheme(localStorage.getItem('khata_ghar_theme')).palette;
   });
 
   const [mode, setModeState] = useState<ColorMode>(() => {
-    const savedMode = localStorage.getItem('khata_ghar_mode') as ColorMode | null;
+    const savedMode = localStorage.getItem(MODE_STORAGE_KEY) as ColorMode | null;
     if (savedMode === 'light' || savedMode === 'dark' || savedMode === 'system') return savedMode;
     return mapLegacyTheme(localStorage.getItem('khata_ghar_theme')).mode;
   });
+
+  const [customAccentHex, setCustomAccentHexState] = useState<string>(() =>
+    sanitizeHexColor(localStorage.getItem(CUSTOM_ACCENT_STORAGE_KEY), DEFAULT_CUSTOM_ACCENT)
+  );
 
   const [effectiveTheme, setEffectiveTheme] = useState<'dark' | 'light'>('light');
 
@@ -68,9 +96,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         mode === 'system'
           ? window.matchMedia('(prefers-color-scheme: dark)').matches
           : mode === 'dark';
+      const resolvedMode: 'light' | 'dark' = resolvedDark ? 'dark' : 'light';
 
-      setEffectiveTheme(resolvedDark ? 'dark' : 'light');
-      root.setAttribute('data-mode', resolvedDark ? 'dark' : 'light');
+      setEffectiveTheme(resolvedMode);
+      root.setAttribute('data-mode', resolvedMode);
       root.setAttribute('data-theme', resolvedDark ? 'night' : palette);
 
       if (palette === 'pine') {
@@ -79,12 +108,35 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         root.setAttribute('data-ui', palette);
       }
 
+      if (palette === 'custom') {
+        const tokens = generateThemeTokens(customAccentHex, resolvedMode);
+        root.style.setProperty('--pine', tokens.pine);
+        root.style.setProperty('--pine-strong', tokens.pineStrong);
+        root.style.setProperty('--pine-soft', tokens.pineSoft);
+        root.style.setProperty('--pine-text', tokens.pineText);
+        root.style.setProperty('--on-accent', tokens.onAccentText);
+        root.style.setProperty('--hero-a', tokens.heroA);
+        root.style.setProperty('--hero-b', tokens.heroB);
+        root.style.setProperty('--hero-c', tokens.heroC);
+      } else {
+        for (const prop of CUSTOM_CSS_VAR_KEYS) {
+          root.style.removeProperty(prop);
+        }
+      }
+
       if (resolvedDark) {
         root.classList.add('dark');
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0a0f0c');
       } else {
         root.classList.remove('dark');
-        const meta = palette === 'neel' ? '#4338CA' : palette === 'gulal' ? '#962069' : '#0E5138';
+        const meta =
+          palette === 'custom'
+            ? generateThemeTokens(customAccentHex, 'light').heroA
+            : palette === 'neel'
+            ? '#4338CA'
+            : palette === 'gulal'
+            ? '#962069'
+            : '#0E5138';
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', meta);
       }
     };
@@ -96,40 +148,35 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       mq.addEventListener('change', apply);
       return () => mq.removeEventListener('change', apply);
     }
-  }, [palette, mode]);
-
-  const runWithTransition = (fn: () => void) => {
-    const doc = document as any;
-    if (typeof doc.startViewTransition === 'function') {
-      doc.startViewTransition(fn);
-    } else {
-      fn();
-    }
-  };
+  }, [palette, mode, customAccentHex]);
 
   const setPalette = (next: CuratedPalette) => {
-    runWithTransition(() => {
-      setPaletteState(next);
-      localStorage.setItem('khata_ghar_palette', next);
-    });
+    setPaletteState(next);
+    localStorage.setItem(PALETTE_STORAGE_KEY, next);
   };
 
   const setMode = (next: ColorMode) => {
-    runWithTransition(() => {
-      setModeState(next);
-      localStorage.setItem('khata_ghar_mode', next);
-    });
+    setModeState(next);
+    localStorage.setItem(MODE_STORAGE_KEY, next);
+  };
+
+  const setCustomAccentHex = (hex: string) => {
+    const clean = sanitizeHexColor(hex, DEFAULT_CUSTOM_ACCENT);
+    setCustomAccentHexState(clean);
+    localStorage.setItem(CUSTOM_ACCENT_STORAGE_KEY, clean);
+    if (palette !== 'custom') {
+      setPaletteState('custom');
+      localStorage.setItem(PALETTE_STORAGE_KEY, 'custom');
+    }
   };
 
   const setTheme = (newTheme: Theme) => {
     localStorage.setItem('khata_ghar_theme', newTheme);
     const mapped = mapLegacyTheme(newTheme);
-    runWithTransition(() => {
-      setPaletteState(mapped.palette);
-      setModeState(mapped.mode);
-      localStorage.setItem('khata_ghar_palette', mapped.palette);
-      localStorage.setItem('khata_ghar_mode', mapped.mode);
-    });
+    setPaletteState(mapped.palette);
+    setModeState(mapped.mode);
+    localStorage.setItem(PALETTE_STORAGE_KEY, mapped.palette);
+    localStorage.setItem(MODE_STORAGE_KEY, mapped.mode);
   };
 
   return (
@@ -140,9 +187,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         currentPalette: palette,
         palette,
         mode,
+        customAccentHex,
         setTheme,
         setPalette,
         setMode,
+        setCustomAccentHex,
       }}
     >
       {children}

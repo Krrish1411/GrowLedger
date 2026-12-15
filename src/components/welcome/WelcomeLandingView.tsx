@@ -8,7 +8,8 @@ import { encryptData, deriveKey } from '../../services/crypto';
 import { db } from '../../db';
 import { OnboardingModal } from '../security/OnboardingModal';
 import { importVaultEncrypted, importPlainSnapshot } from '../../services/backup';
-import type { EncryptedRecord } from '../../types';
+import { fetchRemoteVersionInfo } from '../../services/updater';
+import type { AppVersionInfo, EncryptedRecord } from '../../types';
 import {
   Shield,
   Sparkles,
@@ -111,6 +112,21 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
   const [restoreError, setRestoreError] = useState('');
   const [restoreSuccess, setRestoreSuccess] = useState('');
   const [isRestoring, setIsRestoring] = useState(false);
+
+  // Dynamic release URLs so Windows/Linux/macOS/Android links always match real GitHub assets
+  const [releaseInfo, setReleaseInfo] = useState<AppVersionInfo | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchRemoteVersionInfo()
+      .then((info) => {
+        if (active && info) setReleaseInfo(info);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Close modals on Escape key
   useEffect(() => {
@@ -474,6 +490,22 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
     },
   ];
 
+  const latestReleasesUrl = 'https://github.com/Krrish1411/GrowLedger/releases/latest';
+  const linuxFormats = [
+    {
+      label: '.AppImage',
+      href: releaseInfo?.downloads?.linux || latestReleasesUrl,
+    },
+    {
+      label: '.deb',
+      href: releaseInfo?.downloads?.linuxDeb || releaseInfo?.downloads?.linux || latestReleasesUrl,
+    },
+    {
+      label: '.tar.gz',
+      href: releaseInfo?.downloads?.linuxTar || releaseInfo?.downloads?.linux || latestReleasesUrl,
+    },
+  ];
+
   // Cross-Platform Ecosystem
   const platforms = [
     {
@@ -482,7 +514,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
       type: '64-bit Setup & Portable .exe',
       ext: '.exe',
       size: '88 MB',
-      href: `https://github.com/Krrish1411/GrowLedger/releases/download/v${APP_VERSION}/GrowLedger-Windows-Setup-${APP_VERSION}.exe`,
+      href: releaseInfo?.downloads?.windows || latestReleasesUrl,
       badge: 'Production Ready',
       note: 'Instant offline installer with native Chromium sandbox',
       action: 'download',
@@ -493,7 +525,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
       type: 'Universal DMG (Apple Silicon & Intel)',
       ext: '.dmg',
       size: '95 MB',
-      href: 'https://github.com/Krrish1411/GrowLedger/releases/latest',
+      href: releaseInfo?.downloads?.mac || latestReleasesUrl,
       badge: 'Universal Binary',
       note: 'Native arm64 + x64 with full macOS shortcut support',
       action: 'download',
@@ -501,13 +533,13 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
     {
       os: 'Linux',
       icon: Cpu,
-      type: 'Universal AppImage & Debian .deb',
+      type: 'Universal AppImage, .deb & .tar.gz',
       ext: '.AppImage',
       size: '90 MB',
-      href: `https://github.com/Krrish1411/GrowLedger/releases/download/v${APP_VERSION}/GrowLedger-Linux-${APP_VERSION}-x64.AppImage`,
+      href: releaseInfo?.downloads?.linux || latestReleasesUrl,
       badge: 'Self-Contained',
-      note: 'Runs on Ubuntu, Fedora, Arch, and Debian out-of-the-box',
-      action: 'download',
+      note: 'Runs on Ubuntu, Fedora, Arch, CachyOS, and Debian out-of-the-box',
+      action: 'download-linux',
     },
     {
       os: 'Android',
@@ -590,9 +622,9 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <ScrollProgressBar containerRef={containerRef} />
-        <div className="w-full flex items-center justify-between px-3 sm:px-8 md:px-12 py-2 sm:py-3 gap-1.5 sm:gap-2">
+        <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between px-3 sm:px-5 lg:px-6 py-2 sm:py-2.5 gap-2">
           {/* Brand Logo & Version Badge */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <div className="relative flex items-center justify-center shrink-0">
               <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-pine-700 text-white shadow-xs">
                 <IndianRupee className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5]" />
@@ -600,18 +632,18 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               <div className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-card animate-pulse" />
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-display text-base sm:text-2xl font-black tracking-tight text-ink whitespace-nowrap">
+            <div className="flex items-center gap-1.5">
+              <span className="font-display text-base sm:text-xl font-black tracking-tight text-ink whitespace-nowrap">
                 GrowLedger
               </span>
               <span className="hidden sm:inline-flex rounded-full border border-line bg-moss px-2 py-0.5 text-xs font-mono font-bold tracking-wide text-pine-600 dark:text-pine-400 whitespace-nowrap">
-                v{APP_VERSION} Sovereign
+                v{APP_VERSION}
               </span>
               <a
                 href="https://github.com/Krrish1411/GrowLedger"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden lg:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors whitespace-nowrap"
+                className="hidden 2xl:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors whitespace-nowrap"
                 title="100% Free & Open Source on GitHub (MIT License)"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -623,14 +655,14 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             </div>
           </div>
 
-          {/* Center Navigation Links (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-5">
+          {/* Center Navigation Links (Desktop xl+) */}
+          <nav className="hidden xl:flex items-center gap-3.5 2xl:gap-5 min-w-0">
             <a
               href="#interactive-demo"
               onClick={(e) => scrollToSection(e, 'interactive-demo')}
               className="text-xs font-bold text-muted hover:text-pine-600 dark:hover:text-pine-400 transition-colors cursor-pointer whitespace-nowrap"
             >
-              Live Sandbox
+              Sandbox
             </a>
             <a
               href="#pillars"
@@ -644,7 +676,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               onClick={(e) => scrollToSection(e, 'comparison')}
               className="text-xs font-bold text-muted hover:text-pine-600 dark:hover:text-pine-400 transition-colors cursor-pointer whitespace-nowrap"
             >
-              Why GrowLedger
+              Compare
             </a>
             <a
               href="#downloads"
@@ -654,28 +686,19 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               Downloads
             </a>
             <a
-              href="https://github.com/Krrish1411/GrowLedger"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-bold text-muted hover:text-pine-600 dark:hover:text-pine-400 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span>Source Code</span>
-              <ExternalLink size={11} />
-            </a>
-            <a
               href="#philosophy"
               onClick={(e) => scrollToSection(e, 'philosophy')}
-              className="text-xs font-bold text-muted hover:text-pine-600 dark:hover:text-pine-400 transition-colors cursor-pointer whitespace-nowrap"
+              className="hidden 2xl:inline text-xs font-bold text-muted hover:text-pine-600 dark:hover:text-pine-400 transition-colors cursor-pointer whitespace-nowrap"
             >
               Philosophy
             </a>
           </nav>
 
           {/* Right Action Items: Palette Dots + Dark Mode Toggle + GitHub + Restore + Create */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
 
             {/* Calm Money v3 Palette Dots */}
-            <div className="hidden xl:flex items-center gap-1 px-1">
+            <div className="hidden lg:flex items-center gap-1 px-1">
               {(
                 [
                   { id: 'pine', color: '#12855A', label: 'Pine' },
@@ -721,13 +744,14 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               href="https://github.com/Krrish1411/GrowLedger"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold text-ink transition-all hover:bg-moss active:scale-95 shadow-xs cursor-pointer shrink-0"
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card p-1.5 sm:px-2 sm:py-1.5 text-xs font-bold text-ink transition-all hover:bg-moss active:scale-95 shadow-xs cursor-pointer shrink-0"
               title="View full source code & star on GitHub"
+              aria-label="GitHub repository"
             >
               <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                 <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
               </svg>
-              <span className="hidden md:inline font-bold">GitHub</span>
+              <span className="hidden 2xl:inline font-bold">GitHub</span>
             </a>
 
             {/* Restore Old Vault Header Button */}
@@ -743,7 +767,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 setIsFileEncrypted(true);
                 setIsRestoreOpen(true);
               }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold text-ink transition-all hover:bg-moss active:scale-95 shadow-xs cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold text-ink transition-all hover:bg-moss active:scale-95 shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
               title="Restore existing vault from .khataghar backup or snapshot"
             >
               <Upload size={14} className="text-pine-600 shrink-0" />
@@ -755,40 +779,40 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               href="https://buymeacoffee.com/Krrish1411"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold shadow-xs transition-all hover:scale-[1.03] active:scale-[0.97] border border-black/80 shrink-0 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-xs font-bold shadow-xs transition-all hover:scale-[1.03] active:scale-[0.97] border border-black/80 shrink-0 cursor-pointer whitespace-nowrap"
               style={{
                 background: '#FFDD00',
                 color: '#000000',
               }}
               title="Support independent development on Buy Me a Coffee"
+              aria-label="Buy me a coffee"
             >
               <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M20 8h-1V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v10c0 2.2 1.8 4 4 4h10c2.2 0 4-1.8 4-4v-2h1c1.7 0 3-1.3 3-3s-1.3-3-3-3zm-3 8c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V6h14v10zm3-4h-1v-2h1c.6 0 1 .4 1 1s-.4 1-1 1z" fill="#000000"/>
                 <path d="M6 9h2v4H6zm4 0h2v4h-2zm4 0h2v4h-2z" fill="#ffffff"/>
               </svg>
-              <span className="hidden sm:inline font-bold tracking-tight text-xs sm:text-xs">Buy me a coffee</span>
+              <span className="hidden 2xl:inline font-bold tracking-tight text-xs">Buy me a coffee</span>
             </a>
 
             {/* If user can go back to Lock Screen (clean single-line button) */}
             {canGoBackToLock && onBackToLock && (
               <button
                 onClick={onBackToLock}
-                className="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl border border-line bg-card hover:bg-moss text-xs font-bold text-ink whitespace-nowrap shrink-0 transition-all cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-line bg-card hover:bg-moss text-xs font-bold text-ink whitespace-nowrap shrink-0 transition-all cursor-pointer shadow-xs"
                 title="Back to Vault Lock"
               >
                 <ArrowLeft size={13} className="shrink-0" />
-                <span className="hidden xs:inline">Back to Lock</span>
-                <span className="xs:hidden">Lock</span>
+                <span className="hidden sm:inline">Lock</span>
               </button>
             )}
 
             {/* Primary Action Button */}
             <button
               onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-white px-2.5 sm:px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all shadow-sm shadow-pine-900/20 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-white px-2.5 sm:px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all shadow-sm shadow-pine-900/20 active:scale-95 cursor-pointer"
             >
               <KeyRound size={13} className="shrink-0" />
-              <span className="hidden sm:inline">Create Master Vault</span>
+              <span className="hidden sm:inline">Create Vault</span>
               <span className="sm:hidden">Create</span>
             </button>
           </div>
@@ -1403,6 +1427,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               const isIos = pl.action === 'toggle-ios';
               const isAndroid = pl.action === 'toggle-android';
               const isWeb = pl.action === 'launch-web';
+              const isLinux = pl.action === 'download-linux';
               const isIosOpen = activeDownloadDetail === 'ios' && isIos;
               const isAndroidOpen = activeDownloadDetail === 'android' && isAndroid;
               const isOpen = isIosOpen || isAndroidOpen;
@@ -1421,6 +1446,47 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               };
 
               const dirs = ['left', 'scale', 'right'] as const;
+
+              if (isLinux) {
+                return (
+                  <AssembleBlock key={idx} direction={dirs[idx % dirs.length]} delayMs={(idx % 3) * 85}>
+                    <div className="flex flex-col justify-between p-4 sm:p-5 rounded-2xl border border-line bg-card hover:border-pine-500 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md group h-full">
+                      <div className="space-y-3.5 sm:space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl flex items-center justify-center border border-line bg-moss text-pine-600 dark:text-pine-400 group-hover:bg-pine-700 group-hover:text-white transition-all">
+                            <Icon size={20} className="sm:w-[22px] sm:h-[22px]" />
+                          </div>
+                          <span className="rounded-full border border-line bg-moss text-ink px-2 py-0.5 text-xs font-mono font-bold">
+                            {pl.badge}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="font-display text-base sm:text-lg font-bold text-ink">{pl.os}</div>
+                          <div className="text-xs sm:text-sm font-semibold text-ink/80 mt-0.5">{pl.type}</div>
+                          <div className="text-xs text-muted mt-1.5 font-medium">{pl.note}</div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 sm:mt-5 pt-3 sm:pt-3.5 border-t border-line flex flex-wrap items-center gap-1.5">
+                        {linuxFormats.map((fmt) => (
+                          <a
+                            key={fmt.label}
+                            href={fmt.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-pine-soft/80 hover:bg-pine-700 hover:text-white text-pine-text text-xs font-bold transition-colors"
+                          >
+                            <Download size={12} />
+                            <span>{fmt.label}</span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </AssembleBlock>
+                );
+              }
+
               return (
                 <AssembleBlock key={idx} direction={dirs[idx % dirs.length]} delayMs={(idx % 3) * 85}>
                 <a
@@ -1612,7 +1678,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 </div>
                 <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
                   <a
-                    href={`https://github.com/Krrish1411/GrowLedger/releases/download/v${APP_VERSION}/GrowLedger-Android-v${APP_VERSION}.apk`}
+                    href={releaseInfo?.downloads?.android || latestReleasesUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition-all cursor-pointer"
@@ -1678,7 +1744,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                     Verify that the APK you downloaded is bit-for-bit identical to the compiled source and has not been intercepted, tampered with, or modified:
                   </p>
                   <div className="flex items-center justify-between rounded-xl border border-line bg-ground px-2.5 py-1.5 font-mono text-xs sm:text-xs text-ink/90 overflow-hidden">
-                    <code className="truncate mr-2">sha256sum GrowLedger-1.0.0.apk</code>
+                    <code className="truncate mr-2">sha256sum GrowLedger-Android-v{APP_VERSION}.apk</code>
                     <button
                       onClick={handleCopySha}
                       className="shrink-0 p-1 text-pine-600 hover:opacity-80 cursor-pointer"

@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { flushSync } from 'react-dom';
+import React, { Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation, useOutlet } from 'react-router-dom';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
+import { PageSkeleton } from '../../ui/Skeleton';
 import { PrivacyAuthModal } from '../security/PrivacyAuthModal';
 import { QuickAddModal } from '../transactions/QuickAddModal';
 import { WelcomeModal } from '../common/WelcomeModal';
@@ -20,13 +20,14 @@ import { useAuth } from '../../context/AuthContext';
 import { useVault } from '../../context/VaultContext';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { useLens } from '../../context/LensContext';
-import { Sparkles, ArrowRight, LogOut, Keyboard, Heart, X as CloseIcon, Plus, Search } from 'lucide-react';
+import { Sparkles, ArrowRight, Keyboard, Heart, X as CloseIcon, Plus, Search } from 'lucide-react';
 import { getEffectiveShortcuts, APP_SHORTCUTS, formatKeyDisplay } from '../../services/shortcuts';
 import type { TransactionEntryMode } from '../transactions/QuickAddModal';
 import { initHardwareBackButton, configureStatusBar } from '../../utils/native';
-import { FEATURES } from '../../config/features';
 import { CommandPalette } from '../../ui/CommandPalette';
 import { downloadFile, exportVaultEncryptedWithKey } from '../../services/backup';
+import { getStoredAutoBackupLimit } from '../../domain/accountLifecycle';
+import { isTouchOrMobileViewport } from '../../utils/runtime';
 import { formatDateISO } from '../../utils/dates';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
@@ -56,55 +57,35 @@ export const AppLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const currentOutlet = useOutlet();
-  const [displayedRoute, setDisplayedRoute] = useState<{
-    pathname: string;
-    element: React.ReactNode;
-  }>(() => ({ pathname: location.pathname, element: currentOutlet }));
-  const transitionSeqRef = useRef(0);
-  const lastLiveOutletRef = useRef<{ pathname: string; element: React.ReactNode }>({
-    pathname: location.pathname,
-    element: currentOutlet,
-  });
+  const isTouchMobile = isTouchOrMobileViewport();
 
-  if (displayedRoute.pathname === location.pathname) {
-    lastLiveOutletRef.current = { pathname: location.pathname, element: currentOutlet };
-  }
-
+  // Preload lazy route chunks during idle time after unlock so Sidebar navigation never pauses
   useEffect(() => {
-    if (location.pathname === displayedRoute.pathname) return;
-
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    const preload = () => {
+      void import('../../views/AccountsView');
+      void import('../../views/TransactionsView');
+      void import('../../views/PeopleLedgerView');
+      void import('../../views/BudgetsGoalsView');
+      void import('../../views/PlansView');
+      void import('../../views/AssetsLiabilitiesView');
+      void import('../../views/ReportsView');
+      void import('../../views/CalculatorsView');
+      void import('../../views/SettingsView');
+      void import('../../views/HealthScoreView');
+      void import('../../views/NotesView');
+      void import('../../views/ImportView');
+      void import('../../views/DocumentsView');
+      void import('../../views/FamilyOverviewView');
     };
-    const reducedMotion = Boolean(
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    );
-
-    if (typeof doc.startViewTransition !== 'function' || reducedMotion) {
-      setDisplayedRoute({ pathname: location.pathname, element: currentOutlet });
-      return;
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void }).requestIdleCallback;
+    const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+    if (typeof ric === 'function') {
+      const id = ric(preload);
+      return () => cic?.(id);
     }
-
-    const seq = ++transitionSeqRef.current;
-    document.documentElement.classList.add('gl-route-transition');
-    try {
-      const vt = doc.startViewTransition(() => {
-        flushSync(() => {
-          setDisplayedRoute({ pathname: location.pathname, element: currentOutlet });
-        });
-      });
-      vt.finished
-        .catch(() => {})
-        .finally(() => {
-          if (transitionSeqRef.current === seq) {
-            document.documentElement.classList.remove('gl-route-transition');
-          }
-        });
-    } catch {
-      document.documentElement.classList.remove('gl-route-transition');
-      setDisplayedRoute({ pathname: location.pathname, element: currentOutlet });
-    }
-  }, [location.pathname, currentOutlet, displayedRoute.pathname]);
+    const timer = window.setTimeout(preload, 350);
+    return () => window.clearTimeout(timer);
+  }, []);
   // Simple Mode hides sidebar/header/bottom nav and lives strictly at '/' (SimpleHomeView)
   useEffect(() => {
     if (isSimple && location.pathname !== '/') {
@@ -144,18 +125,20 @@ export const AppLayout: React.FC = () => {
   const [isAutoUpdateOpen, setIsAutoUpdateOpen] = useState(false);
   const [remoteNotices, setRemoteNotices] = useState<RemoteNoticeInfo[]>([]);
 
-  // Daily Background Update Check & Remote Notice Check (silent, privacy-preserving)
+  // Daily Background Update Check & First-Open Remote Notice Check (silent, privacy-preserving)
   useEffect(() => {
     checkDailyUpdate(APP_VERSION)
       .then((info) => {
         if (info) {
           setAutoUpdateData(info);
           setIsAutoUpdateOpen(true);
-          return;
         }
-        return fetchPendingRemoteNotices(APP_VERSION).then((notices) => {
-          if (notices.length > 0) setRemoteNotices(notices);
-        });
+      })
+      .catch(() => {});
+
+    fetchPendingRemoteNotices(APP_VERSION)
+      .then((notices) => {
+        if (notices.length > 0) setRemoteNotices(notices);
       })
       .catch(() => {});
   }, []);
@@ -212,11 +195,20 @@ export const AppLayout: React.FC = () => {
         if (localStorage.getItem(AUTO_BACKUP_CLOSE_KEY) === 'false') return;
         const prepared = encryptedBackupRef.current;
         if (!prepared) return;
+        const maxBackups = getStoredAutoBackupLimit();
         const win = window as unknown as {
-          electronAPI?: { system?: { saveAutoBackup?: (name: string, data: string) => Promise<unknown> } };
+          electronAPI?: {
+            system?: {
+              saveAutoBackup?: (name: string, data: string, maxBackups?: number) => Promise<unknown>;
+            };
+          };
         };
         if (win.electronAPI?.system?.saveAutoBackup) {
-          void win.electronAPI.system.saveAutoBackup(prepared.filename, prepared.ciphertextJson);
+          void win.electronAPI.system.saveAutoBackup(
+            prepared.filename,
+            prepared.ciphertextJson,
+            maxBackups
+          );
         } else if (!Capacitor.isNativePlatform()) {
           void downloadFile(prepared.ciphertextJson, prepared.filename, 'application/octet-stream');
         }
@@ -237,8 +229,11 @@ export const AppLayout: React.FC = () => {
             if (lastSavedAndroidBackupSigRef.current === prepared.stateSig) {
               return;
             }
+            const maxRetained = getStoredAutoBackupLimit();
             void downloadFile(prepared.ciphertextJson, prepared.filename, 'application/octet-stream', {
               replaceExisting: true,
+              prunePrefix: 'GrowLedger-AutoBackup-',
+              maxRetained,
               notifyToast: false,
             })
               .then(() => {
@@ -558,9 +553,9 @@ export const AppLayout: React.FC = () => {
         )}
 
         <main className={`flex-1 w-full min-h-0 ${isFitScreenView ? 'px-2 sm:px-4 lg:px-6 py-2 sm:py-3 flex flex-col overflow-hidden' : 'px-3 sm:px-6 lg:px-8 py-5'}`}>
-          {displayedRoute.pathname === location.pathname
-            ? currentOutlet
-            : lastLiveOutletRef.current.element}
+          <Suspense fallback={<PageSkeleton />}>
+            {currentOutlet}
+          </Suspense>
         </main>
       </div>
 
@@ -580,14 +575,16 @@ export const AppLayout: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
-            title="Open Command Palette (Ctrl+K)"
+            title={isTouchMobile ? 'Search vault' : 'Open Command Palette (Ctrl+K)'}
             className="h-11 px-3.5 rounded-full border border-line bg-card/95 backdrop-blur-md text-ink hover:border-pine shadow-lg flex items-center gap-2 text-xs font-bold transition-all hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
           >
             <Search className="w-4 h-4 text-pine-text" />
             <span>Search</span>
-            <kbd className="px-1.5 py-0.5 rounded bg-card2 border border-line font-mono text-xs text-muted">
-              Ctrl+K
-            </kbd>
+            {!isTouchMobile && (
+              <kbd className="px-1.5 py-0.5 rounded bg-card2 border border-line font-mono text-xs text-muted">
+                Ctrl+K
+              </kbd>
+            )}
           </button>
           <button
             type="button"

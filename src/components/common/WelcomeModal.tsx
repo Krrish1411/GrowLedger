@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useVault } from '../../context/VaultContext';
+import { buildHouseholdCashAccountInput, findHouseholdCashAccount } from '../../domain/householdCash';
 import {
   ShieldCheck,
   Sparkles,
@@ -13,6 +14,8 @@ import {
   Calculator,
   X,
   CheckCircle2,
+  Coins,
+  FolderArchive,
 } from 'lucide-react';
 
 interface WelcomeModalProps {
@@ -23,9 +26,10 @@ interface WelcomeModalProps {
 const TOTAL_STEPS = 3;
 
 export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) => {
-  const { activeVault, loadDemoData } = useVault();
+  const { activeVault, accounts, addAccount, loadDemoData } = useVault();
   const [step, setStep] = useState(0);
   const [isLoadingDemo, setIsLoadingDemo] = useState(false);
+  const [isSettingUpCash, setIsSettingUpCash] = useState(false);
 
   const handleDismiss = () => {
     try {
@@ -51,6 +55,18 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
 
   if (!isOpen) return null;
 
+  const handleSetupHouseholdCash = async () => {
+    setIsSettingUpCash(true);
+    try {
+      if (!findHouseholdCashAccount(accounts)) {
+        await addAccount(buildHouseholdCashAccountInput(activeVault?.currency || 'INR'));
+      }
+      handleDismiss();
+    } finally {
+      setIsSettingUpCash(false);
+    }
+  };
+
   const handleLoadDemo = async () => {
     setIsLoadingDemo(true);
     try {
@@ -68,7 +84,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
       aria-modal="true"
       aria-label="GrowLedger Quick Tour"
     >
-      <div className="relative w-full max-w-xl rounded-3xl bg-card border border-line shadow-2xl overflow-hidden flex flex-col max-h-[88vh] anim-pop">
+      <div className="relative w-full max-w-2xl rounded-3xl bg-card border border-line shadow-2xl overflow-hidden flex flex-col max-h-[90vh] anim-pop">
         {/* Top Progress Bar */}
         <div className="h-1.5 w-full bg-card2">
           <div
@@ -93,7 +109,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
                 </span>
               </div>
               <p className="text-sm text-muted">
-                Count it. Grow it. — 15-second walkthrough
+                Count it. Grow it. — Built for everyday family clarity
               </p>
             </div>
           </div>
@@ -123,33 +139,39 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
             <div className="space-y-4 anim-fade-up">
               <div>
                 <h3 className="font-display font-extrabold text-lg text-ink">
-                  1. Your Private Money Book
+                  1. One Private Book for Home Cash, Banks &amp; Udhar
                 </h3>
                 <p className="text-sm text-muted mt-1 leading-relaxed">
-                  Everything you record stays encrypted on your own device — zero cloud servers, zero ads, and zero bank SMS scraping.
+                  Everything lives encrypted right on your device — zero servers, zero ads, and zero bank SMS access. Track pocket cash, bank accounts, SIPs, and money shared with family cleanly.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-2xl border border-line bg-card2 space-y-1.5">
-                  <Wallet className="w-5 h-5 text-pine-text" />
-                  <div className="text-sm font-bold text-ink">Accounts &amp; Cash</div>
+                <div className="p-3.5 rounded-2xl border border-line bg-card2 space-y-1.5 hover:-translate-y-0.5 transition-transform">
+                  <div className="w-8 h-8 rounded-xl bg-pine-soft text-pine-text grid place-items-center">
+                    <Wallet className="w-4 h-4" />
+                  </div>
+                  <div className="text-sm font-bold text-ink">Home Cash &amp; Banks</div>
                   <p className="text-xs text-muted leading-relaxed">
-                    Track bank balances, wallets, cash, and credit cards in one place.
+                    Count your household cash box in one tap or track bank cards and UPI wallets.
                   </p>
                 </div>
-                <div className="p-3.5 rounded-2xl border border-line bg-card2 space-y-1.5">
-                  <TrendingUp className="w-5 h-5 text-pine-text" />
-                  <div className="text-sm font-bold text-ink">Assets &amp; Loans</div>
+                <div className="p-3.5 rounded-2xl border border-line bg-card2 space-y-1.5 hover:-translate-y-0.5 transition-transform">
+                  <div className="w-8 h-8 rounded-xl bg-pine-soft text-pine-text grid place-items-center">
+                    <TrendingUp className="w-4 h-4" />
+                  </div>
+                  <div className="text-sm font-bold text-ink">Savings &amp; Loans</div>
                   <p className="text-xs text-muted leading-relaxed">
-                    Follow mutual fund SIPs, gold, property, and loan EMIs without fake expense loss.
+                    Separate real spending from investments, gold, EPF, and loan repayments.
                   </p>
                 </div>
-                <div className="p-3.5 rounded-2xl border border-line bg-card2 space-y-1.5">
-                  <Users className="w-5 h-5 text-pine-text" />
-                  <div className="text-sm font-bold text-ink">People &amp; Udhar</div>
+                <div className="p-3.5 rounded-2xl border border-line bg-card2 space-y-1.5 hover:-translate-y-0.5 transition-transform">
+                  <div className="w-8 h-8 rounded-xl bg-pine-soft text-pine-text grid place-items-center">
+                    <Users className="w-4 h-4" />
+                  </div>
+                  <div className="text-sm font-bold text-ink">People &amp; Money Held</div>
                   <p className="text-xs text-muted leading-relaxed">
-                    Keep clear records of money lent, borrowed, or held for family.
+                    Keep clear records of money lent, borrowed, or held safely for someone else.
                   </p>
                 </div>
               </div>
@@ -160,10 +182,10 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
             <div className="space-y-4 anim-fade-up">
               <div>
                 <h3 className="font-display font-extrabold text-lg text-ink">
-                  2. Log Anything in 2 Seconds
+                  2. Everyday Tools Built Right In
                 </h3>
                 <p className="text-sm text-muted mt-1 leading-relaxed">
-                  You don&apos;t need to be a finance expert. Use these two shortcuts anywhere in the app:
+                  No accounting jargon required — add expenses in seconds, tally receipts on a full desk calculator, and keep safe backups automatically.
                 </p>
               </div>
 
@@ -173,21 +195,10 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
                     <Plus className="w-5 h-5" />
                   </span>
                   <div>
-                    <div className="text-sm font-bold text-ink">Floating + Quick Add</div>
+                    <div className="text-sm font-bold text-ink">2-Tap Quick Add &amp; Last Account Memory</div>
                     <p className="text-sm text-muted mt-0.5">
-                      Pick from your top 4 frequent categories, type math like <code className="font-mono font-bold text-ink">450+120</code> in Amount, and save in 2 taps.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 p-3.5 rounded-2xl border border-line bg-card2">
-                  <span className="w-9 h-9 rounded-xl bg-pine-soft text-pine-text border border-pine/20 grid place-items-center shrink-0">
-                    <Search className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <div className="text-sm font-bold text-ink">Command Palette (Ctrl + K)</div>
-                    <p className="text-sm text-muted mt-0.5">
-                      Jump to any page, search contacts/entries, or calculate expressions like <code className="font-mono font-bold text-ink">150+150</code> instantly.
+                      Remembers your last used account automatically. Type math like{' '}
+                      <code className="font-mono font-bold text-ink">450+120</code> directly in Amount and tap Save.
                     </p>
                   </div>
                 </div>
@@ -197,9 +208,23 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
                     <Calculator className="w-4 h-4" />
                   </span>
                   <div>
-                    <div className="text-sm font-bold text-ink">Built-in Calculators &amp; Auto-Backup</div>
+                    <div className="text-sm font-bold text-ink">Casio 12-Digit Desk Calculator &amp; Tap-to-Copy</div>
                     <p className="text-sm text-muted mt-0.5">
-                      Basic &amp; SIP/Loan calculators remember your numbers across tabs, and encrypted <code className="font-mono font-bold text-ink">.growledger</code> backups auto-save on close.
+                      Includes <code className="font-mono font-bold text-ink">M+ / M- / GT / MU</code> and 150-step{' '}
+                      <code className="font-mono font-bold text-ink">Check &amp; Correct</code>. Tap any total or history line to copy it.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-3.5 rounded-2xl border border-line bg-card2">
+                  <span className="w-9 h-9 rounded-xl bg-pine-soft text-pine-text border border-pine/20 grid place-items-center shrink-0">
+                    <FolderArchive className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-bold text-ink">Safe Auto-Backups + Jump Anywhere (Ctrl+K)</div>
+                    <p className="text-sm text-muted mt-0.5">
+                      Encrypted <code className="font-mono font-bold text-ink">.growledger</code> backups keep your history safe (with automatic cleanup on Desktop/Android), plus press{' '}
+                      <Search className="w-3 h-3 inline text-pine-text" /> anytime to jump pages.
                     </p>
                   </div>
                 </div>
@@ -211,25 +236,40 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
             <div className="space-y-4 anim-fade-up">
               <div>
                 <h3 className="font-display font-extrabold text-lg text-ink">
-                  3. Ready to Start?
+                  3. Choose How You Want to Begin
                 </h3>
                 <p className="text-sm text-muted mt-1 leading-relaxed">
-                  Start clean with your own accounts, or load our 12-month sample dataset to explore every chart and feature first.
+                  You can switch between Simple Mode and Pro Mode anytime in the sidebar, and customize your favorite accent color in Settings.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={handleSetupHouseholdCash}
+                  disabled={isSettingUpCash}
+                  className="p-4 rounded-2xl border-2 border-pine-600 bg-pine-soft/45 hover:bg-pine-soft/75 text-left space-y-1.5 transition-all cursor-pointer disabled:opacity-60"
+                >
+                  <div className="flex items-center gap-2 text-sm font-extrabold text-pine-text">
+                    <Coins className="w-4 h-4 shrink-0" />
+                    <span>{isSettingUpCash ? 'Setting Up…' : 'Set up Household Cash & Start'}</span>
+                  </div>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Creates your Ghar ka Cash box right away so you can count cash and log daily spends.
+                  </p>
+                </button>
+
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="p-4 rounded-2xl border-2 border-pine-600 bg-pine-soft/40 hover:bg-pine-soft/70 text-left space-y-1.5 transition-all cursor-pointer"
+                  className="p-4 rounded-2xl border border-line bg-card2 hover:border-pine/50 text-left space-y-1.5 transition-all cursor-pointer"
                 >
-                  <div className="flex items-center gap-2 text-sm font-extrabold text-pine-text">
-                    <CheckCircle2 className="w-4 h-4" />
+                  <div className="flex items-center gap-2 text-sm font-extrabold text-ink">
+                    <CheckCircle2 className="w-4 h-4 text-pine-text shrink-0" />
                     <span>Start Fresh Vault</span>
                   </div>
                   <p className="text-xs text-muted leading-relaxed">
-                    Go straight to your clean dashboard and add your first bank account or spend.
+                    Open a clean dashboard and add your own bank accounts, cards, or cash manually.
                   </p>
                 </button>
 
@@ -240,11 +280,11 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
                   className="p-4 rounded-2xl border border-line bg-card2 hover:border-pine/50 text-left space-y-1.5 transition-all cursor-pointer disabled:opacity-60"
                 >
                   <div className="flex items-center gap-2 text-sm font-extrabold text-ink">
-                    <Sparkles className="w-4 h-4 text-pine-text" />
+                    <Sparkles className="w-4 h-4 text-pine-text shrink-0" />
                     <span>{isLoadingDemo ? 'Loading Demo…' : 'Load Sample Demo Data'}</span>
                   </div>
                   <p className="text-xs text-muted leading-relaxed">
-                    Populate 12 months of realistic accounts, SIPs, assets, loans, and udhar to test everything.
+                    Fill 12 months of sample accounts, SIPs, assets, and udhar to test every screen first.
                   </p>
                 </button>
               </div>

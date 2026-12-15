@@ -45,6 +45,12 @@ import {
   mergeHouseholdPrefs,
   type HouseholdPrefsPatch,
 } from '../domain/householdPrefs';
+import {
+  applyAccountOrder,
+  buildAccountDeletionPlan,
+  sortAccountsByOrder,
+  type AccountDeleteStrategy,
+} from '../domain/accountLifecycle';
 import { isTxAfterBaseline, formatDateISO, parseSafeDate } from '../utils/dates';
 import { generateStarterCategories } from '../utils/categories';
 import { suggestCategoryIcon } from '../components/common/IconRenderer';
@@ -77,7 +83,14 @@ interface VaultContextType {
   // Account Operations
   addAccount: (account: Omit<Account, 'id' | 'vaultId' | 'updatedAt'>) => Promise<Account>;
   updateAccount: (account: Account) => Promise<void>;
-  deleteAccount: (id: string) => Promise<void>;
+  reorderAccounts: (orderedIds: string[]) => Promise<void>;
+  setAccountOpeningBalance: (accountId: string, amount: number) => Promise<void>;
+  deleteAccount: (
+    id: string,
+    options?: AccountDeleteStrategy & {
+      newAccount?: Omit<Account, 'id' | 'vaultId' | 'updatedAt'>;
+    }
+  ) => Promise<void>;
   reconcileAccounts: (targetAccountIds?: string[]) => Promise<void>;
   getReconciliationPreview: () => Array<{
     account: Account;
@@ -704,7 +717,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         await bulkSaveEncryptedRecords('transaction', hhSeed.transactions, sessionKey);
       }
 
-      setAccounts(finalAccs);
+      const sortedFinalAccs = sortAccountsByOrder(finalAccs);
+      accountsRef.current = sortedFinalAccs;
+      setAccounts(sortedFinalAccs);
       setTransactions(finalTxs);
       setCategories(migratedCats);
       setPeopleLedger(rebalancedPeople);
@@ -831,18 +846,24 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ? round2(data.initialBalance)
       : validBal;
     const baseDate = data.balanceAsOfDate || formatDateISO(new Date());
+    const maxOrder = accountsRef.current.reduce(
+      (max, acc, idx) => Math.max(max, typeof acc.displayOrder === 'number' ? acc.displayOrder : idx),
+      -1
+    );
 
     const newAccount: Account = {
       ...data,
       balance: validBal,
       initialBalance: validInitial,
       balanceAsOfDate: baseDate,
+      displayOrder: typeof data.displayOrder === 'number' ? data.displayOrder : maxOrder + 1,
       id: generateUUID(),
       vaultId: activeVault.id,
       updatedAt: new Date().toISOString(),
     };
-    accountsRef.current = [...accountsRef.current, newAccount];
-    setAccounts(accountsRef.current);
+    const nextAccounts = sortAccountsByOrder([...accountsRef.current, newAccount]);
+    accountsRef.current = nextAccounts;
+    setAccounts(nextAccounts);
     await saveEncryptedRecord('account', newAccount, sessionKey);
     scheduleBroadcast();
     return newAccount;
@@ -861,16 +882,98 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       balanceAsOfDate: account.balanceAsOfDate || formatDateISO(new Date()),
       updatedAt: new Date().toISOString(),
     };
-    accountsRef.current = accountsRef.current.map((a) => (a.id === updated.id ? updated : a));
-    setAccounts(accountsRef.current);
+    const nextAccounts = sortAccountsByOrder(
+      accountsRef.current.map((a) => (a.id === updated.id ? updated : a))
+    );
+    accountsRef.current = nextAccounts;
+    setAccounts(nextAccounts);
     await saveEncryptedRecord('account', updated, sessionKey);
     scheduleBroadcast();
   };
 
-  const deleteAccount = async (id: string): Promise<void> => {
-    accountsRef.current = accountsRef.current.filter((a) => a.id !== id);
-    setAccounts(accountsRef.current);
+  const reorderAccounts = async (orderedIds: string[]): Promise<void> => {
+    if (!activeVault || !sessionKey) throw new Error('Vault is locked');
+    const nowISO = new Date().toISOString();
+    const nextAccounts = applyAccountOrder(accountsRef.current, orderedIds, nowISO);
+    const prevOrderById = new Map(accountsRef.current.map((a) => [a.id, a.displayOrder]));
+    const dirtyAccounts = nextAccounts.filter((a) => prevOrderById.get(a.id) !== a.displayOrder);
+    accountsRef.current = nextAccounts;
+    setAccounts(nextAccounts);
+    if (dirtyAccounts.length > 0) {
+      await bulkSaveEncryptedRecords('account', dirtyAccounts, sessionKey);
+    }
+    scheduleBroadcast();
+  };
+
+  const setAccountOpeningBalance = async (accountId: string, amount: number): Promise<void> => {
+    if (!activeVault || !sessionKey) throw new Error('Vault is locked');
+    const target = accountsRef.current.find((a) => a.id === accountId);
+    if (!target) return;
+    const validAmount = round2(Math.max(0, Number(amount) || 0));
+    const deltaFromPrior = round2(validAmount - (target.balance || 0));
+    const updated: Account = {
+      ...target,
+      initialBalance: round2((target.initialBalance || 0) + deltaFromPrior),
+      balance: validAmount,
+      balanceAsOfDate: target.balanceAsOfDate || formatDateISO(new Date()),
+      updatedAt: new Date().toISOString(),
+    };
+    const nextAccounts = sortAccountsByOrder(
+      accountsRef.current.map((a) => (a.id === updated.id ? updated : a))
+    );
+    accountsRef.current = nextAccounts;
+    setAccounts(nextAccounts);
+    await saveEncryptedRecord('account', updated, sessionKey);
+    scheduleBroadcast();
+  };
+
+  const deleteAccount = async (
+    id: string,
+    options?: AccountDeleteStrategy & {
+      newAccount?: Omit<Account, 'id' | 'vaultId' | 'updatedAt'>;
+    }
+  ): Promise<void> => {
+    if (!activeVault || !sessionKey) throw new Error('Vault is locked');
+    const nowISO = new Date().toISOString();
+    let workingAccounts = accountsRef.current;
+    let strategy: AccountDeleteStrategy = options ? { ...options } : { mode: 'preserve' };
+
+    if (options?.mode === 'move' && options.newAccount && !options.targetAccountId) {
+      const createdTarget = await addAccount({ ...options.newAccount, balance: 0, initialBalance: 0 });
+      workingAccounts = accountsRef.current;
+      strategy = { mode: 'move', targetAccountId: createdTarget.id };
+    }
+
+    const plan = buildAccountDeletionPlan(
+      id,
+      workingAccounts,
+      transactionsRef.current,
+      peopleLedgerRef.current,
+      strategy,
+      nowISO
+    );
+
+    accountsRef.current = plan.remainingAccounts;
+    transactionsRef.current = plan.nextTransactions;
+    peopleLedgerRef.current = plan.nextPeopleLedger;
+
+    setAccounts(plan.remainingAccounts);
+    setTransactions(plan.nextTransactions);
+    setPeopleLedger(plan.nextPeopleLedger);
+
     await deleteRecord(id);
+    for (const delTxId of plan.deletedTransactionIds) {
+      await deleteRecord(delTxId);
+    }
+    if (plan.dirtyAccounts.length > 0) {
+      await bulkSaveEncryptedRecords('account', plan.dirtyAccounts, sessionKey);
+    }
+    if (plan.dirtyTransactions.length > 0) {
+      await bulkSaveEncryptedRecords('transaction', plan.dirtyTransactions, sessionKey);
+    }
+    if (plan.dirtyPeople.length > 0) {
+      await bulkSaveEncryptedRecords('people', plan.dirtyPeople, sessionKey);
+    }
     scheduleBroadcast();
   };
 
@@ -3324,6 +3427,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isDecrypting,
         addAccount,
         updateAccount,
+        reorderAccounts,
+        setAccountOpeningBalance,
         deleteAccount,
         reconcileAccounts,
         getReconciliationPreview,

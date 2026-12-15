@@ -25,6 +25,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -56,6 +60,9 @@ public class GrowLedgerFilesPlugin extends Plugin {
             : rawMime.trim();
         final String encoding = call.getString("encoding", "utf8");
         final boolean replaceExisting = Boolean.TRUE.equals(call.getBoolean("replaceExisting", false));
+        final String prunePrefix = call.getString("prunePrefix", null);
+        final Integer rawMaxRetained = call.getInt("maxRetained");
+        final int maxRetained = rawMaxRetained != null ? Math.max(5, Math.min(30, rawMaxRetained)) : 0;
 
         final byte[] bytes;
         try {
@@ -77,9 +84,26 @@ public class GrowLedgerFilesPlugin extends Plugin {
             try {
                 JSObject result;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    result = saveViaMediaStoreQ(context, safeFilename, safeSubfolder, safeMime, bytes, replaceExisting);
+                    result = saveViaMediaStoreQ(
+                        context,
+                        safeFilename,
+                        safeSubfolder,
+                        safeMime,
+                        bytes,
+                        replaceExisting,
+                        prunePrefix,
+                        maxRetained
+                    );
                 } else {
-                    result = saveViaLegacyAppDownloads(context, safeFilename, safeSubfolder, bytes, replaceExisting);
+                    result = saveViaLegacyAppDownloads(
+                        context,
+                        safeFilename,
+                        safeSubfolder,
+                        bytes,
+                        replaceExisting,
+                        prunePrefix,
+                        maxRetained
+                    );
                 }
                 call.resolve(result);
             } catch (Exception ex) {
@@ -153,7 +177,9 @@ public class GrowLedgerFilesPlugin extends Plugin {
         String subfolder,
         String mimeType,
         byte[] bytes,
-        boolean replaceExisting
+        boolean replaceExisting,
+        String prunePrefix,
+        int maxRetained
     ) throws IOException {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             throw new IOException("MediaStore Downloads requires Android 10+");
@@ -228,6 +254,10 @@ public class GrowLedgerFilesPlugin extends Plugin {
             }
         }
 
+        if (prunePrefix != null && !prunePrefix.trim().isEmpty() && maxRetained > 0) {
+            pruneMediaStoreDownloads(resolver, collection, relPath, relPathWithSlash, prunePrefix.trim(), maxRetained);
+        }
+
         String actualName = queryDisplayName(resolver, targetUri, filename);
         String folderLabel = "Downloads/" + subfolder;
 
@@ -238,6 +268,49 @@ public class GrowLedgerFilesPlugin extends Plugin {
         result.put("displayPath", folderLabel + "/" + actualName);
         result.put("isAppScoped", false);
         return result;
+    }
+
+    private void pruneMediaStoreDownloads(
+        ContentResolver resolver,
+        Uri collection,
+        String relPath,
+        String relPathWithSlash,
+        String prefix,
+        int maxRetained
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        String[] projection = new String[] {
+            MediaStore.Downloads._ID,
+            MediaStore.Downloads.DISPLAY_NAME,
+            MediaStore.Downloads.DATE_MODIFIED,
+        };
+        String selection = MediaStore.Downloads.DISPLAY_NAME + " LIKE ? AND ("
+            + MediaStore.Downloads.RELATIVE_PATH + " = ? OR "
+            + MediaStore.Downloads.RELATIVE_PATH + " = ?)";
+        String[] selectionArgs = new String[] { prefix + "%", relPathWithSlash, relPath };
+        String sortOrder = MediaStore.Downloads.DATE_MODIFIED + " DESC, " + MediaStore.Downloads._ID + " DESC";
+        List<Uri> toDelete = new ArrayList<>();
+        try (Cursor cursor = resolver.query(collection, projection, selection, selectionArgs, sortOrder)) {
+            if (cursor != null) {
+                int count = 0;
+                while (cursor.moveToNext()) {
+                    String name = cursor.getString(1);
+                    if (name == null || !name.startsWith(prefix)) continue;
+                    count++;
+                    if (count > maxRetained) {
+                        long id = cursor.getLong(0);
+                        toDelete.add(ContentUris.withAppendedId(collection, id));
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        for (Uri uri : toDelete) {
+            try {
+                resolver.delete(uri, null, null);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private Uri findExistingMediaStoreDownload(
@@ -284,7 +357,9 @@ public class GrowLedgerFilesPlugin extends Plugin {
         String filename,
         String subfolder,
         byte[] bytes,
-        boolean replaceExisting
+        boolean replaceExisting,
+        String prunePrefix,
+        int maxRetained
     ) throws IOException {
         File baseDownloads = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
         if (baseDownloads == null) {
@@ -309,6 +384,10 @@ public class GrowLedgerFilesPlugin extends Plugin {
             fos.flush();
         }
 
+        if (prunePrefix != null && !prunePrefix.trim().isEmpty() && maxRetained > 0) {
+            pruneLegacyFiles(targetDir, prunePrefix.trim(), maxRetained);
+        }
+
         Uri shareUri = FileProvider.getUriForFile(
             context,
             context.getPackageName() + ".fileprovider",
@@ -322,6 +401,21 @@ public class GrowLedgerFilesPlugin extends Plugin {
         result.put("displayPath", subfolder + "/" + finalName);
         result.put("isAppScoped", true);
         return result;
+    }
+
+    private void pruneLegacyFiles(File targetDir, String prefix, int maxRetained) {
+        File[] files = targetDir.listFiles((dir, name) -> name != null && name.startsWith(prefix));
+        if (files == null || files.length <= maxRetained) return;
+        List<File> list = new ArrayList<>();
+        Collections.addAll(list, files);
+        list.sort(Comparator.comparingLong(File::lastModified).reversed());
+        for (int i = maxRetained; i < list.size(); i++) {
+            try {
+                //noinspection ResultOfMethodCallIgnored
+                list.get(i).delete();
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private String resolveUniqueFileName(File dir, String filename) {

@@ -61,3 +61,23 @@ export function isPackagedNativeApp(): boolean {
     return false;
   }
 }
+
+/**
+ * True on native mobile platforms or narrow coarse-pointer touch screens where desktop keyboard shortcuts are irrelevant.
+ */
+export function isTouchOrMobileViewport(): boolean {
+  try {
+    if (typeof Capacitor?.isNativePlatform === 'function' && Capacitor.isNativePlatform()) {
+      return true;
+    }
+    if (typeof window !== 'undefined') {
+      const isCoarse = Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
+      if (isCoarse && window.innerWidth < 1024) return true;
+      if (window.innerWidth < 768) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+

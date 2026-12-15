@@ -42,11 +42,18 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
   account,
   labels,
 }) => {
-  const { activeVault, categories, addTransaction, deleteTransaction, updateHouseholdPrefs } =
-    useVault();
+  const {
+    activeVault,
+    categories,
+    addTransaction,
+    deleteTransaction,
+    setAccountOpeningBalance,
+    updateHouseholdPrefs,
+  } = useVault();
   const { toast } = useToast();
 
   const [countedText, setCountedText] = useState('');
+  const [zeroStartMode, setZeroStartMode] = useState<'opening' | 'income'>('opening');
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [savedFeedbackMsg, setSavedFeedbackMsg] = useState('');
@@ -74,6 +81,7 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
       return;
     }
     setCountedText('');
+    setZeroStartMode('opening');
     setError('');
     setIsSaving(false);
     setSavedFeedbackMsg('');
@@ -189,6 +197,21 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
     setIsSaving(true);
     try {
       const todayISO = formatDateISO(new Date());
+      const isZeroStartOpening = account.balance === 0 && parsedCounted > 0 && zeroStartMode === 'opening';
+      if (isZeroStartOpening) {
+        await setAccountOpeningBalance(account.id, parsedCounted);
+        await updateHouseholdPrefs({ lastCountedAt: todayISO });
+        const formattedAmt = formatCurrency(parsedCounted, account.currency, numberFormat);
+        const msg = `Starting balance set to ${formattedAmt}`;
+        tapFeedback();
+        toast({ message: msg, icon: <SuccessTick size={18} /> });
+        setSavedFeedbackMsg(msg);
+        closeTimerRef.current = window.setTimeout(() => {
+          onClose();
+        }, 700);
+        return;
+      }
+
       const isSpent = result.kind === 'spent';
       const created = await addTransaction({
         date: todayISO,
@@ -296,7 +319,11 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
             }`}
           >
             <span>
-              {reconcile.kind === 'spent'
+              {account.balance === 0 && reconcile.kind === 'added'
+                ? zeroStartMode === 'opening'
+                  ? 'Starting cash balance:'
+                  : 'New cash added:'
+                : reconcile.kind === 'spent'
                 ? labels?.spentPrefix || 'Spent:'
                 : reconcile.kind === 'added'
                 ? labels?.correctionPrefix || 'Cash added:'
@@ -307,6 +334,43 @@ export const CountCashSheet: React.FC<CountCashSheetProps> = ({
                 {formatCurrency(reconcile.amount, account.currency, numberFormat)}
               </span>
             )}
+          </div>
+        )}
+
+        {/* Zero-balance clarifier: let user pick Starting Balance vs Cash Added */}
+        {account.balance === 0 && parsedCounted !== null && parsedCounted > 0 && (
+          <div className="p-3 rounded-xl bg-moss/70 border border-line space-y-2">
+            <div className="text-xs font-bold text-ink">
+              You started from {formatCurrency(0, account.currency, numberFormat)}. How should this be saved?
+            </div>
+            <div className="space-y-1.5">
+              <label className="flex items-start gap-2.5 p-2 rounded-lg border border-line bg-card cursor-pointer">
+                <input
+                  type="radio"
+                  name="zero-start-mode"
+                  checked={zeroStartMode === 'opening'}
+                  onChange={() => setZeroStartMode('opening')}
+                  className="mt-0.5 text-pine"
+                />
+                <span className="text-xs leading-snug">
+                  <b className="text-ink block">Set as Starting Cash Balance (Recommended)</b>
+                  <span className="text-muted">Sets opening cash without counting as this month&apos;s income.</span>
+                </span>
+              </label>
+              <label className="flex items-start gap-2.5 p-2 rounded-lg border border-line bg-card cursor-pointer">
+                <input
+                  type="radio"
+                  name="zero-start-mode"
+                  checked={zeroStartMode === 'income'}
+                  onChange={() => setZeroStartMode('income')}
+                  className="mt-0.5 text-pine"
+                />
+                <span className="text-xs leading-snug">
+                  <b className="text-ink block">Record as Cash Added / Received</b>
+                  <span className="text-muted">Logs an income entry in transactions.</span>
+                </span>
+              </label>
+            </div>
           </div>
         )}
 

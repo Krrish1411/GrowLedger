@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
-import { useConfirm } from '../context/DialogContext';
 import { Button } from '../components/common/Button';
 import { Card, Surface } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
@@ -34,17 +33,20 @@ import {
   ArrowRightLeft,
   Banknote,
   Calculator,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 import { RelocateHoldingModal } from '../components/accounts/RelocateHoldingModal';
+import { DeleteAccountModal, type DeleteAccountModalSubmit } from '../components/accounts/DeleteAccountModal';
 
 export const AccountsView: React.FC = () => {
-  const { accounts, transactions, peopleLedger, activeVault, addAccount, deleteAccount, updateAccount } = useVault();
+  const { accounts, transactions, peopleLedger, activeVault, addAccount, deleteAccount, updateAccount, reorderAccounts } = useVault();
   const { isPrivacyMode } = usePrivacy();
-  const confirm = useConfirm();
   const { toast } = useToast();
 
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [accountToEdit, setAccountToEdit] = useState<Account | undefined>(undefined);
+  const [accountToDelete, setAccountToDelete] = useState<Account | null>(null);
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [countCashAccount, setCountCashAccount] = useState<Account | null>(null);
@@ -52,6 +54,8 @@ export const AccountsView: React.FC = () => {
   const [relocateSourceAccount, setRelocateSourceAccount] = useState<Account | null>(null);
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string>('all');
   const [selectedTagFilter, setSelectedTagFilter] = useState<string>('all');
+
+  const canReorder = selectedTypeFilter === 'all' && selectedTagFilter === 'all';
 
   const baseCurrency = activeVault?.currency || 'INR';
   const numberFormat = activeVault?.numberFormat || 'indian';
@@ -200,16 +204,43 @@ export const AccountsView: React.FC = () => {
     });
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    const ok = await confirm({
-      title: 'Delete Account',
-      description: `Are you sure you want to delete account "${name}"? Existing transactions referencing it will be preserved.`,
-      confirmText: 'Delete Account',
-      variant: 'danger',
-    });
-    if (ok) {
-      await deleteAccount(id);
+  const handleMoveOrder = async (accountId: string, direction: 'up' | 'down') => {
+    const ids = accounts.map((a) => a.id);
+    const idx = ids.indexOf(accountId);
+    if (idx === -1) return;
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= ids.length) return;
+    const nextIds = [...ids];
+    [nextIds[idx], nextIds[targetIdx]] = [nextIds[targetIdx], nextIds[idx]];
+    await reorderAccounts(nextIds);
+    toast({ message: 'Account order updated' });
+  };
+
+  const handleDeleteConfirm = async (payload: DeleteAccountModalSubmit) => {
+    if (!accountToDelete) return;
+    if (payload.mode === 'move') {
+      await deleteAccount(accountToDelete.id, {
+        mode: 'move',
+        targetAccountId: payload.targetAccountId || '',
+        newAccount: payload.newAccount
+          ? {
+              ...payload.newAccount,
+              balance: 0,
+              initialBalance: 0,
+              isVisibleOnDashboard: true,
+            }
+          : undefined,
+      });
+      toast({ message: `Moved entries and deleted "${accountToDelete.name}"` });
+      return;
     }
+    await deleteAccount(accountToDelete.id, { mode: payload.mode });
+    toast({
+      message:
+        payload.mode === 'delete_all'
+          ? `Deleted "${accountToDelete.name}" and linked entries`
+          : `Deleted "${accountToDelete.name}" (entries preserved)`,
+    });
   };
 
   const getAccountTypeIcon = (type: AccountType) => {
@@ -431,6 +462,36 @@ export const AccountsView: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                      {canReorder && accounts.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={accounts[0]?.id === account.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleMoveOrder(account.id, 'up');
+                            }}
+                            title="Move earlier"
+                            aria-label="Move account earlier"
+                            className="p-1.5 rounded-lg text-muted hover:text-ink disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={accounts[accounts.length - 1]?.id === account.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleMoveOrder(account.id, 'down');
+                            }}
+                            title="Move later"
+                            aria-label="Move account later"
+                            className="p-1.5 rounded-lg text-muted hover:text-ink disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -464,7 +525,7 @@ export const AccountsView: React.FC = () => {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleDelete(account.id, account.name);
+                          setAccountToDelete(account);
                         }}
                         className="p-1.5 rounded-lg text-muted hover:text-flare-600 transition-colors cursor-pointer"
                         title="Delete Account"
@@ -623,6 +684,15 @@ export const AccountsView: React.FC = () => {
           account={countCashAccount}
         />
       )}
+
+      <DeleteAccountModal
+        account={accountToDelete}
+        accounts={accounts}
+        transactions={transactions}
+        peopleLedger={peopleLedger}
+        onClose={() => setAccountToDelete(null)}
+        onConfirmDelete={handleDeleteConfirm}
+      />
     </div>
   );
 };
