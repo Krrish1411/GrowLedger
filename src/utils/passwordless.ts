@@ -15,7 +15,7 @@ export function shouldAutoOpen(
     (activeId ? vaults.find((v) => v.id === activeId) : undefined) ||
     vaults.find((v) => v.isPrimary) ||
     vaults[0];
-  if (candidate && candidate.passwordless === true) {
+  if (candidate && candidate.passwordless === true && !candidate.isDemo) {
     return candidate;
   }
   return null;

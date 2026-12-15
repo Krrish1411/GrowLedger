@@ -1,8 +1,8 @@
 # Memory Changelog — GrowLedger
 
-## 2026-12-15 — Fixed Welcome Header Overlap, Multi-Vault Passwordless Lock/Unlock & Direct Welcome Shortcuts
+## 2026-12-15 — Fixed Welcome Header Overlap, Multi-Vault & Demo Passwordless Lock/Unlock & Direct Welcome Shortcuts
 - Fixed `WelcomeLandingView.tsx` sticky header overflow when `Back to Vault` is displayed so navigation links (`Philosophy`, `Downloads`) never collide behind the theme palette dots across `xl`/`2xl` viewports.
-- Enabled manual Lock (`AuthContext.tsx`, `Header.tsx`, `SimpleHomeView.tsx`) and 1-click password-free unlock/switch (`LockScreen.tsx`, `Header.tsx`, `FamilyOverviewView.tsx`, `MergedVaultModal.tsx`, `SyncMergedVaultModal.tsx`) for passwordless vaults even alongside password-protected vaults (`99/99` Vitest).
+- Made Demo enclaves passwordless (`WelcomeLandingView.tsx`, `passwordless.ts`, `PasswordProtectionCard.tsx`) and enabled manual Lock + 1-click password-free unlock/switch (`AuthContext.tsx`, `LockScreen.tsx`, `Header.tsx`, `FamilyOverviewView.tsx`, `MergedVaultModal.tsx`, `SyncMergedVaultModal.tsx`) for both Demo and passwordless vaults alongside password-protected vaults (`99/99` Vitest).
 - Added direct 1-click **Welcome Page & Guide** shortcuts in `Sidebar.tsx`, `Header.tsx` vault menu, and `SimpleHomeView.tsx` footer so users no longer have to open Settings to visit the Welcome Page.
 
 ## 2026-12-15 — Fixed Duplicate GitHub Pages Artifact Error on CI Re-runs

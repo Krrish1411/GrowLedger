@@ -35,7 +35,7 @@
   - Group Split (`QuickAddModal.tsx`) debits the payer's bank account strictly once (`myShare` in expense + friends' shares in `addPeopleEntry`), never double-debiting `totalBill`.
   - Deleting split transactions (`ledger.ts`, `VaultContext.tsx`) must reverse split-level `linkedAssetId` and `linkedLiabilityId` balances synchronously.
 - **Auto-syncing dues & recurring (`src/domain/dues.ts`, `src/domain/recurring.ts`):** Loans with EMIs, documents with expiry dates, and open IOUs with due dates auto-sync into `PlannedExpense`, update `dueDate` on change, and auto-close when paid off or settled; IOU dues never subtract from `availableToSpend`.
-- **Demo sandbox isolation (`AuthContext.tsx`, `VaultContext.tsx`):** `isDemo` vaults allow live interactive edits but purge automatically on browser refresh/startup/exit without affecting real vaults.
+- **Demo sandbox isolation (`AuthContext.tsx`, `VaultContext.tsx`, `WelcomeLandingView.tsx`):** `isDemo` vaults are created passwordless (`passwordless: true`, excluded from startup `shouldAutoOpen`) so locking or switching back to Demo never prompts for a password, allow live interactive edits, and purge automatically on browser refresh/startup/exit without affecting real vaults.
 
 ## 4. Working UI Flows & Features Across Lenses
 - **Simple Mode & Household Cash (`SimpleHomeView.tsx`, `src/components/household/*`, `src/i18n/simple.ts`, `AppLayout.tsx`):**

@@ -36,10 +36,12 @@ describe('shouldAutoOpen', () => {
     expect(shouldAutoOpen([v1, v2], 'v1', false)).toBeNull();
   });
 
-  it('falls back to primary or first vault when activeId is absent', () => {
+  it('falls back to primary or first vault when activeId is absent and ignores demo vaults', () => {
     const v1 = makeVault({ id: 'v1', isPrimary: false, passwordless: false });
     const v2 = makeVault({ id: 'v2', isPrimary: true, passwordless: true });
+    const demo = makeVault({ id: 'demo1', isPrimary: false, passwordless: true, isDemo: true });
     expect(shouldAutoOpen([v1, v2], null, false)?.id).toBe('v2');
+    expect(shouldAutoOpen([demo], 'demo1', false)).toBeNull();
   });
 });
 

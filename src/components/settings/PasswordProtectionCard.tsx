@@ -28,7 +28,7 @@ export const PasswordProtectionCard: React.FC = () => {
   const [isWorking, setIsWorking] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  if (!activeVault || !sessionKey || isDecoyMode || activeVault.isMerged) {
+  if (!activeVault || !sessionKey || isDecoyMode || activeVault.isMerged || activeVault.isDemo) {
     return null;
   }
 

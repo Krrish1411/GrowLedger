@@ -4,7 +4,7 @@ import { useTheme, type CuratedPalette } from '../../context/ThemeContext';
 import { TypewriterHeadline, AssembleBlock, ScrollProgressBar } from './AnimatedWelcomeEffects';
 import { createVault } from '../../services/storage';
 import { generateDemoDataset } from '../../services/demoData';
-import { encryptData, deriveKey } from '../../services/crypto';
+import { encryptData, deriveKey, PASSWORDLESS_SECRET } from '../../services/crypto';
 import { db } from '../../db';
 import { OnboardingModal } from '../security/OnboardingModal';
 import { importVaultEncrypted, importPlainSnapshot } from '../../services/backup';
@@ -239,11 +239,12 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
     setIsLoadingDemo(true);
     setDemoError('');
     try {
-      const demoPassword = 'DemoPassword123!@';
+      const legacyDemoPassword = 'DemoPassword123!@';
 
       const existingDemo = allVaults.find((v) => v.isDemo || v.name.toLowerCase().includes('demo'));
       if (existingDemo) {
-        const key = await deriveKey(demoPassword, existingDemo.salt);
+        const secret = existingDemo.passwordless ? PASSWORDLESS_SECRET : legacyDemoPassword;
+        const key = await deriveKey(secret, existingDemo.salt, existingDemo.iterations);
         setSessionCredentials(existingDemo, key);
         localStorage.setItem('khataghar_welcome_seen', 'true');
         return;
@@ -253,7 +254,8 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
 
       const { vault, key } = await createVault({
         name: demoVaultName,
-        password: demoPassword,
+        password: '',
+        passwordless: true,
         currency: 'INR',
         numberFormat: 'indian',
         fyStartMonth: 4,

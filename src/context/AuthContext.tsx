@@ -264,6 +264,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setSessionCredentials = (vault: VaultMeta, key: CryptoKey) => {
     lastUnlockTimeRef.current = Date.now();
+    setIsWelcomePreviewOpen(false);
     activeVaultRef.current = vault;
     setActiveVault(vault);
     setSessionKey(key);
