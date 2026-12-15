@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { PWAInstallModal } from '../common/PWAInstallModal';
 import { isNativeApp } from '../../utils/runtime';
 import { useLens } from '../../context/LensContext';
+import { useAuth } from '../../context/AuthContext';
 import {
   Home,
   Wallet,
@@ -94,6 +95,7 @@ const PRO_GROUPS = [
 export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile }) => {
   const [isInstallOpen, setIsInstallOpen] = useState(false);
   const { lens, isPro, setLens } = useLens();
+  const { openWelcomePage } = useAuth();
 
   useEffect(() => {
     if (!isMobileOpen || !onCloseMobile) return;
@@ -230,9 +232,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
           )}
         </nav>
 
-        {/* Install Offline App CTA (hidden when running inside native or installed standalone app) */}
-        {!isNativeApp() && (
-          <div className="px-3 pb-2 shrink-0">
+        {/* Quick Welcome Page + Install Offline App CTA */}
+        <div className="px-3 pb-2 shrink-0 space-y-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile?.();
+              openWelcomePage();
+            }}
+            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-btn bg-card2 hover:bg-pine-soft border border-line text-xs font-bold text-ink hover:text-pine-text transition-all cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-pine-text shrink-0" />
+            <span>Welcome Page &amp; Guide</span>
+          </button>
+
+          {!isNativeApp() && (
             <button
               onClick={() => setIsInstallOpen(true)}
               className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-btn bg-pine-soft hover:opacity-90 border border-line text-xs font-bold text-pine-text transition-all cursor-pointer"
@@ -240,8 +254,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>Install Offline App</span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Bottom Status Badge & Author Attribution */}
         <div className="p-3 border-t border-line shrink-0 space-y-1.5">

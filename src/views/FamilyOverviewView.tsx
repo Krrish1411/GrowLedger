@@ -11,11 +11,13 @@ import { OnboardingModal } from '../components/security/OnboardingModal';
 import { MergedVaultModal } from '../components/vault/MergedVaultModal';
 import { SyncMergedVaultModal } from '../components/vault/SyncMergedVaultModal';
 import { renameVault } from '../services/storage';
+import { PASSWORDLESS_SECRET } from '../services/crypto';
 import type { VaultMeta } from '../types';
 import {
   Home,
   Users2,
   Lock,
+  Unlock,
   Plus,
   Shield,
   Sparkles,
@@ -238,6 +240,7 @@ export const FamilyOverviewView: React.FC = () => {
                         <h4 className="font-display font-bold text-sm text-ink">{vault.name}</h4>
                         {vault.isPrimary && <Badge tone="mari">Primary</Badge>}
                         {vault.isMerged && <Badge tone="sky">Merged Enclave</Badge>}
+                        {vault.passwordless && <Badge tone="pine">No Password</Badge>}
                         {isActive && <Badge tone="pine">Active</Badge>}
                       </div>
                       <span className="text-xs text-muted block mt-1">
@@ -258,7 +261,11 @@ export const FamilyOverviewView: React.FC = () => {
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <div className="w-8 h-8 rounded-xl bg-moss border border-line grid place-items-center text-muted shrink-0">
-                        <Lock className="w-3.5 h-3.5" />
+                        {vault.passwordless ? (
+                          <Unlock className="w-3.5 h-3.5 text-pine-600" />
+                        ) : (
+                          <Lock className="w-3.5 h-3.5" />
+                        )}
                       </div>
                     </div>
                   </div>
@@ -278,15 +285,19 @@ export const FamilyOverviewView: React.FC = () => {
                       </label>
                     ) : (
                       <button
-                        onClick={() => {
-                          setVaultToUnlock(vault);
-                          setSwitchPassword('');
-                          setSwitchError('');
+                        onClick={async () => {
+                          if (vault.passwordless) {
+                            await unlockVaultWithPassword(vault.id, PASSWORDLESS_SECRET);
+                          } else {
+                            setVaultToUnlock(vault);
+                            setSwitchPassword('');
+                            setSwitchError('');
+                          }
                         }}
                         className="px-2.5 py-1 rounded-lg bg-pine-50 hover:bg-pine-100 dark:bg-pine-950/40 dark:hover:bg-pine-900/50 text-pine-700 dark:text-pine-300 font-bold text-xs border border-pine-200/60 dark:border-pine-800/40 flex items-center gap-1 cursor-pointer transition-colors"
                       >
-                        <Lock className="w-3 h-3" />
-                        <span>Unlock & Switch</span>
+                        {vault.passwordless ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                        <span>{vault.passwordless ? 'Switch Vault' : 'Unlock & Switch'}</span>
                       </button>
                     )}
                   </div>

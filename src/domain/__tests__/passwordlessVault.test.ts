@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';
 import { shouldAutoOpen } from '../../utils/passwordless';
-import { createVault } from '../../services/storage';
+import { createVault, unlockVault } from '../../services/storage';
 import { deriveKey, verifyKey, PASSWORDLESS_SECRET } from '../../services/crypto';
 import { exportVaultEncrypted, importVaultEncrypted } from '../../services/backup';
 import type { VaultMeta } from '../../types';
@@ -55,6 +55,27 @@ describe('passwordless vault creation & backup', () => {
     const ok = await verifyKey(derived, vault.verifier);
     expect(ok).toBe(true);
     expect(data.accounts.length).toBeGreaterThan(0);
+  });
+
+  it('unlocks a passwordless vault without user password even alongside a passworded vault', async () => {
+    const locked = await createVault({
+      name: 'Locked Vault',
+      password: 'StrongPassword#2026',
+      passwordless: false,
+    });
+    const open = await createVault({
+      name: 'Open Vault',
+      password: '',
+      passwordless: true,
+    });
+
+    const unlockedLocked = await unlockVault(locked.vault.id, PASSWORDLESS_SECRET);
+    expect(unlockedLocked).toBeNull();
+
+    const unlockedOpen = await unlockVault(open.vault.id, PASSWORDLESS_SECRET);
+    expect(unlockedOpen).not.toBeNull();
+    expect(unlockedOpen?.vault.id).toBe(open.vault.id);
+    expect(unlockedOpen?.vault.passwordless).toBe(true);
   });
 
   it('backup export requires explicit passphrase and restores as password-protected by default', async () => {

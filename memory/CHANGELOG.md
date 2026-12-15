@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-15 — Fixed Welcome Header Overlap, Multi-Vault Passwordless Lock/Unlock & Direct Welcome Shortcuts
+- Fixed `WelcomeLandingView.tsx` sticky header overflow when `Back to Vault` is displayed so navigation links (`Philosophy`, `Downloads`) never collide behind the theme palette dots across `xl`/`2xl` viewports.
+- Enabled manual Lock (`AuthContext.tsx`, `Header.tsx`, `SimpleHomeView.tsx`) and 1-click password-free unlock/switch (`LockScreen.tsx`, `Header.tsx`, `FamilyOverviewView.tsx`, `MergedVaultModal.tsx`, `SyncMergedVaultModal.tsx`) for passwordless vaults even alongside password-protected vaults (`99/99` Vitest).
+- Added direct 1-click **Welcome Page & Guide** shortcuts in `Sidebar.tsx`, `Header.tsx` vault menu, and `SimpleHomeView.tsx` footer so users no longer have to open Settings to visit the Welcome Page.
+
 ## 2026-12-15 — Fixed Duplicate GitHub Pages Artifact Error on CI Re-runs
 - Updated `.github/workflows/ci.yml` so `upload-pages-artifact@v4` and `deploy-pages@v4` share a unique per-attempt artifact name (`github-pages-${{ github.run_id }}-${{ github.run_attempt }}`), eliminating `"Multiple artifacts named github-pages"` failures when re-running jobs.
 - Added `overwrite: true` on `dist-${{ github.sha }}` uploads and protected `main` Pages deployments from being canceled mid-flight (`cancel-in-progress: false` on `github-pages`).
@@ -42,8 +47,3 @@
 - Completed full audit across all 18 views, components, hooks, domain modules, database adapters (`IndexedDbAdapter`, `WebSqliteAdapter`, `SqliteElectronAdapter`), Electron IPC, Capacitor Android config, and GitHub Actions workflows.
 - Expanded `memory/PROJECT_MAP.md` and `memory/DO_NOT_BREAK.md` with complete folder/route/flow coverage, non-sensitive `localStorage` usage, Service Worker native-shell guard, and Electron security rules.
 - Recorded Electron `SqliteElectronAdapter` / `electron/db.cjs` `VaultMeta` column-parity gap in `memory/STATE.md`.
-
-## 2026-12-14 — Baseline Sync (v2.0.0 @ `60fc8bc`)
-- Analyzed the full repository and verified `main` is synced with `origin/main` through Phase A (unlock wait/backoff), Phase B (native/standalone runtime & updater), Phase C (passwordless vaults), Phase D (statement import sync/date validation, visual & sanitized PDFs, 600k backup headers), and Phase E0 (`PENDING_FEATURES.md`).
-- Verified baseline health: `npm test` passed (18 files, 79 tests), `npx tsc --noEmit` passed (0 errors), and `npm run lint` passed (0 errors, 10 existing `react-hooks/exhaustive-deps` warnings).
-- Created the `memory/` system (`PROJECT_MAP.md`, `DO_NOT_BREAK.md`, `STATE.md`, `DECISIONS.md`, `CHANGELOG.md`) and root `AGENTS.md` to keep context automatically synced across future updates.

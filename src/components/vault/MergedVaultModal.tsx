@@ -5,7 +5,7 @@ import { Select } from '../common/Select';
 import { Badge } from '../common/Badge';
 import { PasswordStrengthMeter } from '../security/PasswordStrengthMeter';
 import { createMergedVault, loadAndDecryptVault } from '../../services/storage';
-import { isAcceptablePassword } from '../../services/crypto';
+import { isAcceptablePassword, PASSWORDLESS_SECRET } from '../../services/crypto';
 import { useAuth } from '../../context/AuthContext';
 import { useVault } from '../../context/VaultContext';
 import { Layers, Shield, Lock, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
@@ -86,9 +86,10 @@ export const MergedVaultModal: React.FC<MergedVaultModalProps> = ({ isOpen, onCl
       return;
     }
 
-    // Check that passwords have been entered for all selected locked vaults
+    // Check that passwords have been entered for all selected locked vaults (skip passwordless)
     for (const v of targetVaults) {
       if (activeVault && v.id === activeVault.id) continue;
+      if (v.passwordless) continue;
       if (!vaultPasswords[v.id]) {
         setError(`Please enter the master password for "${v.name}" to decrypt its records.`);
         return;
@@ -120,7 +121,8 @@ export const MergedVaultModal: React.FC<MergedVaultModalProps> = ({ isOpen, onCl
           });
         } else {
           setProgressMsg(`Decrypting "${v.name}"...`);
-          const decrypted = await loadAndDecryptVault(v.id, vaultPasswords[v.id]);
+          const secret = v.passwordless ? PASSWORDLESS_SECRET : vaultPasswords[v.id];
+          const decrypted = await loadAndDecryptVault(v.id, secret);
           if (!decrypted) {
             throw new Error(`Incorrect password for vault "${v.name}". Please check the password.`);
           }
@@ -289,13 +291,17 @@ export const MergedVaultModal: React.FC<MergedVaultModalProps> = ({ isOpen, onCl
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Active & Decrypted</span>
                       </span>
+                    ) : vault.passwordless ? (
+                      <span className="text-xs font-semibold text-pine-600">
+                        No Password (Ready)
+                      </span>
                     ) : (
                       <span className="text-xs text-muted">Requires Password</span>
                     )}
                   </div>
 
                   {/* Password Input for locked vaults */}
-                  {isSelected && !isActive && (
+                  {isSelected && !isActive && !vault.passwordless && (
                     <div className="pt-1">
                       <Input
                         type="password"

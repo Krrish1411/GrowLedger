@@ -4,7 +4,7 @@ import { Input } from '../common/Input';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { unlockVault, reSyncMergedVault } from '../../services/storage';
-import { deriveKey, verifyKey } from '../../services/crypto';
+import { deriveKey, verifyKey, PASSWORDLESS_SECRET } from '../../services/crypto';
 import { useAuth } from '../../context/AuthContext';
 import { useVault } from '../../context/VaultContext';
 import {
@@ -70,12 +70,13 @@ export const SyncMergedVaultModal: React.FC<SyncMergedVaultModalProps> = ({
     if (isMergedActiveSession && sessionKey) {
       finalMergedKey = sessionKey;
     } else {
-      if (!mergedPassword) {
+      const mergedSecret = mergedVault.passwordless ? PASSWORDLESS_SECRET : mergedPassword;
+      if (!mergedSecret) {
         setError(`Please enter the master password for "${mergedVault.name}".`);
         return;
       }
       try {
-        const key = await deriveKey(mergedPassword, mergedVault.salt);
+        const key = await deriveKey(mergedSecret, mergedVault.salt, mergedVault.iterations);
         const valid = await verifyKey(key, mergedVault.verifier);
         if (!valid) {
           setError(`Incorrect master password for "${mergedVault.name}".`);
@@ -88,9 +89,10 @@ export const SyncMergedVaultModal: React.FC<SyncMergedVaultModalProps> = ({
       }
     }
 
-    // 2. Validate passwords for locked constituent vaults
+    // 2. Validate passwords for locked constituent vaults (skip passwordless)
     for (const v of constituentVaults) {
       if (activeVault && v.id === activeVault.id) continue;
+      if (v.passwordless) continue;
       if (!vaultPasswords[v.id]) {
         setError(`Please enter the master password for "${v.name}" to decrypt its latest records.`);
         return;
@@ -123,7 +125,8 @@ export const SyncMergedVaultModal: React.FC<SyncMergedVaultModalProps> = ({
           });
         } else {
           setProgressMsg(`Decrypting latest records for "${v.name}"...`);
-          const decrypted = await unlockVault(v.id, vaultPasswords[v.id]);
+          const secret = v.passwordless ? PASSWORDLESS_SECRET : vaultPasswords[v.id];
+          const decrypted = await unlockVault(v.id, secret);
           if (!decrypted) {
             throw new Error(`Incorrect password for vault "${v.name}". Please check the password.`);
           }
@@ -194,8 +197,8 @@ export const SyncMergedVaultModal: React.FC<SyncMergedVaultModalProps> = ({
           </div>
         )}
 
-        {/* Merged Vault Authentication (if not currently active) */}
-        {!isMergedActiveSession && (
+        {/* Merged Vault Authentication (if not currently active and password-protected) */}
+        {!isMergedActiveSession && !mergedVault.passwordless && (
           <div className="p-3.5 rounded-2xl bg-moss/70 border border-line space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-ink">
@@ -244,6 +247,10 @@ export const SyncMergedVaultModal: React.FC<SyncMergedVaultModalProps> = ({
                       <Badge tone="pine" size="xs">
                         Current Session (Ready)
                       </Badge>
+                    ) : v.passwordless ? (
+                      <Badge tone="pine" size="xs">
+                        No Password (Ready)
+                      </Badge>
                     ) : (
                       <Badge tone="gray" size="xs">
                         Requires Password
@@ -251,7 +258,7 @@ export const SyncMergedVaultModal: React.FC<SyncMergedVaultModalProps> = ({
                     )}
                   </div>
 
-                  {!isActive && (
+                  {!isActive && !v.passwordless && (
                     <Input
                       type="password"
                       placeholder={`Password for ${v.name}`}

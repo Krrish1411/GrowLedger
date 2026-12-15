@@ -13,9 +13,9 @@
 - **Unlock timing & backoff (`src/context/AuthContext.tsx`, `src/utils/passwordStrength.ts`, `src/components/security/UnlockWaitBanner.tsx`):**
   - A correct password must **never** be delayed before checking.
   - Wrong-password backoff runs *after* failure starting at attempt 5 (`2s, 4s, 8s, 16s`, capped at `30s`), resets on success or after 15-minute TTL, enforces single-flight locking (`isUnlockingRef`), and displays the live `UnlockWaitBanner` countdown.
-- **Passwordless vaults (Phase C — `AuthContext.tsx`, `PasswordProtectionCard.tsx`, `OnboardingModal.tsx`, `Header.tsx`):**
+- **Passwordless vaults (Phase C — `AuthContext.tsx`, `LockScreen.tsx`, `Header.tsx`, `FamilyOverviewView.tsx`, `PasswordProtectionCard.tsx`, `OnboardingModal.tsx`):**
   - Optional "Skip password" checkbox uses `PASSWORDLESS_SECRET` (`passwordless: true`).
-  - Auto-opens once at startup (`shouldAutoOpen`), hides Header Lock Vault button, skips auto-lock timers/tab-lock/decoy checks/failure backoff, and supports adding or removing a password in Settings (`PasswordProtectionCard`).
+  - Auto-opens once at startup (`shouldAutoOpen`), skips auto-lock timers/tab-lock/decoy checks/failure backoff, supports manual locking to return to `LockScreen` (suppressing immediate auto-reopen until next startup), unlocks on `LockScreen` or switches in `Header` / `FamilyOverviewView` / merged vault modals in 1 click without a password prompt, and supports adding or removing a password in Settings (`PasswordProtectionCard`).
   - Backup export of a passwordless vault **must** prompt for a real passphrase, and `importVaultEncrypted` must always restore vaults with `passwordless: false`.
 - **Encrypted & Portable Backups & Exports (`src/services/backup.ts`, `src/services/fileSaver.ts`, `GrowLedgerFilesPlugin.java`, `src/services/export.ts`, `src/domain/accountLifecycle.ts`):**
   - Backup headers store `iterations: 600000` and restore both 600k and legacy backups that omit `header.iterations`.

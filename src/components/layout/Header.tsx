@@ -7,6 +7,7 @@ import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { Input } from '../common/Input';
 import { OnboardingModal } from '../security/OnboardingModal';
+import { PASSWORDLESS_SECRET } from '../../services/crypto';
 import type { VaultMeta } from '../../types';
 import {
   Eye,
@@ -23,6 +24,7 @@ import {
   Search,
   Sun,
   Moon,
+  Sparkles,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -40,7 +42,7 @@ const CURATED_PALETTES: Array<{ id: CuratedPalette; name: string; color: string 
 ];
 
 export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMenu, onOpenWelcome, onOpenSearch }) => {
-  const { activeVault, allVaults, lockVault, unlockVaultWithPassword, isPasswordless } = useAuth();
+  const { activeVault, allVaults, lockVault, unlockVaultWithPassword, isPasswordless, openWelcomePage } = useAuth();
   const { isPrivacyMode, togglePrivacy } = usePrivacy();
   const { palette, setPalette, effectiveTheme, setMode } = useTheme();
   const { lens, setLens } = useLens();
@@ -126,26 +128,35 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
                       return (
                         <button
                           key={vault.id}
-                          onClick={() => {
+                          onClick={async () => {
                             setVaultDropdownOpen(false);
                             if (!isActive) {
-                              setVaultToUnlock(vault);
-                              setSwitchPassword('');
-                              setSwitchError('');
+                              if (vault.passwordless) {
+                                await unlockVaultWithPassword(vault.id, PASSWORDLESS_SECRET);
+                              } else {
+                                setVaultToUnlock(vault);
+                                setSwitchPassword('');
+                                setSwitchError('');
+                              }
                             }
                           }}
-                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
                             isActive
                               ? 'bg-pine-50 dark:bg-pine-950/50 font-bold text-pine-700 dark:text-pine-300'
                               : 'text-ink/80 hover:bg-moss'
                           }`}
                         >
-                          <div className="flex items-center gap-2 truncate">
+                          <div className="flex items-center gap-2 min-w-0">
                             <Shield className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-pine-600 dark:text-pine-400' : 'text-muted'}`} />
                             <span className="truncate">{vault.name}</span>
                             {vault.isPrimary && (
-                              <span className="text-xs bg-card text-muted px-1.5 py-0.2 rounded font-normal border border-line">
+                              <span className="text-xs bg-card text-muted px-1.5 py-0.2 rounded font-normal border border-line shrink-0">
                                 Primary
+                              </span>
+                            )}
+                            {vault.passwordless && (
+                              <span className="text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.2 rounded font-normal border border-emerald-500/20 shrink-0">
+                                Open
                               </span>
                             )}
                           </div>
@@ -155,7 +166,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
                     })}
                   </div>
 
-                  <div className="mt-1.5 pt-1.5 border-t border-line px-1">
+                  <div className="mt-1.5 pt-1.5 border-t border-line px-1 space-y-1">
                     <button
                       onClick={() => {
                         setVaultDropdownOpen(false);
@@ -165,6 +176,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Create New Enclave Vault</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVaultDropdownOpen(false);
+                        openWelcomePage();
+                      }}
+                      className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl hover:bg-moss text-pine-700 dark:text-pine-300 text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Welcome Page &amp; Downloads</span>
                     </button>
                   </div>
                 </div>
@@ -293,17 +315,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
             </button>
           )}
 
-          {/* Lock Session Button (hidden for passwordless vaults) */}
-          {!isPasswordless && (
-            <button
-              onClick={lockVault}
-              title="Lock Vault immediately"
-              className="p-2 rounded-xl bg-card border border-line text-muted hover:text-flare-600 hover:border-flare-300 transition-colors cursor-pointer"
-              aria-label="Lock Vault"
-            >
-              <Lock className="w-3.5 h-3.5" />
-            </button>
-          )}
+          {/* Lock / Switch Vault Button (available for both protected and passwordless vaults) */}
+          <button
+            onClick={lockVault}
+            title={isPasswordless ? 'Lock & switch vault' : 'Lock Vault immediately'}
+            className="p-2 rounded-xl bg-card border border-line text-muted hover:text-flare-600 hover:border-flare-300 transition-colors cursor-pointer"
+            aria-label="Lock Vault"
+          >
+            <Lock className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 

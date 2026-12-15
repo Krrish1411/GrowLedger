@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useVault } from '../context/VaultContext';
+import { useAuth } from '../context/AuthContext';
 import { useLens } from '../context/LensContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useToast } from '../ui/Toast';
@@ -17,11 +18,12 @@ import { SimpleBackupButton } from '../components/household/SimpleBackupButton';
 import { QuickAddModal, type TransactionEntryMode } from '../components/transactions/QuickAddModal';
 import { tSimple, type SimpleLang } from '../i18n/simple';
 import { getEffectiveSimpleLang } from '../domain/householdPrefs';
-import { ArrowDownLeft, ArrowUpRight, Calculator, PlusCircle, Banknote } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Calculator, PlusCircle, Banknote, Lock, Sparkles } from 'lucide-react';
 
 export const SimpleHomeView: React.FC = () => {
   const { activeVault, accounts, transactions, addAccount, householdPrefs, updateHouseholdPrefs } =
     useVault();
+  const { lockVault, openWelcomePage } = useAuth();
   const { setLens } = useLens();
   const { isPrivacyMode } = usePrivacy();
   const { toast } = useToast();
@@ -237,6 +239,25 @@ export const SimpleHomeView: React.FC = () => {
         >
           {tSimple(lang, 'fullAppLink')}
         </button>
+
+        <div className="flex items-center justify-center gap-3 flex-wrap text-sm">
+          <button
+            type="button"
+            onClick={lockVault}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-card border border-line text-muted hover:text-ink font-semibold cursor-pointer"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span>Lock / Switch Vault</span>
+          </button>
+          <button
+            type="button"
+            onClick={openWelcomePage}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-card border border-line text-pine-text hover:bg-moss font-semibold cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Welcome Page</span>
+          </button>
+        </div>
       </footer>
 
       {cashAccount && isCountOpen && (

@@ -6,6 +6,7 @@ import { Modal } from '../common/Modal';
 import { OnboardingModal } from './OnboardingModal';
 import { WelcomeLandingView } from '../welcome/WelcomeLandingView';
 import { importVaultEncrypted } from '../../services/backup';
+import { PASSWORDLESS_SECRET } from '../../services/crypto';
 import { Lock, Unlock, Shield, Plus, Upload, KeyRound, CheckCircle2, Sparkles } from 'lucide-react';
 
 export const LockScreen: React.FC = () => {
@@ -27,22 +28,29 @@ export const LockScreen: React.FC = () => {
   const [isRestoring, setIsRestoring] = useState(false);
 
   const selectedVault = activeVault || allVaults[0];
+  const isSelectedPasswordless = Boolean(selectedVault?.passwordless);
 
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password || !selectedVault) return;
+    if (!selectedVault) return;
+    if (!isSelectedPasswordless && !password) return;
 
     setIsUnlocking(true);
     setError('');
 
     try {
-      const success = await unlockVaultWithPassword(selectedVault.id, password);
+      const secret = isSelectedPasswordless ? PASSWORDLESS_SECRET : password;
+      const success = await unlockVaultWithPassword(selectedVault.id, secret);
       if (!success) {
-        setError('Incorrect master password for this vault.');
+        setError(
+          isSelectedPasswordless
+            ? 'Could not unlock this vault. Please try again.'
+            : 'Incorrect master password for this vault.'
+        );
         setShake(true);
         setTimeout(() => setShake(false), 500);
       }
-    } catch (err) {
+    } catch {
       setError('Unlock failed. Please try again.');
     } finally {
       setIsUnlocking(false);
@@ -98,7 +106,11 @@ export const LockScreen: React.FC = () => {
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center w-[74px] h-[74px] rounded-[20px] bg-pine-600 text-white shadow-button-primary mb-1">
-            <Lock className="w-9 h-9 stroke-[2.2]" />
+            {isSelectedPasswordless ? (
+              <Unlock className="w-9 h-9 stroke-[2.2]" />
+            ) : (
+              <Lock className="w-9 h-9 stroke-[2.2]" />
+            )}
           </div>
           <h1 className="text-[34px] sm:text-4xl font-extrabold tracking-tight text-ink font-display leading-tight" translate="no">
             GrowLedger
@@ -132,18 +144,23 @@ export const LockScreen: React.FC = () => {
                         setError('');
                         setPassword('');
                       }}
-                      className={`flex items-center justify-between p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                      className={`flex items-center justify-between gap-2 p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                         isSelected
                           ? 'border-pine-500/60 bg-pine-50 dark:bg-pine-950/40 text-pine-700 dark:text-pine-300 font-bold shadow-xs'
                           : 'border-line bg-moss/70 hover:bg-moss text-ink/80'
                       }`}
                     >
-                      <div className="flex items-center gap-3 truncate">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <Shield className={`w-[18px] h-[18px] flex-shrink-0 ${isSelected ? 'text-pine-600 dark:text-pine-400' : 'text-muted'}`} />
                         <span className="text-sm sm:text-[15px] font-semibold truncate">{vault.name}</span>
                         {vault.isPrimary && (
-                          <span className="text-xs bg-card text-muted px-2 py-0.5 rounded font-normal border border-line">
+                          <span className="text-xs bg-card text-muted px-2 py-0.5 rounded font-normal border border-line shrink-0">
                             Primary
+                          </span>
+                        )}
+                        {vault.passwordless && (
+                          <span className="text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded font-medium border border-emerald-500/25 shrink-0">
+                            No password
                           </span>
                         )}
                       </div>
@@ -156,21 +173,35 @@ export const LockScreen: React.FC = () => {
           )}
 
           <form onSubmit={handleUnlock} className="space-y-4">
-            <Input
-              type="password"
-              label={`Master Password (${selectedVault?.name || 'Vault'})`}
-              placeholder="Enter master password…"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (error) setError('');
-              }}
-              error={error}
-              autoFocus
-              required
-              className="py-3 text-[15px] sm:text-base"
-              leftIcon={<KeyRound className="w-[18px] h-[18px]" />}
-            />
+            {isSelectedPasswordless ? (
+              <div className="rounded-xl border border-line bg-moss/60 px-4 py-3.5 space-y-1">
+                <div className="flex items-center gap-2 text-sm font-bold text-ink">
+                  <Unlock className="w-4 h-4 text-pine-600 dark:text-pine-400 shrink-0" />
+                  <span>{selectedVault?.name} (No password set)</span>
+                </div>
+                <p className="text-xs sm:text-sm text-muted">
+                  No password is required for this vault. Click Unlock Vault below to open it.
+                </p>
+                {error && <p className="text-xs font-medium text-rose-500 pt-1">{error}</p>}
+              </div>
+            ) : (
+              <Input
+                key={selectedVault?.id || 'pwd'}
+                type="password"
+                label={`Master Password (${selectedVault?.name || 'Vault'})`}
+                placeholder="Enter master password…"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (error) setError('');
+                }}
+                error={error}
+                autoFocus
+                required
+                className="py-3 text-[15px] sm:text-base"
+                leftIcon={<KeyRound className="w-[18px] h-[18px]" />}
+              />
+            )}
 
             <Button
               type="submit"

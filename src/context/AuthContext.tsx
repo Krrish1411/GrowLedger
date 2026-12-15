@@ -115,12 +115,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await refreshVaultList(false);
   }, [refreshVaultList]);
 
-  // Lock the active session: wipe sessionKey and reset state (no-op for passwordless vaults)
+  // Lock the active session: wipe sessionKey and reset state (works for both protected and passwordless vaults)
   const lockVault = useCallback(() => {
+    autoOpenTriedRef.current = true;
     setIsWelcomePreviewOpen(false);
-    if (activeVaultRef.current?.passwordless) {
-      return;
-    }
     setSessionKey(null);
     setIsDecoyMode(false);
     if (lockTimerRef.current) {
