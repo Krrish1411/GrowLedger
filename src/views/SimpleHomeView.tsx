@@ -117,7 +117,7 @@ export const SimpleHomeView: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="text-[38px] sm:text-[42px] leading-tight font-mono font-extrabold text-ink tracking-tight break-words">
+              <div className="text-[clamp(1.5rem,7.5vw,2.625rem)] leading-tight font-mono font-extrabold text-ink tracking-tight break-words min-w-0 max-w-full">
                 {isPrivacyMode ? (
                   '₹ ••••'
                 ) : (

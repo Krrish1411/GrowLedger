@@ -7,7 +7,7 @@
   "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.2.0",
   "changelog": [
     "Pre-v2.1.0 Android Users (Old Signing Key Upgrade): First save a .growledger backup in Settings, uninstall the older APK, install v2.2.0, then restore. Users on v2.1.0+ can update directly.",
-    "Casio MJ-12D 12-Digit Calculator & Tap-to-Copy: Full desk calculator with M+/M-/MR/MC, GT, MU, Check (150 steps) & Correct, plus 1-tap copy on LCD display and history rows.",
+    "12-Digit Calculator & Tap-to-Copy: Full desk calculator with M+/M-/MR/MC, GT, MU, Check & Correct history, plus 1-tap copy on LCD display and history rows.",
     "Zero-Reload Sidebar, Dashboard & QuickAdd Fixes: Seamless cached route switching, accurate Holding-for-Other Net Worth math, People entries shown on Dashboard, unconditional Household Cash + Log Spend, zero-start Count Cash prompt, and last-account QuickAdd memory.",
     "Accounts Lifecycle & Custom Color Theme: Custom accent color picker with live WCAG AA auto-contrast, drag-free account reordering, 3-option Delete Account wizard (Preserve default / 1-click Move / Delete All), and hidden bank fields for cash accounts.",
     "Reports Hub Redesign, Linux Downloads & Native Continuity: Editorial 5-tab Reports Hub, Settings-housed Security Spec, Downloads/GrowLedger auto-pruned backups (5–30 limit), native Android backup sharing, universal remote notice checks, and fixed Linux .AppImage / .deb / .tar.gz download links."

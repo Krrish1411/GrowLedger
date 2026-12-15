@@ -208,9 +208,9 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
                     <Calculator className="w-4 h-4" />
                   </span>
                   <div>
-                    <div className="text-sm font-bold text-ink">Casio 12-Digit Desk Calculator &amp; Tap-to-Copy</div>
+                    <div className="text-sm font-bold text-ink">12-Digit Calculator &amp; Tap-to-Copy</div>
                     <p className="text-sm text-muted mt-0.5">
-                      Includes <code className="font-mono font-bold text-ink">M+ / M- / GT / MU</code> and 150-step{' '}
+                      Includes <code className="font-mono font-bold text-ink">M+ / M- / GT / MU</code> and full{' '}
                       <code className="font-mono font-bold text-ink">Check &amp; Correct</code>. Tap any total or history line to copy it.
                     </p>
                   </div>

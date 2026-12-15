@@ -95,6 +95,7 @@ export const ReportsView: React.FC = () => {
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<{ name: string; amount: number; pct: number } | null>(null);
   const [retroPeriod, setRetroPeriod] = useState<'prev-month' | 'prev-quarter' | 'prev-year'>('prev-month');
+  const [ratioToneFilter, setRatioToneFilter] = useState<'all' | 'pine' | 'mari' | 'flare'>('all');
 
   const baseCurrency = activeVault?.currency || 'INR';
   const numberFormat = activeVault?.numberFormat || 'indian';
@@ -711,7 +712,7 @@ export const ReportsView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleExportCSV}
             className="px-3.5 py-2 rounded-xl border border-line bg-card hover:bg-moss active:scale-[0.97] text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer transition-all"
@@ -739,7 +740,7 @@ export const ReportsView: React.FC = () => {
       </div>
 
       {/* Top Report View Mode Switcher: P&L + Editorial Financial Tabs */}
-      <div className="flex items-center gap-1.5 p-1.5 bg-moss/80 dark:bg-moss/40 rounded-2xl border border-line overflow-x-auto no-scrollbar max-w-full">
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-moss/80 dark:bg-moss/40 rounded-2xl border border-line max-w-full">
         {[
           { id: 'pnl', label: 'P&L Statement', badge: 'ITR', icon: Receipt },
           { id: 'overview', label: 'Overview & Runway', icon: ShieldCheck },
@@ -754,13 +755,13 @@ export const ReportsView: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setReportViewMode(tab.id as typeof reportViewMode)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer max-w-full ${
                 active
                   ? 'bg-card text-pine-700 dark:text-pine-300 shadow-xs border border-line'
                   : 'text-muted hover:text-ink'
               }`}
             >
-              <Icon className="w-3.5 h-3.5 text-pine-text" />
+              <Icon className="w-3.5 h-3.5 text-pine-text shrink-0" />
               <span>{tab.label}</span>
               {tab.badge && (
                 <Badge tone={active ? 'pine' : 'gray'} size="xs">
@@ -843,45 +844,104 @@ export const ReportsView: React.FC = () => {
 
         {reportViewMode === 'overview' && (
           <div className="space-y-6">
-            {/* Editorial Unified Headline Ledger */}
-            <div data-pdf-block className="rounded-2xl border border-line bg-card shadow-sm overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-line bg-moss/40 flex items-center justify-between">
+            {/* Visual KPI Cards with Prior-Period Comparison Deltas */}
+            <div data-pdf-block className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <span className="font-display font-bold text-xs uppercase tracking-wider text-muted">
                   Period Financial Summary — {selectedRange.label}
                 </span>
-                <span className="text-xs font-mono font-bold text-pine-text">
-                  Net Worth: {formatCompactCurrency(currentSummary.netWorth, baseCurrency, numberFormat, isPrivacyMode)}
-                </span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-xs font-mono font-bold text-pine-text">
+                    Net Worth: {formatCompactCurrency(currentSummary.netWorth, baseCurrency, numberFormat, isPrivacyMode)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => goTo('/health-score')}
+                    className="text-xs font-bold text-pine-text hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>Health Score</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
               </div>
-              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-line">
-                <div className="p-5">
-                  <span className="text-xs font-bold uppercase tracking-wider text-pine-700 dark:text-pine-400">Operating Inflow</span>
-                  <div className="font-display font-extrabold text-2xl num text-pine-700 dark:text-pine-400 mt-1">
-                    <AnimatedNumber value={currentSummary.totalIncome} currency={baseCurrency} numberFormat={numberFormat} isPrivacyMode={isPrivacyMode} />
-                  </div>
-                  <span className="text-xs text-muted block mt-1">Operating earnings &amp; realized gains</span>
-                </div>
-                <div className="p-5">
-                  <span className="text-xs font-bold uppercase tracking-wider text-flare-600">Operating Outflow</span>
-                  <div className="font-display font-extrabold text-2xl num text-flare-600 mt-1">
-                    <AnimatedNumber value={currentSummary.totalExpense} currency={baseCurrency} numberFormat={numberFormat} isPrivacyMode={isPrivacyMode} />
-                  </div>
-                  <span className="text-xs text-muted block mt-1">Bills, living costs &amp; discretionary</span>
-                </div>
-                <div className="p-5">
-                  <span className="text-xs font-bold uppercase tracking-wider text-ink">Net Surplus</span>
-                  <div className="font-display font-extrabold text-2xl num text-ink mt-1">
-                    <AnimatedNumber value={currentSummary.netSavings} currency={baseCurrency} numberFormat={numberFormat} isPrivacyMode={isPrivacyMode} />
-                  </div>
-                  <span className="text-xs text-muted block mt-1">Retained period cashflow</span>
-                </div>
-                <div className="p-5">
-                  <span className="text-xs font-bold uppercase tracking-wider text-mari-600">Savings Rate</span>
-                  <div className="font-display font-extrabold text-2xl num text-pine-700 dark:text-pine-400 mt-1">
-                    <AnimatedNumber value={currentSummary.savingsRate} isPercent isPrivacyMode={isPrivacyMode} />
-                  </div>
-                  <span className="text-xs text-muted block mt-1">CA target benchmark: 30%+</span>
-                </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {[
+                  {
+                    label: 'Operating Inflow',
+                    val: currentSummary.totalIncome,
+                    prev: priorSummary.totalIncome,
+                    positiveIsGood: true,
+                    sub: 'Operating earnings & realized gains',
+                    toneClass: 'text-pine-text',
+                    borderAccent: 'border-t-2 border-t-pine-600',
+                    isPercent: false,
+                  },
+                  {
+                    label: 'Operating Outflow',
+                    val: currentSummary.totalExpense,
+                    prev: priorSummary.totalExpense,
+                    positiveIsGood: false,
+                    sub: 'Bills, living costs & discretionary',
+                    toneClass: 'text-flare-600',
+                    borderAccent: 'border-t-2 border-t-flare-500',
+                    isPercent: false,
+                  },
+                  {
+                    label: 'Net Surplus',
+                    val: currentSummary.netSavings,
+                    prev: priorSummary.netSavings,
+                    positiveIsGood: true,
+                    sub: 'Retained period cashflow',
+                    toneClass: currentSummary.netSavings >= 0 ? 'text-ink' : 'text-flare-600',
+                    borderAccent: 'border-t-2 border-t-sky-500',
+                    isPercent: false,
+                  },
+                  {
+                    label: 'Savings Rate',
+                    val: currentSummary.savingsRate,
+                    prev: priorSummary.savingsRate,
+                    positiveIsGood: true,
+                    sub: 'Target benchmark: 30%+',
+                    toneClass: currentSummary.savingsRate >= 20 ? 'text-pine-text' : 'text-mari-600',
+                    borderAccent: 'border-t-2 border-t-mari-500',
+                    isPercent: true,
+                  },
+                ].map((kpi) => {
+                  const delta = calcDelta(kpi.val, kpi.prev);
+                  const hasPrior = Math.abs(kpi.prev) > 0.01;
+                  const favorable = kpi.positiveIsGood ? delta.diff >= 0 : delta.diff <= 0;
+                  return (
+                    <div
+                      key={kpi.label}
+                      className={`rounded-2xl border border-line ${kpi.borderAccent} bg-card p-4 sm:p-5 shadow-xs min-w-0 flex flex-col justify-between gap-2`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted truncate">
+                          {kpi.label}
+                        </span>
+                        {hasPrior && (
+                          <Badge tone={favorable ? 'pine' : 'flare'} size="xs">
+                            {delta.diff >= 0 ? '▲' : '▼'}{' '}
+                            {kpi.isPercent
+                              ? `${Math.abs(delta.diff).toFixed(1)} pts`
+                              : `${Math.abs(delta.pct).toFixed(0)}%`}
+                          </Badge>
+                        )}
+                      </div>
+                      <div className={`font-display font-extrabold num-kpi num ${kpi.toneClass}`}>
+                        <AnimatedNumber
+                          value={kpi.val}
+                          currency={kpi.isPercent ? undefined : baseCurrency}
+                          numberFormat={numberFormat}
+                          isPercent={kpi.isPercent}
+                          isPrivacyMode={isPrivacyMode}
+                        />
+                      </div>
+                      <span className="text-xs text-muted block">{kpi.sub}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -908,9 +968,9 @@ export const ReportsView: React.FC = () => {
                     Unencumbered liquid reserves vs essential living needs &amp; active EMIs
                   </p>
                 </div>
-                <div className="text-left sm:text-right">
+                <div className="text-left sm:text-right min-w-0">
                   <span className="text-xs uppercase font-bold tracking-wider text-muted block">Survival Endurance</span>
-                  <span className="font-display font-extrabold text-2xl num text-pine-text">
+                  <span className="font-display font-extrabold text-xl sm:text-2xl num text-pine-text break-words">
                     {emergencySurvival.runwayMonths >= 999 ? 'Self-Sustaining' : `${emergencySurvival.runwayMonths.toFixed(1)} Months`}
                   </span>
                 </div>
@@ -931,41 +991,62 @@ export const ReportsView: React.FC = () => {
                 />
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <tbody className="divide-y divide-line/60">
-                    <tr>
-                      <td className="py-2.5 font-semibold text-ink">Unencumbered Liquid Reserves (Bank + Cash)</td>
-                      <td className="py-2.5 text-right font-mono font-bold text-ink tabular-nums">
-                        {formatCurrency(emergencySurvival.netLiquid, baseCurrency, numberFormat, isPrivacyMode)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 font-semibold text-ink">Monthly Essential Outflow (Needs + Loan EMIs)</td>
-                      <td className="py-2.5 text-right font-mono font-bold text-flare-600 tabular-nums">
-                        {formatCurrency(emergencySurvival.totalMonthlyEssentialOutflow, baseCurrency, numberFormat, isPrivacyMode)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 font-semibold text-ink">6-Month Fortress Buffer Status</td>
-                      <td className={`py-2.5 text-right font-mono font-bold tabular-nums ${emergencySurvival.bufferGap <= 0 ? 'text-pine-text' : 'text-flare-600'}`}>
-                        {emergencySurvival.bufferGap <= 0
-                          ? `+${formatCurrency(Math.abs(emergencySurvival.bufferGap), baseCurrency, numberFormat, isPrivacyMode)} Surplus`
-                          : `-${formatCurrency(emergencySurvival.bufferGap, baseCurrency, numberFormat, isPrivacyMode)} Shortfall`}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2.5 font-semibold text-ink">Forward Projected Balance (30 / 60 / 90 Days)</td>
-                      <td className="py-2.5 text-right font-mono font-semibold text-muted tabular-nums">
-                        {formatCompactCurrency(cashflowStats.proj30, baseCurrency, numberFormat, isPrivacyMode)} →{' '}
-                        {formatCompactCurrency(cashflowStats.proj60, baseCurrency, numberFormat, isPrivacyMode)} →{' '}
-                        <span className="text-ink font-bold">
-                          {formatCompactCurrency(cashflowStats.proj90, baseCurrency, numberFormat, isPrivacyMode)}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="p-3.5 rounded-xl bg-card2 border border-line min-w-0">
+                  <span className="text-xs font-bold text-muted block">Liquid Reserves</span>
+                  <span className="font-display font-extrabold num-card num text-ink block mt-1">
+                    {formatCurrency(emergencySurvival.netLiquid, baseCurrency, numberFormat, isPrivacyMode)}
+                  </span>
+                  <span className="text-[11px] text-muted block mt-0.5">Bank + cash after held funds</span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-card2 border border-line min-w-0">
+                  <span className="text-xs font-bold text-muted block">Monthly Essential Burn</span>
+                  <span className="font-display font-extrabold num-card num text-flare-600 block mt-1">
+                    {formatCurrency(emergencySurvival.totalMonthlyEssentialOutflow, baseCurrency, numberFormat, isPrivacyMode)}
+                  </span>
+                  <span className="text-[11px] text-muted block mt-0.5">Essential spend + monthly EMIs</span>
+                </div>
+
+                <div
+                  className={`p-3.5 rounded-xl border min-w-0 ${
+                    emergencySurvival.bufferGap <= 0
+                      ? 'bg-pine-soft/40 border-pine/30'
+                      : 'bg-flare-soft/40 border-flare-500/30'
+                  }`}
+                >
+                  <span className="text-xs font-bold text-muted block">6-Month Buffer Status</span>
+                  <span
+                    className={`font-display font-extrabold num-card num block mt-1 ${
+                      emergencySurvival.bufferGap <= 0 ? 'text-pine-text' : 'text-flare-600'
+                    }`}
+                  >
+                    {emergencySurvival.bufferGap <= 0
+                      ? `+${formatCompactCurrency(Math.abs(emergencySurvival.bufferGap), baseCurrency, numberFormat, isPrivacyMode)}`
+                      : `-${formatCompactCurrency(emergencySurvival.bufferGap, baseCurrency, numberFormat, isPrivacyMode)}`}
+                  </span>
+                  <span className="text-[11px] text-muted block mt-0.5">
+                    {emergencySurvival.bufferGap <= 0 ? 'Surplus above 6-mo goal' : 'Shortfall to 6-mo target'}
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-card2 border border-line min-w-0">
+                  <span className="text-xs font-bold text-muted block">30 / 60 / 90d Cash Outlook</span>
+                  <div className="grid grid-cols-3 gap-1.5 mt-1.5 text-center">
+                    {[
+                      { label: '30d', val: cashflowStats.proj30 },
+                      { label: '60d', val: cashflowStats.proj60 },
+                      { label: '90d', val: cashflowStats.proj90 },
+                    ].map((p) => (
+                      <div key={p.label} className="px-1.5 py-1 rounded-lg bg-moss border border-line/70 min-w-0">
+                        <span className="text-[10px] font-bold text-muted block">{p.label}</span>
+                        <span className="text-xs font-mono font-bold text-ink truncate block">
+                          {formatCompactCurrency(p.val, baseCurrency, numberFormat, isPrivacyMode)}
                         </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1003,75 +1084,62 @@ export const ReportsView: React.FC = () => {
               </div>
             </div>
 
-            {/* Variance Table */}
-            <div data-pdf-block className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm">
-              <div className="px-5 py-3.5 border-b border-line bg-moss/40">
+            {/* Visual Period Variance Cards */}
+            <div data-pdf-block className="space-y-3">
+              <div className="px-1">
                 <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted">
-                  Period Variance Statement ({selectedRange.label} vs Prior Window)
+                  Period Variance Comparison ({selectedRange.label} vs Prior Window)
                 </h3>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-line text-muted font-bold uppercase tracking-wider text-[11px]">
-                      <th className="py-3 px-4">Dimension</th>
-                      <th className="py-3 px-4 text-right">Current</th>
-                      <th className="py-3 px-4 text-right">Prior</th>
-                      <th className="py-3 px-4 text-right">Delta</th>
-                      <th className="py-3 px-4 text-right">Variance</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line/60">
-                    {[
-                      { label: 'Operating Inflow', cur: currentSummary.totalIncome, prev: priorSummary.totalIncome, positiveIsGood: true },
-                      { label: 'Operating Outflow', cur: currentSummary.totalExpense, prev: priorSummary.totalExpense, positiveIsGood: false },
-                      { label: 'Net Period Savings', cur: currentSummary.netSavings, prev: priorSummary.netSavings, positiveIsGood: true },
-                    ].map((row) => {
-                      const delta = calcDelta(row.cur, row.prev);
-                      const isFavorable = row.positiveIsGood ? delta.pct >= 0 : delta.pct <= 0;
-                      return (
-                        <tr key={row.label} className="hover:bg-moss/30">
-                          <td className="py-3 px-4 font-bold text-ink">{row.label}</td>
-                          <td className="py-3 px-4 text-right font-mono font-bold text-ink tabular-nums">
-                            {formatCurrency(row.cur, baseCurrency, numberFormat, isPrivacyMode)}
-                          </td>
-                          <td className="py-3 px-4 text-right font-mono text-muted tabular-nums">
-                            {formatCurrency(row.prev, baseCurrency, numberFormat, isPrivacyMode)}
-                          </td>
-                          <td className="py-3 px-4 text-right font-mono font-semibold text-ink tabular-nums">
-                            {delta.diff >= 0 ? '+' : ''}
-                            {formatCurrency(delta.diff, baseCurrency, numberFormat, isPrivacyMode)}
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <Badge tone={isFavorable ? 'pine' : 'flare'} size="xs">
-                              {delta.pct >= 0 ? '▲' : '▼'} {formatPercent(Math.abs(delta.pct))}
-                            </Badge>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                {[
+                  { label: 'Operating Inflow', cur: currentSummary.totalIncome, prev: priorSummary.totalIncome, positiveIsGood: true },
+                  { label: 'Operating Outflow', cur: currentSummary.totalExpense, prev: priorSummary.totalExpense, positiveIsGood: false },
+                  { label: 'Net Period Savings', cur: currentSummary.netSavings, prev: priorSummary.netSavings, positiveIsGood: true },
+                ].map((row) => {
+                  const delta = calcDelta(row.cur, row.prev);
+                  const isFavorable = row.positiveIsGood ? delta.pct >= 0 : delta.pct <= 0;
+                  return (
+                    <div key={row.label} className="rounded-2xl border border-line bg-card p-4 shadow-xs space-y-2 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted">{row.label}</span>
+                        <Badge tone={isFavorable ? 'pine' : 'flare'} size="xs">
+                          {delta.pct >= 0 ? '▲' : '▼'} {formatPercent(Math.abs(delta.pct))}
+                        </Badge>
+                      </div>
+                      <div className="font-display font-extrabold num-card num text-ink">
+                        {formatCurrency(row.cur, baseCurrency, numberFormat, isPrivacyMode)}
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-muted pt-1.5 border-t border-line/60 gap-2">
+                        <span>Prior: {formatCompactCurrency(row.prev, baseCurrency, numberFormat, isPrivacyMode)}</span>
+                        <span className={`font-mono font-bold ${isFavorable ? 'text-pine-text' : 'text-flare-600'}`}>
+                          {delta.diff >= 0 ? '+' : ''}
+                          {formatCompactCurrency(delta.diff, baseCurrency, numberFormat, isPrivacyMode)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
             {/* Category Spend Donut & Ranked Table */}
             <div data-pdf-block className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm">
-              <div className="px-5 py-3.5 border-b border-line bg-moss/40 flex items-center justify-between">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-line bg-moss/40 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted">
                   Category Spend Mix ({categoryBreakdown.length} Categories)
                 </h3>
-                <span className="text-xs font-mono font-bold text-ink">
+                <span className="text-xs font-mono font-bold text-ink break-words">
                   {formatCurrency(currentSummary.totalExpense, baseCurrency, numberFormat, isPrivacyMode)}
                 </span>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-line">
                 <div className="lg:col-span-5 p-5 h-72 relative flex items-center justify-center">
                   <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
-                    <span className="text-xs font-bold text-muted max-w-[140px] truncate">
+                    <span className="text-xs font-bold text-muted max-w-[116px] truncate">
                       {hoveredCategory ? hoveredCategory.name : 'Total Outflow'}
                     </span>
-                    <span className="font-display font-extrabold text-xl text-ink num mt-0.5">
+                    <span className="font-display font-extrabold text-[clamp(0.875rem,3.6vw,1.2rem)] max-w-[116px] leading-tight break-words text-ink num mt-0.5">
                       {formatCurrency(hoveredCategory ? hoveredCategory.amount : currentSummary.totalExpense, baseCurrency, numberFormat, isPrivacyMode)}
                     </span>
                     {hoveredCategory && (
@@ -1110,17 +1178,17 @@ export const ReportsView: React.FC = () => {
                     categoryBreakdown.map((item) => {
                       const share = currentSummary.totalExpense > 0 ? (item.amount / currentSummary.totalExpense) * 100 : 0;
                       return (
-                        <div key={item.id} className="px-4 py-3 flex items-center justify-between gap-3 text-xs hover:bg-moss/30">
+                        <div key={item.id} className="px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 text-xs hover:bg-moss/30">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
                             <span className="font-bold text-ink truncate">{item.name}</span>
-                            <span className="text-[11px] text-muted">{item.isEssential ? 'Essential' : 'Discretionary'}</span>
+                            <span className="text-[11px] text-muted shrink-0">{item.isEssential ? 'Essential' : 'Discretionary'}</span>
                           </div>
-                          <div className="flex items-center gap-3 shrink-0 font-mono">
-                            <span className="font-bold text-ink tabular-nums">
+                          <div className="flex items-center gap-2 sm:gap-3 max-w-full sm:shrink-0 font-mono ml-auto">
+                            <span className="font-bold text-ink tabular-nums break-words text-right">
                               {formatCurrency(item.amount, baseCurrency, numberFormat, isPrivacyMode)}
                             </span>
-                            <span className="w-12 text-right font-bold text-pine-text tabular-nums">{share.toFixed(1)}%</span>
+                            <span className="w-12 text-right font-bold text-pine-text tabular-nums shrink-0">{share.toFixed(1)}%</span>
                           </div>
                         </div>
                       );
@@ -1136,7 +1204,7 @@ export const ReportsView: React.FC = () => {
           <div className="space-y-6">
             {/* Concise Actionable Insights Strip */}
             <div data-pdf-block className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm">
-              <div className="px-5 py-3.5 border-b border-line bg-moss/40 flex items-center justify-between">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-line bg-moss/40 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-mari-600" />
                   <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted">
@@ -1185,56 +1253,319 @@ export const ReportsView: React.FC = () => {
               )}
             </div>
 
-            {/* Editorial 16-Ratio Ledger Table */}
-            <div data-pdf-block className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm">
-              <div className="px-5 py-3.5 border-b border-line bg-moss/40 flex items-center justify-between">
-                <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted">
-                  16-Ratio CA Solvency &amp; Discipline Statement
-                </h3>
-                <span className="text-xs text-muted">{selectedRange.label}</span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-line text-muted font-bold uppercase tracking-wider text-[11px]">
-                      <th className="py-2.5 px-4">Ratio Metric</th>
-                      <th className="py-2.5 px-4">Formula / Meaning</th>
-                      <th className="py-2.5 px-4 text-right">Reading</th>
-                      <th className="py-2.5 px-4 text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line/60">
-                    {[
-                      { name: '1. Savings Rate', formula: '(Income − Outflow) ÷ Income · Target ≥ 30%', val: `${ratios.savingsRate.toFixed(1)}%`, meta: getRatioMeta('savingsRate') },
-                      { name: '2. Expense-to-Income', formula: 'Total Spend ÷ Total Inflow · Target ≤ 70%', val: `${(ratios.expenseToIncomeRatio * 100).toFixed(0)}%`, meta: getRatioMeta('expenseToIncome') },
-                      { name: '3. Debt-to-Income (DTI)', formula: 'Monthly Debt Service ÷ Income · Target ≤ 30%', val: ratios.debtToIncomeRatio === 0 ? '0% (Debt-Free)' : `${(ratios.debtToIncomeRatio * 100).toFixed(0)}%`, meta: getRatioMeta('debtToIncome') },
-                      { name: '4. Essential Spend Share', formula: 'Needs vs Discretionary · Target ≤ 50%', val: `${ratios.essentialSpendRatio.toFixed(0)}%`, meta: getRatioMeta('essentialSpend') },
-                      { name: '5. Monthly Burn Rate', formula: 'Average monthly living outflow', val: formatCurrency(ratios.burnRateMonthly, baseCurrency, numberFormat, isPrivacyMode), meta: { tone: 'gray' as const, label: 'Velocity' } },
-                      { name: '6. Liquid Runway', formula: 'Liquid Cash ÷ Monthly Burn · Target ≥ 6 mos', val: ratios.runwayMonths >= 999 ? 'Self-Sustaining' : `${ratios.runwayMonths.toFixed(1)} mos`, meta: getRatioMeta('liquidRunway') },
-                      { name: '7. Emergency Buffer', formula: 'Months covered by safety reserves · Target ≥ 6 mos', val: ratios.emergencyFundCoverageMonths >= 999 ? 'Fully Funded' : `${ratios.emergencyFundCoverageMonths.toFixed(1)} mos`, meta: getRatioMeta('emergencyBuffer') },
-                      { name: '8. Average Daily Spend', formula: 'Total Spend ÷ Days in period', val: formatCurrency(ratios.averageDailySpend, baseCurrency, numberFormat, isPrivacyMode), meta: { tone: 'gray' as const, label: 'Pace' } },
-                      { name: '9. Average Ticket Size', formula: 'Mean value per single UPI / card swipe', val: formatCurrency(ratios.averageTransactionSize, baseCurrency, numberFormat, isPrivacyMode), meta: { tone: 'gray' as const, label: 'Per Tx' } },
-                      { name: '10. Investment Rate', formula: 'SIP & Capital Allocation % · Target ≥ 20%', val: `${ratios.investmentRate.toFixed(1)}%`, meta: getRatioMeta('investmentRate') },
-                      { name: '11. Liquidity Ratio', formula: 'Liquid Funds ÷ Immediate Liabilities · Target ≥ 2x', val: ratios.liquidityRatio === -1 ? 'Debt-Free' : `${ratios.liquidityRatio.toFixed(2)}x`, meta: getRatioMeta('liquidityRatio') },
-                      { name: '12. People Ledger Net', formula: 'Lent Receivables − Borrowed Owed', val: formatCurrency(ratios.peopleNetPosition, baseCurrency, numberFormat, isPrivacyMode), meta: getRatioMeta('peopleNet') },
-                      { name: '13. Recurring Spend %', formula: 'Fixed EMIs & Subscriptions share · Target ≤ 30%', val: `${ratios.recurringExpenseRatio.toFixed(0)}%`, meta: getRatioMeta('recurringSpend') },
-                      { name: '14. Asset Coverage', formula: 'Total Asset Holdings ÷ Total Debt', val: ratios.assetToDebtRatio === -1 ? 'Debt-Free (∞)' : `${ratios.assetToDebtRatio.toFixed(1)}x`, meta: getRatioMeta('assetCoverage') },
-                      { name: '15. Discretionary %', formula: 'Lifestyle & wants share · Target ≤ 30%', val: `${ratios.discretionarySpendRatio.toFixed(0)}%`, meta: getRatioMeta('discretionary') },
-                      { name: '16. Net Worth Position', formula: 'Total Owned Assets minus Debts', val: formatCompactCurrency(currentSummary.netWorth, baseCurrency, numberFormat, isPrivacyMode), meta: getRatioMeta('netWorth') },
-                    ].map((row) => (
-                      <tr key={row.name} className="hover:bg-moss/30">
-                        <td className="py-2.5 px-4 font-bold text-ink">{row.name}</td>
-                        <td className="py-2.5 px-4 text-muted">{row.formula}</td>
-                        <td className="py-2.5 px-4 text-right font-mono font-bold text-ink tabular-nums">{row.val}</td>
-                        <td className="py-2.5 px-4 text-right">
-                          <Badge tone={row.meta.tone} size="xs">{row.meta.label}</Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            {/* Color-Coded 16-Ratio Diagnostic Tiles */}
+            {(() => {
+              type RatioTile = {
+                id: string;
+                group: 'Cashflow & Savings' | 'Safety & Liquidity' | 'Debt & Solvency' | 'Habits & Wealth';
+                name: string;
+                val: string;
+                target: string;
+                formula: string;
+                meta: { tone: 'pine' | 'mari' | 'flare' | 'gray'; label: string };
+                progressPct?: number;
+                route?: string;
+                routeLabel?: string;
+              };
+
+              const ratioTiles: RatioTile[] = [
+                {
+                  id: 'savingsRate',
+                  group: 'Cashflow & Savings',
+                  name: 'Savings Rate',
+                  val: `${ratios.savingsRate.toFixed(1)}%`,
+                  target: 'Target ≥ 30%',
+                  formula: '(Income − Outflow) ÷ Income',
+                  meta: getRatioMeta('savingsRate'),
+                  progressPct: Math.max(0, Math.min(100, ratios.savingsRate)),
+                  route: '/health-score',
+                  routeLabel: 'Health Score',
+                },
+                {
+                  id: 'expenseToIncome',
+                  group: 'Cashflow & Savings',
+                  name: 'Expense-to-Income',
+                  val: `${(ratios.expenseToIncomeRatio * 100).toFixed(0)}%`,
+                  target: 'Target ≤ 70%',
+                  formula: 'Operating Spend ÷ Operating Inflow',
+                  meta: getRatioMeta('expenseToIncome'),
+                  progressPct: Math.max(0, Math.min(100, ratios.expenseToIncomeRatio * 100)),
+                },
+                {
+                  id: 'investmentRate',
+                  group: 'Cashflow & Savings',
+                  name: 'Investment Rate',
+                  val: `${ratios.investmentRate.toFixed(1)}%`,
+                  target: 'Target ≥ 20%',
+                  formula: 'Net SIP & Capital Allocation %',
+                  meta: getRatioMeta('investmentRate'),
+                  progressPct: Math.max(0, Math.min(100, ratios.investmentRate * 2)),
+                  route: '/assets',
+                  routeLabel: 'Assets',
+                },
+                {
+                  id: 'burnRate',
+                  group: 'Cashflow & Savings',
+                  name: 'Monthly Burn Rate',
+                  val: formatCompactCurrency(ratios.burnRateMonthly, baseCurrency, numberFormat, isPrivacyMode),
+                  target: '30-Day Velocity',
+                  formula: 'Average monthly living outflow + EMIs',
+                  meta: { tone: 'gray', label: 'Velocity' },
+                },
+                {
+                  id: 'liquidRunway',
+                  group: 'Safety & Liquidity',
+                  name: 'Liquid Runway',
+                  val: ratios.runwayMonths >= 999 ? 'Self-Sustaining' : `${ratios.runwayMonths.toFixed(1)} mos`,
+                  target: 'Target ≥ 6 mos',
+                  formula: 'Liquid Cash ÷ Net Monthly Burn',
+                  meta: getRatioMeta('liquidRunway'),
+                  progressPct: ratios.runwayMonths >= 999 ? 100 : Math.min(100, (ratios.runwayMonths / 6) * 100),
+                },
+                {
+                  id: 'emergencyBuffer',
+                  group: 'Safety & Liquidity',
+                  name: 'Emergency Buffer',
+                  val: ratios.emergencyFundCoverageMonths >= 999 ? 'Fully Funded' : `${ratios.emergencyFundCoverageMonths.toFixed(1)} mos`,
+                  target: 'Target ≥ 6 mos',
+                  formula: 'Months covered by liquid cash',
+                  meta: getRatioMeta('emergencyBuffer'),
+                  progressPct: ratios.emergencyFundCoverageMonths >= 999 ? 100 : Math.min(100, (ratios.emergencyFundCoverageMonths / 6) * 100),
+                },
+                {
+                  id: 'liquidityRatio',
+                  group: 'Safety & Liquidity',
+                  name: 'Liquidity Ratio',
+                  val: ratios.liquidityRatio === -1 ? 'Debt-Free' : `${ratios.liquidityRatio.toFixed(2)}x`,
+                  target: 'Target ≥ 2.0x',
+                  formula: 'Liquid Funds ÷ Immediate Obligations',
+                  meta: getRatioMeta('liquidityRatio'),
+                  progressPct: ratios.liquidityRatio === -1 ? 100 : Math.min(100, (ratios.liquidityRatio / 3) * 100),
+                },
+                {
+                  id: 'peopleNet',
+                  group: 'Safety & Liquidity',
+                  name: 'People Ledger Net',
+                  val: formatCompactCurrency(ratios.peopleNetPosition, baseCurrency, numberFormat, isPrivacyMode),
+                  target: 'Lent − Borrowed − Held',
+                  formula: 'Net balance across contacts',
+                  meta: getRatioMeta('peopleNet'),
+                  route: '/people',
+                  routeLabel: 'People',
+                },
+                {
+                  id: 'debtToIncome',
+                  group: 'Debt & Solvency',
+                  name: 'Debt-to-Income (DTI)',
+                  val: ratios.debtToIncomeRatio === 0 ? '0% (Free)' : `${(ratios.debtToIncomeRatio * 100).toFixed(0)}%`,
+                  target: 'Target ≤ 30%',
+                  formula: 'Monthly Debt Service ÷ Monthly Income',
+                  meta: getRatioMeta('debtToIncome'),
+                  progressPct: Math.min(100, ratios.debtToIncomeRatio * 100),
+                  route: '/assets?tab=liabilities',
+                  routeLabel: 'Loans',
+                },
+                {
+                  id: 'assetCoverage',
+                  group: 'Debt & Solvency',
+                  name: 'Asset Coverage',
+                  val: ratios.assetToDebtRatio === -1 ? 'Debt-Free (∞)' : `${ratios.assetToDebtRatio.toFixed(1)}x`,
+                  target: 'Target ≥ 3.0x',
+                  formula: 'Total Assets ÷ Total Debt',
+                  meta: getRatioMeta('assetCoverage'),
+                  progressPct: ratios.assetToDebtRatio === -1 ? 100 : Math.min(100, (ratios.assetToDebtRatio / 3) * 100),
+                  route: '/assets',
+                  routeLabel: 'Portfolio',
+                },
+                {
+                  id: 'recurringSpend',
+                  group: 'Debt & Solvency',
+                  name: 'Recurring Spend %',
+                  val: `${ratios.recurringExpenseRatio.toFixed(0)}%`,
+                  target: 'Target ≤ 30%',
+                  formula: 'Fixed Bills & Subscriptions Share',
+                  meta: getRatioMeta('recurringSpend'),
+                  progressPct: Math.min(100, ratios.recurringExpenseRatio),
+                  route: '/plans',
+                  routeLabel: 'Bills',
+                },
+                {
+                  id: 'netWorth',
+                  group: 'Debt & Solvency',
+                  name: 'Net Worth Position',
+                  val: formatCompactCurrency(currentSummary.netWorth, baseCurrency, numberFormat, isPrivacyMode),
+                  target: 'Assets − Liabilities',
+                  formula: 'Total Owned Wealth after debt',
+                  meta: getRatioMeta('netWorth'),
+                },
+                {
+                  id: 'essentialSpend',
+                  group: 'Habits & Wealth',
+                  name: 'Essential Spend Share',
+                  val: `${ratios.essentialSpendRatio.toFixed(0)}%`,
+                  target: 'Target ≤ 50%',
+                  formula: 'Needs as a share of operating spend',
+                  meta: getRatioMeta('essentialSpend'),
+                  progressPct: Math.min(100, ratios.essentialSpendRatio),
+                  route: '/budgets',
+                  routeLabel: 'Budgets',
+                },
+                {
+                  id: 'discretionary',
+                  group: 'Habits & Wealth',
+                  name: 'Discretionary %',
+                  val: `${ratios.discretionarySpendRatio.toFixed(0)}%`,
+                  target: 'Target ≤ 30%',
+                  formula: 'Lifestyle & non-essential share',
+                  meta: getRatioMeta('discretionary'),
+                  progressPct: Math.min(100, ratios.discretionarySpendRatio),
+                },
+                {
+                  id: 'avgDailySpend',
+                  group: 'Habits & Wealth',
+                  name: 'Average Daily Spend',
+                  val: formatCompactCurrency(ratios.averageDailySpend, baseCurrency, numberFormat, isPrivacyMode),
+                  target: 'Daily Pace',
+                  formula: 'Operating Spend ÷ Days in window',
+                  meta: { tone: 'gray', label: 'Pace' },
+                },
+                {
+                  id: 'avgTicketSize',
+                  group: 'Habits & Wealth',
+                  name: 'Average Ticket Size',
+                  val: formatCompactCurrency(ratios.averageTransactionSize, baseCurrency, numberFormat, isPrivacyMode),
+                  target: 'Per Expense',
+                  formula: 'Mean amount per expense entry',
+                  meta: { tone: 'gray', label: 'Per Entry' },
+                },
+              ];
+
+              const groups: Array<RatioTile['group']> = [
+                'Cashflow & Savings',
+                'Safety & Liquidity',
+                'Debt & Solvency',
+                'Habits & Wealth',
+              ];
+
+              const counts = {
+                pine: ratioTiles.filter((r) => r.meta.tone === 'pine').length,
+                mari: ratioTiles.filter((r) => r.meta.tone === 'mari').length,
+                flare: ratioTiles.filter((r) => r.meta.tone === 'flare').length,
+              };
+
+              const visibleTiles = ratioToneFilter === 'all'
+                ? ratioTiles
+                : ratioTiles.filter((r) => r.meta.tone === ratioToneFilter);
+
+              const borderForTone = (tone: RatioTile['meta']['tone']) => {
+                if (tone === 'pine') return 'border-l-4 border-l-pine-600 bg-pine-soft/15';
+                if (tone === 'mari') return 'border-l-4 border-l-amber-500 bg-amber-500/5';
+                if (tone === 'flare') return 'border-l-4 border-l-flare-500 bg-flare-soft/20';
+                return 'border-l-4 border-l-line bg-card';
+              };
+
+              const barForTone = (tone: RatioTile['meta']['tone']) => {
+                if (tone === 'pine') return 'bg-pine-600';
+                if (tone === 'mari') return 'bg-amber-500';
+                if (tone === 'flare') return 'bg-flare-500';
+                return 'bg-muted';
+              };
+
+              return (
+                <div data-pdf-block className="space-y-5">
+                  {/* Ratio Health Filter Header */}
+                  <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-display font-extrabold text-sm text-ink">
+                        16 Financial Health &amp; Solvency Ratios
+                      </h3>
+                      <p className="text-xs text-muted mt-0.5">
+                        Color-coded diagnostics for {selectedRange.label} — tap any linked tile to jump straight to details.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {[
+                        { id: 'all' as const, label: `All (${ratioTiles.length})` },
+                        { id: 'pine' as const, label: `Healthy (${counts.pine})` },
+                        { id: 'mari' as const, label: `Watch (${counts.mari})` },
+                        { id: 'flare' as const, label: `Action (${counts.flare})` },
+                      ].map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setRatioToneFilter(f.id)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                            ratioToneFilter === f.id
+                              ? 'bg-pine-700 text-white border-pine-700 shadow-xs'
+                              : 'bg-card2 text-muted border-line hover:text-ink'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {groups.map((grp) => {
+                    const groupTiles = visibleTiles.filter((t) => t.group === grp);
+                    if (groupTiles.length === 0) return null;
+                    return (
+                      <div key={grp} className="space-y-2.5">
+                        <div className="px-1 flex items-center justify-between">
+                          <span className="text-xs font-bold uppercase tracking-wider text-muted">{grp}</span>
+                          <span className="text-[11px] text-muted">{groupTiles.length} metrics</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+                          {groupTiles.map((tile) => (
+                            <div
+                              key={tile.id}
+                              className={`rounded-2xl border border-line ${borderForTone(tile.meta.tone)} p-4 shadow-xs flex flex-col justify-between gap-2.5 min-w-0`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="text-xs font-bold text-ink leading-snug">{tile.name}</span>
+                                <Badge tone={tile.meta.tone} size="xs">{tile.meta.label}</Badge>
+                              </div>
+
+                              <div className="flex items-baseline justify-between gap-2">
+                                <span className="font-display font-extrabold num-card num text-ink">
+                                  {tile.val}
+                                </span>
+                                <span className="text-[11px] font-semibold text-muted shrink-0">
+                                  {tile.target}
+                                </span>
+                              </div>
+
+                              {typeof tile.progressPct === 'number' && (
+                                <div className="h-1.5 w-full rounded-full bg-moss overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full transition-all duration-500 ${barForTone(tile.meta.tone)}`}
+                                    style={{ width: `${Math.max(4, Math.min(100, tile.progressPct))}%` }}
+                                  />
+                                </div>
+                              )}
+
+                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-line/50 text-[11px] text-muted">
+                                <span className="truncate">{tile.formula}</span>
+                                {tile.route && tile.routeLabel && (
+                                  <button
+                                    type="button"
+                                    onClick={() => goTo(tile.route!)}
+                                    className="font-bold text-pine-text hover:underline shrink-0 inline-flex items-center gap-0.5 cursor-pointer"
+                                  >
+                                    <span>{tile.routeLabel}</span>
+                                    <ArrowRight className="w-3 h-3" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1244,7 +1575,7 @@ export const ReportsView: React.FC = () => {
               <p className="text-sm text-muted">
                 Post-mortem audit of closed period: strengths, spending leakages, and tactical actions.
               </p>
-              <div className="flex items-center gap-1 p-1 bg-moss/80 rounded-xl border border-line text-xs font-semibold self-start sm:self-auto">
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-moss/80 rounded-xl border border-line text-xs font-semibold self-start sm:self-auto max-w-full">
                 {[
                   { id: 'prev-month', label: 'Previous Month' },
                   { id: 'prev-quarter', label: 'Previous Quarter' },
@@ -1267,12 +1598,12 @@ export const ReportsView: React.FC = () => {
             </div>
 
             <div data-pdf-block className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm">
-              <div className="px-5 py-4 border-b border-line bg-moss/40 flex flex-wrap items-center justify-between gap-3">
+              <div className="px-4 sm:px-5 py-4 border-b border-line bg-moss/40 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-bold text-muted uppercase block">Audited Window</span>
                   <span className="font-bold text-sm text-ink">{retroData.label}</span>
                 </div>
-                <div className="flex items-center gap-5 text-xs font-semibold">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-xs font-semibold">
                   <div>
                     <span className="text-muted block">Inflows</span>
                     <span className="font-mono font-bold text-pine-text">+{formatCompactCurrency(retroData.inc, baseCurrency, numberFormat, isPrivacyMode)}</span>

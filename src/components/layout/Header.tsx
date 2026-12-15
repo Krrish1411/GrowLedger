@@ -78,23 +78,23 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-moss/80 backdrop-blur-md border-b border-line px-4 sm:px-6 pt-[env(safe-area-inset-top,0px)] h-[calc(60px+env(safe-area-inset-top,0px))] flex items-center transition-colors">
-      <div className="flex items-center justify-between gap-3 w-full max-w-[1600px] mx-auto w-full">
+    <header className="sticky top-0 z-30 bg-moss/85 backdrop-blur-md border-b border-line px-3 sm:px-6 pt-[env(safe-area-inset-top,0px)] h-[calc(60px+env(safe-area-inset-top,0px))] flex items-center transition-colors">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 w-full max-w-[1600px] mx-auto min-w-0">
         {/* Left: Mobile Menu Trigger + Vault Selector */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           <button
             onClick={onToggleMobileMenu}
-            className="md:hidden p-1.5 rounded-xl text-muted hover:bg-moss transition-colors cursor-pointer"
+            className="md:hidden p-1.5 rounded-xl text-muted hover:bg-moss transition-colors cursor-pointer shrink-0"
             aria-label="Toggle navigation menu"
           >
             <Menu className="w-5 h-5" />
           </button>
 
           {/* Unified Vault & Enclave Selector (Single element, no duplicate side-by-side) */}
-          <div className="relative">
+          <div className="relative min-w-0">
             <button
               onClick={() => setVaultDropdownOpen(!vaultDropdownOpen)}
-              className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-card hover:border-pine-400 border border-line text-xs font-bold text-ink transition-all cursor-pointer shadow-xs"
+              className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl bg-card hover:border-pine-400 border border-line text-xs font-bold text-ink transition-all cursor-pointer shadow-xs max-w-full"
               aria-haspopup="true"
               aria-expanded={vaultDropdownOpen}
               aria-label="Select active vault enclave"
@@ -102,7 +102,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
               <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-pine-700 text-white shrink-0 shadow-sm shadow-pine-900/30">
                 <IndianRupee className="w-3.5 h-3.5 stroke-[2.5]" />
               </div>
-              <span className="truncate max-w-[105px] xs:max-w-[135px] sm:max-w-[200px] font-display font-extrabold text-[13px] tracking-tight text-ink">
+              <span className="truncate max-w-[90px] xs:max-w-[130px] sm:max-w-[200px] font-display font-extrabold text-[13px] tracking-tight text-ink">
                 {activeVault?.name || 'GrowLedger'}
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-pine-500 shrink-0" />
@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
                   onClick={() => setVaultDropdownOpen(false)}
                   aria-hidden="true"
                 />
-                <div className="absolute left-0 mt-1.5 w-64 rounded-2xl bg-card border border-line shadow-card py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute left-0 mt-1.5 w-64 max-w-[calc(100vw-24px)] rounded-2xl bg-card border border-line shadow-card py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
                   <div className="px-3 py-1 text-xs font-bold text-muted uppercase tracking-wider">
                     Enclaves & Vaults
                   </div>
@@ -174,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {/* Search Ctrl+K Pill */}
           {onOpenSearch && (
             <button

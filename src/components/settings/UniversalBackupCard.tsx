@@ -324,15 +324,15 @@ export const UniversalBackupCard: React.FC = () => {
       <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift">
         {/* Title Bar with PC <-> Phone Badge */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600 shrink-0">
               <Download className="w-4 h-4" />
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span className="font-display font-bold text-sm text-ink">
-                Universal Backup & Migration (.khataghar)
+                Universal Backup &amp; Migration (.khataghar)
               </span>
-              <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 flex items-center gap-1">
+              <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 inline-flex items-center gap-1 shrink-0">
                 <Laptop className="w-3 h-3" />
                 <span>PC ↔ Phone</span>
                 <Smartphone className="w-3 h-3" />
@@ -354,9 +354,9 @@ export const UniversalBackupCard: React.FC = () => {
             onClick={() => setIsPlainWarningOpen(true)}
             variant="primary"
             size="sm"
-            className="shadow-sm"
+            className="shadow-sm w-full sm:w-auto"
           >
-            <Download className="w-3.5 h-3.5 mr-1.5" />
+            <Download className="w-3.5 h-3.5 mr-1.5 shrink-0" />
             <span>Export Portable Snapshot (.khataghar)</span>
           </Button>
 
@@ -370,13 +370,14 @@ export const UniversalBackupCard: React.FC = () => {
             }}
             variant="outline"
             size="sm"
+            className="w-full sm:w-auto"
           >
-            <Lock className="w-3.5 h-3.5 mr-1.5 text-pine-600" />
+            <Lock className="w-3.5 h-3.5 mr-1.5 text-pine-600 shrink-0" />
             <span>Password-Protect (.khataghar)</span>
           </Button>
 
           {/* Button 3: Import Backup */}
-          <div>
+          <div className="w-full sm:w-auto">
             <input
               type="file"
               ref={fileInputRef}
@@ -388,8 +389,9 @@ export const UniversalBackupCard: React.FC = () => {
               onClick={() => fileInputRef.current?.click()}
               variant="outline"
               size="sm"
+              className="w-full sm:w-auto"
             >
-              <Upload className="w-3.5 h-3.5 mr-1.5 text-muted" />
+              <Upload className="w-3.5 h-3.5 mr-1.5 text-muted shrink-0" />
               <span>Import Backup (.growledger / .khataghar)</span>
             </Button>
           </div>
@@ -398,14 +400,14 @@ export const UniversalBackupCard: React.FC = () => {
         {/* Auto-Backup on Close Toggle & Retention Limit */}
         <div className="pt-3 mt-1 border-t border-line space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-ink">Auto-Backup on App / Tab Close</span>
                 <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-pine-soft text-pine-text">
                   {autoBackupOnClose ? 'Active' : 'Paused'}
                 </span>
               </div>
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted break-words">
                 Desktop saves to <code className="font-mono font-bold text-ink">Documents/GrowLedger Backups</code> and Android saves to <code className="font-mono font-bold text-ink">Downloads/GrowLedger</code> automatically on exit as an <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file (unlocks with your Master Password).
               </p>
             </div>

@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import type { Account, AccountType, PeopleLedgerEntry, Transaction } from '../../types';
 import { getAccountDeleteImpact } from '../../domain/accountLifecycle';
+import { formatCurrency } from '../../utils/formatters';
 import { ArrowRightLeft, AlertTriangle, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 
 export interface DeleteAccountModalSubmit {
@@ -54,21 +55,32 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
   const [newType, setNewType] = useState<AccountType>('bank');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    setMode('preserve');
+    setTargetMode(otherAccounts.length > 0 ? 'existing' : 'new');
+    setSelectedTargetId(otherAccounts[0]?.id || '');
+    setNewName('');
+    setNewType('bank');
+  }, [account?.id]);
+
   if (!account) return null;
+
+  const hasLinkedRecords = impact.totalLinkedCount > 0;
+  const effectiveMode = hasLinkedRecords ? mode : 'preserve';
 
   const effectiveTargetId =
     otherAccounts.some((a) => a.id === selectedTargetId) ? selectedTargetId : otherAccounts[0]?.id || '';
 
   const canSubmit =
     !isSubmitting &&
-    (mode !== 'move' ||
+    (effectiveMode !== 'move' ||
       (targetMode === 'existing' ? Boolean(effectiveTargetId) : newName.trim().length > 0));
 
   const handleConfirm = async () => {
     if (!canSubmit) return;
     setIsSubmitting(true);
     try {
-      if (mode === 'move') {
+      if (effectiveMode === 'move') {
         if (targetMode === 'new') {
           await onConfirmDelete({
             mode: 'move',
@@ -86,7 +98,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
           });
         }
       } else {
-        await onConfirmDelete({ mode });
+        await onConfirmDelete({ mode: effectiveMode });
       }
       onClose();
     } finally {
@@ -100,24 +112,38 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
         {/* Impact Summary */}
         <div className="p-3.5 rounded-xl bg-moss/60 border border-line text-xs space-y-1.5">
           <div className="font-bold text-ink flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+            {hasLinkedRecords ? (
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+            ) : (
+              <ShieldCheck className="w-4 h-4 text-pine-text shrink-0" />
+            )}
             <span>
-              {impact.totalLinkedCount > 0
+              {hasLinkedRecords
                 ? 'This account has linked records'
                 : 'No transactions or People records are linked to this account'}
             </span>
           </div>
-          {impact.totalLinkedCount > 0 && (
+          {hasLinkedRecords ? (
             <p className="text-muted">
               Found <strong className="text-ink">{impact.transactionCount}</strong> transactions,{' '}
               <strong className="text-ink">{impact.peopleCount}</strong> people entries, and{' '}
               <strong className="text-ink">{impact.settlementCount}</strong> settlements referencing{' '}
               <strong className="text-ink">{account.name}</strong>. Choose what happens to them:
             </p>
+          ) : (
+            <p className="text-muted leading-relaxed">
+              Deleting <strong className="text-ink">{account.name}</strong> will permanently remove this account card.
+              {Math.abs(account.balance) > 0.001 && (
+                <span className="block mt-1.5 text-mari-700 dark:text-mari-300 font-medium">
+                  Note: Its current balance ({formatCurrency(account.balance, account.currency)}) has no linked entries and will be removed from your total liquidity.
+                </span>
+              )}
+            </p>
           )}
         </div>
 
-        {/* Strategy Choices */}
+        {/* Strategy Choices (Only needed when linked records exist) */}
+        {hasLinkedRecords && (
         <div className="space-y-2.5">
           {/* Option 1: Preserve (Default) */}
           <label
@@ -279,16 +305,20 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
                 <div className="space-y-0.5">
                   <div className="text-sm font-bold text-flare-text flex items-center gap-1.5">
                     <Trash2 className="w-4 h-4" />
-                    <span>Delete account AND all {impact.transactionCount} linked transactions</span>
+                    <span>
+                      Delete account AND all {impact.totalLinkedCount} linked{' '}
+                      {impact.totalLinkedCount === 1 ? 'record' : 'records'}
+                    </span>
                   </div>
                   <p className="text-xs text-muted">
-                    Permanently removes this account and wipes all transactions attached to it.
+                    Permanently removes this account and wipes all linked transactions and people entries attached to it.
                   </p>
                 </div>
               </div>
             </label>
           )}
         </div>
+        )}
 
         <div className="flex justify-end gap-2 pt-2 border-t border-line">
           <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
@@ -296,15 +326,15 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
           </Button>
           <Button
             type="button"
-            variant={mode === 'delete_all' ? 'danger' : 'primary'}
+            variant={effectiveMode === 'delete_all' || !hasLinkedRecords ? 'danger' : 'primary'}
             onClick={handleConfirm}
             disabled={!canSubmit}
           >
             {isSubmitting
               ? 'Processing…'
-              : mode === 'move'
+              : effectiveMode === 'move'
               ? 'Move & Delete Account'
-              : mode === 'delete_all'
+              : effectiveMode === 'delete_all'
               ? 'Delete Account & Entries'
               : 'Delete Account'}
           </Button>

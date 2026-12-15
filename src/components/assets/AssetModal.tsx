@@ -353,7 +353,7 @@ export const AssetModal: React.FC<AssetModalProps> = ({
         </div>
       }
       description="Track stocks, mutual funds, gold, SIPs, properties, EPF/PPF, and insurance with unit economics"
-      maxWidth="md"
+      maxWidth="lg"
     >
       <form onSubmit={handleSubmit} className="flex flex-col max-h-[80vh]">
         <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-4 no-scrollbar">
@@ -486,15 +486,15 @@ export const AssetModal: React.FC<AssetModalProps> = ({
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
           <StyledDatePicker
-            label="Purchase / Acquisition Date"
+            label="Purchase Date"
             value={purchaseDate}
             onChange={setPurchaseDate}
           />
 
           <StyledDatePicker
-            label="Maturity Date (Optional)"
+            label="Maturity Date"
             value={maturityDate}
             onChange={setMaturityDate}
             allowClear

@@ -189,11 +189,11 @@ export const PlansView: React.FC = () => {
 
       {/* Hero Weave Summary Banner (PaisaBook Signature) */}
       <section className="hero-weave rounded-2xl px-5 py-4 text-pine-50 flex flex-wrap items-center justify-between gap-4 relative overflow-hidden shadow-lg shadow-pine-900/20 anim-fade-up">
-        <div className="relative">
+        <div className="relative min-w-0">
           <div className="text-xs uppercase tracking-[0.14em] font-bold text-pine-200">
             Due in next 30 days
           </div>
-          <div className="font-display font-extrabold text-[28px] sm:text-[32px] num tracking-tight leading-tight mt-0.5 text-white">
+          <div className="font-display font-extrabold num-hero num tracking-tight mt-0.5 text-white">
             <AnimatedNumber
               value={totalNext30Days}
               currency={baseCurrency}
@@ -250,14 +250,14 @@ export const PlansView: React.FC = () => {
             return (
               <div key={monthKey} className="space-y-2.5">
                 {/* Month Group Header */}
-                <div className="flex items-center justify-between px-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-pine-600" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-pine-600 shrink-0" />
                     <h2 className="font-display font-bold text-[14px] uppercase tracking-wider text-muted">
                       {formatMonthTitle(monthKey)}
                     </h2>
                   </div>
-                  <span className="text-[12px] num font-semibold text-muted">
+                  <span className="text-[12px] num font-semibold text-muted break-words">
                     Total: {formatCurrency(groupTotal, baseCurrency, numberFormat, isPrivacyMode)}
                   </span>
                 </div>
@@ -275,7 +275,7 @@ export const PlansView: React.FC = () => {
                     return (
                       <div
                         key={plan.id}
-                        className={`rounded-2xl border bg-card p-3.5 flex items-center gap-3.5 lift transition-all ${
+                        className={`rounded-2xl border bg-card p-3.5 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-3.5 lift transition-all ${
                           isOverdue
                             ? 'border-flare-500/40 bg-flare-100/10'
                             : isDueSoon
@@ -339,8 +339,8 @@ export const PlansView: React.FC = () => {
                         </div>
 
                         {/* Amount & Actions */}
-                        <div className="flex items-center gap-3 shrink-0">
-                          <div className="font-display font-extrabold text-[16px] num text-ink text-right">
+                        <div className="flex items-center gap-3 max-w-full sm:shrink-0 ml-auto">
+                          <div className="font-display font-extrabold num-card num text-ink text-right">
                             <AnimatedNumber
                               value={plan.amount}
                               currency={baseCurrency}

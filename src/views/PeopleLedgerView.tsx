@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useConfirm } from '../context/DialogContext';
+import { useHighlightNavigation } from '../hooks/useHighlightNavigation';
 import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
@@ -216,6 +217,27 @@ export const PeopleLedgerView: React.FC = () => {
     return filteredEntries.slice(start, start + entriesPerPage);
   }, [filteredEntries, entriesPage, entriesPerPage]);
 
+  const { highlightedId } = useHighlightNavigation({
+    onLocate: (targetId) => {
+      const entry = peopleLedger.find((e) => e.id === targetId);
+      if (!entry) return;
+      setActiveTab(entry.type);
+      setStatusFilter(isEntryActive(entry) ? 'active' : 'settled');
+      setEntrySearch('');
+    },
+  });
+
+  useEffect(() => {
+    if (!highlightedId) return;
+    const idx = filteredEntries.findIndex((e) => e.id === highlightedId);
+    if (idx >= 0) {
+      const targetPage = Math.floor(idx / entriesPerPage) + 1;
+      if (entriesPage !== targetPage) {
+        setEntriesPage(targetPage);
+      }
+    }
+  }, [highlightedId, filteredEntries, entriesPerPage, entriesPage]);
+
   // Aggregate by contact for the Contacts tab
   const contactAggregates = useMemo(() => {
     const map = new Map<
@@ -404,15 +426,15 @@ export const PeopleLedgerView: React.FC = () => {
       )}
 
       {/* Hero Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
-          <div className="flex justify-between items-center">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
+          <div className="flex justify-between items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-pine-700 dark:text-pine-400">
               You Are Owed (Lent)
             </span>
-            <ArrowUpRight className="w-4 h-4 text-pine-600" />
+            <ArrowUpRight className="w-4 h-4 text-pine-600 shrink-0" />
           </div>
-          <div className="font-display font-extrabold text-xl sm:text-2xl num text-pine-700 dark:text-pine-400 mt-1">
+          <div className="font-display font-extrabold num-kpi num text-pine-700 dark:text-pine-400 mt-1">
             <AnimatedNumber
               value={summary.totalLent}
               currency={baseCurrency}
@@ -423,14 +445,14 @@ export const PeopleLedgerView: React.FC = () => {
           <span className="text-xs text-muted block mt-0.5">Receivable from peers</span>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
-          <div className="flex justify-between items-center">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
+          <div className="flex justify-between items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-flare-600">
               You Owe (Borrowed)
             </span>
-            <ArrowDownLeft className="w-4 h-4 text-flare-600" />
+            <ArrowDownLeft className="w-4 h-4 text-flare-600 shrink-0" />
           </div>
-          <div className="font-display font-extrabold text-xl sm:text-2xl num text-flare-600 mt-1">
+          <div className="font-display font-extrabold num-kpi num text-flare-600 mt-1">
             <AnimatedNumber
               value={summary.totalBorrowed}
               currency={baseCurrency}
@@ -441,14 +463,14 @@ export const PeopleLedgerView: React.FC = () => {
           <span className="text-xs text-muted block mt-0.5">Payable to friends & family</span>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
-          <div className="flex justify-between items-center">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
+          <div className="flex justify-between items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-mari-600">
               Holding For Others
             </span>
-            <HandCoins className="w-4 h-4 text-mari-600" />
+            <HandCoins className="w-4 h-4 text-mari-600 shrink-0" />
           </div>
-          <div className="font-display font-extrabold text-xl sm:text-2xl num text-ink mt-1">
+          <div className="font-display font-extrabold num-kpi num text-ink mt-1">
             <AnimatedNumber
               value={summary.totalHolding}
               currency={baseCurrency}
@@ -459,15 +481,15 @@ export const PeopleLedgerView: React.FC = () => {
           <span className="text-xs text-muted block mt-0.5">Custodial deposits in accounts</span>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
-          <div className="flex justify-between items-center">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
+          <div className="flex justify-between items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-ink">
               Net Position
             </span>
-            <TrendingUp className="w-4 h-4 text-pine-600" />
+            <TrendingUp className="w-4 h-4 text-pine-600 shrink-0" />
           </div>
           <div
-            className={`font-display font-extrabold text-xl sm:text-2xl num mt-1 ${
+            className={`font-display font-extrabold num-kpi num mt-1 ${
               summary.netReceivable >= 0
                 ? 'text-pine-700 dark:text-pine-400'
                 : 'text-flare-600'
@@ -675,7 +697,15 @@ export const PeopleLedgerView: React.FC = () => {
                     {paginatedEntries.map((entry) => {
                       const totalSettled = getSettledAmount(entry);
                       return (
-                        <tr key={entry.id} className="hover:bg-moss/40 transition-colors">
+                        <tr
+                          key={entry.id}
+                          data-record-id={entry.id}
+                          className={`transition-colors ${
+                            highlightedId === entry.id
+                              ? 'bg-pine-soft/55 ring-2 ring-inset ring-pine-500'
+                              : 'hover:bg-moss/40'
+                          }`}
+                        >
                           <td className="py-3 px-4 font-semibold text-ink">
                             <button
                               type="button"
@@ -794,7 +824,15 @@ export const PeopleLedgerView: React.FC = () => {
                       const isClosed = remainingDue <= 0;
 
                       return (
-                        <tr key={entry.id} className="hover:bg-moss/40 transition-colors">
+                        <tr
+                          key={entry.id}
+                          data-record-id={entry.id}
+                          className={`transition-colors ${
+                            highlightedId === entry.id
+                              ? 'bg-pine-soft/55 ring-2 ring-inset ring-pine-500'
+                              : 'hover:bg-moss/40'
+                          }`}
+                        >
                           <td className="py-3 px-4">
                             <button
                               type="button"
@@ -949,7 +987,12 @@ export const PeopleLedgerView: React.FC = () => {
                   return (
                     <div
                       key={entry.id}
-                      className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3.5 shadow-sm lift flex flex-col justify-between"
+                      data-record-id={entry.id}
+                      className={`rounded-2xl border p-4 sm:p-5 space-y-3.5 shadow-sm lift flex flex-col justify-between min-w-0 overflow-hidden transition-all ${
+                        highlightedId === entry.id
+                          ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-soft/45'
+                          : 'border-line bg-card'
+                      }`}
                     >
                       <div>
                         <div className="flex items-start justify-between gap-3">
@@ -1022,13 +1065,13 @@ export const PeopleLedgerView: React.FC = () => {
                         </div>
 
                         {/* Balances */}
-                        <div className="grid grid-cols-2 gap-3 pt-2">
-                          <div>
+                        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 pt-2">
+                          <div className="min-w-0">
                             <span className="text-xs text-muted font-bold uppercase tracking-wider block">
                               Remaining Due
                             </span>
                             <div
-                              className={`font-display font-extrabold text-xl num mt-0.5 ${
+                              className={`font-display font-extrabold num-card num mt-0.5 ${
                                 isClosed
                                   ? 'text-muted line-through'
                                   : entry.type === 'lent'
@@ -1047,11 +1090,11 @@ export const PeopleLedgerView: React.FC = () => {
                             </div>
                           </div>
 
-                          <div>
+                          <div className="min-w-0">
                             <span className="text-xs text-muted font-bold uppercase tracking-wider block">
                               Original Amount
                             </span>
-                            <div className="font-display font-extrabold text-xl num text-muted mt-0.5">
+                            <div className="font-display font-extrabold num-card num text-muted mt-0.5">
                               <AnimatedNumber
                                 value={entry.amount}
                                 currency={entry.currency}
@@ -1110,7 +1153,7 @@ export const PeopleLedgerView: React.FC = () => {
                       </div>
 
                       {/* Settle Action Bar */}
-                      <div className="pt-2.5 border-t border-line flex items-center justify-between">
+                      <div className="pt-2.5 border-t border-line flex flex-wrap items-center justify-between gap-2">
                         {settlementsCount > 0 ? (
                           <button
                             type="button"
@@ -1490,7 +1533,7 @@ export const PeopleLedgerView: React.FC = () => {
                 {paginatedContacts.map((contact) => (
                   <div
                     key={contact.name}
-                    className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 shadow-sm lift flex flex-col justify-between"
+                    className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 shadow-sm lift flex flex-col justify-between min-w-0 overflow-hidden"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
@@ -1578,25 +1621,25 @@ export const PeopleLedgerView: React.FC = () => {
 
                       <div className="space-y-1.5 pt-2 border-t border-line text-xs">
                         {contact.lent > 0 && (
-                          <div className="flex justify-between items-center">
+                          <div className="flex flex-wrap justify-between items-center gap-1.5">
                             <span className="text-muted">Owed to you:</span>
-                            <span className="font-display font-extrabold text-pine-700 dark:text-pine-400 num">
+                            <span className="font-display font-extrabold text-pine-700 dark:text-pine-400 num break-words text-right">
                               {formatCurrency(contact.lent, baseCurrency, numberFormat, isPrivacyMode)}
                             </span>
                           </div>
                         )}
                         {contact.borrowed > 0 && (
-                          <div className="flex justify-between items-center">
+                          <div className="flex flex-wrap justify-between items-center gap-1.5">
                             <span className="text-muted">You owe:</span>
-                            <span className="font-display font-extrabold text-flare-600 num">
+                            <span className="font-display font-extrabold text-flare-600 num break-words text-right">
                               {formatCurrency(contact.borrowed, baseCurrency, numberFormat, isPrivacyMode)}
                             </span>
                           </div>
                         )}
                         {contact.holding > 0 && (
-                          <div className="flex justify-between items-center">
+                          <div className="flex flex-wrap justify-between items-center gap-1.5">
                             <span className="text-muted">Holding:</span>
-                            <span className="font-display font-extrabold text-ink num">
+                            <span className="font-display font-extrabold text-ink num break-words text-right">
                               {formatCurrency(contact.holding, baseCurrency, numberFormat, isPrivacyMode)}
                             </span>
                           </div>

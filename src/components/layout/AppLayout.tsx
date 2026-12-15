@@ -29,6 +29,7 @@ import { downloadFile, exportVaultEncryptedWithKey } from '../../services/backup
 import { getStoredAutoBackupLimit } from '../../domain/accountLifecycle';
 import { isTouchOrMobileViewport } from '../../utils/runtime';
 import { formatDateISO } from '../../utils/dates';
+import { scrollToPageTop } from '../../utils/scrollLock';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 
@@ -95,6 +96,13 @@ export const AppLayout: React.FC = () => {
 
   const isFitScreenView = location.pathname === '/notes' || location.pathname === '/documents';
   const isDemoMode = Boolean(activeVault?.isDemo || activeVault?.name.toLowerCase().includes('demo'));
+
+  // Reset vertical scroll cleanly when switching routes on standard scrollable views
+  useEffect(() => {
+    if (!isFitScreenView) {
+      scrollToPageTop('auto');
+    }
+  }, [location.pathname, isFitScreenView]);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
@@ -506,7 +514,13 @@ export const AppLayout: React.FC = () => {
   };
 
   return (
-    <div className="h-screen h-[100dvh] overflow-hidden flex bg-ground text-ink transition-colors">
+    <div
+      className={
+        isFitScreenView
+          ? 'h-screen h-[100dvh] overflow-hidden flex bg-ground text-ink transition-colors'
+          : 'min-h-screen flex bg-ground text-ink transition-colors overflow-x-clip'
+      }
+    >
       {/* Desktop Fixed Sidebar + Mobile Drawer */}
       {!isSimple && (
         <Sidebar
@@ -515,12 +529,20 @@ export const AppLayout: React.FC = () => {
         />
       )}
 
-      {/* Main Content Column (Scrolls independently while Sidebar remains permanently fixed) */}
-      <div className={`flex-1 flex flex-col min-w-0 h-screen h-[100dvh] overflow-y-auto overflow-x-hidden custom-scrollbar ${isFitScreenView ? 'overflow-hidden pb-0' : isSimple ? 'pb-6' : 'pb-24 md:pb-8'}`}>
+      {/* Main Content Column (Native document scroll keeps fixed Sidebar & sticky Header rock-solid) */}
+      <div
+        className={`flex-1 flex flex-col min-w-0 ${!isSimple ? 'md:pl-64' : ''} ${
+          isFitScreenView
+            ? 'h-screen h-[100dvh] overflow-hidden pb-0'
+            : isSimple
+            ? 'pb-6'
+            : 'pb-24 md:pb-8'
+        }`}
+      >
         {/* Compact Demo Mode Strip */}
         {isDemoMode && (
-          <div className="shrink-0 bg-pine-soft/70 border-b border-line px-4 py-1.5 text-xs flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 font-semibold text-pine-text truncate">
+          <div className="shrink-0 bg-pine-soft/70 border-b border-line px-3 sm:px-4 py-1.5 text-xs flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-semibold text-pine-text truncate min-w-0">
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">Demo book · Try adding or editing entries</span>
             </span>
@@ -552,9 +574,24 @@ export const AppLayout: React.FC = () => {
           />
         )}
 
-        <main className={`flex-1 w-full min-h-0 ${isFitScreenView ? 'px-2 sm:px-4 lg:px-6 py-2 sm:py-3 flex flex-col overflow-hidden' : 'px-3 sm:px-6 lg:px-8 py-5'}`}>
+        <main
+          className={`flex-1 w-full min-w-0 min-h-0 ${
+            isFitScreenView
+              ? 'px-2 sm:px-4 lg:px-6 py-2 sm:py-3 flex flex-col overflow-hidden'
+              : 'px-3 sm:px-6 lg:px-8 py-5'
+          }`}
+        >
           <Suspense fallback={<PageSkeleton />}>
-            {currentOutlet}
+            <div
+              key={location.pathname}
+              className={
+                isFitScreenView
+                  ? 'flex-1 min-h-0 flex flex-col gl-page-enter'
+                  : 'gl-page-enter'
+              }
+            >
+              {currentOutlet}
+            </div>
           </Suspense>
         </main>
       </div>

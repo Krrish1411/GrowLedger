@@ -362,15 +362,15 @@ export const DashboardView: React.FC = () => {
       <section className="hero-weave hero-sheen relative overflow-hidden rounded-2xl text-pine-50 px-5 py-5 anim-fade-up shadow-lg shadow-pine-900/25">
         <div className="rupee-watermark">₹</div>
         <div className="relative">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-pine-200">
-              <CalendarClock className="w-3.5 h-3.5" />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-pine-200 min-w-0">
+              <CalendarClock className="w-3.5 h-3.5 shrink-0" />
               <span>{currentMonthLabel} · {showLiquidCash ? 'Total Liquid Cash' : 'Available to spend'}</span>
             </div>
             <button
               type="button"
               onClick={toggleShowLiquidCash}
-              className="min-h-[44px] text-xs font-bold px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-pine-100 transition-colors cursor-pointer border border-white/20 flex items-center gap-1.5"
+              className="min-h-[44px] text-xs font-bold px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-pine-100 transition-colors cursor-pointer border border-white/20 flex items-center gap-1.5 shrink-0"
               title="Toggle between Available to spend and Total Liquid Cash"
             >
               <Wallet className="w-3 h-3 text-pine-200" />
@@ -378,7 +378,7 @@ export const DashboardView: React.FC = () => {
             </button>
           </div>
 
-          <div className="font-display font-extrabold text-2xl sm:text-[38px] lg:text-[42px] num tracking-tight leading-tight mt-1 text-white truncate">
+          <div className="font-display font-extrabold num-hero num tracking-tight mt-1 text-white min-w-0">
             <AnimatedNumber
               value={showLiquidCash ? d.liquidBalance : d.availableToSpend}
               currency={baseCurrency}
@@ -413,17 +413,17 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2 text-[12.5px]">
-            <span className="flex items-center gap-1.5 text-pine-200">
-              <ArrowDownLeft className="w-3.5 h-3.5 text-pine-300" />
-              <span>In</span>
-              <b className="num text-pine-50">
+            <span className="flex items-center gap-1.5 text-pine-200 min-w-0 max-w-full">
+              <ArrowDownLeft className="w-3.5 h-3.5 text-pine-300 shrink-0" />
+              <span className="shrink-0">In</span>
+              <b className="num text-pine-50 break-words min-w-0">
                 {formatCurrency(d.thisMonthIncome, baseCurrency, numberFormat, isPrivacyMode)}
               </b>
             </span>
-            <span className="flex items-center gap-1.5 text-pine-200">
-              <ArrowUpRight className="w-3.5 h-3.5 text-mari-300" />
-              <span>Out</span>
-              <b className="num text-pine-50">
+            <span className="flex items-center gap-1.5 text-pine-200 min-w-0 max-w-full flex-wrap">
+              <ArrowUpRight className="w-3.5 h-3.5 text-mari-300 shrink-0" />
+              <span className="shrink-0">Out</span>
+              <b className="num text-pine-50 break-words min-w-0">
                 {formatCurrency(d.thisMonthExpense, baseCurrency, numberFormat, isPrivacyMode)}
               </b>
               {!isPrivacyMode && d.lastMonthExpense > 0 && (() => {
@@ -532,7 +532,7 @@ export const DashboardView: React.FC = () => {
       {/* 2. NET WORTH CARD & 8-MONTH TRAJECTORY */}
       <Card className="p-4 sm:p-5 overflow-hidden relative lift">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <div className="text-xs uppercase tracking-[0.14em] font-bold text-muted flex items-center gap-1.5">
                 {deltaNW >= 0 ? (
@@ -570,7 +570,7 @@ export const DashboardView: React.FC = () => {
               </div>
             </div>
 
-            <div className="font-display font-extrabold text-[28px] sm:text-[32px] num text-ink tracking-tight leading-tight mt-1">
+            <div className="font-display font-extrabold text-[clamp(1.375rem,6vw,2rem)] leading-tight num text-ink tracking-tight mt-1 break-words">
               <AnimatedNumber
                 value={netWorthMode === 'total' ? d.netWorth : liquidNetWorth}
                 currency={baseCurrency}
@@ -740,9 +740,9 @@ export const DashboardView: React.FC = () => {
               return (
                 <div
                   key={acc.id}
-                  className="min-w-[185px] flex-1 rounded-2xl border border-line bg-card p-3.5 shadow-sm lift"
+                  className="w-[215px] sm:w-auto sm:min-w-[185px] sm:flex-1 shrink-0 sm:shrink max-w-[82vw] overflow-hidden rounded-2xl border border-line bg-card p-3.5 shadow-sm lift"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <span className="w-8 h-8 rounded-lg bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600 shrink-0">
                       {getAccountTypeIcon(acc.type)}
                     </span>
@@ -751,7 +751,7 @@ export const DashboardView: React.FC = () => {
                   </div>
 
                   <div
-                    className={`font-display font-extrabold text-[19px] num mt-2 ${
+                    className={`font-display font-extrabold num-card num mt-2 ${
                       isCredit && acc.balance < 0 ? 'text-flare-600' : 'text-ink'
                     }`}
                   >
@@ -827,7 +827,7 @@ export const DashboardView: React.FC = () => {
                 <button
                   key={f.id}
                   onClick={() => goTo('/people')}
-                  className="w-full text-left rounded-2xl border border-line bg-card p-3.5 flex items-center gap-3 lift cursor-pointer"
+                  className="w-full text-left rounded-2xl border border-line bg-card p-3.5 flex flex-wrap sm:flex-nowrap items-center gap-3 lift cursor-pointer"
                 >
                   <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 border ${cfg.cls}`}>
                     <Icon className="w-4 h-4" />
@@ -844,7 +844,7 @@ export const DashboardView: React.FC = () => {
                     </span>
                   </span>
 
-                  <span className="font-display font-extrabold text-[16px] num text-ink shrink-0">
+                  <span className="font-display font-extrabold num-card num text-ink max-w-full sm:shrink-0 ml-auto text-right">
                     <AnimatedNumber
                       value={Math.max(
                         0,
@@ -906,11 +906,11 @@ export const DashboardView: React.FC = () => {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="font-bold text-ink">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-mono">
+                    <span className="font-bold text-ink break-words">
                       {formatCurrency(g.currentAmount, baseCurrency, numberFormat, isPrivacyMode)}
                     </span>
-                    <span className="text-muted">
+                    <span className="text-muted break-words">
                       target: {formatCurrency(g.targetAmount, baseCurrency, numberFormat, isPrivacyMode)}
                     </span>
                   </div>
@@ -928,12 +928,22 @@ export const DashboardView: React.FC = () => {
             <SlidersHorizontal className="w-4 h-4 text-pine-600" />
             <span>Money vitals</span>
           </h2>
-          <button
-            onClick={() => goTo('/reports')}
-            className="text-xs font-semibold text-pine-700 dark:text-pine-400 hover:underline cursor-pointer"
-          >
-            full reports →
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => goTo('/health-score')}
+              className="text-xs font-semibold text-pine-700 dark:text-pine-400 hover:underline cursor-pointer"
+            >
+              Health Score →
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo('/reports')}
+              className="text-xs font-semibold text-pine-700 dark:text-pine-400 hover:underline cursor-pointer"
+            >
+              full reports →
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -1043,7 +1053,7 @@ export const DashboardView: React.FC = () => {
                       </span>
                     </span>
 
-                    <span className="num font-bold text-[14px] text-mari-text">
+                    <span className="num font-bold text-[13.5px] sm:text-[14px] text-mari-text shrink-0 max-w-[46%] sm:max-w-none text-right break-words">
                       {p.type === 'lent' ? '−' : '+'}
                       {formatCurrency(p.amount, p.currency || baseCurrency, numberFormat, isPrivacyMode)}
                     </span>
@@ -1088,7 +1098,7 @@ export const DashboardView: React.FC = () => {
                   </span>
 
                   <span
-                    className={`num font-bold text-[14px] ${
+                    className={`num font-bold text-[13.5px] sm:text-[14px] shrink-0 max-w-[46%] sm:max-w-none text-right break-words ${
                       isIncome ? 'text-pine-600' : tx.type === 'transfer' ? 'text-muted' : 'text-ink'
                     }`}
                   >
@@ -1111,9 +1121,9 @@ export const DashboardView: React.FC = () => {
         maxWidth="md"
       >
         <div className="space-y-4">
-          <div className="flex items-center justify-between p-3.5 rounded-2xl bg-moss/70 border border-line">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-moss/70 border border-line">
             <span className="text-xs font-bold text-muted uppercase tracking-wide">Total Outflow</span>
-            <span className="font-display font-extrabold text-xl num text-ink">
+            <span className="font-display font-extrabold text-xl num text-ink break-words">
               {formatCurrency(d.thisMonthExpense, baseCurrency, numberFormat, isPrivacyMode)}
             </span>
           </div>
@@ -1126,16 +1136,16 @@ export const DashboardView: React.FC = () => {
                 const percentage = d.thisMonthExpense > 0 ? (item.amount / d.thisMonthExpense) * 100 : 0;
                 return (
                   <div key={item.id} className="p-3 rounded-xl border border-line bg-card space-y-1.5 lift">
-                    <div className="flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                        <span className="font-bold text-ink">{item.name}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                        <span className="font-bold text-ink truncate">{item.name}</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-ink">
+                      <div className="flex items-center gap-2 ml-auto">
+                        <span className="font-mono font-bold text-ink break-words text-right">
                           {formatCurrency(item.amount, baseCurrency, numberFormat, isPrivacyMode)}
                         </span>
-                        <span className="text-xs text-muted w-10 text-right">
+                        <span className="text-xs text-muted w-10 text-right shrink-0">
                           {percentage.toFixed(0)}%
                         </span>
                       </div>
@@ -1162,39 +1172,39 @@ export const DashboardView: React.FC = () => {
         maxWidth="sm"
       >
         <div className="space-y-2.5 text-sm">
-          <div className="flex items-center justify-between py-1.5 border-b border-line">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b border-line">
             <span className="text-muted">Total Liquid Bank &amp; Cash</span>
-            <span className="font-mono font-bold text-ink">
+            <span className="font-mono font-bold text-ink break-words text-right">
               {formatCurrency(d.spendableBreakdown.liquidCash, baseCurrency, numberFormat, isPrivacyMode)}
             </span>
           </div>
-          <div className="flex items-center justify-between py-1.5 border-b border-line">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b border-line">
             <span className="text-muted">− Others&apos; Money (Borrowed / Holding)</span>
-            <span className="font-mono font-bold text-mari-text">
+            <span className="font-mono font-bold text-mari-text break-words text-right">
               −{formatCurrency(d.spendableBreakdown.othersMoney, baseCurrency, numberFormat, isPrivacyMode)}
             </span>
           </div>
-          <div className="flex items-center justify-between py-1.5 border-b border-line">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b border-line">
             <span className="text-muted">− Unpaid Credit Card Dues</span>
-            <span className="font-mono font-bold text-mari-text">
+            <span className="font-mono font-bold text-mari-text break-words text-right">
               −{formatCurrency(d.spendableBreakdown.creditCardDues, baseCurrency, numberFormat, isPrivacyMode)}
             </span>
           </div>
-          <div className="flex items-center justify-between py-1.5 border-b border-line">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b border-line">
             <span className="text-muted">− Upcoming EMIs &amp; Bills This Month</span>
-            <span className="font-mono font-bold text-mari-text">
+            <span className="font-mono font-bold text-mari-text break-words text-right">
               −{formatCurrency(d.spendableBreakdown.upcomingDues, baseCurrency, numberFormat, isPrivacyMode)}
             </span>
           </div>
-          <div className="flex items-center justify-between py-1.5 border-b border-line">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b border-line">
             <span className="text-muted">− Earmarked Savings Goals</span>
-            <span className="font-mono font-bold text-mari-text">
+            <span className="font-mono font-bold text-mari-text break-words text-right">
               −{formatCurrency(d.spendableBreakdown.goalEarmarks, baseCurrency, numberFormat, isPrivacyMode)}
             </span>
           </div>
-          <div className="flex items-center justify-between pt-2 text-base font-extrabold text-pine-text">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-base font-extrabold text-pine-text">
             <span>Left to Spend</span>
-            <span className="font-mono">
+            <span className="font-mono break-words text-right">
               {formatCurrency(d.spendableBreakdown.availableToSpend, baseCurrency, numberFormat, isPrivacyMode)}
             </span>
           </div>

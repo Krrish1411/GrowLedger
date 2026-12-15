@@ -84,7 +84,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
       { id: 'rt-plans', title: 'Upcoming Bills & Dues', subtitle: 'Recurring bills & EMIs', kind: 'route', onSelect: () => { navigate('/plans'); onClose(); } },
       { id: 'rt-budgets', title: 'Budgets & Goals', subtitle: 'Limits & savings targets', kind: 'route', onSelect: () => { navigate('/budgets'); onClose(); } },
       { id: 'rt-assets', title: 'Assets & Loans', subtitle: 'Investments & debt', kind: 'route', onSelect: () => { navigate('/assets'); onClose(); } },
-      { id: 'rt-calc', title: 'Calculators (Basic, SIP, Loan)', subtitle: 'Standard & financial calculators', kind: 'route', onSelect: () => { navigate('/calculators'); onClose(); } },
+      { id: 'rt-calc', title: 'Calculator & Tools (Desk, SIP, Loan)', subtitle: '12-digit desk & financial calculators', kind: 'route', onSelect: () => { navigate('/calculators'); onClose(); } },
       { id: 'rt-reports', title: 'Monthly Reports', subtitle: 'Spending & net worth', kind: 'route', onSelect: () => { navigate('/reports'); onClose(); } },
       { id: 'rt-notes', title: 'Notes & Scratchpad', subtitle: 'Financial notes & reminders', kind: 'route', onSelect: () => { navigate('/notes'); onClose(); } },
       { id: 'rt-drive', title: 'Document Drive', subtitle: 'Encrypted receipts & deeds', kind: 'route', onSelect: () => { navigate('/documents'); onClose(); } },
@@ -97,7 +97,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         title: a.name,
         subtitle: `Account · ${formatCurrency(a.balance, a.currency || cur, fmt)}`,
         kind: 'account',
-        onSelect: () => { navigate('/accounts'); onClose(); },
+        onSelect: () => { navigate('/accounts', { state: { highlightId: a.id } }); onClose(); },
       });
     });
 
@@ -107,7 +107,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         title: p.contactName,
         subtitle: `${p.type} · ${formatCurrency(p.amount, p.currency || cur, fmt)}`,
         kind: 'person',
-        onSelect: () => { navigate('/people'); onClose(); },
+        onSelect: () => { navigate('/people', { state: { highlightId: p.id } }); onClose(); },
       });
     });
 
@@ -117,7 +117,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         title: a.name,
         subtitle: `Asset · ${formatCurrency(a.currentValue, a.currency || cur, fmt)}`,
         kind: 'asset',
-        onSelect: () => { navigate('/assets'); onClose(); },
+        onSelect: () => { navigate('/assets', { state: { highlightId: a.id } }); onClose(); },
       });
     });
 
@@ -127,7 +127,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         title: n.title || 'Untitled Note',
         subtitle: 'Financial note',
         kind: 'note',
-        onSelect: () => { navigate('/notes'); onClose(); },
+        onSelect: () => { navigate('/notes', { state: { highlightId: n.id } }); onClose(); },
       });
     });
 
@@ -139,7 +139,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
             title: t.note || t.type,
             subtitle: `${t.date} · ${formatCurrency(t.amount, t.currency || cur, fmt)}`,
             kind: 'tx',
-            onSelect: () => { navigate('/transactions'); onClose(); },
+            onSelect: () => { navigate('/transactions', { state: { highlightId: t.id } }); onClose(); },
           });
         }
       });

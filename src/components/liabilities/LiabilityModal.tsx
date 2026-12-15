@@ -238,7 +238,7 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
         </div>
       }
       description="Track institutional mortgages, vehicle loans, education loans, and credit card debts"
-      maxWidth="md"
+      maxWidth="lg"
     >
       <form onSubmit={handleSubmit} className="flex flex-col max-h-[80vh]">
         <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-4 no-scrollbar">
@@ -495,12 +495,12 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">
           <Input
             type="number"
             step="any"
-            label={type === 'family_peer' ? 'Monthly Repayment (Optional)' : 'Monthly EMI Amount'}
-            placeholder={type === 'family_peer' ? '0.00 (Flexible / On-Demand)' : '0.00'}
+            label={type === 'family_peer' ? 'Monthly Repayment' : 'Monthly EMI Amount'}
+            placeholder={type === 'family_peer' ? '0.00 (Flexible)' : '0.00'}
             value={emiAmount}
             onChange={(e) => setEmiAmount(e.target.value)}
             tabularNums
@@ -508,15 +508,13 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
 
           <Input
             type="number"
-            label="Remaining Tenure (Months)"
+            label="Remaining Tenure (Mos)"
             placeholder="e.g. 180"
             value={tenureRemainingMonths}
             onChange={(e) => setTenureRemainingMonths(e.target.value)}
             tabularNums
           />
-        </div>
 
-        <div>
           <StyledDatePicker
             label="Next EMI Due Date"
             value={nextDueDate}

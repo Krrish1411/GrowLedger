@@ -51,6 +51,7 @@ import {
   CheckCircle2,
   ArrowLeftRight,
   Palette,
+  ArrowRight,
 } from 'lucide-react';
 import { IconRenderer, suggestCategoryIcon } from '../components/common/IconRenderer';
 import { CategoryModal } from '../components/categories/CategoryModal';
@@ -71,8 +72,15 @@ import {
 } from '../utils/themeColor';
 
 export const SettingsView: React.FC = () => {
-  const { activeVault, sessionKey, lockVault, refreshVaultList, setActiveVaultMeta, setSessionCredentials } =
-    useAuth();
+  const {
+    activeVault,
+    sessionKey,
+    lockVault,
+    refreshVaultList,
+    setActiveVaultMeta,
+    setSessionCredentials,
+    openWelcomePage,
+  } = useAuth();
   const {
     accounts,
     transactions,
@@ -519,7 +527,7 @@ export const SettingsView: React.FC = () => {
                 </span>
               )}
             </div>
-            <form onSubmit={handleRenameVault} className="flex gap-2 pt-1 max-w-md">
+            <form onSubmit={handleRenameVault} className="flex flex-col sm:flex-row gap-2 pt-1 max-w-md">
               <Input
                 value={vaultNameInput}
                 onChange={(e) => setVaultNameInput(e.target.value)}
@@ -529,7 +537,7 @@ export const SettingsView: React.FC = () => {
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-xs cursor-pointer transition-all shrink-0"
+                className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-xs cursor-pointer transition-all w-full sm:w-auto sm:shrink-0"
               >
                 Rename Vault
               </button>
@@ -540,9 +548,9 @@ export const SettingsView: React.FC = () => {
           {activeVault?.isMerged && (
             <div className="rounded-card border border-mari/40 bg-mari-soft/40 p-5 sm:p-6 space-y-3 shadow-card lift lg:col-span-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-mari-500/10 text-mari-600 border border-mari-500/20 grid place-items-center">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-mari-500/10 text-mari-600 border border-mari-500/20 grid place-items-center shrink-0">
                       <Layers className="w-3.5 h-3.5" />
                     </span>
                     <span className="text-sm font-bold text-ink">
@@ -560,9 +568,9 @@ export const SettingsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsSyncModalOpen(true)}
-                  className="px-4 py-2.5 rounded-xl bg-mari-700 hover:bg-mari-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer transition-all shrink-0 self-start sm:self-auto"
+                  className="px-4 py-2.5 rounded-xl bg-mari-700 hover:bg-mari-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all max-w-full sm:shrink-0 self-start sm:self-auto"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0" />
                   <span>Sync Latest Data from Source Vaults</span>
                 </button>
               </div>
@@ -808,8 +816,8 @@ export const SettingsView: React.FC = () => {
 
           {/* Tab Switch Auto-Lock */}
           <div className="rounded-card border border-line bg-card p-5 sm:p-6 space-y-2.5 shadow-card lift">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
                 <span className="block text-sm font-bold text-ink">
                   Lock on Tab Switch or Minimizing Browser
                 </span>
@@ -821,7 +829,7 @@ export const SettingsView: React.FC = () => {
                 type="checkbox"
                 checked={autoLockTab}
                 onChange={(e) => handleToggleAutoLockTab(e.target.checked)}
-                className="w-4 h-4 rounded text-pine-600 accent-pine-600"
+                className="w-4 h-4 rounded text-pine-600 accent-pine-600 shrink-0"
               />
             </div>
           </div>
@@ -879,6 +887,31 @@ export const SettingsView: React.FC = () => {
       {/* ── INDEPENDENT DEVELOPMENT & SUPPORT ────────────────────── */}
       <SupportSettingsCard onOpenPreview={() => setIsSupportPreviewOpen(true)} />
 
+      {/* ── WELCOME PAGE, GUIDE & DOWNLOADS ────────────────────── */}
+      <div className="rounded-card border border-line bg-card p-5 sm:p-6 shadow-card lift flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600 shrink-0">
+              <Sparkles className="w-4 h-4" />
+            </span>
+            <h3 className="font-display font-bold text-sm text-ink">
+              Welcome Page, Product Guide & App Downloads
+            </h3>
+          </div>
+          <p className="text-xs sm:text-sm text-muted leading-relaxed">
+            Revisit the Welcome showcase, feature comparisons, interactive sandbox, and Linux, Windows, macOS, or Android installers without locking your vault.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openWelcomePage}
+          className="px-4 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.98] text-white text-xs font-bold shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all shrink-0 self-start sm:self-center"
+        >
+          <span>Open Welcome Page</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
       {/* ── CATEGORY MANAGEMENT ─────────────────────────────────── */}
       <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift">
         <div className="flex items-center justify-between pb-2 border-b border-line gap-2 flex-wrap">
@@ -912,7 +945,7 @@ export const SettingsView: React.FC = () => {
 
         {/* Add New Category */}
         <div className="p-3.5 rounded-2xl bg-moss/50 border border-line space-y-2.5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-bold uppercase tracking-wider text-muted">Add Custom Category</p>
             <button
               type="button"
@@ -1128,7 +1161,7 @@ export const SettingsView: React.FC = () => {
               ) : (
                 <div
                   key={cat.id}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-xl border transition-all ${
+                  className={`flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 py-2 rounded-xl border transition-all ${
                     cat.hidden
                       ? 'opacity-40 border-dashed border-line'
                       : 'border-line bg-card/60 hover:bg-moss/50'
@@ -1146,7 +1179,7 @@ export const SettingsView: React.FC = () => {
                     <IconRenderer name={cat.icon} className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
                   </button>
 
-                  <span className="flex-1 text-xs font-semibold text-ink truncate">{cat.name}</span>
+                  <span className="flex-1 min-w-[90px] text-xs font-semibold text-ink truncate">{cat.name}</span>
 
                   {cat.type === 'expense' && (
                     <button
@@ -1173,7 +1206,7 @@ export const SettingsView: React.FC = () => {
                     {cat.type}
                   </span>
 
-                  <div className="flex items-center gap-0.5 shrink-0">
+                  <div className="flex items-center gap-0.5 shrink-0 ml-auto">
                     <button
                       type="button"
                       onClick={() => {
@@ -1381,11 +1414,11 @@ export const SettingsView: React.FC = () => {
       {activeTab === 'security' && (
         <div className="space-y-6">
           <div className="rounded-2xl border border-line bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-pine-soft border border-line grid place-items-center text-pine-text shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-display font-bold text-sm text-ink">
                   Security Architecture &amp; Cryptography Spec
                 </h3>
@@ -1399,6 +1432,7 @@ export const SettingsView: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setIsSecurityArchOpen(true)}
+              className="self-start sm:self-center shrink-0"
             >
               Inspect Crypto Spec
             </Button>
@@ -1569,8 +1603,8 @@ export const SettingsView: React.FC = () => {
               )}
 
               <form onSubmit={handleSaveDecoy} className="space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-line">
-                  <div>
+                <div className="flex items-center justify-between gap-3 pb-3 border-b border-line">
+                  <div className="min-w-0">
                     <span className="block text-sm font-bold text-ink">
                       Enable Decoy Vault Protection
                     </span>
@@ -1582,7 +1616,7 @@ export const SettingsView: React.FC = () => {
                     type="checkbox"
                     checked={decoyEnabled}
                     onChange={(e) => setDecoyEnabled(e.target.checked)}
-                    className="w-4 h-4 rounded text-pine-600 accent-pine-600"
+                    className="w-4 h-4 rounded text-pine-600 accent-pine-600 shrink-0"
                   />
                 </div>
 
@@ -1676,9 +1710,10 @@ export const SettingsView: React.FC = () => {
                 onClick={handleOpenDeleteModal}
                 variant="danger"
                 size="sm"
+                className="max-w-full"
               >
-                <Trash2 className="w-4 h-4 mr-1.5" />
-                <span>Delete "{activeVault?.name}"</span>
+                <Trash2 className="w-4 h-4 mr-1.5 shrink-0" />
+                <span className="truncate">Delete "{activeVault?.name}"</span>
               </Button>
             </div>
           </div>
@@ -1698,7 +1733,7 @@ export const SettingsView: React.FC = () => {
             </h3>
 
             <div className="rounded-2xl border border-line bg-card w-full p-5 sm:p-6 space-y-4 shadow-sm lift">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
                 <span className="text-muted">Current Ledger Size</span>
                 <span className="font-mono font-bold text-ink num">
                   {transactions.length} entries · {accounts.length} accounts · {peopleLedger.length} people records
@@ -1708,9 +1743,9 @@ export const SettingsView: React.FC = () => {
               {/* Reconcile Section */}
               <div className="pt-3 border-t border-line/60 space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 min-w-0">
                     <div className="font-bold text-xs text-ink flex items-center gap-1.5">
-                      <RefreshCw className="w-3.5 h-3.5 text-pine-600" />
+                      <RefreshCw className="w-3.5 h-3.5 text-pine-600 shrink-0" />
                       <span>Reconcile Account Balances</span>
                     </div>
                     <p className="text-sm text-muted leading-relaxed">
@@ -1722,9 +1757,9 @@ export const SettingsView: React.FC = () => {
                     size="sm"
                     isLoading={isReconciling}
                     onClick={handleReconcile}
-                    className="shrink-0"
+                    className="self-start sm:self-auto sm:shrink-0"
                   >
-                    <RefreshCw className="w-3.5 h-3.5 mr-1.5 text-pine-600" />
+                    <RefreshCw className="w-3.5 h-3.5 mr-1.5 text-pine-600 shrink-0" />
                     <span>Reconcile Balances</span>
                   </Button>
                 </div>
@@ -1739,9 +1774,9 @@ export const SettingsView: React.FC = () => {
               {/* Demo Data Section */}
               <div className="pt-3 border-t border-line/60 space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 min-w-0">
                     <div className="font-bold text-xs text-ink flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-pine-600" />
+                      <Sparkles className="w-3.5 h-3.5 text-pine-600 shrink-0" />
                       <span>Load Realistic Indian Demo Data</span>
                     </div>
                     <p className="text-sm text-muted leading-relaxed">
@@ -1753,9 +1788,9 @@ export const SettingsView: React.FC = () => {
                     size="sm"
                     isLoading={isLoadingDemo}
                     onClick={handleLoadDemo}
-                    className="shrink-0"
+                    className="self-start sm:self-auto sm:shrink-0"
                   >
-                    <Sparkles className="w-3.5 h-3.5 mr-1.5 text-pine-600" />
+                    <Sparkles className="w-3.5 h-3.5 mr-1.5 text-pine-600 shrink-0" />
                     <span>Load Demo Data</span>
                   </Button>
                 </div>

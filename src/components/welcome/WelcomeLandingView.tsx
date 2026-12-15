@@ -60,11 +60,13 @@ import { AnimatedNumber } from '../common/AnimatedNumber';
 interface WelcomeLandingViewProps {
   onBackToLock?: () => void;
   canGoBackToLock?: boolean;
+  isUnlockedSession?: boolean;
 }
 
 export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
   onBackToLock,
   canGoBackToLock = false,
+  isUnlockedSession = false,
 }) => {
   const { setSessionCredentials, refreshVaultList, allVaults } = useAuth();
   const { effectiveTheme, setMode, palette, setPalette } = useTheme();
@@ -794,15 +796,16 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               <span className="hidden 2xl:inline font-bold tracking-tight text-xs">Buy me a coffee</span>
             </a>
 
-            {/* If user can go back to Lock Screen (clean single-line button) */}
+            {/* If user can go back to Lock Screen or Vault (clean single-line button) */}
             {canGoBackToLock && onBackToLock && (
               <button
                 onClick={onBackToLock}
                 className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-line bg-card hover:bg-moss text-xs font-bold text-ink whitespace-nowrap shrink-0 transition-all cursor-pointer shadow-xs"
-                title="Back to Vault Lock"
+                title={isUnlockedSession ? 'Return to your unlocked vault' : 'Back to Vault Lock'}
               >
                 <ArrowLeft size={13} className="shrink-0" />
-                <span className="hidden sm:inline">Lock</span>
+                <span className="hidden sm:inline">{isUnlockedSession ? 'Back to Vault' : 'Lock'}</span>
+                {isUnlockedSession && <span className="sm:hidden">Vault</span>}
               </button>
             )}
 
@@ -2113,11 +2116,11 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             <form onSubmit={handleRestoreSubmit} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-semibold text-ink mb-1.5">
-                  Select .khataghar or .json backup file
+                  Select .growledger, .khataghar, or .json backup file
                 </label>
                 <input
                   type="file"
-                  accept=".khataghar,.json"
+                  accept=".growledger,.khataghar,.json,application/json"
                   onChange={handleRestoreFileSelected}
                   className="block w-full text-xs text-muted file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-moss file:text-ink hover:file:bg-pine-50 cursor-pointer"
                   required

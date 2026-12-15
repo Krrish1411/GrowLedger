@@ -9,6 +9,7 @@ import { VaultProvider } from './context/VaultContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { LockScreen } from './components/security/LockScreen';
 import { UnlockWaitBanner } from './components/security/UnlockWaitBanner';
+import { WelcomeLandingView } from './components/welcome/WelcomeLandingView';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { ToastProvider } from './ui/Toast';
 import { ConfirmSheetProvider } from './ui/ConfirmSheet';
@@ -40,7 +41,7 @@ const SecurityPrivacyView = lazy(() => import('./views/SecurityPrivacyView').the
 const MonthlyReviewView = lazy(() => import('./views/MonthlyReviewView').then((m) => ({ default: m.MonthlyReviewView })));
 
 const AuthenticatedApp: React.FC = () => {
-  const { isUnlocked, isLoading } = useAuth();
+  const { isUnlocked, isLoading, isWelcomePreviewOpen, closeWelcomePage } = useAuth();
 
   if (isLoading) {
     return (
@@ -61,6 +62,16 @@ const AuthenticatedApp: React.FC = () => {
         <LockScreen />
         <UnlockWaitBanner />
       </>
+    );
+  }
+
+  if (isWelcomePreviewOpen) {
+    return (
+      <WelcomeLandingView
+        canGoBackToLock
+        isUnlockedSession
+        onBackToLock={closeWelcomePage}
+      />
     );
   }
 

@@ -92,36 +92,35 @@ export const LockScreen: React.FC = () => {
 
   return (
     <div
-      style={{ zoom: 1.15 }}
       className="min-h-screen min-h-[100dvh] bg-ground text-ink flex flex-col items-center justify-center p-4 sm:p-6 relative select-none selection:bg-pine-500/20 selection:text-pine-600"
     >
-      <div className="w-full max-w-lg space-y-6">
+      <div className="w-full max-w-[588px] space-y-7">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-pine-600 text-white shadow-button-primary mb-1">
-            <Lock className="w-8 h-8 stroke-[2.2]" />
+          <div className="inline-flex items-center justify-center w-[74px] h-[74px] rounded-[20px] bg-pine-600 text-white shadow-button-primary mb-1">
+            <Lock className="w-9 h-9 stroke-[2.2]" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink font-display" translate="no">
+          <h1 className="text-[34px] sm:text-4xl font-extrabold tracking-tight text-ink font-display leading-tight" translate="no">
             GrowLedger
           </h1>
-          <p className="text-sm sm:text-sm text-muted font-medium">
+          <p className="text-[15px] sm:text-base text-muted font-medium">
             Encrypted On-Device Financial Enclave
           </p>
         </div>
 
         {/* Unlock Card */}
         <div
-          className={`bg-card border border-line rounded-3xl p-7 sm:p-8 shadow-card transition-transform lift ${
+          className={`bg-card border border-line rounded-[28px] p-7 sm:p-9 shadow-card transition-transform lift ${
             shake ? 'animate-shake' : ''
           }`}
         >
           {/* Vault Selector if multiple vaults */}
           {allVaults.length > 1 && (
-            <div className="mb-4">
-              <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">
+            <div className="mb-5">
+              <label className="block text-[13px] font-bold text-muted uppercase tracking-wider mb-2">
                 Select Enclave Vault
               </label>
-              <div className="grid grid-cols-1 gap-1.5">
+              <div className="grid grid-cols-1 gap-2">
                 {allVaults.map((vault) => {
                   const isSelected = selectedVault?.id === vault.id;
                   return (
@@ -133,22 +132,22 @@ export const LockScreen: React.FC = () => {
                         setError('');
                         setPassword('');
                       }}
-                      className={`flex items-center justify-between p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                      className={`flex items-center justify-between p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                         isSelected
                           ? 'border-pine-500/60 bg-pine-50 dark:bg-pine-950/40 text-pine-700 dark:text-pine-300 font-bold shadow-xs'
                           : 'border-line bg-moss/70 hover:bg-moss text-ink/80'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 truncate">
-                        <Shield className={`w-4 h-4 flex-shrink-0 ${isSelected ? 'text-pine-600 dark:text-pine-400' : 'text-muted'}`} />
-                        <span className="text-xs sm:text-sm font-semibold truncate">{vault.name}</span>
+                      <div className="flex items-center gap-3 truncate">
+                        <Shield className={`w-[18px] h-[18px] flex-shrink-0 ${isSelected ? 'text-pine-600 dark:text-pine-400' : 'text-muted'}`} />
+                        <span className="text-sm sm:text-[15px] font-semibold truncate">{vault.name}</span>
                         {vault.isPrimary && (
-                          <span className="text-xs bg-card text-muted px-1.5 py-0.5 rounded font-normal border border-line">
+                          <span className="text-xs bg-card text-muted px-2 py-0.5 rounded font-normal border border-line">
                             Primary
                           </span>
                         )}
                       </div>
-                      {isSelected && <CheckCircle2 className="w-4 h-4 text-pine-600 dark:text-pine-400 flex-shrink-0" />}
+                      {isSelected && <CheckCircle2 className="w-[18px] h-[18px] text-pine-600 dark:text-pine-400 flex-shrink-0" />}
                     </button>
                   );
                 })}
@@ -169,55 +168,56 @@ export const LockScreen: React.FC = () => {
               error={error}
               autoFocus
               required
-              leftIcon={<KeyRound className="w-4 h-4" />}
+              className="py-3 text-[15px] sm:text-base"
+              leftIcon={<KeyRound className="w-[18px] h-[18px]" />}
             />
 
             <Button
               type="submit"
               variant="primary"
               size="lg"
-              className="w-full py-3 sm:py-3.5 text-sm sm:text-base font-bold shadow-md shadow-pine-900/20"
+              className="w-full py-3.5 sm:py-4 text-base sm:text-[17px] font-bold shadow-md shadow-pine-900/20"
               isLoading={isUnlocking}
             >
-              <Unlock className="w-4 h-4 mr-2" />
+              <Unlock className="w-[18px] h-[18px] mr-2" />
               <span>Unlock Vault</span>
             </Button>
           </form>
 
           {/* Secondary Options */}
-          <div className="mt-5 pt-3.5 border-t border-line flex items-center justify-between text-xs sm:text-[13px] text-muted">
+          <div className="mt-6 pt-4 border-t border-line flex items-center justify-between text-[13px] sm:text-[15px] text-muted">
             <button
               onClick={() => setIsCreateOpen(true)}
               className="flex items-center gap-1.5 hover:text-pine-600 font-semibold transition-colors cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               <span>New Vault</span>
             </button>
             <button
               onClick={() => setIsRestoreOpen(true)}
               className="flex items-center gap-1.5 hover:text-pine-600 font-semibold transition-colors cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5" />
+              <Upload className="w-4 h-4" />
               <span>Restore Backup</span>
             </button>
           </div>
 
-          {/* Full Screen Feature Guide & Tour */}
-          <div className="mt-3.5 pt-3 border-t border-line text-center">
+          {/* Full Screen Feature Guide & Welcome Page */}
+          <div className="mt-4 pt-3.5 border-t border-line text-center">
             <button
               type="button"
               onClick={() => setShowWelcomeLanding(true)}
-              className="text-xs sm:text-[13px] font-bold text-pine-600 dark:text-pine-400 hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+              className="text-[13px] sm:text-[15px] font-bold text-pine-600 dark:text-pine-400 hover:underline inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Explore Features & Simple Language Guide</span>
+              <Sparkles className="w-4 h-4" />
+              <span>View Welcome Page, Guide & Downloads</span>
             </button>
           </div>
         </div>
 
         {/* Security Info */}
-        <div className="text-center text-xs text-muted flex items-center justify-center gap-1.5">
-          <Shield className="w-3.5 h-3.5 text-pine-600/70" />
+        <div className="text-center text-[13px] sm:text-sm text-muted flex items-center justify-center gap-1.5">
+          <Shield className="w-4 h-4 text-pine-600/70" />
           <span>AES-256-GCM Encrypted at Rest • Zero Server Telemetry</span>
         </div>
       </div>
@@ -237,7 +237,7 @@ export const LockScreen: React.FC = () => {
           isOpen={isRestoreOpen}
           onClose={() => setIsRestoreOpen(false)}
           title="Restore Encrypted Backup"
-          description="Select a GrowLedger backup file (.json) and enter the password or 12-word recovery phrase used during export."
+          description="Select a GrowLedger backup file (.growledger, .khataghar, or .json) and enter the password or 12-word recovery phrase used during export."
           maxWidth="md"
         >
           {restoreError && (
@@ -249,11 +249,11 @@ export const LockScreen: React.FC = () => {
           <form onSubmit={handleRestoreSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
-                Backup File
+                Backup File (.growledger / .khataghar / .json)
               </label>
               <input
                 type="file"
-                accept=".json,application/json"
+                accept=".growledger,.khataghar,.json,application/json"
                 onChange={handleFileChange}
                 required
                 className="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 dark:file:bg-navy-800 file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 cursor-pointer"

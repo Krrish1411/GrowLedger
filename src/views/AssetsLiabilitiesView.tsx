@@ -1,7 +1,9 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useConfirm } from '../context/DialogContext';
+import { useHighlightNavigation } from '../hooks/useHighlightNavigation';
 import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
@@ -34,6 +36,7 @@ import {
   Archive,
   CheckCircle2,
   ShieldCheck,
+  Calculator,
 } from 'lucide-react';
 
 const ASSET_CLASS_COLORS: Record<AssetType, string> = {
@@ -53,9 +56,20 @@ export const AssetsLiabilitiesView: React.FC = () => {
   const { assets, liabilities, peopleLedger, activeVault, deleteAsset, deleteLiability, updateVaultSettings } = useVault();
   const { isPrivacyMode } = usePrivacy();
   const confirm = useConfirm();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<'assets' | 'liabilities'>('assets');
+  const [activeTab, setActiveTab] = useState<'assets' | 'liabilities'>(() =>
+    searchParams.get('tab') === 'liabilities' ? 'liabilities' : 'assets'
+  );
   const [assetStatusFilter, setAssetStatusFilter] = useState<'active' | 'settled'>('active');
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'liabilities' || tabParam === 'assets') {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
   const [isAssetModalOpen, setIsAssetModalOpen] = useState(false);
   const [assetToEdit, setAssetToEdit] = useState<Asset | undefined>(undefined);
   const [valuationAsset, setValuationAsset] = useState<Asset | null>(null);
@@ -103,6 +117,23 @@ export const AssetsLiabilitiesView: React.FC = () => {
     });
     return { activeAssets: active, settledAssets: settled };
   }, [assets, isAssetSettled]);
+
+  const { highlightedId } = useHighlightNavigation({
+    onLocate: (targetId) => {
+      if (settledAssets.some((a) => a.id === targetId)) {
+        setActiveTab('assets');
+        setAssetStatusFilter('settled');
+        setSelectedAssetId(targetId);
+      } else if (activeAssets.some((a) => a.id === targetId)) {
+        setActiveTab('assets');
+        setAssetStatusFilter('active');
+        setSelectedAssetId(targetId);
+      } else if (liabilities.some((l) => l.id === targetId)) {
+        setActiveTab('liabilities');
+        setSelectedLiabilityId(targetId);
+      }
+    },
+  });
 
   // Compute custodial holdings in assets
   const assetHeldMap = useMemo(() => {
@@ -298,8 +329,8 @@ export const AssetsLiabilitiesView: React.FC = () => {
 
       {/* Summary Cards (PaisaBook Styled) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
-          <div className="flex items-center justify-between">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="text-xs font-bold uppercase tracking-wider text-pine-700 dark:text-pine-400">
               Total Asset Portfolio
             </div>
@@ -309,7 +340,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
               </span>
             )}
           </div>
-          <div className="font-display font-extrabold text-[26px] num text-pine-700 dark:text-pine-400 mt-1">
+          <div className="font-display font-extrabold num-kpi num text-pine-700 dark:text-pine-400 mt-1">
             <AnimatedNumber
               value={totalAssetsValue}
               currency={baseCurrency}
@@ -317,7 +348,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
               isPrivacyMode={isPrivacyMode}
             />
           </div>
-          <div className="text-xs text-muted mt-0.5 flex items-center justify-between">
+          <div className="text-xs text-muted mt-0.5 flex flex-wrap items-center justify-between gap-1">
             <span>{assets.length} Assets Registered</span>
             {totalCustodialAssets > 0 && (
               <span className="text-xs font-bold text-pine-600 dark:text-pine-400">
@@ -327,11 +358,11 @@ export const AssetsLiabilitiesView: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
           <div className="text-xs font-bold uppercase tracking-wider text-flare-600">
             Outstanding Debt
           </div>
-          <div className="font-display font-extrabold text-[26px] num text-flare-600 mt-1">
+          <div className="font-display font-extrabold num-kpi num text-flare-600 mt-1">
             <AnimatedNumber
               value={totalLiabilitiesBalance}
               currency={baseCurrency}
@@ -342,11 +373,11 @@ export const AssetsLiabilitiesView: React.FC = () => {
           <div className="text-xs text-muted mt-0.5">{liabilities.length} Active Loans / Debts</div>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
           <div className="text-xs font-bold uppercase tracking-wider text-mari-600">
             Monthly EMI Burden
           </div>
-          <div className="font-display font-extrabold text-[26px] num text-ink mt-1">
+          <div className="font-display font-extrabold num-kpi num text-ink mt-1">
             <AnimatedNumber
               value={totalMonthlyEMIs}
               currency={baseCurrency}
@@ -545,9 +576,12 @@ export const AssetsLiabilitiesView: React.FC = () => {
                       return (
                         <div
                           key={asset.id}
+                          data-record-id={asset.id}
                           onClick={() => setSelectedAssetId(selectedAssetId === asset.id ? null : asset.id)}
-                          className={`rounded-2xl border p-4 sm:p-5 space-y-3 shadow-sm lift flex flex-col justify-between transition-all cursor-pointer ${
-                            selectedAssetId === asset.id || assetToEdit?.id === asset.id || detailAsset?.id === asset.id
+                          className={`rounded-2xl border p-4 sm:p-5 space-y-3 shadow-sm lift flex flex-col justify-between transition-all cursor-pointer min-w-0 overflow-hidden ${
+                            highlightedId === asset.id
+                              ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-soft/45 shadow-md scale-[1.01]'
+                              : selectedAssetId === asset.id || assetToEdit?.id === asset.id || detailAsset?.id === asset.id
                               ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-50/20 dark:bg-pine-950/20 shadow-md scale-[1.01]'
                               : 'border-line bg-card hover:border-pine-300'
                           }`}
@@ -600,11 +634,11 @@ export const AssetsLiabilitiesView: React.FC = () => {
                               </div>
                             </div>
 
-                            <div className="mt-3 space-y-1">
+                            <div className="mt-3 space-y-1 min-w-0">
                               <span className="text-xs text-muted font-bold uppercase tracking-wider block">
                                 Current Market Value
                               </span>
-                              <div className="font-display font-extrabold text-xl sm:text-2xl num text-ink tracking-tight">
+                              <div className="font-display font-extrabold num-kpi num text-ink tracking-tight">
                                 <AnimatedNumber
                                   value={asset.currentValue}
                                   currency={asset.currency}
@@ -642,21 +676,21 @@ export const AssetsLiabilitiesView: React.FC = () => {
 
                               {heldAmount > 0 && (
                                 <div className="mt-3 p-2.5 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/60 space-y-1.5 text-xs">
-                                  <div className="flex items-center justify-between text-sky-800 dark:text-sky-300 font-bold">
+                                  <div className="flex flex-wrap items-center justify-between gap-1 text-sky-800 dark:text-sky-300 font-bold">
                                     <span className="flex items-center gap-1">
-                                      <ShieldCheck className="w-3.5 h-3.5 text-sky-500" />
+                                      <ShieldCheck className="w-3.5 h-3.5 text-sky-500 shrink-0" />
                                       <span>Custodial Holding</span>
                                     </span>
-                                    <span className="font-mono">
+                                    <span className="font-mono break-words">
                                       {formatCurrency(heldAmount, asset.currency, numberFormat)}
                                     </span>
                                   </div>
                                   <div className="text-xs text-muted dark:text-muted">
                                     Held on behalf of <span className="font-semibold text-ink">{contacts}</span>
                                   </div>
-                                  <div className="pt-1.5 border-t border-sky-200/60 dark:border-sky-800/40 flex items-center justify-between text-ink font-semibold">
+                                  <div className="pt-1.5 border-t border-sky-200/60 dark:border-sky-800/40 flex flex-wrap items-center justify-between gap-1 text-ink font-semibold">
                                     <span className="text-xs text-muted">Your True Equity:</span>
-                                    <span className="font-mono font-bold text-pine-600 dark:text-pine-400">
+                                    <span className="font-mono font-bold text-pine-600 dark:text-pine-400 break-words">
                                       {formatCurrency(trueEquity, asset.currency, numberFormat)}
                                     </span>
                                   </div>
@@ -666,22 +700,44 @@ export const AssetsLiabilitiesView: React.FC = () => {
                           </div>
 
                           {/* Card Footer Actions */}
-                          <div className="pt-2.5 border-t border-line flex items-center justify-between">
+                          <div className="pt-2.5 border-t border-line flex flex-wrap items-center justify-between gap-2">
                             <button
-                              onClick={() => setDetailAsset(asset)}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDetailAsset(asset);
+                              }}
                               className="text-xs text-pine-600 font-bold hover:underline flex items-center gap-1 cursor-pointer"
                             >
                               <Layers className="w-3 h-3" />
                               <span>{asset.tranches && asset.tranches.length > 0 ? `${asset.tranches.length} Lots & Tranches` : 'Lots & Details'}</span>
                             </button>
 
-                            <button
-                              onClick={() => setValuationAsset(asset)}
-                              className="px-2.5 py-1 rounded-lg bg-moss hover:bg-pine-50 text-pine-700 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
-                            >
-                              <History className="w-3 h-3 text-pine-600" />
-                              <span>Update Value</span>
-                            </button>
+                            <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const isSipLike = Boolean(asset.isSip || (asset.sipMonthlyAmount && asset.sipMonthlyAmount > 0));
+                                  const tab = isSipLike ? 'sip' : 'lumpsum';
+                                  const amount = Math.round(isSipLike ? (asset.sipMonthlyAmount || asset.currentValue) : asset.currentValue);
+                                  navigate(`/calculators?tab=${tab}&amount=${Math.max(0, amount)}`);
+                                }}
+                                title={asset.isSip ? 'Simulate SIP growth' : 'Project return in Calculator'}
+                                className="px-2 py-1 rounded-lg border border-line bg-card hover:bg-moss text-muted hover:text-ink text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                              >
+                                <Calculator className="w-3 h-3 text-pine-600" />
+                                <span>Project</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setValuationAsset(asset)}
+                                className="px-2.5 py-1 rounded-lg bg-moss hover:bg-pine-50 text-pine-700 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                              >
+                                <History className="w-3 h-3 text-pine-600" />
+                                <span>Update Value</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
                       );
@@ -729,7 +785,12 @@ export const AssetsLiabilitiesView: React.FC = () => {
                     return (
                       <div
                         key={asset.id}
-                        className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 shadow-sm lift flex flex-col justify-between"
+                        data-record-id={asset.id}
+                        className={`rounded-2xl border p-4 sm:p-5 space-y-3 shadow-sm lift flex flex-col justify-between transition-all ${
+                          highlightedId === asset.id
+                            ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-soft/45'
+                            : 'border-line bg-card'
+                        }`}
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
@@ -763,22 +824,22 @@ export const AssetsLiabilitiesView: React.FC = () => {
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2 pt-3 border-t border-line/60 mt-3 text-xs">
-                            <div>
+                          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 pt-3 border-t border-line/60 mt-3 text-xs">
+                            <div className="min-w-0">
                               <span className="text-xs text-muted font-bold uppercase block">
                                 Sale Proceeds
                               </span>
-                              <span className="font-mono font-bold text-ink text-sm block mt-0.5">
+                              <span className="font-mono font-bold text-ink text-sm block mt-0.5 break-words">
                                 {formatCurrency(soldProceeds, asset.currency, numberFormat, isPrivacyMode)}
                               </span>
                             </div>
 
-                            <div>
+                            <div className="min-w-0">
                               <span className="text-xs text-muted font-bold uppercase block">
                                 Net Realized Gain
                               </span>
                               <span
-                                className={`font-mono font-bold text-sm block mt-0.5 ${
+                                className={`font-mono font-bold text-sm block mt-0.5 break-words ${
                                   totalRealizedGain >= 0 ? 'text-pine-600' : 'text-flare-600'
                                 }`}
                               >
@@ -848,9 +909,12 @@ export const AssetsLiabilitiesView: React.FC = () => {
               {liabilities.map((loan) => (
                 <div
                   key={loan.id}
+                  data-record-id={loan.id}
                   onClick={() => setSelectedLiabilityId(selectedLiabilityId === loan.id ? null : loan.id)}
                   className={`rounded-2xl border p-4 sm:p-5 space-y-3.5 shadow-sm lift transition-all cursor-pointer ${
-                    selectedLiabilityId === loan.id || liabilityToEdit?.id === loan.id
+                    highlightedId === loan.id
+                      ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-soft/45 shadow-md scale-[1.01]'
+                      : selectedLiabilityId === loan.id || liabilityToEdit?.id === loan.id
                       ? 'border-amber-500 ring-2 ring-amber-500 bg-amber-50/20 dark:bg-amber-950/20 shadow-md scale-[1.01]'
                       : 'border-line bg-card hover:border-amber-300'
                   }`}
@@ -899,12 +963,12 @@ export const AssetsLiabilitiesView: React.FC = () => {
                   </div>
 
                   {/* Balances */}
-                  <div className="grid grid-cols-2 gap-3 pt-1">
-                    <div>
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 pt-1">
+                    <div className="min-w-0">
                       <span className="text-xs text-muted font-bold uppercase tracking-wider block">
                         Outstanding Balance
                       </span>
-                      <div className="font-display font-extrabold text-xl num text-flare-600 mt-0.5">
+                      <div className="font-display font-extrabold num-card num text-flare-600 mt-0.5">
                         <AnimatedNumber
                           value={loan.outstandingBalance}
                           currency={loan.currency}
@@ -914,11 +978,11 @@ export const AssetsLiabilitiesView: React.FC = () => {
                       </div>
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-xs text-muted font-bold uppercase tracking-wider block">
                         Monthly EMI
                       </span>
-                      <div className="font-display font-extrabold text-xl num text-ink mt-0.5">
+                      <div className="font-display font-extrabold num-card num text-ink mt-0.5">
                         <AnimatedNumber
                           value={loan.emiAmount}
                           currency={loan.currency}
@@ -973,7 +1037,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                   </div>
 
                   {/* Amortization Schedule & Benchmark CTA */}
-                  <div className="pt-2 border-t border-line/60 flex items-center justify-between gap-2">
+                  <div className="pt-2 border-t border-line/60 flex flex-wrap items-center justify-between gap-2">
                     {loan.interestType === 'floating' ? (
                       <span className="text-xs text-pine-600 font-semibold flex items-center gap-1 truncate">
                         <Zap className="w-3 h-3 shrink-0" />
@@ -982,14 +1046,30 @@ export const AssetsLiabilitiesView: React.FC = () => {
                     ) : (
                       <span className="text-xs text-muted font-medium">Fixed Rate</span>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => setSelectedLoanForSchedule(loan)}
-                      className="px-2.5 py-1 rounded-xl bg-card border border-line hover:border-pine-300 hover:bg-moss text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
-                    >
-                      <Calendar className="w-3 h-3 text-pine-600" />
-                      <span>Repayment Schedule</span>
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const years = Math.max(1, Math.round((loan.tenureRemainingMonths || 120) / 12));
+                          navigate(
+                            `/calculators?tab=loan&amount=${Math.max(0, Math.round(loan.outstandingBalance))}&rate=${loan.interestRate}&years=${years}`
+                          );
+                        }}
+                        className="px-2.5 py-1 rounded-xl bg-card border border-line hover:border-pine-300 hover:bg-moss text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors cursor-pointer"
+                        title="Open in EMI & Prepayment Calculator"
+                      >
+                        <Calculator className="w-3 h-3 text-pine-600" />
+                        <span>EMI Calc</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLoanForSchedule(loan)}
+                        className="px-2.5 py-1 rounded-xl bg-card border border-line hover:border-pine-300 hover:bg-moss text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Calendar className="w-3 h-3 text-pine-600" />
+                        <span>Repayment Schedule</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}

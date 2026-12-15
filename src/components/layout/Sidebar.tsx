@@ -70,7 +70,7 @@ const PRO_GROUPS = [
       { path: '/budgets', label: 'Budgets & Goals', icon: PieChart },
       { path: '/assets', label: 'Assets & Loans', icon: Landmark },
       { path: '/reports', label: 'Reports', icon: BarChart3 },
-      { path: '/calculators', label: 'Calculators', icon: Calculator },
+      { path: '/calculators', label: 'Calculator & Tools', icon: Calculator },
       { path: '/health-score', label: 'Health Score', icon: Activity },
     ],
   },
@@ -118,7 +118,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 md:sticky md:top-0 z-40 h-[100dvh] max-h-[100dvh] w-64 flex flex-col shrink-0 overflow-hidden',
+          'fixed inset-y-0 left-0 z-40 h-[100dvh] md:h-screen w-64 flex flex-col shrink-0 overflow-hidden',
           'bg-card border-r border-line',
           'transition-transform duration-200 ease-out md:translate-x-0',
           isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'

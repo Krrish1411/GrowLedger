@@ -73,13 +73,13 @@ export const StorageDiagnosticsCard: React.FC = () => {
       <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-5 shadow-sm lift">
         {/* KPI Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-xl border border-line bg-card space-y-1">
+          <div className="p-3.5 rounded-xl border border-line bg-card space-y-1 min-w-0 overflow-hidden">
             <span className="text-sm font-semibold text-muted uppercase tracking-wider block">
               DB Engine
             </span>
-            <span className="font-display font-bold text-sm text-ink flex items-center gap-1.5">
+            <span className="font-display font-bold text-sm text-ink flex items-center gap-1.5 min-w-0">
               <Database className="w-3.5 h-3.5 text-pine-600 shrink-0" />
-              <span>
+              <span className="truncate">
                 {stats?.engine === 'sqlite-native'
                   ? 'Native SQLite 3'
                   : stats?.engine === 'sqlite-wasm'
@@ -89,29 +89,29 @@ export const StorageDiagnosticsCard: React.FC = () => {
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-line bg-card space-y-1">
+          <div className="p-3.5 rounded-xl border border-line bg-card space-y-1 min-w-0 overflow-hidden">
             <span className="text-sm font-semibold text-muted uppercase tracking-wider block">
               Disk Usage
             </span>
-            <span className="font-display font-bold text-sm text-ink num">
+            <span className="font-display font-bold text-sm text-ink num block break-words">
               {formatBytes(stats?.fileSizeBytes)}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-line bg-card space-y-1">
+          <div className="p-3.5 rounded-xl border border-line bg-card space-y-1 min-w-0 overflow-hidden">
             <span className="text-sm font-semibold text-muted uppercase tracking-wider block">
               Encrypted Records
             </span>
-            <span className="font-display font-bold text-sm text-ink num">
+            <span className="font-display font-bold text-sm text-ink num block break-words">
               {stats?.recordCount ?? 0}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-line bg-card space-y-1">
+          <div className="p-3.5 rounded-xl border border-line bg-card space-y-1 min-w-0 overflow-hidden">
             <span className="text-sm font-semibold text-muted uppercase tracking-wider block">
               Concurrency Mode
             </span>
-            <span className="font-mono font-bold text-xs text-pine-700 dark:text-pine-300">
+            <span className="font-mono font-bold text-xs text-pine-700 dark:text-pine-300 block break-words">
               {stats?.journalMode || 'WAL (Low CPU)'}
             </span>
           </div>

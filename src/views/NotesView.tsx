@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useToast } from '../ui/Toast';
+import { useHighlightNavigation } from '../hooks/useHighlightNavigation';
 import { Modal } from '../components/common/Modal';
 import { ConfirmModal } from '../components/common/ConfirmModal';
 import { Input } from '../components/common/Input';
@@ -285,6 +286,21 @@ export const NotesView: React.FC = () => {
       }
     }
   };
+
+  const { highlightedId } = useHighlightNavigation({
+    onLocate: (targetId) => {
+      const note = notes.find((n) => n.id === targetId);
+      if (!note) return;
+      setSearchQuery('');
+      setSelectedFolderId('all');
+      if (note.folderId) {
+        setExpandedFolderIds((prev) => new Set([...prev, note.folderId]));
+      }
+      void flushSave();
+      setSelectedNoteId(note.id);
+      setMobileView('editor');
+    },
+  });
 
   // Audio Recording Handlers
   const startAudioRecording = async () => {
@@ -750,13 +766,16 @@ export const NotesView: React.FC = () => {
                       return (
                         <div
                           key={note.id}
+                          data-record-id={note.id}
                           onClick={() => {
                             flushSave();
                             setSelectedNoteId(note.id);
                             setMobileView('editor');
                           }}
                           className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                            isNoteActive
+                            highlightedId === note.id
+                              ? 'bg-pine-soft/55 ring-2 ring-pine-500 text-ink font-bold shadow-2xs'
+                              : isNoteActive
                               ? 'bg-pine-50/90 dark:bg-pine-950/70 border border-pine-200 dark:border-pine-800/80 text-pine-950 dark:text-pine-100 font-bold shadow-2xs'
                               : 'text-muted hover:bg-moss hover:text-ink border border-transparent'
                           }`}

@@ -367,13 +367,13 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
       </div>
 
       {/* 5-Metric Executive P&L Scorecard */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {/* Gross Operating Revenue */}
         <div className="p-4 rounded-2xl bg-card border border-line shadow-xs min-w-0">
           <span className="text-xs text-muted font-bold uppercase tracking-wider block truncate">
             Operating Revenue (A)
           </span>
-          <div className="font-display font-extrabold text-lg sm:text-xl text-pine-600 mt-1 truncate">
+          <div className="font-display font-extrabold num-card text-pine-600 mt-1 break-words">
             <AnimatedNumber
               value={pnl.totalOperatingRevenue}
               currency={baseCurrency}
@@ -390,7 +390,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
             Capital Gains (B)
           </span>
           <div
-            className={`font-display font-extrabold text-lg sm:text-xl mt-1 truncate ${
+            className={`font-display font-extrabold num-card mt-1 break-words ${
               pnl.totalRealizedGain >= 0 ? 'text-pine-600' : 'text-flare-600'
             }`}
           >
@@ -412,7 +412,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
           <span className="text-xs text-muted font-bold uppercase tracking-wider block truncate">
             Operating Outlays (C)
           </span>
-          <div className="font-display font-extrabold text-lg sm:text-xl text-flare-600 mt-1 truncate">
+          <div className="font-display font-extrabold num-card text-flare-600 mt-1 break-words">
             <AnimatedNumber
               value={pnl.totalOperatingExpenses}
               currency={baseCurrency}
@@ -431,7 +431,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
             Operating EBITDA
           </span>
           <div
-            className={`font-display font-extrabold text-lg sm:text-xl mt-1 truncate ${
+            className={`font-display font-extrabold num-card mt-1 break-words ${
               pnl.operatingProfitEBITDA >= 0 ? 'text-pine-600' : 'text-flare-600'
             }`}
           >
@@ -451,7 +451,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
             Net Economic Profit
           </span>
           <div
-            className={`font-display font-extrabold text-lg sm:text-xl mt-1 truncate ${
+            className={`font-display font-extrabold num-card mt-1 break-words ${
               pnl.netProfit >= 0 ? 'text-pine-600' : 'text-flare-600'
             }`}
           >
@@ -470,14 +470,14 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
 
       {/* SCHEDULE I: OPERATING REVENUES */}
       <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 shadow-sm lift">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display font-bold text-sm text-ink flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display font-bold text-sm text-ink flex items-center gap-2 flex-wrap">
             <span>Schedule I: Pure Operating Revenues</span>
             <Badge tone="pine" size="xs">
               {pnl.operatingRevenueItems.length} Categories
             </Badge>
           </h3>
-          <span className="font-mono font-bold text-xs text-pine-600">
+          <span className="font-mono font-bold text-xs text-pine-600 break-words">
             Total (A): {formatCurrency(pnl.totalOperatingRevenue, baseCurrency, numberFormat, isPrivacyMode)}
           </span>
         </div>
@@ -487,7 +487,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
             No operating revenue recorded in this period.
           </p>
         ) : (
-          <div className="rounded-xl border border-line overflow-hidden">
+          <div className="rounded-xl border border-line overflow-hidden overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="bg-moss/80 border-b border-line text-muted font-bold uppercase tracking-wider text-xs">
@@ -628,9 +628,9 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
 
       {/* SCHEDULE III: OPERATING EXPENSES (NEEDS VS WANTS) */}
       <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-4 shadow-sm lift">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-display font-bold text-sm text-ink flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="font-display font-bold text-sm text-ink flex items-center gap-2 flex-wrap">
               <span>Schedule III: Operating & Living Expenses</span>
               <Badge tone="flare" size="xs">
                 {pnl.totalOperatingExpenses > 0 ? `${formatCurrency(pnl.totalOperatingExpenses, baseCurrency, numberFormat, isPrivacyMode)} Total` : '0'}
@@ -640,19 +640,19 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
               50/30/20 standard separation: Essential living needs vs discretionary lifestyle choices
             </p>
           </div>
-          <span className="font-mono font-bold text-xs text-flare-600">
+          <span className="font-mono font-bold text-xs text-flare-600 break-words">
             Total (C): {formatCurrency(pnl.totalOperatingExpenses, baseCurrency, numberFormat, isPrivacyMode)}
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Tier 1: Essential Needs */}
-          <div className="p-4 rounded-xl border border-line bg-moss/30 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="p-4 rounded-xl border border-line bg-moss/30 space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-xs text-ink flex items-center gap-1.5">
                 <span>⭐ Tier 1: Essential Needs (50% Guideline)</span>
               </span>
-              <span className="font-mono font-bold text-xs text-ink">
+              <span className="font-mono font-bold text-xs text-ink break-words">
                 {formatCurrency(pnl.totalEssentialExpenses, baseCurrency, numberFormat, isPrivacyMode)}
               </span>
             </div>
@@ -662,9 +662,9 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
             ) : (
               <div className="space-y-1.5 divide-y divide-line/40">
                 {pnl.essentialItems.map((item) => (
-                  <div key={item.id} className="pt-1.5 flex items-center justify-between text-xs">
+                  <div key={item.id} className="pt-1.5 flex items-center justify-between gap-2 text-xs min-w-0">
                     <span className="text-ink/80 truncate">{item.name}</span>
-                    <span className="font-mono font-bold text-ink">
+                    <span className="font-mono font-bold text-ink shrink-0">
                       {formatCurrency(item.amount, baseCurrency, numberFormat, isPrivacyMode)}
                     </span>
                   </div>
@@ -674,12 +674,12 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
           </div>
 
           {/* Tier 2: Discretionary Wants */}
-          <div className="p-4 rounded-xl border border-line bg-moss/30 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="p-4 rounded-xl border border-line bg-moss/30 space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-xs text-ink flex items-center gap-1.5">
                 <span>🎯 Tier 2: Discretionary Wants (30% Guideline)</span>
               </span>
-              <span className="font-mono font-bold text-xs text-ink">
+              <span className="font-mono font-bold text-xs text-ink break-words">
                 {formatCurrency(pnl.totalDiscretionaryExpenses, baseCurrency, numberFormat, isPrivacyMode)}
               </span>
             </div>
@@ -689,9 +689,9 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
             ) : (
               <div className="space-y-1.5 divide-y divide-line/40">
                 {pnl.discretionaryItems.map((item) => (
-                  <div key={item.id} className="pt-1.5 flex items-center justify-between text-xs">
+                  <div key={item.id} className="pt-1.5 flex items-center justify-between gap-2 text-xs min-w-0">
                     <span className="text-ink/80 truncate">{item.name}</span>
-                    <span className="font-mono font-bold text-ink">
+                    <span className="font-mono font-bold text-ink shrink-0">
                       {formatCurrency(item.amount, baseCurrency, numberFormat, isPrivacyMode)}
                     </span>
                   </div>
@@ -705,12 +705,12 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
       {/* SCHEDULE IV & NET SURPLUS BREAKDOWN */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Schedule IV: Financing & Borrowing Costs */}
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 shadow-sm lift">
-          <div className="flex items-center justify-between">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 shadow-sm lift min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display font-bold text-sm text-ink flex items-center gap-2">
               <span>Schedule IV: Financing & Interest Costs</span>
             </h3>
-            <span className="font-mono font-bold text-xs text-flare-600">
+            <span className="font-mono font-bold text-xs text-flare-600 break-words">
               Total (D): {formatCurrency(pnl.totalFinanceCharges, baseCurrency, numberFormat, isPrivacyMode)}
             </span>
           </div>
@@ -722,7 +722,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
           ) : (
             <div className="space-y-2">
               {pnl.financeChargesList.map((f) => (
-                <div key={f.id} className="flex items-center justify-between text-xs py-1 border-b border-line/40">
+                <div key={f.id} className="flex flex-wrap items-center justify-between gap-2 text-xs py-1 border-b border-line/40">
                   <span className="text-muted">{f.title}</span>
                   <span className="font-mono font-bold text-flare-600">
                     {formatCurrency(f.amount, baseCurrency, numberFormat, isPrivacyMode)}
@@ -734,8 +734,8 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
         </div>
 
         {/* Schedule V (Memorandum): Balance Sheet Capital Transfers */}
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 shadow-sm lift">
-          <div className="flex items-center justify-between">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 shadow-sm lift min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display font-bold text-sm text-ink flex items-center gap-2">
               <span>Schedule V: Capital Asset Additions (Memorandum)</span>
             </h3>
@@ -748,7 +748,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
           </p>
 
           <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between text-xs py-1.5 border-b border-line/40">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 border-b border-line/40">
               <span className="text-ink/80">Gross Investments & SIPs Acquired</span>
               <span className="font-mono font-bold text-pine-600">
                 +{formatCurrency(pnl.totalInvestmentsPurchased, baseCurrency, numberFormat, isPrivacyMode)}
@@ -756,7 +756,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
             </div>
 
             {pnl.totalCostBasis > 0 && (
-              <div className="flex items-center justify-between text-xs py-1.5 border-b border-line/40">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 border-b border-line/40">
                 <span className="text-ink/80">Less: Redemptions & Liquidations (Cost Basis)</span>
                 <span className="font-mono font-bold text-flare-600">
                   -{formatCurrency(pnl.totalCostBasis, baseCurrency, numberFormat, isPrivacyMode)}
@@ -764,7 +764,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
               </div>
             )}
 
-            <div className="flex items-center justify-between text-xs py-1.5 border-b border-line/40 font-semibold bg-moss/40 px-2 rounded-lg">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 border-b border-line/40 font-semibold bg-moss/40 px-2 rounded-lg">
               <div>
                 <span className="text-ink">Net Capital Asset Additions</span>
                 {pnl.totalInvestmentsPurchased > 0 && pnl.netCapitalAssetAdditions === 0 && (
@@ -778,7 +778,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center justify-between text-xs py-1.5 border-b border-line/40">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 border-b border-line/40">
               <span className="text-ink/80">Debt & Loan Principal Paydowns</span>
               <span className="font-mono font-bold text-mari-600">
                 +{formatCurrency(pnl.totalDebtPrincipalRepaid, baseCurrency, numberFormat, isPrivacyMode)}

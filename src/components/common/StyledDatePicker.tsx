@@ -146,19 +146,19 @@ export const StyledDatePicker: React.FC<StyledDatePickerProps> = ({
   return (
     <div className="relative">
       {label && (
-        <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted mb-1">
-          <span className="flex items-center gap-1">
-            <CalendarIcon className="w-3.5 h-3.5 text-pine-text" />
-            <span>{label}</span>
+        <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-muted mb-1 min-w-0">
+          <span className="flex items-center gap-1 min-w-0">
+            <CalendarIcon className="w-3.5 h-3.5 text-pine-text shrink-0" />
+            <span className="truncate">{label}</span>
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
                 onChange(todayISO);
                 setIsOpen(false);
               }}
-              className={`text-xs font-semibold cursor-pointer lowercase ${value === todayISO ? 'text-pine-text underline' : 'text-muted hover:text-pine-text'}`}
+              className={`text-xs font-semibold cursor-pointer lowercase whitespace-nowrap ${value === todayISO ? 'text-pine-text underline' : 'text-muted hover:text-pine-text'}`}
             >
               today
             </button>
@@ -168,7 +168,7 @@ export const StyledDatePicker: React.FC<StyledDatePickerProps> = ({
                 onChange(yesterdayISO);
                 setIsOpen(false);
               }}
-              className={`text-xs font-semibold cursor-pointer lowercase ${value === yesterdayISO ? 'text-pine-text underline' : 'text-muted hover:text-pine-text'}`}
+              className={`text-xs font-semibold cursor-pointer lowercase whitespace-nowrap ${value === yesterdayISO ? 'text-pine-text underline' : 'text-muted hover:text-pine-text'}`}
             >
               yesterday
             </button>
@@ -179,7 +179,7 @@ export const StyledDatePicker: React.FC<StyledDatePickerProps> = ({
                   onChange('');
                   setIsOpen(false);
                 }}
-                className="text-xs font-semibold text-flare-text hover:underline cursor-pointer lowercase"
+                className="text-xs font-semibold text-flare-text hover:underline cursor-pointer lowercase whitespace-nowrap"
               >
                 clear
               </button>

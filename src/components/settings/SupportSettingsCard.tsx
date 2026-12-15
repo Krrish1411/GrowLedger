@@ -36,16 +36,16 @@ export const SupportSettingsCard: React.FC<SupportSettingsCardProps> = ({ onOpen
   return (
     <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-line">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 grid place-items-center text-amber-600 dark:text-amber-400 shadow-sm shrink-0">
             <Coffee className="w-5 h-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
               <h3 className="font-display font-bold text-sm sm:text-base text-ink">
                 Support Independent Development
               </h3>
-              <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/40 text-xs font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300/40 text-xs font-bold shrink-0">
                 100% Free Forever
               </span>
             </div>
@@ -60,7 +60,7 @@ export const SupportSettingsCard: React.FC<SupportSettingsCardProps> = ({ onOpen
           href="https://buymeacoffee.com/Krrish1411"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold text-black shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] border border-black/80 shrink-0 cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold text-black shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] border border-black/80 max-w-full shrink-0 cursor-pointer self-start sm:self-auto"
           style={{
             background: '#FFDD00',
             color: '#000000',
@@ -102,10 +102,10 @@ export const SupportSettingsCard: React.FC<SupportSettingsCardProps> = ({ onOpen
       {/* Reminder Popup Opt-out Toggle */}
       <div className="pt-2 border-t border-line">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-card border border-line">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-sm font-bold text-ink">
-                Milestone & Appreciation Reminders
+                Milestone &amp; Appreciation Reminders
               </span>
               <span className={`px-2 py-0.2 rounded-md text-xs font-bold ${
                 !isOptedOut

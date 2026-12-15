@@ -187,7 +187,7 @@ export const HealthScoreView: React.FC = () => {
           </div>
 
           {/* Diagnostic overview */}
-          <div className="flex-1 space-y-4">
+          <div className="flex-1 min-w-0 w-full space-y-4">
             <div>
               <h2 className="font-display font-bold text-sm text-ink flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-pine-600" />
@@ -299,9 +299,9 @@ export const HealthScoreView: React.FC = () => {
 
       {/* Interactive What-If Health Simulator */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 className="font-display font-bold text-xs uppercase tracking-wider text-muted flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-mari-600" />
+            <Zap className="w-4 h-4 text-mari-600 shrink-0" />
             <span>Interactive "What-If" Score Simulator</span>
           </h2>
           <Badge tone={projectedScore >= 80 ? 'pine' : projectedScore >= 60 ? 'mari' : 'flare'}>
@@ -309,9 +309,9 @@ export const HealthScoreView: React.FC = () => {
           </Badge>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-5 space-y-5 shadow-sm lift">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-5 shadow-sm lift overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-moss/50 border border-line">
-            <div>
+            <div className="min-w-0">
               <span className="text-xs font-bold text-ink block">
                 Simulate Tactical Financial Decisions
               </span>
@@ -335,8 +335,8 @@ export const HealthScoreView: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Slider 1: Cut Discretionary Spend */}
-            <div className="p-4 rounded-xl border border-line bg-card space-y-2">
-              <div className="flex justify-between items-center text-xs">
+            <div className="p-4 rounded-xl border border-line bg-card space-y-2 min-w-0">
+              <div className="flex flex-wrap justify-between items-center gap-1 text-xs">
                 <span className="font-bold text-ink">Trim Discretionary Outlays</span>
                 <span className="font-bold text-pine-700 dark:text-pine-400 num">
                   +{formatCurrency(simReduceSpend, baseCurrency, numberFormat, false)}/mo
@@ -362,8 +362,8 @@ export const HealthScoreView: React.FC = () => {
             </div>
 
             {/* Slider 2: Debt Prepayment */}
-            <div className="p-4 rounded-xl border border-line bg-card space-y-2">
-              <div className="flex justify-between items-center text-xs">
+            <div className="p-4 rounded-xl border border-line bg-card space-y-2 min-w-0">
+              <div className="flex flex-wrap justify-between items-center gap-1 text-xs">
                 <span className="font-bold text-ink">Pre-pay Loan Balance</span>
                 <span className="font-bold text-mari-700 dark:text-mari-400 num">
                   +{formatCurrency(simDebtPrepay, baseCurrency, numberFormat, false)}
@@ -389,8 +389,8 @@ export const HealthScoreView: React.FC = () => {
             </div>
 
             {/* Slider 3: Buffer Expansion */}
-            <div className="p-4 rounded-xl border border-line bg-card space-y-2">
-              <div className="flex justify-between items-center text-xs">
+            <div className="p-4 rounded-xl border border-line bg-card space-y-2 min-w-0">
+              <div className="flex flex-wrap justify-between items-center gap-1 text-xs">
                 <span className="font-bold text-ink">Add Liquid Buffer</span>
                 <span className="font-bold text-skyx-600 dark:text-skyx-400 num">
                   +{simBufferBoost} {simBufferBoost === 1 ? 'Month' : 'Months'}

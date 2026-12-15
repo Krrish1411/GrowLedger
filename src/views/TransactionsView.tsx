@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
+import { useHighlightNavigation } from '../hooks/useHighlightNavigation';
 import { useToast } from '../ui/Toast';
 import { useConfirmSheet } from '../ui/ConfirmSheet';
 import { Input } from '../components/common/Input';
@@ -118,15 +120,30 @@ export const TransactionsView: React.FC = () => {
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [expandedSplitIds, setExpandedSplitIds] = useState<Set<string>>(new Set());
   const [visibleCount, setVisibleCount] = useState(100);
-
-  useEffect(() => {
-    setVisibleCount(100);
-  }, [searchQuery, typeFilter, accountFilter, categoryFilter, dateRangePreset]);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const baseCurrency = activeVault?.currency || 'INR';
   const numberFormat = activeVault?.numberFormat || 'indian';
 
   const presets = useMemo(() => getDateRangePresets(activeVault?.fyStartMonth || 4), [activeVault]);
+
+  useEffect(() => {
+    const acc = searchParams.get('accountId');
+    const cat = searchParams.get('categoryId');
+    const type = searchParams.get('type');
+    const range = searchParams.get('range');
+    const q = searchParams.get('q');
+    if (acc) setAccountFilter(acc);
+    if (cat) setCategoryFilter(cat);
+    if (type) setTypeFilter(type);
+    if (range && presets[range]) setDateRangePreset(range);
+    if (q !== null) setSearchQuery(q);
+  }, [searchParams, presets]);
+
+  useEffect(() => {
+    setVisibleCount(100);
+  }, [searchQuery, typeFilter, accountFilter, categoryFilter, dateRangePreset]);
+
   const activeRange = presets[dateRangePreset] || presets['all-time'];
 
   const categoryLookup = useMemo(() => new Map<string, Category>(categories.map((c) => [c.id, c])), [categories]);
@@ -385,6 +402,33 @@ export const TransactionsView: React.FC = () => {
     [filteredEntries, visibleCount]
   );
   const remainingEntries = Math.max(0, filteredEntries.length - visibleEntries.length);
+
+  const { highlightedId } = useHighlightNavigation({
+    onLocate: (targetId) => {
+      const match = unifiedEntries.find((e) => e.originalId === targetId || e.id === targetId);
+      setTypeFilter('all');
+      setAccountFilter('all');
+      setCategoryFilter('all');
+      setDateRangePreset('all-time');
+      setSearchQuery('');
+      if (searchParams.toString()) {
+        setSearchParams({}, { replace: true });
+      }
+      if (match) {
+        setSelectedEntryId(match.id);
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (!highlightedId) return;
+    const idx = filteredEntries.findIndex(
+      (e) => e.originalId === highlightedId || e.id === highlightedId
+    );
+    if (idx >= 0 && idx + 10 > visibleCount) {
+      setVisibleCount(idx + 10);
+    }
+  }, [highlightedId, filteredEntries, visibleCount]);
 
   // 4. Delete & Edit Handlers
   const handleDeleteEntry = async (entry: UnifiedLedgerEntry) => {
@@ -833,11 +877,11 @@ export const TransactionsView: React.FC = () => {
 
       {/* Filtered Totals Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
           <span className="text-xs font-bold uppercase tracking-wider text-pine-700 dark:text-pine-400 block">
             Filtered Inflows
           </span>
-          <div className="font-display font-extrabold text-[24px] num text-pine-700 dark:text-pine-400 mt-1">
+          <div className="font-display font-extrabold num-kpi num text-pine-700 dark:text-pine-400 mt-1">
             +
             <AnimatedNumber
               value={filteredSummary.income}
@@ -849,11 +893,11 @@ export const TransactionsView: React.FC = () => {
           <span className="text-xs text-muted block mt-0.5">Credits, repayments & holdings in</span>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
           <span className="text-xs font-bold uppercase tracking-wider text-flare-600 block">
             Filtered Outflows
           </span>
-          <div className="font-display font-extrabold text-[24px] num text-flare-600 mt-1">
+          <div className="font-display font-extrabold num-kpi num text-flare-600 mt-1">
             -
             <AnimatedNumber
               value={filteredSummary.expense}
@@ -865,12 +909,12 @@ export const TransactionsView: React.FC = () => {
           <span className="text-xs text-muted block mt-0.5">Debits, investments & holdings out</span>
         </div>
 
-        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift">
+        <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
           <span className="text-xs font-bold uppercase tracking-wider text-ink block">
             Net Differential ({filteredSummary.count} entries)
           </span>
           <div
-            className={`font-display font-extrabold text-[24px] num mt-1 ${
+            className={`font-display font-extrabold num-kpi num mt-1 ${
               filteredSummary.net >= 0 ? 'text-pine-700 dark:text-pine-400' : 'text-flare-600'
             }`}
           >
@@ -972,6 +1016,7 @@ export const TransactionsView: React.FC = () => {
                     const isOutflow = entry.flow === 'outflow';
                     const isInflow = entry.flow === 'inflow';
                     const isSelected = selectedEntryId === entry.id || txToEdit?.id === entry.originalId;
+                    const isHighlighted = highlightedId === entry.originalId || highlightedId === entry.id;
                     const rawTx = entry.rawTransaction;
                     const isSplit = Boolean(rawTx?.splits && rawTx.splits.length > 0);
                     const isExpanded = expandedSplitIds.has(entry.id);
@@ -979,9 +1024,12 @@ export const TransactionsView: React.FC = () => {
                     return (
                       <React.Fragment key={entry.id}>
                         <tr
+                          data-record-id={entry.originalId}
                           onClick={() => setSelectedEntryId(selectedEntryId === entry.id ? null : entry.id)}
                           className={`transition-colors cursor-pointer ${
-                            isSelected
+                            isHighlighted
+                              ? 'bg-pine-soft/55 ring-2 ring-inset ring-pine-500 font-medium'
+                              : isSelected
                               ? 'bg-pine-50/90 dark:bg-pine-950/70 ring-1 ring-inset ring-pine-500 font-medium'
                               : 'hover:bg-moss/40'
                           }`}
@@ -1173,6 +1221,7 @@ export const TransactionsView: React.FC = () => {
                 const isOutflow = entry.flow === 'outflow';
                 const isInflow = entry.flow === 'inflow';
                 const isSelected = selectedEntryId === entry.id;
+                const isHighlighted = highlightedId === entry.originalId || highlightedId === entry.id;
                 const rawTx = entry.rawTransaction;
                 const isSplit = Boolean(rawTx?.splits && rawTx.splits.length > 0);
                 const isExpanded = expandedSplitIds.has(entry.id);
@@ -1180,22 +1229,25 @@ export const TransactionsView: React.FC = () => {
                 return (
                   <div
                     key={entry.id}
+                    data-record-id={entry.originalId}
                     onClick={() => setSelectedEntryId(selectedEntryId === entry.id ? null : entry.id)}
                     className={`p-3.5 transition-colors cursor-pointer space-y-2 ${
-                      isSelected
+                      isHighlighted
+                        ? 'bg-pine-soft/55 ring-2 ring-inset ring-pine-500'
+                        : isSelected
                         ? 'bg-pine-50/90 dark:bg-pine-950/70 ring-1 ring-inset ring-pine-500'
                         : 'hover:bg-moss/40'
                     }`}
                   >
                     {/* Top row: Flow/Type badge + Entity on left, Amount on right */}
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
                         {renderTypeBadge(entry.type)}
                         <div className="truncate">{renderEntityBadge(entry)}</div>
                       </div>
-                      <div className="flex flex-col items-end shrink-0">
+                      <div className="flex flex-col items-end max-w-full ml-auto">
                         <span
-                          className={`font-display font-extrabold text-sm num tabular-nums whitespace-nowrap ${
+                          className={`font-display font-extrabold text-sm num tabular-nums break-words text-right ${
                             isOutflow
                               ? 'text-flare-600'
                               : isInflow

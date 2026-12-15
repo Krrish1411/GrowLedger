@@ -89,7 +89,7 @@ export const HouseholdCashCard: React.FC = () => {
             </div>
           </div>
 
-          <div className="text-3xl sm:text-4xl font-mono font-extrabold text-ink tracking-tight">
+          <div className="num-hero font-mono font-extrabold text-ink tracking-tight min-w-0 max-w-full">
             {isPrivacyMode ? (
               '₹ ••••'
             ) : (

@@ -28,7 +28,7 @@ function enterDigits(state: ReturnType<typeof createInitialCasioState>, digits: 
   return s;
 }
 
-test('Casio MJ-12D: basic arithmetic, 00, +/-, backspace, and 12-digit limit', () => {
+test('Desk Calculator: basic arithmetic, 00, +/-, backspace, and 12-digit limit', () => {
   let s = createInitialCasioState();
   s = enterDigits(s, '15');
   s = casioDigit(s, '00'); // 1500
@@ -57,7 +57,7 @@ test('Casio MJ-12D: basic arithmetic, 00, +/-, backspace, and 12-digit limit', (
   assert.equal(s.memory, 50);
 });
 
-test('Casio MJ-12D: M+, M-, MR, MC and Grand Total (GT) lifecycle', () => {
+test('Desk Calculator: M+, M-, MR, MC and Grand Total (GT) lifecycle', () => {
   let s = createInitialCasioState();
   // Calc 1: 100 + 50 = 150 (GT = 150)
   s = enterDigits(s, '100');
@@ -98,7 +98,7 @@ test('Casio MJ-12D: M+, M-, MR, MC and Grand Total (GT) lifecycle', () => {
   assert.equal(s.grandTotal, 0);
 });
 
-test('Casio MJ-12D: Mark-Up (MU) pricing & percentage shortcuts', () => {
+test('Desk Calculator: Mark-Up (MU) pricing & percentage shortcuts', () => {
   // Cost = 1000, desired margin = 20% -> Selling Price = 1000 / (1 - 0.2) = 1250
   let s = createInitialCasioState();
   s = enterDigits(s, '1000');
@@ -116,7 +116,7 @@ test('Casio MJ-12D: Mark-Up (MU) pricing & percentage shortcuts', () => {
   assert.equal(p.display, '450');
 });
 
-test('Casio MJ-12D: 150-step Check ▲/▼ review & CORRECT inline step recalculation', () => {
+test('Desk Calculator: Check ▲/▼ review, CORRECT recalculation & >150 steps retained', () => {
   let s = createInitialCasioState();
   // 10 + 20 + 30 = 60 (GT = 60)
   s = enterDigits(s, '10');
@@ -146,4 +146,15 @@ test('Casio MJ-12D: 150-step Check ▲/▼ review & CORRECT inline step recalcul
   assert.equal(s.correctMode, false);
   assert.equal(s.display, '90');
   assert.equal(s.grandTotal, 90);
+
+  // Verify >150 steps are preserved without truncation
+  let longCalc = createInitialCasioState();
+  longCalc = enterDigits(longCalc, '1');
+  for (let i = 0; i < 165; i++) {
+    longCalc = casioOperator(longCalc, '+');
+    longCalc = enterDigits(longCalc, '1');
+  }
+  longCalc = casioEquals(longCalc);
+  assert.equal(longCalc.steps.length, 166);
+  assert.equal(longCalc.display, '166');
 });

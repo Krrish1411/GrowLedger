@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { formatCurrency, formatCompactCurrency } from '../utils/formatters';
@@ -99,6 +100,7 @@ function loadPersistedCalcState(): Partial<PersistedCalcState> {
 export const CalculatorsView: React.FC = () => {
   const { activeVault } = useVault();
   const { isPrivacyMode } = usePrivacy();
+  const [searchParams] = useSearchParams();
 
   const baseCurrency = activeVault?.currency || 'INR';
   const numberFormat = activeVault?.numberFormat || 'indian';
@@ -108,7 +110,7 @@ export const CalculatorsView: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<CalcType>(saved.activeTab ?? 'basic');
 
-  // 0. Casio MJ-12D 12-Digit Calculator State
+  // 12-Digit Calculator State
   const [casio, setCasio] = useState<CasioState>(() => {
     if (saved.casioState && typeof saved.casioState.display === 'string') {
       return {
@@ -175,6 +177,40 @@ export const CalculatorsView: React.FC = () => {
   const [fireMonthlySavings, setFireMonthlySavings] = useState<number>(saved.fireMonthlySavings ?? 40000);
   const [fireExpectedReturn, setFireExpectedReturn] = useState<number>(saved.fireExpectedReturn ?? 10);
   const [fireSwr, setFireSwr] = useState<number>(saved.fireSwr ?? 4.0);
+
+  // Sync deep-linked calculator params (?tab=sip|loan|lumpsum&amount=...&rate=...&years=...)
+  useEffect(() => {
+    const paramTab = searchParams.get('tab') as CalcType | null;
+    const validTabs: CalcType[] = ['basic', 'sip', 'loan', 'lumpsum', 'stepup', 'swp', 'fire'];
+    if (!paramTab || !validTabs.includes(paramTab)) return;
+
+    setActiveTab(paramTab);
+
+    const amountParam = Number(searchParams.get('amount'));
+    const rateParam = Number(searchParams.get('rate'));
+    const yearsParam = Number(searchParams.get('years'));
+
+    if (Number.isFinite(amountParam) && amountParam > 0) {
+      if (paramTab === 'sip') setSipMonthly(Math.round(amountParam));
+      if (paramTab === 'lumpsum') setLumpAmount(Math.round(amountParam));
+      if (paramTab === 'loan') setLoanAmount(Math.round(amountParam));
+      if (paramTab === 'stepup') setStepUpInitial(Math.round(amountParam));
+      if (paramTab === 'swp') setSwpCorpus(Math.round(amountParam));
+    }
+
+    if (Number.isFinite(rateParam) && rateParam >= 0 && searchParams.has('rate')) {
+      if (paramTab === 'loan') setLoanRate(Math.min(25, Math.max(0, rateParam)));
+      if (paramTab === 'sip') setSipRate(Math.min(30, Math.max(0, rateParam)));
+      if (paramTab === 'lumpsum') setLumpRate(Math.min(30, Math.max(0, rateParam)));
+    }
+
+    if (Number.isFinite(yearsParam) && yearsParam > 0 && searchParams.has('years')) {
+      const clampedYears = Math.max(1, Math.round(yearsParam));
+      if (paramTab === 'loan') setLoanTenureYears(Math.min(35, clampedYears));
+      if (paramTab === 'sip') setSipYears(Math.min(40, clampedYears));
+      if (paramTab === 'lumpsum') setLumpYears(Math.min(40, clampedYears));
+    }
+  }, [searchParams]);
 
   // Persist all calculator inputs & Casio state across route changes
   useEffect(() => {
@@ -579,31 +615,80 @@ export const CalculatorsView: React.FC = () => {
     };
   }, [fireMonthlyExpense, fireCurrentSavings, fireMonthlySavings, fireExpectedReturn, fireSwr]);
 
-  // Tab definitions
-  const tabs = [
-    { id: 'basic', label: 'Basic Calculator', icon: Calculator },
-    { id: 'sip', label: 'SIP', icon: TrendingUp },
-    { id: 'loan', label: 'Loan Schedule', icon: CreditCard },
-    { id: 'stepup', label: 'Step-Up SIP', icon: Layers },
-    { id: 'lumpsum', label: 'Lumpsum', icon: PieChart },
-    { id: 'swp', label: 'SWP Cashflow', icon: ArrowDownRight },
-    { id: 'fire', label: 'FIRE Runway', icon: Flame },
+  // Tab definitions with dynamic header metadata
+  const tabs: Array<{
+    id: CalcType;
+    label: string;
+    title: string;
+    subtitle: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    {
+      id: 'basic',
+      label: 'Calculator',
+      title: 'Calculator',
+      subtitle: '12-digit calculator with M+/M-/MR/MC, Grand Total, Mark-Up, Check & Correct history, and 1-tap copy.',
+      icon: Calculator,
+    },
+    {
+      id: 'sip',
+      label: 'SIP',
+      title: 'SIP Calculator',
+      subtitle: 'Project monthly Systematic Investment Plan wealth from 0% to 30% expected return.',
+      icon: TrendingUp,
+    },
+    {
+      id: 'loan',
+      label: 'Loan Schedule',
+      title: 'Loan & Amortization Schedule',
+      subtitle: 'Calculate monthly EMIs, extra prepayment savings, and year-by-year payoff schedules.',
+      icon: CreditCard,
+    },
+    {
+      id: 'stepup',
+      label: 'Step-Up SIP',
+      title: 'Step-Up SIP Calculator',
+      subtitle: 'See how raising your monthly SIP by a steady annual percentage accelerates compounding.',
+      icon: Layers,
+    },
+    {
+      id: 'lumpsum',
+      label: 'Lumpsum',
+      title: 'Lumpsum Return Calculator',
+      subtitle: 'Estimate long-term compounding on a one-time deposit across any expected return rate.',
+      icon: PieChart,
+    },
+    {
+      id: 'swp',
+      label: 'SWP Cashflow',
+      title: 'SWP Cashflow Planner',
+      subtitle: 'Simulate monthly retirement or passive withdrawals and test portfolio sustainability.',
+      icon: ArrowDownRight,
+    },
+    {
+      id: 'fire',
+      label: 'FIRE Runway',
+      title: 'FIRE & Runway Calculator',
+      subtitle: 'Calculate your Financial Independence target corpus and years to freedom.',
+      icon: Flame,
+    },
   ];
+
+  const activeMeta = tabs.find((t) => t.id === activeTab) || tabs[0];
+  const ActiveHeaderIcon = activeMeta.icon;
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Header Banner */}
+      {/* Header Banner — dynamically reflects active tool */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
         <div>
           <h1 className="font-display font-black text-xl sm:text-2xl text-ink flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-pine-700 text-white shadow-xs">
-              <Calculator className="w-5 h-5" />
+              <ActiveHeaderIcon className="w-5 h-5" />
             </div>
-            <span>Financial Calculators &amp; Amortization</span>
+            <span>{activeMeta.title}</span>
           </h1>
-          <p className="text-sm sm:text-sm text-muted mt-1">
-            Simulate investment compounding from 0% return, loan EMI repayment schedules, step-up contributions, and retirement cashflow.
-          </p>
+          <p className="text-sm text-muted mt-1">{activeMeta.subtitle}</p>
         </div>
       </div>
 
@@ -630,7 +715,7 @@ export const CalculatorsView: React.FC = () => {
       </div>
 
       {/* ------------------------------------------------------------- */}
-      {/* 0. CASIO MJ-12D 12-DIGIT DESK CALCULATOR                      */}
+      {/* 0. 12-DIGIT DESK CALCULATOR                                   */}
       {/* ------------------------------------------------------------- */}
       {activeTab === 'basic' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -638,14 +723,14 @@ export const CalculatorsView: React.FC = () => {
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                 <Calculator className="w-4 h-4 text-pine-text" />
-                <span>Casio MJ-12D • 12-Digit</span>
+                <span>Calculator • 12-Digit</span>
               </h3>
               <span className="text-xs font-medium text-muted">
                 {casio.correctMode
-                  ? 'Editing Step — press CORRECT or ='
+                  ? 'Editing Step — press CRT or ='
                   : casio.checkIndex !== null
                   ? `Reviewing Step ${casio.checkIndex + 1} of ${casio.steps.length}`
-                  : '150-Step Check & Correct'}
+                  : 'Check & Correct History'}
               </span>
             </div>
 
@@ -728,16 +813,16 @@ export const CalculatorsView: React.FC = () => {
                 type="button"
                 onClick={() => copyAmount(casio.display, 'lcd')}
                 title="Click to copy amount"
-                className="w-full text-right group cursor-pointer focus:outline-none"
+                className="w-full text-right group cursor-pointer focus:outline-none min-w-0"
               >
-                <div className="flex items-center justify-end gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
                   {copiedId === 'lcd' && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pine-soft text-pine-text text-xs font-bold">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pine-soft text-pine-text text-xs font-bold shrink-0">
                       <Check className="w-3 h-3" />
                       Copied
                     </span>
                   )}
-                  <span className="text-3xl sm:text-4xl font-mono font-extrabold text-ink tracking-tight break-all group-hover:text-pine-text transition-colors tabular-nums">
+                  <span className="num-hero font-mono font-extrabold text-ink tracking-tight break-all group-hover:text-pine-text transition-colors tabular-nums max-w-full">
                     {casio.display}
                   </span>
                 </div>
@@ -798,7 +883,7 @@ export const CalculatorsView: React.FC = () => {
               })()}
             </div>
 
-            {/* Casio MJ-12D Keypad */}
+            {/* Desk Calculator Keypad */}
             <div className="space-y-2">
               {/* Row 1: Check, Correct, Pricing & Sign Strip (6 keys) */}
               <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
@@ -935,7 +1020,7 @@ export const CalculatorsView: React.FC = () => {
             )}
           </div>
 
-          {/* Right Column: Live 150-Step Tape + Saved History (Tap any amount to copy) */}
+          {/* Right Column: Live Step Tape + Saved History (Tap any amount to copy) */}
           <div className="lg:col-span-6 p-5 sm:p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col space-y-5">
             {/* Active Step Audit Tape */}
             {casio.steps.length > 0 && (
@@ -1159,27 +1244,27 @@ export const CalculatorsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 space-y-4 p-6 rounded-2xl bg-pine-50/60 dark:bg-pine-950/20 border border-pine-200 dark:border-pine-800/60 flex flex-col justify-between">
-            <div>
+          <div className="lg:col-span-7 space-y-4 p-5 sm:p-6 rounded-2xl bg-pine-50/60 dark:bg-pine-950/20 border border-pine-200 dark:border-pine-800/60 flex flex-col justify-between min-w-0 overflow-hidden">
+            <div className="min-w-0">
               <span className="text-xs font-bold uppercase tracking-wider text-pine-800 dark:text-pine-300 block">
                 Projected Maturity Wealth
               </span>
-              <div className="font-display font-black text-3xl sm:text-4xl text-pine-900 dark:text-pine-100 num mt-1">
+              <div className="font-display font-black num-hero text-pine-900 dark:text-pine-100 num mt-1">
                 {formatCurrency(sipResults.maturity, baseCurrency, numberFormat, isPrivacyMode)}
               </div>
             </div>
 
             {/* Wealth Breakdown Cards */}
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="p-4 rounded-xl bg-card border border-line">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 pt-2">
+              <div className="p-4 rounded-xl bg-card border border-line min-w-0 overflow-hidden">
                 <span className="text-xs text-muted font-medium block">Total Invested</span>
-                <div className="font-display font-extrabold text-lg text-ink mt-0.5">
+                <div className="font-display font-extrabold num-card num text-ink mt-0.5">
                   {formatCurrency(sipResults.totalInvested, baseCurrency, numberFormat, isPrivacyMode)}
                 </div>
               </div>
-              <div className="p-4 rounded-xl bg-card border border-line">
+              <div className="p-4 rounded-xl bg-card border border-line min-w-0 overflow-hidden">
                 <span className="text-xs text-pine-700 dark:text-pine-400 font-medium block">Estimated Returns</span>
-                <div className="font-display font-extrabold text-lg text-pine-700 dark:text-pine-400 mt-0.5">
+                <div className="font-display font-extrabold num-card num text-pine-700 dark:text-pine-400 mt-0.5">
                   +{formatCurrency(sipResults.wealthGain, baseCurrency, numberFormat, isPrivacyMode)}
                 </div>
               </div>
@@ -1299,23 +1384,23 @@ export const CalculatorsView: React.FC = () => {
             </div>
 
             {/* Results & Prepayment Impact */}
-            <div className="lg:col-span-7 space-y-4 p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <div className="p-3 rounded-xl bg-moss border border-line">
+            <div className="lg:col-span-7 space-y-4 p-5 sm:p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between min-w-0 overflow-hidden">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="p-3 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                   <span className="text-xs text-muted font-semibold block">Monthly EMI</span>
-                  <div className="font-display font-extrabold text-lg text-ink mt-0.5">
+                  <div className="font-display font-extrabold num-card num text-ink mt-0.5">
                     {formatCurrency(loanResults.baseEmi, baseCurrency, numberFormat, isPrivacyMode)}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-moss border border-line">
+                <div className="p-3 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                   <span className="text-xs text-muted font-semibold block">Total Interest</span>
-                  <div className="font-display font-extrabold text-lg text-flare-600 mt-0.5">
+                  <div className="font-display font-extrabold num-card num text-flare-600 mt-0.5">
                     {formatCurrency(loanResults.totalInterestPaid, baseCurrency, numberFormat, isPrivacyMode)}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-moss border border-line">
+                <div className="p-3 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                   <span className="text-xs text-muted font-semibold block">Total Repayment</span>
-                  <div className="font-display font-extrabold text-lg text-ink mt-0.5">
+                  <div className="font-display font-extrabold num-card num text-ink mt-0.5">
                     {formatCurrency(loanResults.totalPayment, baseCurrency, numberFormat, isPrivacyMode)}
                   </div>
                 </div>
@@ -1545,38 +1630,38 @@ export const CalculatorsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 space-y-4 p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between">
-            <div>
+          <div className="lg:col-span-7 space-y-4 p-5 sm:p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between min-w-0 overflow-hidden">
+            <div className="min-w-0">
               <span className="text-xs font-bold uppercase tracking-wider text-pine-800 dark:text-pine-300 block">
                 Step-Up SIP Maturity Wealth
               </span>
-              <div className="font-display font-black text-3xl sm:text-4xl text-pine-700 dark:text-pine-300 num mt-1">
+              <div className="font-display font-black num-hero text-pine-700 dark:text-pine-300 num mt-1">
                 {formatCurrency(stepUpResults.maturity, baseCurrency, numberFormat, isPrivacyMode)}
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 text-xs space-y-1.5">
               <div className="font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-600" />
+                <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>Power of Incremental Escalation</span>
               </div>
-              <p className="text-amber-800/80 dark:text-amber-300/80">
+              <p className="text-amber-800/80 dark:text-amber-300/80 break-words">
                 A regular flat SIP creates <b>{formatCurrency(stepUpResults.regularMaturity, baseCurrency, numberFormat, isPrivacyMode)}</b>.
                 By stepping up by {stepUpAnnualPct}% every year, you gain an extra{' '}
                 <b>+{formatCurrency(stepUpResults.extraGainFromStepUp, baseCurrency, numberFormat, isPrivacyMode)}</b>!
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-moss border border-line">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                 <span className="text-xs text-muted font-semibold block">Total Invested</span>
-                <span className="font-display font-bold text-base text-ink block mt-0.5">
+                <span className="font-display font-bold num-card num text-ink block mt-0.5">
                   {formatCurrency(stepUpResults.totalInvested, baseCurrency, numberFormat, isPrivacyMode)}
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl bg-moss border border-line">
+              <div className="p-3.5 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                 <span className="text-xs text-pine-700 dark:text-pine-400 font-semibold block">Compound Gain</span>
-                <span className="font-display font-bold text-base text-pine-700 dark:text-pine-400 block mt-0.5">
+                <span className="font-display font-bold num-card num text-pine-700 dark:text-pine-400 block mt-0.5">
                   +{formatCurrency(stepUpResults.wealthGain, baseCurrency, numberFormat, isPrivacyMode)}
                 </span>
               </div>
@@ -1647,24 +1732,24 @@ export const CalculatorsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between space-y-4">
-            <div>
+          <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
+            <div className="min-w-0">
               <span className="text-xs font-bold uppercase tracking-wider text-muted block">Maturity Value</span>
-              <div className="font-display font-black text-3xl sm:text-4xl text-ink num mt-1">
+              <div className="font-display font-black num-hero text-ink num mt-1">
                 {formatCurrency(lumpResults.maturity, baseCurrency, numberFormat, isPrivacyMode)}
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-moss border border-line">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                 <span className="text-xs text-muted font-semibold block">Principal Invested</span>
-                <span className="font-display font-bold text-base text-ink block mt-0.5">
+                <span className="font-display font-bold num-card num text-ink block mt-0.5">
                   {formatCurrency(lumpResults.totalInvested, baseCurrency, numberFormat, isPrivacyMode)}
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl bg-moss border border-line">
+              <div className="p-3.5 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                 <span className="text-xs text-pine-700 dark:text-pine-400 font-semibold block">Total Growth</span>
-                <span className="font-display font-bold text-base text-pine-700 dark:text-pine-400 block mt-0.5">
+                <span className="font-display font-bold num-card num text-pine-700 dark:text-pine-400 block mt-0.5">
                   +{formatCurrency(lumpResults.wealthGain, baseCurrency, numberFormat, isPrivacyMode)}
                 </span>
               </div>
@@ -1737,10 +1822,10 @@ export const CalculatorsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between space-y-4">
-            <div>
+          <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
+            <div className="min-w-0">
               <span className="text-xs font-bold uppercase tracking-wider text-muted block">Total Withdrawn Cashflow</span>
-              <div className="font-display font-black text-3xl sm:text-4xl text-ink num mt-1">
+              <div className="font-display font-black num-hero text-ink num mt-1">
                 {formatCurrency(swpResults.totalWithdrawn, baseCurrency, numberFormat, isPrivacyMode)}
               </div>
             </div>
@@ -1845,27 +1930,27 @@ export const CalculatorsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between space-y-4">
-            <div>
+          <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-card border border-line shadow-xs flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
+            <div className="min-w-0">
               <span className="text-xs font-bold uppercase tracking-wider text-muted block">FIRE Target Number</span>
-              <div className="font-display font-black text-3xl sm:text-4xl text-mari-600 num mt-1">
+              <div className="font-display font-black num-hero text-mari-600 num mt-1">
                 {formatCurrency(fireResults.fireTarget, baseCurrency, numberFormat, isPrivacyMode)}
               </div>
-              <span className="text-xs text-muted mt-0.5 block">
+              <span className="text-xs text-muted mt-0.5 block break-words">
                 Required capital to cover {formatCurrency(fireResults.annualExpense, baseCurrency, numberFormat, isPrivacyMode)}/yr at {fireSwr}% SWR forever.
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-moss border border-line">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                 <span className="text-xs text-muted font-semibold block">Years to FIRE</span>
-                <span className="font-display font-extrabold text-xl text-ink block mt-0.5">
+                <span className="font-display font-extrabold num-card text-ink block mt-0.5">
                   {fireResults.yearsToFire} Years
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl bg-moss border border-line">
+              <div className="p-3.5 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                 <span className="text-xs text-muted font-semibold block">Survival Runway Today</span>
-                <span className="font-display font-extrabold text-xl text-pine-700 dark:text-pine-400 block mt-0.5">
+                <span className="font-display font-extrabold num-card text-pine-700 dark:text-pine-400 block mt-0.5">
                   {fireResults.currentRunwayMonths} Mos
                 </span>
               </div>

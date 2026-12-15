@@ -97,24 +97,24 @@ export const FeedbackSupportCard: React.FC = () => {
           variant="primary"
           size="sm"
           onClick={() => openExternalLink(channels.githubIssuesUrl)}
-          className="gap-2"
+          className="gap-2 w-full sm:w-auto"
         >
-          <MessageSquarePlus className="w-4 h-4" />
+          <MessageSquarePlus className="w-4 h-4 shrink-0" />
           <span>Report Bug / Feature Request (GitHub)</span>
-          <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+          <ExternalLink className="w-3.5 h-3.5 opacity-80 shrink-0" />
         </Button>
 
         {channels.mailtoUrl && channels.email && (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 max-w-full min-w-0 w-full sm:w-auto">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => openExternalLink(channels.mailtoUrl!)}
-              className="gap-2"
+              className="gap-2 flex-1 sm:flex-initial min-w-0"
             >
-              <Mail className="w-4 h-4" />
-              <span>Email: {channels.email}</span>
+              <Mail className="w-4 h-4 shrink-0" />
+              <span className="truncate">Email: {channels.email}</span>
             </Button>
             <Button
               type="button"
@@ -122,7 +122,7 @@ export const FeedbackSupportCard: React.FC = () => {
               size="sm"
               onClick={handleCopyEmail}
               title="Copy email address"
-              className="gap-1.5 px-2.5"
+              className="gap-1.5 px-2.5 shrink-0"
             >
               {copiedEmail ? (
                 <>
@@ -142,11 +142,11 @@ export const FeedbackSupportCard: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => openExternalLink(channels.instagramUrl!)}
-            className="gap-2"
+            className="gap-2 w-full sm:w-auto"
           >
-            <InstagramGlyph className="w-4 h-4" />
-            <span>Instagram (@{channels.instagramHandle})</span>
-            <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+            <InstagramGlyph className="w-4 h-4 shrink-0" />
+            <span className="truncate">Instagram (@{channels.instagramHandle})</span>
+            <ExternalLink className="w-3.5 h-3.5 opacity-70 shrink-0" />
           </Button>
         )}
       </div>

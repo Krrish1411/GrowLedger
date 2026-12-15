@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useConfirm } from '../context/DialogContext';
+import { useHighlightNavigation } from '../hooks/useHighlightNavigation';
 import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
@@ -29,6 +30,7 @@ export const BudgetsGoalsView: React.FC = () => {
     useVault();
   const { isPrivacyMode } = usePrivacy();
   const confirm = useConfirm();
+  const { highlightedId } = useHighlightNavigation();
 
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const [budgetToEdit, setBudgetToEdit] = useState<Budget | undefined>(undefined);
@@ -206,23 +208,28 @@ export const BudgetsGoalsView: React.FC = () => {
               return (
                 <div
                   key={item.budget.id}
-                  className={`rounded-2xl border bg-card p-4 sm:p-5 space-y-3.5 shadow-sm lift flex flex-col justify-between ${
-                    isDanger ? 'border-flare-500/45 bg-flare-100/10' : 'border-line'
+                  data-record-id={item.budget.id}
+                  className={`rounded-2xl border bg-card p-4 sm:p-5 space-y-3.5 shadow-sm lift flex flex-col justify-between min-w-0 overflow-hidden transition-all ${
+                    highlightedId === item.budget.id
+                      ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-soft/45'
+                      : isDanger
+                      ? 'border-flare-500/45 bg-flare-100/10'
+                      : 'border-line'
                   }`}
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-display font-bold text-sm text-ink">
+                      <div className="min-w-0">
+                        <h3 className="font-display font-bold text-sm text-ink truncate">
                           {item.category?.name || 'Category'}
                         </h3>
-                        <div className="flex items-center gap-2 text-xs text-muted mt-0.5">
-                          <span>Limit: {formatCurrency(item.budget.amount, baseCurrency, numberFormat, isPrivacyMode)}</span>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted mt-0.5">
+                          <span className="break-words">Limit: {formatCurrency(item.budget.amount, baseCurrency, numberFormat, isPrivacyMode)}</span>
                           {item.budget.rollover && <span>• Rollover</span>}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-0.5">
+                      <div className="flex items-center gap-0.5 shrink-0">
                         <button
                           onClick={() => {
                             setBudgetToEdit(item.budget);
@@ -245,12 +252,12 @@ export const BudgetsGoalsView: React.FC = () => {
 
                     {/* Progress bar */}
                     <div className="space-y-1.5 mt-3">
-                      <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-muted font-mono tabular-nums num">
+                      <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold">
+                        <span className="text-muted font-mono tabular-nums num break-words">
                           Spent: {formatCurrency(item.spent, baseCurrency, numberFormat, isPrivacyMode)}
                         </span>
                         <span
-                          className={`font-mono tabular-nums num font-bold ${
+                          className={`font-mono tabular-nums num font-bold shrink-0 ${
                             isDanger
                               ? 'text-flare-600'
                               : isWarning
@@ -277,23 +284,37 @@ export const BudgetsGoalsView: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="pt-2.5 border-t border-line flex items-center justify-between text-xs">
+                  <div className="pt-2.5 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="text-muted text-xs flex items-center gap-1 font-medium">
                       {isDanger && <AlertCircle className="w-3 h-3 text-flare-500 shrink-0" />}
                       {isDanger ? 'Over budget by' : 'Remaining allowance'}
                     </span>
-                    <span
-                      className={`font-bold tabular-nums font-mono num ${
-                        isDanger ? 'text-flare-600' : 'text-ink'
-                      }`}
-                    >
-                      <AnimatedNumber
-                        value={Math.abs(item.remaining)}
-                        currency={baseCurrency}
-                        numberFormat={numberFormat}
-                        isPrivacyMode={isPrivacyMode}
-                      />
-                    </span>
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`font-bold tabular-nums font-mono num break-words ${
+                          isDanger ? 'text-flare-600' : 'text-ink'
+                        }`}
+                      >
+                        <AnimatedNumber
+                          value={Math.abs(item.remaining)}
+                          currency={baseCurrency}
+                          numberFormat={numberFormat}
+                          isPrivacyMode={isPrivacyMode}
+                        />
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(
+                            `/transactions?categoryId=${encodeURIComponent(item.budget.categoryId)}&range=this-month`
+                          )
+                        }
+                        className="text-xs font-semibold text-pine-700 dark:text-pine-400 hover:underline inline-flex items-center gap-0.5 cursor-pointer shrink-0"
+                      >
+                        <span>Entries</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -341,13 +362,16 @@ export const BudgetsGoalsView: React.FC = () => {
               return (
                 <div
                   key={goal.id}
-                  className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3.5 shadow-sm lift flex flex-col justify-between"
+                  data-record-id={goal.id}
+                  className={`rounded-2xl border bg-card p-4 sm:p-5 space-y-3.5 shadow-sm lift flex flex-col justify-between min-w-0 overflow-hidden transition-all ${
+                    highlightedId === goal.id ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-soft/45' : 'border-line'
+                  }`}
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-display font-bold text-sm text-ink">
+                          <h3 className="font-display font-bold text-sm text-ink truncate">
                             {goal.name}
                           </h3>
                           {isCompleted && (
@@ -362,12 +386,12 @@ export const BudgetsGoalsView: React.FC = () => {
                           )}
                         </div>
                         <div className="flex items-center gap-1 text-xs text-muted mt-0.5">
-                          <Calendar className="w-3 h-3" />
+                          <Calendar className="w-3 h-3 shrink-0" />
                           <span>Target: {formatReadableDate(goal.targetDate)}</span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-0.5">
+                      <div className="flex items-center gap-0.5 shrink-0">
                         <button
                           onClick={() => {
                             setGoalToEdit(goal);
@@ -390,11 +414,11 @@ export const BudgetsGoalsView: React.FC = () => {
 
                     {/* Goal Progress Bar */}
                     <div className="space-y-1.5 mt-3">
-                      <div className="flex justify-between text-xs font-semibold">
-                        <span className="text-muted font-mono tabular-nums num">
+                      <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold">
+                        <span className="text-muted font-mono tabular-nums num break-words">
                           Saved: {formatCurrency(goal.currentAmount, goal.currency, numberFormat, isPrivacyMode)}
                         </span>
-                        <span className="text-muted font-mono tabular-nums num">
+                        <span className="text-muted font-mono tabular-nums num break-words">
                           Target: {formatCurrency(goal.targetAmount, goal.currency, numberFormat, isPrivacyMode)}
                         </span>
                       </div>
@@ -410,13 +434,13 @@ export const BudgetsGoalsView: React.FC = () => {
                     </div>
 
                     {goal.notes && (
-                      <p className="text-sm text-muted italic bg-moss/70 p-2 rounded-xl mt-2.5">
+                      <p className="text-sm text-muted italic bg-moss/70 p-2 rounded-xl mt-2.5 break-words">
                         "{goal.notes}"
                       </p>
                     )}
                   </div>
 
-                  <div className="pt-2.5 border-t border-line flex items-center justify-between text-xs">
+                  <div className="pt-2.5 border-t border-line flex flex-wrap items-center justify-between gap-1 text-xs">
                     <span className="text-muted text-xs font-medium">Funding Completion</span>
                     <span className="font-bold text-ink tabular-nums font-mono num">
                       {formatPercent(pct)}

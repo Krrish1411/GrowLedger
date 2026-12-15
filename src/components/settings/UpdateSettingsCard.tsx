@@ -96,19 +96,19 @@ export const UpdateSettingsCard: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-xl bg-moss/50 border border-line space-y-1">
+          <div className="p-3.5 rounded-xl bg-moss/50 border border-line space-y-1 min-w-0 overflow-hidden">
             <span className="text-sm font-medium text-muted block">Installed Version</span>
-            <span className="font-mono font-bold text-sm text-ink block">v{APP_VERSION}</span>
+            <span className="font-mono font-bold text-sm text-ink block break-words">v{APP_VERSION}</span>
             <span className="text-sm text-muted block">Institutional Sovereign Build</span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-moss/50 border border-line space-y-1">
+          <div className="p-3.5 rounded-xl bg-moss/50 border border-line space-y-1 min-w-0 overflow-hidden">
             <span className="text-sm font-medium text-muted block">Active Distribution</span>
             <span className="font-medium text-xs text-ink block truncate">{getPlatformName(dist)}</span>
             <span className="text-xs text-pine-600 block">Auto-Platform Matching</span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-moss/50 border border-line space-y-1">
+          <div className="p-3.5 rounded-xl bg-moss/50 border border-line space-y-1 min-w-0 overflow-hidden">
             <span className="text-sm font-medium text-muted block">Update Channel</span>
             <span className="font-bold text-xs text-amber-500 block">Beta & Pre-Release</span>
             <span className="text-sm text-muted block">Daily 24h Background Check</span>
@@ -117,7 +117,7 @@ export const UpdateSettingsCard: React.FC = () => {
 
         {/* Daily Auto-Check Toggle */}
         <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-moss/40 border border-line">
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 min-w-0">
             <span className="text-xs font-bold text-ink block">Automatic Daily Update Check</span>
             <p className="text-xs text-muted">
               Checks GitHub once a day for a new version. No personal data is sent.
@@ -170,7 +170,7 @@ export const UpdateSettingsCard: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+          <div className="flex items-center gap-2 self-start sm:self-auto max-w-full">
             {checkStatus === 'available' && latestData ? (
               <Button
                 variant="primary"

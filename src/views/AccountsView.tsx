@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
+import { useHighlightNavigation } from '../hooks/useHighlightNavigation';
 import { Button } from '../components/common/Button';
 import { Card, Surface } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
@@ -35,11 +37,14 @@ import {
   Calculator,
   ArrowUp,
   ArrowDown,
+  GripVertical,
+  ArrowUpRight,
 } from 'lucide-react';
 import { RelocateHoldingModal } from '../components/accounts/RelocateHoldingModal';
 import { DeleteAccountModal, type DeleteAccountModalSubmit } from '../components/accounts/DeleteAccountModal';
 
 export const AccountsView: React.FC = () => {
+  const navigate = useNavigate();
   const { accounts, transactions, peopleLedger, activeVault, addAccount, deleteAccount, updateAccount, reorderAccounts } = useVault();
   const { isPrivacyMode } = usePrivacy();
   const { toast } = useToast();
@@ -48,12 +53,22 @@ export const AccountsView: React.FC = () => {
   const [accountToEdit, setAccountToEdit] = useState<Account | undefined>(undefined);
   const [accountToDelete, setAccountToDelete] = useState<Account | null>(null);
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+  const [draggedAccountId, setDraggedAccountId] = useState<string | null>(null);
+  const [dragOverAccountId, setDragOverAccountId] = useState<string | null>(null);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [countCashAccount, setCountCashAccount] = useState<Account | null>(null);
   const [isCreatingHousehold, setIsCreatingHousehold] = useState(false);
   const [relocateSourceAccount, setRelocateSourceAccount] = useState<Account | null>(null);
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string>('all');
   const [selectedTagFilter, setSelectedTagFilter] = useState<string>('all');
+
+  const { highlightedId } = useHighlightNavigation({
+    onLocate: (id) => {
+      setSelectedTypeFilter('all');
+      setSelectedTagFilter('all');
+      setSelectedAccountId(id);
+    },
+  });
 
   const canReorder = selectedTypeFilter === 'all' && selectedTagFilter === 'all';
 
@@ -216,6 +231,55 @@ export const AccountsView: React.FC = () => {
     toast({ message: 'Account order updated' });
   };
 
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, accountId: string) => {
+    if (!canReorder || accounts.length < 2) return;
+    const targetEl = e.target as HTMLElement | null;
+    if (targetEl?.closest('button, a, input, select, [data-no-drag]')) {
+      e.preventDefault();
+      return;
+    }
+    setDraggedAccountId(accountId);
+    setDragOverAccountId(null);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', accountId);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>, targetAccountId: string) => {
+    if (!canReorder) return;
+    const activeDragId = draggedAccountId;
+    if (!activeDragId || activeDragId === targetAccountId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverAccountId !== targetAccountId) {
+      setDragOverAccountId(targetAccountId);
+    }
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>, targetAccountId: string) => {
+    if (!canReorder) return;
+    e.preventDefault();
+    const sourceId = draggedAccountId || e.dataTransfer.getData('text/plain');
+    setDraggedAccountId(null);
+    setDragOverAccountId(null);
+    if (!sourceId || sourceId === targetAccountId) return;
+
+    const ids = accounts.map((a) => a.id);
+    const fromIdx = ids.indexOf(sourceId);
+    const toIdx = ids.indexOf(targetAccountId);
+    if (fromIdx === -1 || toIdx === -1) return;
+
+    const nextIds = [...ids];
+    const [moved] = nextIds.splice(fromIdx, 1);
+    nextIds.splice(toIdx, 0, moved);
+    await reorderAccounts(nextIds);
+    toast({ message: 'Account order updated' });
+  };
+
+  const handleDragEnd = () => {
+    setDraggedAccountId(null);
+    setDragOverAccountId(null);
+  };
+
   const handleDeleteConfirm = async (payload: DeleteAccountModalSubmit) => {
     if (!accountToDelete) return;
     if (payload.mode === 'move') {
@@ -308,11 +372,11 @@ export const AccountsView: React.FC = () => {
 
       {/* Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <Surface className="p-4 sm:p-5">
+        <Surface className="p-4 sm:p-5 min-w-0 overflow-hidden">
           <span className="text-xs font-semibold text-muted uppercase tracking-wider block">
             Gross Liquid Balance
           </span>
-          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mt-1 tabular-nums font-mono">
+          <div className="num-kpi font-extrabold tracking-tight text-ink mt-1 tabular-nums font-mono">
             <AnimatedNumber
               value={totalBalance}
               currency={baseCurrency}
@@ -325,11 +389,11 @@ export const AccountsView: React.FC = () => {
           </span>
         </Surface>
 
-        <Surface className="p-4 sm:p-5">
+        <Surface className="p-4 sm:p-5 min-w-0 overflow-hidden">
           <span className="text-xs font-semibold text-skyx-600 dark:text-skyx-400 uppercase tracking-wider block">
             Holding for Others
           </span>
-          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-skyx-600 dark:text-skyx-400 mt-1 tabular-nums font-mono">
+          <div className="num-kpi font-extrabold tracking-tight text-skyx-600 dark:text-skyx-400 mt-1 tabular-nums font-mono">
             <AnimatedNumber
               value={totalHeldAcrossAccounts}
               currency={baseCurrency}
@@ -342,11 +406,11 @@ export const AccountsView: React.FC = () => {
           </span>
         </Surface>
 
-        <Surface className="p-4 sm:p-5">
+        <Surface className="p-4 sm:p-5 min-w-0 overflow-hidden">
           <span className="text-xs font-semibold text-pine-700 dark:text-pine-400 uppercase tracking-wider block">
             Net Unencumbered Cash
           </span>
-          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-pine-700 dark:text-pine-400 mt-1 tabular-nums font-mono">
+          <div className="num-kpi font-extrabold tracking-tight text-pine-700 dark:text-pine-400 mt-1 tabular-nums font-mono">
             <AnimatedNumber
               value={Math.max(0, totalBalance - totalHeldAcrossAccounts)}
               currency={baseCurrency}
@@ -432,19 +496,43 @@ export const AccountsView: React.FC = () => {
             const sparklineData = accountSparklines.get(account.id) || [account.balance, account.balance];
             const isCredit = account.type === 'credit_card';
 
+            const isHighlighted = highlightedId === account.id;
+            const isDragging = draggedAccountId === account.id;
+            const isDragTarget = dragOverAccountId === account.id && draggedAccountId !== account.id;
+
             return (
               <div
                 key={account.id}
+                data-record-id={account.id}
+                draggable={canReorder && accounts.length > 1}
+                onDragStart={(e) => handleDragStart(e, account.id)}
+                onDragOver={(e) => handleDragOver(e, account.id)}
+                onDragLeave={() => {
+                  if (dragOverAccountId === account.id) setDragOverAccountId(null);
+                }}
+                onDrop={(e) => void handleDrop(e, account.id)}
+                onDragEnd={handleDragEnd}
                 onClick={() => setSelectedAccountId(selectedAccountId === account.id ? null : account.id)}
-                className={`rounded-2xl border p-4 sm:p-5 space-y-3.5 flex flex-col justify-between shadow-sm lift transition-all cursor-pointer ${
-                  selectedAccountId === account.id || accountToEdit?.id === account.id
+                className={`rounded-2xl border p-4 sm:p-5 space-y-3.5 flex flex-col justify-between shadow-sm lift transition-all cursor-pointer min-w-0 overflow-hidden ${
+                  isDragTarget
+                    ? 'border-pine-500 border-dashed ring-2 ring-pine-500/70 bg-pine-50/40 dark:bg-pine-950/35'
+                    : isHighlighted || selectedAccountId === account.id || accountToEdit?.id === account.id
                     ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-50/20 dark:bg-pine-950/20 shadow-md scale-[1.01]'
                     : 'border-line bg-card hover:border-pine-300'
-                }`}
+                } ${isDragging ? 'opacity-60 scale-[0.98]' : ''}`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {canReorder && accounts.length > 1 && (
+                        <span
+                          className="text-muted/60 hover:text-ink cursor-grab active:cursor-grabbing shrink-0 -ml-1 hidden sm:inline-flex"
+                          title="Drag card to reorder accounts"
+                          aria-hidden="true"
+                        >
+                          <GripVertical className="w-4 h-4" />
+                        </span>
+                      )}
                       <div className="w-9 h-9 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600 shrink-0">
                         {getAccountTypeIcon(account.type)}
                       </div>
@@ -538,12 +626,12 @@ export const AccountsView: React.FC = () => {
 
                   {/* Balance Display + Micro-Sparkline */}
                   <div className="pt-2 flex items-end justify-between gap-3">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <span className="text-xs text-muted font-bold uppercase tracking-wider block">
                         Total Balance
                       </span>
                       <div
-                        className={`text-2xl font-extrabold font-display tabular-nums num mt-0.5 ${
+                        className={`num-kpi font-extrabold font-display tabular-nums num mt-0.5 ${
                           isCredit && account.balance < 0 ? 'text-flare-600' : 'text-ink'
                         }`}
                       >
@@ -554,9 +642,9 @@ export const AccountsView: React.FC = () => {
                           isPrivacyMode={isPrivacyMode}
                         />
                       </div>
-                      <div className="flex items-center gap-1.5 text-xs text-muted mt-1">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted mt-1">
                         <span>Opening:</span>
-                        <span className="font-mono font-semibold text-muted">
+                        <span className="font-mono font-semibold text-muted break-words">
                           {formatCurrency(account.initialBalance ?? 0, account.currency, numberFormat, isPrivacyMode)}
                         </span>
                         {account.balanceAsOfDate && (
@@ -568,7 +656,7 @@ export const AccountsView: React.FC = () => {
                     </div>
 
                     {/* 7-day sparkline */}
-                    <div className="pb-1">
+                    <div className="pb-1 shrink-0">
                       <Sparkline
                         data={sparklineData}
                         width={76}
@@ -581,12 +669,12 @@ export const AccountsView: React.FC = () => {
                   {/* Custodial Holding Pill if holding money for someone */}
                   {heldAmount > 0 && (
                     <div className="mt-2.5 p-2.5 rounded-xl bg-mari-100/70 dark:bg-mari-950/40 border border-mari-400/35 text-xs space-y-2">
-                      <div className="flex items-center justify-between font-semibold text-mari-700 dark:text-mari-300 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-1 font-semibold text-mari-700 dark:text-mari-300 text-xs">
                         <span className="flex items-center gap-1">
-                          <ShieldAlert className="w-3 h-3" />
+                          <ShieldAlert className="w-3 h-3 shrink-0" />
                           Holding for Others:
                         </span>
-                        <span className="font-mono tabular-nums num font-bold">
+                        <span className="font-mono tabular-nums num font-bold break-words">
                           <AnimatedNumber
                             value={heldAmount}
                             currency={account.currency}
@@ -595,9 +683,9 @@ export const AccountsView: React.FC = () => {
                           />
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-xs text-muted pt-1 border-t border-mari-400/20">
+                      <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-muted pt-1 border-t border-mari-400/20">
                         <span>Your Unencumbered Portion:</span>
-                        <span className={`font-mono font-bold tabular-nums num ${ownFunds < 0 ? 'text-flare-600' : 'text-ink'}`}>
+                        <span className={`font-mono font-bold tabular-nums num break-words ${ownFunds < 0 ? 'text-flare-600' : 'text-ink'}`}>
                           <AnimatedNumber
                             value={ownFunds}
                             currency={account.currency}
@@ -623,27 +711,34 @@ export const AccountsView: React.FC = () => {
                 </div>
 
                 {/* Badges footer */}
-                <div className="pt-2.5 border-t border-line flex items-center justify-between gap-2 text-xs">
-                  <Badge tone={account.tag === 'household' ? 'sky' : 'gray'} size="xs">
-                    {account.tag === 'household' ? 'Household' : 'Personal'}
-                  </Badge>
+                <div className="pt-2.5 border-t border-line flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
+                    <Badge tone={account.tag === 'household' ? 'sky' : 'gray'} size="xs">
+                      {account.tag === 'household' ? 'Household' : 'Personal'}
+                    </Badge>
+                    <span className="text-xs text-muted font-medium capitalize">
+                      {account.type.replace('_', ' ')}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                     {account.type === 'cash' && account.tag === 'household' && (
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setCountCashAccount(account);
-                        }}
+                        onClick={() => setCountCashAccount(account)}
                         className="px-2.5 py-1 rounded-lg bg-pine-soft text-pine-text font-bold hover:opacity-90 flex items-center gap-1 cursor-pointer"
                       >
                         <Calculator className="w-3 h-3" />
                         <span>Count Cash</span>
                       </button>
                     )}
-                    <span className="text-xs text-muted font-medium capitalize">
-                      {account.type.replace('_', ' ')}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/transactions?accountId=${encodeURIComponent(account.id)}`)}
+                      className="text-xs font-semibold text-pine-text hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <span>View Entries</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </button>
                   </div>
                 </div>
               </div>

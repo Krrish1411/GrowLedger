@@ -44,12 +44,12 @@ export const MonthlyReviewView: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-16 anim-fade-up">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-2xl bg-pine-soft border border-line grid place-items-center text-pine-text">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="w-10 h-10 rounded-2xl bg-pine-soft border border-line grid place-items-center text-pine-text shrink-0">
             <CalendarCheck className="w-5 h-5" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h1 className="font-display font-extrabold text-xl sm:text-2xl text-ink">
               Monthly Review · {monthLabel}
             </h1>
@@ -60,7 +60,7 @@ export const MonthlyReviewView: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="px-3.5 py-2 rounded-xl border border-line bg-card hover:bg-card2 text-xs font-bold text-ink flex items-center gap-1.5 cursor-pointer"
+          className="px-3.5 py-2 rounded-xl border border-line bg-card hover:bg-card2 text-xs font-bold text-ink flex items-center gap-1.5 cursor-pointer shrink-0"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back Home</span>
@@ -68,30 +68,30 @@ export const MonthlyReviewView: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-card border border-line bg-card p-5 space-y-1">
+        <div className="rounded-card border border-line bg-card p-5 space-y-1 min-w-0 overflow-hidden">
           <span className="text-xs font-bold uppercase tracking-wider text-muted">Income</span>
-          <div className="font-display font-extrabold text-2xl num text-pine-text">
+          <div className="font-display font-extrabold num-kpi num text-pine-text">
             {formatCurrency(summary.thisMonthIncome, baseCurrency, numberFormat, isPrivacyMode)}
           </div>
         </div>
 
-        <div className="rounded-card border border-line bg-card p-5 space-y-1">
+        <div className="rounded-card border border-line bg-card p-5 space-y-1 min-w-0 overflow-hidden">
           <span className="text-xs font-bold uppercase tracking-wider text-muted">Spent</span>
-          <div className="font-display font-extrabold text-2xl num text-ink">
+          <div className="font-display font-extrabold num-kpi num text-ink">
             {formatCurrency(summary.thisMonthExpense, baseCurrency, numberFormat, isPrivacyMode)}
           </div>
         </div>
 
-        <div className="rounded-card border border-line bg-card p-5 space-y-1">
+        <div className="rounded-card border border-line bg-card p-5 space-y-1 min-w-0 overflow-hidden">
           <span className="text-xs font-bold uppercase tracking-wider text-muted">Saved %</span>
-          <div className="font-display font-extrabold text-2xl num text-pine-text">
+          <div className="font-display font-extrabold num-kpi num text-pine-text">
             {isPrivacyMode ? '••%' : `${savedPct}%`}
           </div>
         </div>
 
-        <div className="rounded-card border border-line bg-card p-5 space-y-1">
+        <div className="rounded-card border border-line bg-card p-5 space-y-1 min-w-0 overflow-hidden">
           <span className="text-xs font-bold uppercase tracking-wider text-muted">Net Worth Change</span>
-          <div className={`font-display font-extrabold text-2xl num ${netWorthChange >= 0 ? 'text-pine-text' : 'text-mari-text'}`}>
+          <div className={`font-display font-extrabold num-kpi num ${netWorthChange >= 0 ? 'text-pine-text' : 'text-mari-text'}`}>
             {netWorthChange >= 0 ? '+' : ''}
             {formatCurrency(netWorthChange, baseCurrency, numberFormat, isPrivacyMode)}
           </div>

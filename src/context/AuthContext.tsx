@@ -23,6 +23,9 @@ interface AuthContextType {
   unlockWaitUntil: number | null;
   sessionKey: CryptoKey | null;
   isLoading: boolean;
+  isWelcomePreviewOpen: boolean;
+  openWelcomePage: () => void;
+  closeWelcomePage: () => void;
   unlockVaultWithPassword: (vaultId: string, password: string) => Promise<boolean>;
   lockVault: () => void;
   refreshVaultList: () => Promise<void>;
@@ -40,6 +43,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isDecoyMode, setIsDecoyMode] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [unlockWaitUntil, setUnlockWaitUntil] = useState<number | null>(null);
+  const [isWelcomePreviewOpen, setIsWelcomePreviewOpen] = useState<boolean>(false);
 
   const lockTimerRef = useRef<number | null>(null);
   const lastUnlockTimeRef = useRef<number>(0);
@@ -105,6 +109,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.error('Error exiting demo vault:', err);
     }
     setSessionKey(null);
+    setIsWelcomePreviewOpen(false);
     activeVaultRef.current = null;
     setActiveVault(null);
     await refreshVaultList(false);
@@ -112,6 +117,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Lock the active session: wipe sessionKey and reset state (no-op for passwordless vaults)
   const lockVault = useCallback(() => {
+    setIsWelcomePreviewOpen(false);
     if (activeVaultRef.current?.passwordless) {
       return;
     }
@@ -121,6 +127,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearTimeout(lockTimerRef.current);
       lockTimerRef.current = null;
     }
+  }, []);
+
+  const openWelcomePage = useCallback(() => {
+    setIsWelcomePreviewOpen(true);
+  }, []);
+
+  const closeWelcomePage = useCallback(() => {
+    setIsWelcomePreviewOpen(false);
   }, []);
 
   // Unlock with password (or opaque decoy PIN)
@@ -339,6 +353,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isUnlocked,
         sessionKey,
         isLoading,
+        isWelcomePreviewOpen,
+        openWelcomePage,
+        closeWelcomePage,
         unlockVaultWithPassword,
         lockVault,
         refreshVaultList,

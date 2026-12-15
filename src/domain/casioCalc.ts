@@ -1,11 +1,11 @@
 /**
- * Pure Casio MJ-12D 12-Digit Desk Calculator Engine
+ * Pure 12-Digit Desk Calculator Engine
  * Supports:
  * - Standard 4-function arithmetic + %, +/-, 00, Backspace, C, AC
  * - Independent Memory: M+, M-, MR, MC
  * - Grand Total (GT) accumulation on `=` presses + recall/reset
- * - Mark-Up (MU) pricing (e.g., Cost [MU] Margin% [=] -> Selling Price = Cost / (1 - Margin/100); or A + B [MU] / [MU] Cost% margin)
- * - 150-Step Check & Correct Tape (`CHECK ▲`, `CHECK ▼`, `CORRECT` inline step value edit + instant GT & expression recalculation)
+ * - Mark-Up (MU) pricing (e.g., Cost [MU] Margin% [=] -> Selling Price = Cost / (1 - Margin/100))
+ * - Unlimited-Step Check & Correct Tape (`CHECK ▲`, `CHECK ▼`, `CORRECT` inline step value edit + instant GT & expression recalculation)
  */
 
 export type CasioOperator = '+' | '-' | '×' | '÷';
@@ -47,7 +47,6 @@ export interface CasioState {
 }
 
 export const CASIO_MAX_DIGITS = 12;
-export const CASIO_MAX_STEPS = 150;
 
 let stepSeq = 0;
 function nextStepId(): string {
@@ -125,7 +124,7 @@ function applyArithmetic(a: number, op: CasioOperator | 'MU', b: number): { valu
       if (b === 0) return { value: 0, error: true };
       return { value: a / b, error: false };
     case 'MU': {
-      // Casio MU: Cost MU Margin% = Cost / (1 - Margin/100)
+      // Mark-Up: Cost MU Margin% = Cost / (1 - Margin/100)
       const denom = 1 - b / 100;
       if (Math.abs(denom) < 1e-12) return { value: 0, error: true };
       return { value: a / denom, error: false };
@@ -299,7 +298,7 @@ export function casioClearEntry(state: CasioState): CasioState {
 export function casioAllClear(state: CasioState): CasioState {
   return {
     ...createInitialCasioState(state.history),
-    memory: state.memory, // On Casio MJ-12D, AC preserves Memory (MC clears Memory)
+    memory: state.memory, // AC preserves Memory (MC clears Memory)
   };
 }
 
@@ -395,7 +394,7 @@ export function casioOperator(state: CasioState, op: CasioOperator | 'MU'): Casi
     displayText: formatCasioNumber(inputVal),
   };
 
-  const nextSteps = [...state.steps, newStep].slice(-CASIO_MAX_STEPS);
+  const nextSteps = [...state.steps, newStep];
 
   return {
     ...state,
@@ -416,7 +415,7 @@ export function casioPercent(state: CasioState): CasioState {
   if (!Number.isFinite(inputVal)) return state;
 
   // If there is a pending + / - / × / ÷:
-  // Casio % behavior:
+  // Desk calculator % behavior:
   //  A + B % -> A + (A * B / 100)
   //  A - B % -> A - (A * B / 100)
   //  A × B % -> A * B / 100
@@ -461,7 +460,7 @@ export function casioPercent(state: CasioState): CasioState {
       runningResult: result,
       displayText: `${formatCasioNumber(inputVal)}%`,
     };
-    const nextSteps = [...state.steps, finalStep].slice(-CASIO_MAX_STEPS);
+    const nextSteps = [...state.steps, finalStep];
     const formatted = formatCasioNumber(result);
     const entry: CasioHistoryEntry = {
       id: `hist-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
@@ -508,7 +507,7 @@ export function casioEquals(state: CasioState): CasioState {
   if (state.pendingOperator === null || state.storedOperand === null) {
     const val = Number(state.display);
     if (!Number.isFinite(val)) return state;
-    // Pressing `=` on a standalone number still contributes to GT in Casio calculators when non-zero
+    // Pressing `=` on a standalone number preserves current GT state
     return {
       ...state,
       justEvaluated: true,
@@ -531,7 +530,7 @@ export function casioEquals(state: CasioState): CasioState {
     runningResult: res.value,
     displayText: formatCasioNumber(inputVal),
   };
-  const nextSteps = [...state.steps, finalStep].slice(-CASIO_MAX_STEPS);
+  const nextSteps = [...state.steps, finalStep];
   const formatted = formatCasioNumber(res.value);
 
   const historyEntry: CasioHistoryEntry = {
@@ -628,7 +627,7 @@ export function casioGrandTotal(state: CasioState): CasioState {
   };
 }
 
-// 150-Step Check & Correct Functions
+// Unlimited-Step Check & Correct Functions
 export function casioCheckStep(state: CasioState, direction: 'prev' | 'next'): CasioState {
   if (state.steps.length === 0) return state;
   if (state.correctMode) return state; // Must finish or cancel CRT before stepping

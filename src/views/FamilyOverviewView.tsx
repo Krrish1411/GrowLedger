@@ -140,13 +140,13 @@ export const FamilyOverviewView: React.FC = () => {
       </div>
 
       {/* Hero Snapshot Card */}
-      <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift">
+      <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <span className="text-xs font-bold uppercase tracking-wider text-muted block">
               Active Vault Net Worth ({activeVault?.name})
             </span>
-            <div className="font-display font-extrabold text-3xl sm:text-4xl num text-ink mt-1 tracking-tight">
+            <div className="font-display font-extrabold num-hero num text-ink mt-1 tracking-tight">
               <AnimatedNumber
                 value={activeNetWorth}
                 currency={baseCurrency}
@@ -155,7 +155,7 @@ export const FamilyOverviewView: React.FC = () => {
               />
             </div>
           </div>
-          <div>
+          <div className="shrink-0">
             <Badge tone="pine" icon={<Layers className="w-3 h-3" />}>
               {allVaults.length} Vault(s) on this Device
             </Badge>
@@ -163,11 +163,11 @@ export const FamilyOverviewView: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-line text-xs">
-          <div className="p-3.5 rounded-xl bg-moss/70 border border-line">
+          <div className="p-3.5 rounded-xl bg-moss/70 border border-line min-w-0 overflow-hidden">
             <span className="text-muted text-xs font-bold uppercase tracking-wider block">
               Liquid Accounts
             </span>
-            <span className="font-display font-extrabold text-lg num text-pine-700 dark:text-pine-400 block mt-0.5">
+            <span className="font-display font-extrabold num-card num text-pine-700 dark:text-pine-400 block mt-0.5">
               <AnimatedNumber
                 value={activeLiquid}
                 currency={baseCurrency}
@@ -177,11 +177,11 @@ export const FamilyOverviewView: React.FC = () => {
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-moss/70 border border-line">
+          <div className="p-3.5 rounded-xl bg-moss/70 border border-line min-w-0 overflow-hidden">
             <span className="text-muted text-xs font-bold uppercase tracking-wider block">
               Real Estate & Assets
             </span>
-            <span className="font-display font-extrabold text-lg num text-ink block mt-0.5">
+            <span className="font-display font-extrabold num-card num text-ink block mt-0.5">
               <AnimatedNumber
                 value={activeAssets}
                 currency={baseCurrency}
@@ -191,11 +191,11 @@ export const FamilyOverviewView: React.FC = () => {
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-moss/70 border border-line">
+          <div className="p-3.5 rounded-xl bg-moss/70 border border-line min-w-0 overflow-hidden">
             <span className="text-muted text-xs font-bold uppercase tracking-wider block">
               Debt & Loans
             </span>
-            <span className="font-display font-extrabold text-lg num text-flare-600 block mt-0.5">
+            <span className="font-display font-extrabold num-card num text-flare-600 block mt-0.5">
               <AnimatedNumber
                 value={activeLiabilities}
                 currency={baseCurrency}
