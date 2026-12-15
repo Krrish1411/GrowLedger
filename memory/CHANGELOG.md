@@ -1,5 +1,9 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-15 — Fixed Duplicate GitHub Pages Artifact Error on CI Re-runs
+- Updated `.github/workflows/ci.yml` so `upload-pages-artifact@v4` and `deploy-pages@v4` share a unique per-attempt artifact name (`github-pages-${{ github.run_id }}-${{ github.run_attempt }}`), eliminating `"Multiple artifacts named github-pages"` failures when re-running jobs.
+- Added `overwrite: true` on `dist-${{ github.sha }}` uploads and protected `main` Pages deployments from being canceled mid-flight (`cancel-in-progress: false` on `github-pages`).
+
 ## 2026-12-15 — Drag-and-Drop Accounts, Visual Ratio Tiles, Calculator Rebrand & Cross-View Highlight Navigation
 - Added mouse drag-and-drop account reordering (`AccountsView`), simplified zero-entry `DeleteAccountModal` confirmations, unlocked non-destructive `WelcomeLandingView` preview return (`AuthContext`, `SettingsView`, `App`), and native proportional `LockScreen` sizing replacing `style={{ zoom: 1.15 }}`.
 - Widened `AssetModal`/`LiabilityModal` (`StyledDatePicker` aligned side-by-side), rebranded `Calculator & Tools` (removed Casio branding, unlocked unlimited Check & Correct tape steps, dynamic tab header, URL deep-linking), and upgraded `ReportsView` into visual KPI delta cards, runway cards, and color-coded Ratio diagnostic tiles with tone filtering.

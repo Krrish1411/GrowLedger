@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   # ─────────────────────────────────────────────────
@@ -53,6 +53,7 @@ jobs:
           name: dist-${{ github.sha }}
           path: dist/
           retention-days: 1
+          overwrite: true
 
   # ─────────────────────────────────────────────────
   # Job 2: Deploy to GitHub Pages (main branch only)
@@ -72,6 +73,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+
     steps:
       - name: Download build artifact
         uses: actions/download-artifact@v4
@@ -85,8 +90,11 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: dist/
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
