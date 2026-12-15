@@ -1,7 +1,7 @@
 # Project Map — GrowLedger (KhataGHAR)
 
 ## 1. Overview
-**GrowLedger** (formerly **KhataGHAR**, v2.0.0) is an offline-first, zero-cloud, **AES-256-GCM** encrypted personal & family wealth ledger. It tracks accounts, daily spending, Udhar (people ledger), investments/SIPs, loans, bills/dues, budgets, goals, encrypted notes, and a split-payload document vault across Web/PWA, Desktop (Electron), and Android (Capacitor).
+**GrowLedger** (formerly **KhataGHAR**, v2.1.0) is an offline-first, zero-cloud, **AES-256-GCM** encrypted personal & family wealth ledger. It tracks accounts, daily spending, Udhar (people ledger), investments/SIPs, loans, bills/dues, budgets, goals, encrypted notes, and a split-payload document vault across Web/PWA, Desktop (Electron), and Android (Capacitor).
 
 ## 2. Tech Stack
 - **UI & Routing:** React 19, TypeScript 5.7, Vite 6, React Router 7 (`HashRouter`), Tailwind CSS 3, Lucide icons, Recharts, bundled `@fontsource` fonts
@@ -38,12 +38,13 @@
 - `src/ui/` — Shared primitives (`CommandPalette`, `ConfirmSheet`, `ErrorBoundary`, `Skeleton`, `SuccessTick`, `Toast`)
 - `src/utils/` — Pure helpers (`dates.ts`, `pdfText.ts`, `passwordless.ts`, `passwordStrength.ts`, `runtime.ts`, `formatters.ts`, `mathEval.ts`, `categories.ts`, `compression.ts`, `imageCompressor.ts`, `markdown.tsx`, `native.ts`, `nativeNotification.ts`, `haptics.ts`, `mobileBridge.ts`, `financials.ts`, `scrollLock.ts`, `cn.ts`) & `__tests__/`
 - `electron/` — Desktop main process (`main.cjs`), IPC preload (`preload.cjs`), native SQLite engine (`db.cjs` with `meta_json` & WAL backup/restore)
-- `android/` — Capacitor Android Gradle project (`com.khataghar.app`, release keystore)
+- `android/` — Capacitor Android Gradle project (`com.khataghar.app`, minimal on-demand permissions, GitHub-Secrets release signing)
+- `public/` — Static assets, `version.json`, and `notice.json` (remote read-only announcement banner config)
 - `.github/workflows/` — `ci.yml` (tsc, lint, vitest, build, GitHub Pages), `desktop-build.yml`, `android-build.yml`, `release.yml`, `dependency-review.yml`
 
 ## 4. End-to-End Data & Storage Flows
 1. **Startup & Unlock Flow:** `App.tsx` → `AuthContext` purges `isDemo` vaults → checks `shouldAutoOpen()` for `passwordless` vaults → otherwise shows `LockScreen` (+ `UnlockWaitBanner` if delayed) → `autoMigrateVaultTo600k()` fast-paths modern 600k vaults and silently upgrades legacy 250k vaults → `VaultContext` decrypts all records (including `household_prefs`) and keeps `document` metadata separate from `doc_payload` binaries.
 2. **Ledger Write Flow:** UI modal → `VaultContext` applies pure `domain/ledger.ts` mutation → updates React state + synchronous refs → encrypts dirty records with `AES-256-GCM` and writes via `storage.ts` / `enqueueAtomicPersist()` to `db` (`SqliteElectronAdapter` on Desktop, `WebSqliteAdapter` → `KhataGharDB` IndexedDB on Web/Android).
 3. **Auto-Backup & Native Bridges:** `AppLayout` prepares an encrypted `.growledger` snapshot using `sessionKey` (including `documentFolders` and `householdPrefs`); on Electron close it writes via `electronAPI.system.saveAutoBackup` (path-hardened, keeps latest 10 in `Documents/GrowLedger Backups`), on Android it triggers on `appStateChange`, and on Web it downloads on `pagehide` if enabled.
-4. **Update Check Flow:** `AppLayout` runs `checkDailyUpdate()` once per 24h (auto-enabled on packaged native apps) → queries GitHub Releases API (`api.github.com`) with fallback to `raw.githubusercontent.com/.../public/version.json`.
-5. **Non-Sensitive Browser `localStorage` Keys:** UI preferences only (theme/palette, active lens, `growledger_people_view_mode`, `calc_state_v1`, starred docs, notification toggle/tone, auto-backup toggle, update check timestamps, goal milestone toast history, and 15m TTL unlock failure counters). **Never** stores vault passwords, keys, or financial records.
+4. **Update & Notice Check Flow:** `AppLayout` runs `checkDailyUpdate()` once per 24h (auto-enabled on packaged native apps) → queries GitHub Releases API (`api.github.com`) with fallback to `raw.githubusercontent.com/.../public/version.json`; if no new version modal opens, `fetchPendingRemoteNotice()` checks `raw.githubusercontent.com/.../public/notice.json` and displays `NoticeModal` once per announcement ID.
+5. **Non-Sensitive Browser `localStorage` Keys:** UI preferences only (theme/palette, active lens, `growledger_people_view_mode`, `calc_state_v1`, starred docs, notification toggle/tone, auto-backup toggle, update/notice check timestamps & dismissed notice IDs, goal milestone toast history, and 15m TTL unlock failure counters). **Never** stores vault passwords, keys, or financial records.

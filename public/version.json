@@ -1,26 +1,26 @@
 {
-  "version": "2.0.0",
-  "tagName": "v2.0.0",
-  "releaseDate": "2026-12-11",
+  "version": "2.1.0",
+  "tagName": "v2.1.0",
+  "releaseDate": "2026-12-15",
   "minRequiredVersion": "1.0.0",
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.0.0",
+  "requiresReinstall": true,
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.1.0",
   "changelog": [
-    "GrowLedger v2.0.0 — Count it. Grow it. Complete Calm Money v2/v3 UI overhaul with Pine, Neel, and Gulal palettes in Light & Dark modes.",
-    "Global Floating Quick-Add & Ctrl+K Command Palette: Instant transaction entry, account/ledger search, and one-click route jumping.",
-    "Built-In Standard Basic Calculator + Persistent Financial Calculators: Your amounts and calculation tape stay saved across navigation.",
-    "Auto-Backup on App & Tab Close: Desktop & Android save local snapshots automatically on exit; Browser auto-downloads a .growledger backup before closing the tab.",
-    "High-Contrast Bare-Eye Readability: Tuned dark/light muted typography across Settings, People (Udhar), Welcome, and all views.",
-    "Original Rupee (₹) Icon & Essentials/Pro Lens: Clean brand identity with zero clutter and 100% offline AES-256-GCM encryption."
+    "Android Users (One-Time Key Upgrade): First save a .growledger backup in Settings, uninstall v2.0.0, install v2.1.0 APK, then restore.",
+    "Simple Mode & Household Cash: Count Cash reconciliation, weekly envelope, Hindi/Gujarati support, Today's Entries with Undo, and reorderable presets.",
+    "Security & Passwordless Vaults: Passwordless quick-open option, 2x faster unlock, unlock cooldown, password strength meter, 1–60m auto-lock, and rotated Android signing key.",
+    "Minimal Android Permissions & Remote Notices: Removed broad storage/media permissions and added read-only remote announcement pop-ups (public/notice.json).",
+    "CA Accounting & Scale: People Ledger Table view + pagination, Transactions 100-row pagination for 10,000+ entries, clean PDFs, and Desktop SQLite WAL backup hardening."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.0.0/GrowLedger-Windows-Setup-2.0.0.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.0.0/GrowLedger-Windows-Portable-2.0.0.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.0.0/GrowLedger-Linux-2.0.0-x64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.0.0/GrowLedger-Linux-2.0.0-x64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.0.0/GrowLedger-Linux-2.0.0-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.0.0/GrowLedger-macOS-2.0.0-x64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.0.0/GrowLedger-macOS-2.0.0-x64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.0.0/GrowLedger-Android-v2.0.0.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.0.0/growledger-v2.0.0.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.1.0/GrowLedger-Windows-Setup-2.1.0.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.1.0/GrowLedger-Windows-Portable-2.1.0.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.1.0/GrowLedger-Linux-2.1.0-x64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.1.0/GrowLedger-Linux-2.1.0-x64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.1.0/GrowLedger-Linux-2.1.0-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.1.0/GrowLedger-macOS-2.1.0-x64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.1.0/GrowLedger-macOS-2.1.0-x64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.1.0/GrowLedger-Android-v2.1.0.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.1.0/growledger-v2.1.0.zip"
   }
 }

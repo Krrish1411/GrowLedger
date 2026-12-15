@@ -1,7 +1,7 @@
 # Project State — GrowLedger
 
-**Last Updated:** 2026-12-14  
-**Version:** `2.0.0` | **Branch:** `main` (local audit & bugfix updates applied)
+**Last Updated:** 2026-12-15  
+**Version:** `2.1.0` | **Branch:** `main` | **Release Tag:** `v2.1.0`
 
 ## Current Status (Done)
 - Rebranded to **GrowLedger v2.0.0** (*Count it. Grow it.*) with Calm Money UI (`pine`, `neel`, `gulal` palettes, Light/Dark modes), Simple/Essentials/Pro lenses, `Ctrl+K` command palette, auto-backup on close, and 3-step onboarding tour.
@@ -16,15 +16,18 @@
   - **Unlock Performance Fix:** Added 600k fast-path in `autoMigrateVaultTo600k()` so modern vaults skip redundant 250k PBKDF2 derivation & DB scans on every unlock (cutting unlock time ~50%).
   - **CA Accounting & Reports Fixes:** Fixed Group Split double-debit in `QuickAddModal.tsx`, unified Dashboard & Reports Net Worth via `moneyEngine.ts`, excluded IOU dues from `availableToSpend`, fixed active-month average expense & multi-month DTI normalization, included credit card debt in ratios, excluded `people_settlement` from Reports/P&L/50-30-20, fixed split reversals on transaction delete, fixed Q1 Previous Quarter math, IST timezone dates, Privacy Mode leak in Reports, and Simple Mode sub-route redirect in `AppLayout.tsx`.
   - **People Ledger Scale Upgrade (10–100+ contacts):** Added persistent **Cards / Compact Table** view toggle, search bar, sort selector, open/settled contact filters, and 25-row pagination in `PeopleLedgerView.tsx`.
-- **Verification Baseline:** `npm test` passes (19 test files, 85 tests), `npx tsc --noEmit` passes (0 errors), production build & lint pass cleanly, and live browser testing verified desktop + mobile flows with 0 console errors.
+- **Verification Baseline:** `npm test` passes cleanly (including `updaterNotice.test.ts`), `npx tsc --noEmit` passes (0 errors), production build & lint pass with 0 errors.
+- **Completed v2.1.0 Release Prep (Android Keystore Rotation, Minimal Permissions & Remote Notice System):**
+  - Removed exposed `android/app/khataghar-release.keystore` and hardcoded `khataghar123` passwords; wired `android/app/build.gradle` and `.github/workflows/android-build.yml` to decode signing keys from GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) or ignored local `android/keystore.properties`.
+  - Removed unused broad Android media/storage/audio permissions (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `MODIFY_AUDIO_SETTINGS`) from `AndroidManifest.xml` so attachments use Android's on-demand picker without upfront storage prompts.
+  - Added `[REINSTALL_REQUIRED]` banner support in `UpdateModal.tsx` + `release.yml`, and built `public/notice.json` + `NoticeModal.tsx` so remote announcements can be published cleanly via GitHub.
 
 ## Known Issues / Technical Debt
-- **Android Release Keystore & Unused Permissions (Owner Action Required):** `android/app/khataghar-release.keystore` and hardcoded signing passwords (`khataghar123`) are in `android/app/build.gradle`, and `AndroidManifest.xml` includes unused audio/video permissions (`RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`). Clean up before public Play Store / GitHub APK releases.
 - **People Settlement Edit/Delete Linked Tx Sync (`E5`):** Tracked in `PENDING_FEATURES.md` as gated item `E5` alongside `E6` (WhatsApp-ready plain-text balance summary copy in Contact Details).
 - **ESLint warnings:** Existing non-blocking `react-hooks/exhaustive-deps` warnings across legacy views.
 - **Gated Features:** Phase E (`E1`–`E6`) & Phase I (`I1`–`I8`) features in `PENDING_FEATURES.md` remain intentionally unimplemented until owner readiness gates are met.
 
 ## Next 3 Priorities
-1. **Migrate Android signing key to GitHub Secrets & trim unused permissions:** Rotate keystore into GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, etc.), remove committed `.keystore`/hardcoded passwords from `android/app/build.gradle`, and trim unused audio/video permissions from `AndroidManifest.xml`.
-2. **Test real Desktop (Linux AppImage / Windows) & Android APK builds:** Verify the new SQLite `meta_json` migration, auto-backup folder writes, and People Ledger Table view on your CachyOS PC and Android phone.
+1. **Verify GitHub Actions `v2.1.0` Release & Signed APK:** Confirm CI builds the Android APK with the new GitHub Secrets keystore and attaches all platform artifacts cleanly.
+2. **Test real Desktop (Linux AppImage / Windows) & Android APK builds:** Verify the new SQLite `meta_json` migration, auto-backup folder writes, People Ledger Table view, and remote notice modal on CachyOS & Android.
 3. **Build approved Phase E items (`E2`, `E4`, `E5`, `E6`):** Start any gated item once the owner explicitly says `"start E<n>"`.

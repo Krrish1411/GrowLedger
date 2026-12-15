@@ -1,4 +1,4 @@
-export const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.0.0';
+export const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.1.0';
 export const APP_CHANNEL = 'Official Release';
 
 export type AppDistribution =
@@ -16,6 +16,7 @@ export interface AppVersionInfo {
   tagName: string;
   releaseDate: string;
   isPrerelease: boolean;
+  requiresReinstall?: boolean;
   htmlUrl: string;
   changelog: string[];
   downloads: {
@@ -29,4 +30,18 @@ export interface AppVersionInfo {
     android?: string;
     webZip?: string;
   };
+}
+
+export interface RemoteNoticeInfo {
+  id: string;
+  enabled: boolean;
+  type?: 'info' | 'warning' | 'update';
+  platforms?: Array<'all' | AppDistribution | 'windows' | 'linux' | 'mac' | 'android' | 'web'>;
+  minVersion?: string;
+  maxVersion?: string;
+  title: string;
+  message: string;
+  bullets?: string[];
+  ctaLabel?: string;
+  ctaUrl?: string;
 }

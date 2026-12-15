@@ -44,7 +44,35 @@ jobs:
           body: |
             # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.
 
-            **GrowLedger** is the personal finance ledger that tracks every rupee and grows your wealth — accounts, investments, loans and udhar, all in one place. **100% offline, zero telemetry, and client-side AES-256-GCM encryption at rest.**
+            <!-- [REINSTALL_REQUIRED] -->
+            - ⚠️ **Android Users (One-Time Key Upgrade):** First open Settings → Backup and save a `.growledger` backup file.
+            - 📲 Uninstall the old `v2.0.0` Android app, install the new `GrowLedger-Android-${{ github.ref_name }}.apk`, and restore your `.growledger` backup.
+            - ✅ Future updates after this release will install normally without uninstalling.
+            - 🏠 **Simple Mode & Household Cash:** Added big-button Simple Mode (`English / हिन्दी / ગુજરાતી`), Household Cash box with *Count Cash* reconciliation, weekly envelope + shareable image card, reorderable quick expenses, 2-day cash-count reminders, Today's Entries with Undo, and 1-tap encrypted backups.
+            - 🔐 **Security, Passwordless & Audit Hardening:** Added optional passwordless quick-open vaults, 2x faster vault unlock, post-failure unlock cooldown, password strength meter, `1–60m` auto-lock options, private GitHub-Secrets Android signing, minimal on-demand Android permissions, remote `notice.json` announcements, CA accounting fixes, and 100-row Transactions / 25-row People Ledger table pagination.
+
+            ---
+
+            ### 🆕 What's New Since v2.0.0
+
+            #### 🏠 Simple Mode & Family Daily Cash
+            - **Household Cash & "Count Cash":** Track daily home cash in seconds by counting what is left instead of typing every receipt.
+            - **Weekly Envelope & Share Card:** Track weekly household spend (with clear last-day labels on Sunday) and export a shareable summary image.
+            - **Dynamic Quick Expense Presets:** Tap once to log recurring buys (`Vegetables`, `Milk`, `Groceries`, `Cooking Gas`, etc.) or add, edit, and reorder chips in both Simple Mode and Quick Add.
+            - **Simple Mode Languages (`en` / `hi` / `gu`):** 3 giant-button UI persisted cleanly inside encrypted `household_prefs` vault records so settings survive backup & restore.
+            - **Daily Habits & Feedback:** Gentle 2+ day cash-count reminder nudge, Today's Entries list with instant Undo, green tick + subtle haptic feedback, and optional evening notification reminders.
+
+            #### 🔐 Security, Privacy & Platform Updates
+            - **Fresh Android Release Key & Minimal Permissions:** Rotated APK signing out of the repository into GitHub Secrets, and removed broad Android storage/media/audio permissions (`READ_MEDIA_*`, `READ/WRITE_EXTERNAL_STORAGE`, `MODIFY_AUDIO_SETTINGS`) so attachments use the system picker with zero upfront gallery access.
+            - **Remote Announcement Support (`public/notice.json`):** Read-only notice pop-ups fetched safely from `raw.githubusercontent.com` when auto-checks are enabled, dismissed once per announcement ID.
+            - **Passwordless Vaults & Stronger Unlock:** Optional "Skip password" mode for everyday ease (backups still enforce passphrases), zero delay on valid passwords, exponential backoff after 5 wrong tries, password strength meter, and `1 / 5 / 15 / 30 / 60 min` auto-lock selector.
+            - **Full Security Audit:** Replaced `document.write()` preview and blocked unsafe Markdown URLs, added CSV formula-injection protection, hardened Electron auto-backup path containment, and disabled Android mixed content.
+
+            #### 📊 Accounting Accuracy, Speed & Scale
+            - **2x Faster Unlock:** 600k PBKDF2 vaults skip redundant legacy checks on unlock.
+            - **CA Accounting & Reports Parity:** Fixed Group Split double-debit, unified Dashboard & Reports Net Worth math, excluded `people_settlement` and IOU dues from spendable/P&L calculations, and fixed IST date & fiscal quarter calculations.
+            - **Built for 10,000+ Entries:** Paginated **Transactions** (`100` rows + *Load more*) and upgraded **People Ledger (Udhar)** with Cards/Compact Table views, filters, sorting, and `25`/page pagination.
+            - **Exports & Desktop SQLite:** Sanitized vector PDFs (`pdfSafeText`), unclipped block-by-block visual PDFs, strict invalid statement date rejection, and Electron `meta_json` + WAL-safe SQLite backups.
 
             ---
 

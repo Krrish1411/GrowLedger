@@ -41,3 +41,8 @@ Thumbs.db
 
 # Electron build release
 release/
+
+# Android signing secrets (never commit keystores or local credentials)
+*.keystore
+*.jks
+android/keystore.properties

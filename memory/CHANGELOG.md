@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-15 — Release v2.1.0: Secure Android Signing, Minimal Permissions & Remote Notice System
+- Removed committed `android/app/khataghar-release.keystore` & hardcoded passwords; configured `android/app/build.gradle`, `.gitignore`, and `.github/workflows/android-build.yml` to sign releases from GitHub Secrets (`ANDROID_KEYSTORE_*`), and removed broad Android storage/media permissions (`READ_MEDIA_*`, `EXTERNAL_STORAGE`, `MODIFY_AUDIO_SETTINGS`) from `AndroidManifest.xml`.
+- Added read-only remote announcement support (`public/notice.json`, `NoticeModal.tsx`, `fetchPendingRemoteNotice`/`shouldShowRemoteNotice` in `updater.ts`) with one-time ID dismissal and `[REINSTALL_REQUIRED]` banner support in `UpdateModal.tsx`, plus tests in `updaterNotice.test.ts`.
+- Bumped version to `2.1.0` (`package.json`, `build.gradle` `versionCode 8`, `public/version.json`, `updater.ts`), updated `.github/workflows/release.yml` & `CHANGELOG.md` with uninstall/reinstall instructions and full post-v2.0.0 release notes.
+
 ## 2026-12-14 — Queued E5 & E6 UX Wins in PENDING_FEATURES.md
 - Added gated items **E5** (syncing People settlement edits/deletes back to linked `people_settlement` history rows) and **E6** (1-tap WhatsApp-ready plain-text balance summary copy inside Contact Details) to `PENDING_FEATURES.md`.
 - Synced `memory/STATE.md` with the updated Phase E (`E1`–`E6`) roadmap.

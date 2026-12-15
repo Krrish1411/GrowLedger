@@ -1,0 +1,16 @@
+{
+  "id": "v2.1.0-android-key-upgrade",
+  "enabled": true,
+  "type": "warning",
+  "platforms": ["android"],
+  "maxVersion": "2.0.99",
+  "title": "Action Required Before Updating Android App",
+  "message": "GrowLedger v2.1.0 uses a newly secured Android signing key. Please follow these 3 quick steps once:",
+  "bullets": [
+    "1. Open Settings → Backup and save a .growledger backup file.",
+    "2. Uninstall your older GrowLedger Android app.",
+    "3. Install the new v2.1.0 APK from GitHub Releases and restore your backup."
+  ],
+  "ctaLabel": "Open GitHub Releases",
+  "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest"
+}

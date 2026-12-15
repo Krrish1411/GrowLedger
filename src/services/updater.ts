@@ -1,14 +1,18 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
-import { AppDistribution, AppVersionInfo, APP_VERSION } from '../types';
+import { AppDistribution, AppVersionInfo, RemoteNoticeInfo, APP_VERSION } from '../types';
 import { isPackagedNativeApp } from '../utils/runtime';
 
 const AUTO_UPDATE_KEY = 'khataghar_auto_update_check';
 
 const GITHUB_RELEASES_API = 'https://api.github.com/repos/Krrish1411/GrowLedger/releases';
 const FALLBACK_VERSION_URL = 'https://raw.githubusercontent.com/Krrish1411/GrowLedger/main/public/version.json';
+const REMOTE_NOTICE_URL = 'https://raw.githubusercontent.com/Krrish1411/GrowLedger/main/public/notice.json';
 const LOCAL_VERSION_URL = './version.json';
 const LAST_CHECK_KEY = 'khataghar_last_update_check';
+const LAST_NOTICE_CHECK_KEY = 'growledger_last_notice_check';
+const DISMISSED_NOTICES_KEY = 'growledger_dismissed_notice_ids';
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 Hours
+const NOTICE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 Hours
 
 /**
  * Detect runtime platform and distribution package format.
@@ -230,6 +234,7 @@ export async function fetchRemoteVersionInfo(): Promise<AppVersionInfo> {
         tagName: topRelease.tag_name || `v${tag}`,
         releaseDate: (topRelease.published_at || topRelease.created_at || new Date().toISOString()).split('T')[0],
         isPrerelease: Boolean(topRelease.prerelease),
+        requiresReinstall: typeof topRelease.body === 'string' && topRelease.body.includes('[REINSTALL_REQUIRED]'),
         htmlUrl: topRelease.html_url || `https://github.com/Krrish1411/GrowLedger/releases/tag/${topRelease.tag_name}`,
         changelog: parseChangelog(topRelease.body),
         downloads,
@@ -248,6 +253,7 @@ export async function fetchRemoteVersionInfo(): Promise<AppVersionInfo> {
         tagName: fallback.tagName || `v${fallback.version.replace(/^v/, '')}`,
         releaseDate: fallback.releaseDate || new Date().toISOString().split('T')[0],
         isPrerelease: fallback.version.includes('-'),
+        requiresReinstall: Boolean(fallback.requiresReinstall),
         htmlUrl:
           fallback.htmlUrl ||
           `https://github.com/Krrish1411/GrowLedger/releases/tag/v${fallback.version.replace(/^v/, '')}`,
@@ -320,6 +326,106 @@ export async function checkDailyUpdate(currentVersion: string = APP_VERSION): Pr
     return null;
   } catch {
     // Silent fail for background check
+    return null;
+  }
+}
+
+function compareSemVer(a: string, b: string): number {
+  if (isNewerVersion(a, b)) return 1;
+  if (isNewerVersion(b, a)) return -1;
+  return 0;
+}
+
+export function getDismissedNoticeIds(): string[] {
+  if (typeof localStorage === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(DISMISSED_NOTICES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function dismissRemoteNotice(id: string): void {
+  if (typeof localStorage === 'undefined' || !id) return;
+  try {
+    const existing = getDismissedNoticeIds().filter((x) => x !== id);
+    localStorage.setItem(DISMISSED_NOTICES_KEY, JSON.stringify([...existing.slice(-29), id]));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function matchesNoticePlatform(
+  platforms: RemoteNoticeInfo['platforms'],
+  dist: AppDistribution
+): boolean {
+  if (!Array.isArray(platforms) || platforms.length === 0 || platforms.includes('all')) {
+    return true;
+  }
+  if (platforms.includes(dist)) return true;
+  if (dist.startsWith('windows') && platforms.includes('windows')) return true;
+  if (dist.startsWith('linux') && platforms.includes('linux')) return true;
+  return false;
+}
+
+export function shouldShowRemoteNotice(
+  notice: RemoteNoticeInfo | null | undefined,
+  currentVersion: string,
+  dist: AppDistribution,
+  dismissedIds: string[]
+): notice is RemoteNoticeInfo {
+  if (!notice || !notice.enabled) return false;
+  if (typeof notice.id !== 'string' || !notice.id.trim()) return false;
+  if (typeof notice.title !== 'string' || !notice.title.trim()) return false;
+  if (typeof notice.message !== 'string' || !notice.message.trim()) return false;
+  if (dismissedIds.includes(notice.id)) return false;
+  if (!matchesNoticePlatform(notice.platforms, dist)) return false;
+  if (notice.minVersion && compareSemVer(currentVersion, notice.minVersion) < 0) return false;
+  if (notice.maxVersion && compareSemVer(currentVersion, notice.maxVersion) > 0) return false;
+  return true;
+}
+
+/**
+ * Fetches optional read-only remote announcement from public/notice.json on GitHub.
+ * Respects isAutoUpdateEnabled(), sends zero user data, and shows each notice id at most once.
+ */
+export async function fetchPendingRemoteNotice(
+  currentVersion: string = APP_VERSION,
+  force: boolean = false
+): Promise<RemoteNoticeInfo | null> {
+  try {
+    if (!force && !isAutoUpdateEnabled()) {
+      return null;
+    }
+
+    const lastCheckStr = typeof localStorage !== 'undefined' ? localStorage.getItem(LAST_NOTICE_CHECK_KEY) : null;
+    const lastCheck = lastCheckStr ? parseInt(lastCheckStr, 10) : 0;
+    const now = Date.now();
+
+    if (!force && now - lastCheck < NOTICE_CHECK_INTERVAL_MS) {
+      return null;
+    }
+
+    const notice = await safeFetchJson<RemoteNoticeInfo>(REMOTE_NOTICE_URL, 6000);
+    if (!notice) {
+      return null;
+    }
+
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(LAST_NOTICE_CHECK_KEY, String(now));
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    const dist = await detectDistribution();
+    const dismissed = getDismissedNoticeIds();
+    return shouldShowRemoteNotice(notice, currentVersion, dist, dismissed) ? notice : null;
+  } catch {
     return null;
   }
 }

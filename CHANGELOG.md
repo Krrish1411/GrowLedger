@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.1.0] - 2026-12-15 — Family Cash, Security Hardening & Scale
+
+### Added & Improved
+- **Simple Mode & Household Cash**: Big-button Simple Mode (`English` / `हिन्दी` / `ગુજરાતી`), *Count Cash* reconciliation, Weekly Envelope + shareable summary image, dynamic reorderable Quick Expense presets, 2-day count nudge, Today's Entries with instant Undo, 1-tap encrypted backups, evening notification reminders, and encrypted `household_prefs` vault persistence.
+- **Passwordless Vaults & Unlock Security**: Optional "Skip password" vaults (`Settings` toggle, password-enforced backups), zero pre-delay on valid passwords, exponential backoff + live countdown banner after 5 failed unlocks, password strength meter, and `1 / 5 / 15 / 30 / 60 min` auto-lock options.
+- **Android Key Rotation & Minimal Permissions**: Rotated APK signing into GitHub Secrets (`android-build.yml` + `build.gradle`), removed broad `READ_MEDIA_*` / `EXTERNAL_STORAGE` / `MODIFY_AUDIO_SETTINGS` permissions so file/photo attachments use Android's on-demand OS picker, and added `[REINSTALL_REQUIRED]` update warnings.
+- **Remote Announcements (`public/notice.json`)**: Read-only announcement pop-up fetched safely from `raw.githubusercontent.com` when auto-checks are enabled, dismissed once per announcement ID.
+- **CA Accounting, Performance & Scale**: 2x faster vault unlock (`600k` fast-path), Group Split double-debit fix, unified Dashboard & Reports Net Worth, People Ledger Cards/Compact Table view & 25-row pagination, Transactions 100-row pagination for `10,000+` entries, strict statement date validation, clean PDF exports, Electron `meta_json` + WAL safe backups, and XSS/CSV formula-injection hardening.
+
+---
+
 ## [2.0.0] - 2026-12-11 — GrowLedger: Count it. Grow it.
 
 ### Added & Improved

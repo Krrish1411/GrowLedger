@@ -44,34 +44,42 @@ jobs:
           java-version: '21'
           cache: 'gradle'
 
-      - name: Ensure Release Signing Keystore
+      - name: Decode Android Signing Keystore from Secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ ! -f android/app/khataghar-release.keystore ]; then
-            echo "Generating release keystore..."
-            keytool -genkey -v -keystore android/app/khataghar-release.keystore \
-              -alias khataghar \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -storepass khataghar123 \
-              -keypass khataghar123 \
-              -dname "CN=GrowLedger, OU=Engineering, O=GrowLedger, L=Delhi, ST=Delhi, C=IN"
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Missing Android signing secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD)."
+            exit 1
           fi
+          echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > android/app/release.keystore
 
       - name: Make Gradle Wrapper Executable
         run: chmod +x android/gradlew
 
       - name: Build Android Release APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           ./gradlew assembleRelease --stacktrace
           cd ..
           TAG_NAME="${{ github.ref_name }}"
           if [ -z "$TAG_NAME" ] || [ "$TAG_NAME" = "main" ]; then
-            TAG_NAME="v2.0.0"
+            TAG_NAME="v2.1.0"
           fi
           mkdir -p release-apk
           cp android/app/build/outputs/apk/release/*-release.apk release-apk/GrowLedger-Android-${TAG_NAME}.apk 2>/dev/null || cp android/app/build/outputs/apk/release/*.apk release-apk/GrowLedger-Android-${TAG_NAME}.apk
+
+      - name: Clean Up Temporary Signing Keystore
+        if: always()
+        run: rm -f android/app/release.keystore
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4

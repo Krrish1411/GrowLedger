@@ -51,9 +51,14 @@
 
 ## 5. Cross-Platform & Governance Rules
 - **Native Service Worker cleanup (`src/main.tsx`):** Never enable PWA Service Worker inside Capacitor Android or Electron Desktop (must unregister SW & clear caches to avoid stale bundle traps).
-- **Platform-aware UI & Updater (`src/utils/runtime.ts`, `src/components/layout/Sidebar.tsx`, `src/services/updater.ts`):**
+- **Platform-aware UI, Updater & Remote Notices (`src/utils/runtime.ts`, `src/components/layout/Sidebar.tsx`, `src/services/updater.ts`, `NoticeModal.tsx`, `public/notice.json`):**
   - Hide "Install Offline App" when `isNativeApp()` is true.
-  - Default daily update checks to ON for packaged native apps (`isPackagedNativeApp()`), matching `APP_VERSION` (`2.0.0`).
+  - Default daily update checks to ON for packaged native apps (`isPackagedNativeApp()`), matching `APP_VERSION` (`2.1.0`).
+  - `UpdateModal.tsx` renders the reinstall warning banner whenever `requiresReinstall` / `[REINSTALL_REQUIRED]` is present.
+  - `fetchPendingRemoteNotice()` fetches only `raw.githubusercontent.com/.../public/notice.json` (read-only, respects `isAutoUpdateEnabled()`), sends zero device data, restricts CTAs to `https://`, and persists dismissed notice IDs in `growledger_dismissed_notice_ids`.
+- **Android Keystore & Minimal Permissions (`android/app/build.gradle`, `AndroidManifest.xml`, `.github/workflows/android-build.yml`, `.gitignore`):**
+  - Never commit `.keystore`/`.jks`/`keystore.properties` or hardcoded signing passwords; CI signs exclusively via GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) and cleans temporary keystore files (`if: always()`).
+  - Never re-add broad gallery/storage/media permissions (`READ_MEDIA_*`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `MODIFY_AUDIO_SETTINGS`); attachments must use Android's on-demand OS picker.
 - **Electron security, SQLite metadata & RAM guards (`electron/main.cjs`, `electron/db.cjs`, `src/db/sqliteElectronAdapter.ts`):** `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, single-instance lock, external links restricted to `https://` / `mailto:`, `save-auto-backup` path containment inside `Documents/GrowLedger Backups`, `meta_json` persistence for all optional `VaultMeta` fields, and WAL checkpoint/cleanup on backup export/import.
 - **Document & Markdown XSS guards (`DocumentDetailModal.tsx`, `markdown.tsx`, `capacitor.config.ts`):** Never use `document.write()` for document preview, restrict Markdown links to `https:`/`http:`/`mailto:`, and keep Android `allowMixedContent: false`.
 - **Gated Future Features (`PENDING_FEATURES.md`):** Never build gated Phase I (`I1`–`I8`) or Phase E (`E1`–`E4`) features unless the owner explicitly approves them.

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Sparkles, Download, RefreshCw, ExternalLink, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Sparkles, Download, RefreshCw, ExternalLink, CheckCircle2, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { AppVersionInfo, AppDistribution, APP_VERSION } from '../../types';
@@ -130,6 +130,19 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
             </p>
           </div>
         </div>
+
+        {/* Optional One-Time Reinstall Warning Banner */}
+        {data.requiresReinstall && (
+          <div className="p-4 rounded-2xl bg-mari-soft border border-mari/45 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-mari-text shrink-0 mt-0.5" />
+            <div className="space-y-1 text-xs text-ink">
+              <div className="font-bold">Reinstall Required For This Release</div>
+              <p className="leading-relaxed text-ink/90">
+                Before installing this update on Android: first export a <b>.growledger</b> backup in Settings, uninstall the older app, install the new APK, and restore your backup.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Changelog Card */}
         <div className="p-4 rounded-2xl bg-card border border-line space-y-2">

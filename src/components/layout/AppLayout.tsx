@@ -12,9 +12,10 @@ import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { SupportCoffeeModal } from '../common/SupportCoffeeModal';
 import { UpdateModal } from '../common/UpdateModal';
+import { NoticeModal } from '../common/NoticeModal';
 import { VaultRecoveryModal } from '../security/VaultRecoveryModal';
-import { checkDailyUpdate } from '../../services/updater';
-import { APP_VERSION, AppVersionInfo } from '../../types';
+import { checkDailyUpdate, fetchPendingRemoteNotice, dismissRemoteNotice } from '../../services/updater';
+import { APP_VERSION, AppVersionInfo, RemoteNoticeInfo } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { useVault } from '../../context/VaultContext';
 import { usePrivacy } from '../../context/PrivacyContext';
@@ -141,15 +142,20 @@ export const AppLayout: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [autoUpdateData, setAutoUpdateData] = useState<AppVersionInfo | null>(null);
   const [isAutoUpdateOpen, setIsAutoUpdateOpen] = useState(false);
+  const [remoteNotice, setRemoteNotice] = useState<RemoteNoticeInfo | null>(null);
 
-  // Daily Background Update Check (silently runs once every 24h on startup)
+  // Daily Background Update Check & Remote Notice Check (silent, privacy-preserving)
   useEffect(() => {
     checkDailyUpdate(APP_VERSION)
       .then((info) => {
         if (info) {
           setAutoUpdateData(info);
           setIsAutoUpdateOpen(true);
+          return;
         }
+        return fetchPendingRemoteNotice(APP_VERSION).then((notice) => {
+          if (notice) setRemoteNotice(notice);
+        });
       })
       .catch(() => {});
   }, []);
@@ -708,6 +714,16 @@ export const AppLayout: React.FC = () => {
           data={autoUpdateData}
         />
       )}
+
+      {/* Remote Announcement Modal (public/notice.json) */}
+      <NoticeModal
+        open={Boolean(remoteNotice)}
+        notice={remoteNotice}
+        onDismiss={(id) => {
+          dismissRemoteNotice(id);
+          setRemoteNotice(null);
+        }}
+      />
 
       {/* Vault Migration & Recovery Modal */}
       <VaultRecoveryModal />
