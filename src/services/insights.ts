@@ -1,6 +1,6 @@
 import type { Account, Transaction, Budget, Category, PeopleLedgerEntry, Asset, Liability, PlannedExpense } from '../types';
-import { formatCompactCurrency, formatCurrency, formatPercent } from '../utils/formatters';
-import { formatReadableDate } from '../utils/dates';
+import { formatCompactCurrency, formatCurrency } from '../utils/formatters';
+import { formatDateISO, formatReadableDate } from '../utils/dates';
 
 export interface FinancialInsight {
   id: string;
@@ -42,10 +42,10 @@ export function computeFinancialInsights(params: {
   } = params;
 
   const insights: FinancialInsight[] = [];
-  const todayISO = new Date().toISOString().split('T')[0];
   const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+  const todayISO = formatDateISO(now);
+  const startOfMonth = formatDateISO(new Date(now.getFullYear(), now.getMonth(), 1));
+  const endOfMonth = formatDateISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
 
   // 1. Check Bank/Wallet Overdrafts (Critical)
   accounts
@@ -131,9 +131,9 @@ export function computeFinancialInsights(params: {
     });
 
   // 4. Planned Bills Due in Next 7 Days (Info)
-  const next7DaysISO = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+  const next7DaysISO = formatDateISO(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
   plannedExpenses
-    .filter((pe) => pe.dueDate && pe.dueDate >= todayISO && pe.dueDate <= next7DaysISO)
+    .filter((pe) => pe.status !== 'paid' && pe.dueDate && pe.dueDate >= todayISO && pe.dueDate <= next7DaysISO)
     .forEach((pe) => {
       insights.push({
         id: `bill-due-${pe.id}`,

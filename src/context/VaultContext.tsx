@@ -1661,9 +1661,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (txToDel.splits && txToDel.splits.length > 0) {
         for (const sp of txToDel.splits) {
           if (sp.linkedAssetId && sp.amount > 0) {
-            const targetAsset = assets.find((a) => a.id === sp.linkedAssetId);
-            if (targetAsset && targetAsset.tranches) {
-              const updatedTranches = targetAsset.tranches.filter(
+            const targetAsset = assetsRef.current.find((a) => a.id === sp.linkedAssetId);
+            if (targetAsset) {
+              const updatedTranches = (targetAsset.tranches || []).filter(
                 (t) => t.transactionId !== txToDel.id
               );
               const updatedAsset: Asset = {
@@ -1673,19 +1673,23 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 purchasePrice: Math.max(0, round2((targetAsset.purchasePrice || 0) - sp.amount)),
                 updatedAt: new Date().toISOString(),
               };
-              setAssets((prev) => prev.map((a) => (a.id === updatedAsset.id ? updatedAsset : a)));
+              assetsRef.current = assetsRef.current.map((a) => (a.id === updatedAsset.id ? updatedAsset : a));
+              setAssets(assetsRef.current);
               await saveEncryptedRecord('asset', updatedAsset, sessionKey);
             }
           }
           if (sp.linkedLiabilityId && sp.amount > 0) {
-            const targetLiab = liabilities.find((l) => l.id === sp.linkedLiabilityId);
+            const targetLiab = liabilitiesRef.current.find((l) => l.id === sp.linkedLiabilityId);
             if (targetLiab) {
               const updatedLiab: Liability = {
                 ...targetLiab,
                 outstandingBalance: round2(targetLiab.outstandingBalance + sp.amount),
                 updatedAt: new Date().toISOString(),
               };
-              setLiabilities((prev) => prev.map((l) => (l.id === updatedLiab.id ? updatedLiab : l)));
+              liabilitiesRef.current = liabilitiesRef.current.map((l) =>
+                l.id === updatedLiab.id ? updatedLiab : l
+              );
+              setLiabilities(liabilitiesRef.current);
               await saveEncryptedRecord('liability', updatedLiab, sessionKey);
             }
           }
@@ -1693,7 +1697,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
 
-    setTransactions((prev) => prev.filter((t) => t.id !== id));
+    transactionsRef.current = transactionsRef.current.filter((t) => t.id !== id);
+    setTransactions(transactionsRef.current);
     await deleteRecord(id);
     scheduleBroadcast();
   };

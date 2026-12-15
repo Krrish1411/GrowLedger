@@ -13,6 +13,7 @@ import { HouseholdCashCard } from '../components/household/HouseholdCashCard';
 import { findHouseholdCashAccount } from '../domain/householdCash';
 import { formatCurrency, formatCompactCurrency } from '../utils/formatters';
 import { computeDerivedFinancials } from '../utils/financials';
+import { isOperatingExpenseTx } from '../domain/moneyEngine';
 import type { Category } from '../types';
 import {
   ArrowUpRight,
@@ -199,18 +200,30 @@ export const DashboardView: React.FC = () => {
       .slice(0, 6);
   }, [transactions]);
 
-  // Categorized breakdown for modal
+  // Categorized breakdown for Monthly Outflow Breakdown modal (current month operating expenses, split-aware)
   const categoryBreakdown = useMemo(() => {
+    const now = new Date();
+    const curMonthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const spendMap = new Map<string, { id: string; name: string; amount: number; color: string }>();
+    const addSlice = (catId: string | undefined, amt: number) => {
+      const cat = catId ? catMap.get(catId) : undefined;
+      const name = cat?.name || 'Uncategorized';
+      const color = cat?.color || '#12855a';
+      const id = cat?.id || name;
+      const existing = spendMap.get(id) || { id, name, amount: 0, color };
+      spendMap.set(id, { ...existing, amount: existing.amount + amt });
+    };
     transactions
-      .filter((t) => t.type === 'expense')
+      .filter((t) => {
+        const effMonth = t.accrualMonth || (t.date || '').slice(0, 7);
+        return effMonth === curMonthPrefix && isOperatingExpenseTx(t, catMap);
+      })
       .forEach((t) => {
-        const cat = t.categoryId ? catMap.get(t.categoryId) : undefined;
-        const name = cat?.name || 'Uncategorized';
-        const color = cat?.color || '#12855a';
-        const id = cat?.id || name;
-        const existing = spendMap.get(id) || { id, name, amount: 0, color };
-        spendMap.set(id, { ...existing, amount: existing.amount + t.amount });
+        if (t.splits && t.splits.length > 0) {
+          t.splits.forEach((s) => addSlice(s.categoryId, s.amount));
+        } else {
+          addSlice(t.categoryId, t.amount);
+        }
       });
     return Array.from(spendMap.values()).sort((a, b) => b.amount - a.amount);
   }, [transactions, catMap]);
@@ -814,7 +827,10 @@ export const DashboardView: React.FC = () => {
 
                   <span className="font-display font-extrabold text-[16px] num text-ink shrink-0">
                     <AnimatedNumber
-                      value={f.amount}
+                      value={Math.max(
+                        0,
+                        f.amount - (f.settlements || []).reduce((s, st) => s + st.amount, 0)
+                      )}
                       currency={f.currency || baseCurrency}
                       numberFormat={numberFormat}
                       isPrivacyMode={isPrivacyMode}

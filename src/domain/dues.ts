@@ -42,7 +42,10 @@ export function syncDerivedDues(params: SyncDerivedDuesParams): {
   const upserted: PlannedExpense[] = [];
   const nextPlans = [...existingPlans];
 
+  const activeKeys = new Set<string>();
+
   const upsert = (key: string, candidate: PlannedExpense) => {
+    activeKeys.add(key);
     const existing = byLinkKey.get(key);
     if (!existing) {
       nextPlans.push(candidate);
@@ -50,12 +53,15 @@ export function syncDerivedDues(params: SyncDerivedDuesParams): {
       byLinkKey.set(key, candidate);
     } else if (
       existing.autoCreated &&
-      (existing.amount !== candidate.amount || existing.name !== candidate.name)
+      (existing.amount !== candidate.amount ||
+        existing.name !== candidate.name ||
+        existing.dueDate !== candidate.dueDate)
     ) {
       const updated: PlannedExpense = {
         ...existing,
         name: candidate.name,
         amount: candidate.amount,
+        dueDate: candidate.dueDate,
         updatedAt: nowISO,
       };
       const idx = nextPlans.findIndex((p) => p.id === existing.id);
@@ -123,6 +129,27 @@ export function syncDerivedDues(params: SyncDerivedDuesParams): {
       reminderDaysBefore: 1,
       updatedAt: nowISO,
     });
+  }
+
+  // Auto-close derived EMI / IOU dues whose underlying loan is paid off or IOU is settled
+  for (let i = 0; i < nextPlans.length; i++) {
+    const plan = nextPlans[i];
+    if (!plan.autoCreated || plan.status === 'paid') continue;
+    const key = plan.linkedLiabilityId
+      ? `liab:${plan.linkedLiabilityId}`
+      : plan.linkedPeopleEntryId
+      ? `people:${plan.linkedPeopleEntryId}`
+      : null;
+    if (key && !activeKeys.has(key)) {
+      const closedPlan: PlannedExpense = {
+        ...plan,
+        status: 'paid',
+        paidDate: plan.paidDate || todayStr,
+        updatedAt: nowISO,
+      };
+      nextPlans[i] = closedPlan;
+      upserted.push(closedPlan);
+    }
   }
 
   return { upserted, allPlans: nextPlans };

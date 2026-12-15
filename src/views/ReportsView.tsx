@@ -8,8 +8,10 @@ import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { formatCurrency, formatCompactCurrency, formatPercent } from '../utils/formatters';
-import { formatReadableDate, getDateRangePresets, getPreviousPeriodRange } from '../utils/dates';
+import { formatDateISO, formatReadableDate, getDateRangePresets, getPreviousPeriodRange } from '../utils/dates';
 import { computeFinancialRatios } from '../services/ratios';
+import { isOperatingIncomeTx, isOperatingExpenseTx } from '../domain/moneyEngine';
+import { computeDerivedFinancials } from '../utils/financials';
 import { exportFinancialReportPDF, exportTransactionsToCSV, exportTransactionsToExcel } from '../services/export';
 import { PdfExportModal } from '../components/reports/PdfExportModal';
 import type { Category, Transaction } from '../types';
@@ -123,7 +125,7 @@ export const ReportsView: React.FC = () => {
     return transactions.filter((t: Transaction) => t.date >= priorRange.start && t.date <= priorRange.end);
   }, [transactions, priorRange]);
 
-  // Current Summary Metrics (Pure P&L vs Capital Movements)
+  // Current Summary Metrics (Pure P&L vs Capital Movements; Net Worth unified with moneyEngine)
   const currentSummary = useMemo(() => {
     let operatingIncome = 0;
     let grossInflow = 0;
@@ -146,15 +148,6 @@ export const ReportsView: React.FC = () => {
         (Boolean(t.linkedAssetId) && t.type === 'expense') ||
         Boolean(t.tags && t.tags.includes('investment'));
 
-      const isLoanInflow =
-        t.subType === 'loan_received' ||
-        (Boolean(t.linkedLiabilityId) && t.type === 'income') ||
-        Boolean(t.tags && t.tags.includes('loan-disbursement'));
-
-      const isDebtPaydown =
-        t.subType === 'debt_payment' ||
-        (Boolean(t.linkedLiabilityId) && t.type === 'expense');
-
       if (t.type === 'income') {
         grossInflow += t.amount;
         if (isAssetSale) {
@@ -162,21 +155,21 @@ export const ReportsView: React.FC = () => {
           if (t.realizedGain !== undefined) {
             realizedCapitalGains += t.realizedGain;
           }
-        } else if (!isLoanInflow) {
-          // Pure operational income (Salary, Business, Freelance, Dividends, etc.)
+        } else if (isOperatingIncomeTx(t)) {
+          // Pure operational income (excludes loans, asset sales, and Udhar/people settlements)
           operatingIncome += t.amount;
         }
       } else if (t.type === 'expense') {
         grossOutflow += t.amount;
         if (isInvestment) {
           investedCapital += t.amount;
-        } else if (!isDebtPaydown) {
+        } else if (isOperatingExpenseTx(t, catMap)) {
+          operatingExpense += t.amount;
+        } else {
           const cat = t.categoryId ? catMap.get(t.categoryId) : undefined;
           const isCatInvest = cat && (cat.name.toLowerCase().includes('invest') || cat.name.toLowerCase().includes('sip'));
           if (isCatInvest) {
             investedCapital += t.amount;
-          } else {
-            operatingExpense += t.amount;
           }
         }
       }
@@ -186,10 +179,19 @@ export const ReportsView: React.FC = () => {
     const netSavings = totalEconomicIncome - operatingExpense;
     const savingsRate = totalEconomicIncome > 0 ? (netSavings / totalEconomicIncome) * 100 : 0;
 
-    const totalAssets =
-      assets.reduce((sum, a) => sum + a.currentValue, 0) +
-      accounts.filter((a) => a.isVisibleOnDashboard !== false).reduce((sum, a) => sum + a.balance, 0);
-    const totalLiabilities = liabilities.reduce((sum, l) => sum + l.outstandingBalance, 0);
+    const unified = computeDerivedFinancials(
+      accounts,
+      transactions,
+      peopleLedger,
+      budgets,
+      assets,
+      liabilities,
+      [],
+      [],
+      categories,
+      baseCurrency,
+      activeVault?.exchangeRates || {}
+    );
 
     return {
       totalIncome: totalEconomicIncome,
@@ -202,9 +204,9 @@ export const ReportsView: React.FC = () => {
       assetRedemptions,
       netSavings,
       savingsRate,
-      netWorth: totalAssets - totalLiabilities,
+      netWorth: unified.netWorth,
     };
-  }, [currentPeriodTxs, assets, accounts, liabilities, categories]);
+  }, [currentPeriodTxs, assets, accounts, liabilities, categories, transactions, peopleLedger, budgets, baseCurrency, activeVault?.exchangeRates]);
 
   // Prior Summary Metrics
   const priorSummary = useMemo(() => {
@@ -220,33 +222,15 @@ export const ReportsView: React.FC = () => {
         (Boolean(t.linkedAssetId) && t.type === 'income') ||
         Boolean(t.tags && t.tags.includes('asset-sale'));
 
-      const isInvestment =
-        t.subType === 'investment' ||
-        (Boolean(t.linkedAssetId) && t.type === 'expense') ||
-        Boolean(t.tags && t.tags.includes('investment'));
-
-      const isLoanInflow =
-        t.subType === 'loan_received' ||
-        (Boolean(t.linkedLiabilityId) && t.type === 'income') ||
-        Boolean(t.tags && t.tags.includes('loan-disbursement'));
-
-      const isDebtPaydown =
-        t.subType === 'debt_payment' ||
-        (Boolean(t.linkedLiabilityId) && t.type === 'expense');
-
       if (t.type === 'income') {
         if (isAssetSale) {
           if (t.realizedGain !== undefined) realizedCapitalGains += t.realizedGain;
-        } else if (!isLoanInflow) {
+        } else if (isOperatingIncomeTx(t)) {
           operatingIncome += t.amount;
         }
       } else if (t.type === 'expense') {
-        if (!isInvestment && !isDebtPaydown) {
-          const cat = t.categoryId ? catMap.get(t.categoryId) : undefined;
-          const isCatInvest = cat && (cat.name.toLowerCase().includes('invest') || cat.name.toLowerCase().includes('sip'));
-          if (!isCatInvest) {
-            operatingExpense += t.amount;
-          }
+        if (isOperatingExpenseTx(t, catMap)) {
+          operatingExpense += t.amount;
         }
       }
     });
@@ -280,22 +264,29 @@ export const ReportsView: React.FC = () => {
     [accounts, transactions, categories, peopleLedger, budgets, assets, liabilities, selectedRange]
   );
 
-  // Category Breakdown Data
+  // Category Breakdown Data (Operating expenses only, split-aware)
   const categoryBreakdown = useMemo(() => {
     const catMap = new Map<string, Category>(categories.map((c) => [c.id, c]));
     const spendMap = new Map<string, { id: string; name: string; amount: number; color: string; isEssential: boolean }>();
 
-    currentPeriodTxs
-      .filter((t: Transaction) => t.type === 'expense')
-      .forEach((t: Transaction) => {
-        const cat = t.categoryId ? catMap.get(t.categoryId) : undefined;
-        const name = cat?.name || 'Uncategorized';
-        const color = cat?.color || '#12855a';
-        const isEssential = cat?.isEssential ?? false;
-        const id = cat?.id || 'uncat';
+    const addBucket = (catId: string | undefined, amount: number) => {
+      const cat = catId ? catMap.get(catId) : undefined;
+      const name = cat?.name || 'Uncategorized';
+      const color = cat?.color || '#12855a';
+      const isEssential = cat?.isEssential ?? false;
+      const id = cat?.id || 'uncat';
+      const existing = spendMap.get(name) || { id, name, amount: 0, color, isEssential };
+      spendMap.set(name, { ...existing, amount: existing.amount + amount });
+    };
 
-        const existing = spendMap.get(name) || { id, name, amount: 0, color, isEssential };
-        spendMap.set(name, { ...existing, amount: existing.amount + t.amount });
+    currentPeriodTxs
+      .filter((t: Transaction) => isOperatingExpenseTx(t, catMap))
+      .forEach((t: Transaction) => {
+        if (t.splits && t.splits.length > 0) {
+          t.splits.forEach((s) => addBucket(s.categoryId, s.amount));
+        } else {
+          addBucket(t.categoryId, t.amount);
+        }
       });
 
     return Array.from(spendMap.values()).sort((a, b) => b.amount - a.amount);
@@ -398,10 +389,11 @@ export const ReportsView: React.FC = () => {
     return { diff, pct };
   };
 
-  // 6-Month Historical Horizon Data
+  // 6-Month Historical Horizon Data (Operating cashflows only, IST-safe local dates)
   const multiMonthData = useMemo(() => {
     const months: Array<{ month: string; Income: number; Expense: number; Savings: number; rate: number }> = [];
     const now = new Date();
+    const catMap = new Map<string, Category>(categories.map((c) => [c.id, c]));
 
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -409,15 +401,15 @@ export const ReportsView: React.FC = () => {
       const month = d.getMonth();
       const monthLabel = d.toLocaleDateString(undefined, { month: 'short' });
 
-      const start = new Date(year, month, 1).toISOString().split('T')[0];
-      const end = new Date(year, month + 1, 0).toISOString().split('T')[0];
+      const start = formatDateISO(new Date(year, month, 1));
+      const end = formatDateISO(new Date(year, month + 1, 0));
 
       let inc = 0;
       let exp = 0;
       transactions.forEach((t) => {
         if (t.date >= start && t.date <= end) {
-          if (t.type === 'income') inc += t.amount;
-          if (t.type === 'expense') exp += t.amount;
+          if (isOperatingIncomeTx(t)) inc += t.amount;
+          else if (isOperatingExpenseTx(t, catMap)) exp += t.amount;
         }
       });
 
@@ -571,17 +563,16 @@ export const ReportsView: React.FC = () => {
     if (retroPeriod === 'prev-month') {
       const prevM = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       const prevMEnd = new Date(now.getFullYear(), now.getMonth(), 0);
-      rStart = prevM.toISOString().split('T')[0];
-      rEnd = prevMEnd.toISOString().split('T')[0];
+      rStart = formatDateISO(prevM);
+      rEnd = formatDateISO(prevMEnd);
       label = prevM.toLocaleString('default', { month: 'long', year: 'numeric' });
     } else if (retroPeriod === 'prev-quarter') {
       const qEndMonth = Math.floor(now.getMonth() / 3) * 3;
-      const qStartMonth = Math.max(0, qEndMonth - 3);
-      const qStart = new Date(now.getFullYear(), qStartMonth, 1);
+      const qStart = new Date(now.getFullYear(), qEndMonth - 3, 1);
       const qEnd = new Date(now.getFullYear(), qEndMonth, 0);
-      rStart = qStart.toISOString().split('T')[0];
-      rEnd = qEnd.toISOString().split('T')[0];
-      label = `Q${Math.floor(qStartMonth / 3) + 1} ${qStart.getFullYear()}`;
+      rStart = formatDateISO(qStart);
+      rEnd = formatDateISO(qEnd);
+      label = `Q${Math.floor(qStart.getMonth() / 3) + 1} ${qStart.getFullYear()}`;
     } else {
       const lastYr = now.getFullYear() - 1;
       rStart = `${lastYr}-01-01`;
@@ -589,16 +580,23 @@ export const ReportsView: React.FC = () => {
       label = `Full Year ${lastYr}`;
     }
 
+    const categoryLookup = new Map<string, Category>(categories.map((c) => [c.id, c]));
     const txs = transactions.filter((t) => t.date >= rStart && t.date <= rEnd);
     let inc = 0;
     let exp = 0;
     const catMap = new Map<string, number>();
 
     txs.forEach((t) => {
-      if (t.type === 'income') inc += t.amount;
-      if (t.type === 'expense') {
+      if (isOperatingIncomeTx(t)) inc += t.amount;
+      else if (isOperatingExpenseTx(t, categoryLookup)) {
         exp += t.amount;
-        if (t.categoryId) {
+        if (t.splits && t.splits.length > 0) {
+          t.splits.forEach((s) => {
+            if (s.categoryId) {
+              catMap.set(s.categoryId, (catMap.get(s.categoryId) || 0) + s.amount);
+            }
+          });
+        } else if (t.categoryId) {
           catMap.set(t.categoryId, (catMap.get(t.categoryId) || 0) + t.amount);
         }
       }
@@ -657,7 +655,7 @@ export const ReportsView: React.FC = () => {
     }
 
     const prescriptions: string[] = [
-      `Enforce a hard ceiling on "${sortedCats[0]?.name || 'Discretionary'}" spending to recapture ${formatCompactCurrency((sortedCats[0]?.amount || 5000) * 0.15, baseCurrency, numberFormat, false)} per month.`,
+      `Enforce a hard ceiling on "${sortedCats[0]?.name || 'Discretionary'}" spending to recapture ${formatCompactCurrency((sortedCats[0]?.amount || 5000) * 0.15, baseCurrency, numberFormat, isPrivacyMode)} per month.`,
       cashflowStats.runwayMonths < 6 && !cashflowStats.isCashflowPositive
         ? 'Route next surplus income into liquid bank funds to attain the 6-month buffer threshold.'
         : 'Deploy surplus liquidity beyond 6-month runway into long-term diversified equity index SIPs.',

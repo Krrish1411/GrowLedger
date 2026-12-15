@@ -1,5 +1,14 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-14 — Queued E5 & E6 UX Wins in PENDING_FEATURES.md
+- Added gated items **E5** (syncing People settlement edits/deletes back to linked `people_settlement` history rows) and **E6** (1-tap WhatsApp-ready plain-text balance summary copy inside Contact Details) to `PENDING_FEATURES.md`.
+- Synced `memory/STATE.md` with the updated Phase E (`E1`–`E6`) roadmap.
+
+## 2026-12-14 — Full A-to-Z Audit, Security/CA Accounting Fixes & People Ledger Table View
+- Fixed critical security, desktop, and performance issues: neutralized `DocumentDetailModal` preview XSS, `markdown.tsx` `javascript:` links, CSV formula injection, Electron backup path traversal, Android `allowMixedContent`, Electron SQLite `meta_json` + WAL backup/restore, `updater.ts` Linux AppImage detection, backup `documentFolders`/`household_prefs` parity, and cut 600k vault unlock time ~50%.
+- Fixed CA accounting & UI bugs across `QuickAddModal` (Group Split double-debit), `moneyEngine.ts` (IOU spendable exclusion & active-month average), `dues.ts` (auto-close paid EMIs/IOUs), `ledger.ts`/`VaultContext.tsx` (split asset/liability reversal), `ratios.ts` (multi-month DTI & credit card debt), `ReportsView.tsx`/`PnLStatementSection.tsx` (unified Net Worth, operating-only P&L, Q1 prior-quarter, Privacy Mode), `DashboardView.tsx`, and `AppLayout.tsx` (Simple Mode sub-route redirect).
+- Upgraded `PeopleLedgerView.tsx` for 10–100+ contacts with a persistent **Cards | Table** view switcher, search, sort, balance filters, and 25/page pagination; added 6 unit tests in `auditFixes.test.ts` (85/85 passing) and verified live in desktop + mobile headless Chromium.
+
 ## 2026-12-14 — Deep Repository Audit & Memory Expansion (v2.0.0 @ `60fc8bc`)
 - Completed full audit across all 18 views, components, hooks, domain modules, database adapters (`IndexedDbAdapter`, `WebSqliteAdapter`, `SqliteElectronAdapter`), Electron IPC, Capacitor Android config, and GitHub Actions workflows.
 - Expanded `memory/PROJECT_MAP.md` and `memory/DO_NOT_BREAK.md` with complete folder/route/flow coverage, non-sensitive `localStorage` usage, Service Worker native-shell guard, and Electron security rules.

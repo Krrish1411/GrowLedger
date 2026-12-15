@@ -25,21 +25,27 @@
 - **Atomic ledger math (`src/domain/ledger.ts`, `src/context/VaultContext.tsx`):**
   - Adding, editing, deleting, or bulk-importing transactions, transfers, asset purchases/sales/dividends, loan paydowns/disbursements, and People Ledger principal/settlements must update linked accounts, asset tranches, liabilities, and `balanceAsOfDate` atomically with `round2` precision.
   - Deleting people entries or transactions must cleanly reverse linked account balance changes.
-- **Single source of truth (`src/domain/moneyEngine.ts`, `src/services/ratios.ts`, `src/services/insights.ts`):**
-  - Accounts with `isVisibleOnDashboard === false` still count toward Net Worth and Debt.
-  - Credit card balances store debt properly; overdrafts count as debt; operating income/expense excludes transfers, investments, asset sales, and debt paydowns.
-- **Auto-syncing dues & recurring (`src/domain/dues.ts`, `src/domain/recurring.ts`):** Loans with EMIs, documents with expiry dates, and open IOUs with due dates auto-sync into `PlannedExpense`.
+- **Single source of truth (`src/domain/moneyEngine.ts`, `src/services/ratios.ts`, `src/services/insights.ts`, `src/views/ReportsView.tsx`):**
+  - Accounts with `isVisibleOnDashboard === false` still count toward Net Worth and Debt; Reports Net Worth must match Dashboard via `computeDerivedFinancials`.
+  - Credit card balances store debt properly; overdrafts count as debt; operating income/expense excludes transfers, investments, asset sales, debt paydowns, and `people_settlement`.
+  - Group Split (`QuickAddModal.tsx`) debits the payer's bank account strictly once (`myShare` in expense + friends' shares in `addPeopleEntry`), never double-debiting `totalBill`.
+  - Deleting split transactions (`ledger.ts`, `VaultContext.tsx`) must reverse split-level `linkedAssetId` and `linkedLiabilityId` balances synchronously.
+- **Auto-syncing dues & recurring (`src/domain/dues.ts`, `src/domain/recurring.ts`):** Loans with EMIs, documents with expiry dates, and open IOUs with due dates auto-sync into `PlannedExpense`, update `dueDate` on change, and auto-close when paid off or settled; IOU dues never subtract from `availableToSpend`.
 - **Demo sandbox isolation (`AuthContext.tsx`, `VaultContext.tsx`):** `isDemo` vaults allow live interactive edits but purge automatically on browser refresh/startup/exit without affecting real vaults.
 
 ## 4. Working UI Flows & Features Across Lenses
-- **Simple Mode (`SimpleHomeView.tsx`, `src/components/household/*`, `src/i18n/simple.ts`):**
-  - Household Cash box setup, Expense/Received quick buttons, `CountCashSheet` balance reconciliation, weekly envelope bar (showing "last day of the week" on Sunday, never `0 days left`), reorderable expense presets, today's entries with undo, 2+ day count nudge, `en`/`hi`/`gu` translations persisted in encrypted `household_prefs` vault record, and 1-tap encrypted backup/share.
+- **Simple Mode (`SimpleHomeView.tsx`, `src/components/household/*`, `src/i18n/simple.ts`, `AppLayout.tsx`):**
+  - Switching into Simple Mode from any sub-route must auto-redirect to `/` so users are never stranded without navigation chrome.
+  - Household Cash box setup, Expense/Received quick buttons, `CountCashSheet` balance reconciliation, weekly envelope bar (showing "last day of the week" on Sunday, never `0 days left`), reorderable expense presets, today's entries with undo, 2+ day count nudge, `en`/`hi`/`gu` translations persisted in encrypted `household_prefs` vault record (loaded on `unlockVault()`), and 1-tap encrypted backup/share.
+- **People Ledger Scale View (`src/views/PeopleLedgerView.tsx`):**
+  - Persistent **Cards | Table** view toggle (`growledger_people_view_mode`), search, sort, open/settled contact filters, and 25/page pagination for Active Entries and Contacts.
 - **Essentials & Pro Tools:**
   - Global `+ Quick Add` (`QuickAddModal`) with inline math (`mathEval.ts`), `Ctrl+K` `CommandPalette`, Privacy Shield (`P`), 3 themes (`pine`, `neel`, `gulal`) + Light/Dark mode, `TransactionsView` paginated at `100` rows with "Load more", persistent `CalculatorsView` (`basic` tape + 6 financial calculators), encrypted `NotesView`, `DocumentsView` (Drive + Android File Manager views with marquee/clipboard/shortcuts), and `FamilyOverviewView` merged vaults.
 - **Statement Import (`src/views/ImportView.tsx`, `src/services/parser.ts`, `src/utils/dates.ts`):**
   - Account selection stays synced and displayed on the review screen.
   - `parseStatementDate` strictly rejects impossible dates (e.g. `31/11/26`, `29/02/25`) and flags/skips invalid rows instead of coercing them.
-- **PDF & Excel Exports (`src/services/export.ts`, `src/utils/pdfText.ts`, `src/index.css`):**
+- **PDF, CSV & Excel Exports (`src/services/export.ts`, `src/components/reports/PnLStatementSection.tsx`, `src/utils/pdfText.ts`, `src/index.css`):**
+  - All CSV exports neutralize spreadsheet formula prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`).
   - Vector PDFs sanitize all text and `autoTable` cells with `pdfSafeText` so `₹` and Unicode glyphs never render garbled.
   - Visual PDFs (`exportDOMToPDF`) capture `[data-pdf-block]` blocks individually with `.pdf-capturing` unclip rules so cards aren't cut across page breaks or clipped by `.truncate`.
 
@@ -48,5 +54,6 @@
 - **Platform-aware UI & Updater (`src/utils/runtime.ts`, `src/components/layout/Sidebar.tsx`, `src/services/updater.ts`):**
   - Hide "Install Offline App" when `isNativeApp()` is true.
   - Default daily update checks to ON for packaged native apps (`isPackagedNativeApp()`), matching `APP_VERSION` (`2.0.0`).
-- **Electron security & RAM guards (`electron/main.cjs`):** `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, single-instance lock, and external links restricted to `https://` / `mailto:`.
+- **Electron security, SQLite metadata & RAM guards (`electron/main.cjs`, `electron/db.cjs`, `src/db/sqliteElectronAdapter.ts`):** `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, single-instance lock, external links restricted to `https://` / `mailto:`, `save-auto-backup` path containment inside `Documents/GrowLedger Backups`, `meta_json` persistence for all optional `VaultMeta` fields, and WAL checkpoint/cleanup on backup export/import.
+- **Document & Markdown XSS guards (`DocumentDetailModal.tsx`, `markdown.tsx`, `capacitor.config.ts`):** Never use `document.write()` for document preview, restrict Markdown links to `https:`/`http:`/`mailto:`, and keep Android `allowMixedContent: false`.
 - **Gated Future Features (`PENDING_FEATURES.md`):** Never build gated Phase I (`I1`–`I8`) or Phase E (`E1`–`E4`) features unless the owner explicitly approves them.

@@ -20,6 +20,7 @@ import type {
   VaultNote,
   NoteFolder,
   DocumentFolder,
+  HouseholdPrefsRecord,
 } from '../types';
 import {
   generateSalt,
@@ -191,9 +192,14 @@ export async function autoMigrateVaultTo600k(
   password: string
 ): Promise<{ modernKey: CryptoKey; migratedCount: number; isValid: boolean }> {
   const modernKey = await deriveKey(password, targetVault.salt, DEFAULT_PBKDF2_ITERATIONS);
-  const legacyKey = await deriveKey(password, targetVault.salt, LEGACY_PBKDF2_ITERATIONS);
-
   const isModernValid = await verifyKey(modernKey, targetVault.verifier);
+
+  // Fast path: vault is already verified at 600,000 iterations — skip redundant 250k derivation & full-DB scan
+  if (isModernValid && targetVault.iterations === DEFAULT_PBKDF2_ITERATIONS) {
+    return { modernKey, migratedCount: 0, isValid: true };
+  }
+
+  const legacyKey = await deriveKey(password, targetVault.salt, LEGACY_PBKDF2_ITERATIONS);
   const isLegacyValid = await verifyKey(legacyKey, targetVault.verifier);
 
   if (!isModernValid && !isLegacyValid) {
@@ -359,6 +365,11 @@ export async function unlockVault(
             data.folders!.push(item);
             break;
           }
+          case 'household_prefs': {
+            const item = await decryptData<HouseholdPrefsRecord>(row.iv, row.ciphertext, key);
+            data.householdPrefs = item;
+            break;
+          }
         }
       } catch (err) {
         console.error(`Failed to decrypt record ${row.id}:`, err);
@@ -461,6 +472,7 @@ export async function changeVaultPassword(
     ...vault,
     salt: newSalt,
     verifier: newVerifier,
+    iterations: DEFAULT_PBKDF2_ITERATIONS,
   };
 
   // 4. Atomic transaction update
@@ -502,6 +514,7 @@ export async function createMergedVault(
     name: params.name || 'Consolidated Family Vault',
     salt,
     verifier,
+    iterations: DEFAULT_PBKDF2_ITERATIONS,
     createdAt: new Date().toISOString(),
     currency: params.currency || 'INR',
     numberFormat: params.numberFormat || 'indian',

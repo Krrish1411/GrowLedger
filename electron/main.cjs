@@ -159,7 +159,7 @@ function registerIpcHandlers() {
     try {
       if (Notification.isSupported()) {
         new Notification({
-          title: options?.title || 'KhataGHAR',
+          title: options?.title || 'GrowLedger',
           body: options?.body || '',
           icon: path.join(__dirname, '../build/icon.png'),
         }).show();
@@ -185,10 +185,18 @@ function registerIpcHandlers() {
 
   ipcMain.handle('save-auto-backup', async (_event, filename, content) => {
     try {
-      const safeName = String(filename || 'GrowLedger-AutoBackup.growledger').replace(/[^a-zA-Z0-9._-]/g, '_');
-      const backupsDir = path.join(app.getPath('documents'), 'GrowLedger Backups');
+      const baseOnly = path.basename(String(filename || 'GrowLedger-AutoBackup.growledger'));
+      const sanitized = baseOnly
+        .replace(/[^a-zA-Z0-9._-]/g, '_')
+        .replace(/\.{2,}/g, '_')
+        .replace(/^\.+/, '');
+      const safeName = sanitized || 'GrowLedger-AutoBackup.growledger';
+      const backupsDir = path.resolve(path.join(app.getPath('documents'), 'GrowLedger Backups'));
       fs.mkdirSync(backupsDir, { recursive: true });
-      const targetPath = path.join(backupsDir, safeName);
+      const targetPath = path.resolve(backupsDir, safeName);
+      if (!targetPath.startsWith(backupsDir + path.sep)) {
+        return { ok: false, error: 'Invalid backup path' };
+      }
       fs.writeFileSync(targetPath, String(content || ''), 'utf8');
       // Keep only the latest 10 auto-backups
       const files = fs
@@ -198,7 +206,10 @@ function registerIpcHandlers() {
         .reverse();
       for (const oldFile of files.slice(10)) {
         try {
-          fs.unlinkSync(path.join(backupsDir, oldFile));
+          const oldPath = path.resolve(backupsDir, path.basename(oldFile));
+          if (oldPath.startsWith(backupsDir + path.sep)) {
+            fs.unlinkSync(oldPath);
+          }
         } catch {}
       }
       return { ok: true, path: targetPath };

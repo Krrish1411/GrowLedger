@@ -15,11 +15,22 @@ export class SqliteElectronAdapter implements IDatabase {
 
   vaults = {
     put: async (vault: VaultMeta): Promise<void> => {
+      const extraMeta = {
+        iterations: vault.iterations,
+        passwordless: vault.passwordless,
+        decoyConfig: vault.decoyConfig,
+        isDemo: vault.isDemo,
+        includeInFamilyOverview: vault.includeInFamilyOverview,
+        showPersonalBorrowingsInLiabilities: vault.showPersonalBorrowingsInLiabilities,
+        customShortcuts: vault.customShortcuts,
+        isMerged: vault.isMerged,
+        mergedSourceVaultIds: vault.mergedSourceVaultIds,
+      };
       await this.api.dbRun(
         `INSERT OR REPLACE INTO vaults_meta (
           id, name, salt, verifier, currency, number_format, fy_start_month,
-          is_primary, auto_lock_minutes, exchange_rates_json, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          is_primary, auto_lock_minutes, exchange_rates_json, meta_json, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           vault.id,
           vault.name,
@@ -31,6 +42,7 @@ export class SqliteElectronAdapter implements IDatabase {
           vault.isPrimary ? 1 : 0,
           vault.autoLockMinutes ?? 5,
           JSON.stringify(vault.exchangeRates || {}),
+          JSON.stringify(extraMeta),
           vault.createdAt,
           new Date().toISOString(),
         ]
@@ -219,6 +231,13 @@ export class SqliteElectronAdapter implements IDatabase {
       exchangeRates = JSON.parse(row.exchange_rates_json || '{}');
     } catch {}
 
+    let extraMeta: Partial<VaultMeta> = {};
+    try {
+      if (row.meta_json) {
+        extraMeta = JSON.parse(row.meta_json) || {};
+      }
+    } catch {}
+
     return {
       id: row.id,
       name: row.name,
@@ -228,10 +247,22 @@ export class SqliteElectronAdapter implements IDatabase {
       numberFormat: row.number_format,
       fyStartMonth: row.fy_start_month,
       isPrimary: Boolean(row.is_primary),
-      includeInFamilyOverview: true,
+      includeInFamilyOverview: extraMeta.includeInFamilyOverview ?? true,
       autoLockMinutes: row.auto_lock_minutes,
       exchangeRates,
       createdAt: row.created_at,
+      ...(extraMeta.iterations !== undefined ? { iterations: extraMeta.iterations } : {}),
+      ...(extraMeta.passwordless !== undefined ? { passwordless: extraMeta.passwordless } : {}),
+      ...(extraMeta.decoyConfig !== undefined ? { decoyConfig: extraMeta.decoyConfig } : {}),
+      ...(extraMeta.isDemo !== undefined ? { isDemo: extraMeta.isDemo } : {}),
+      ...(extraMeta.showPersonalBorrowingsInLiabilities !== undefined
+        ? { showPersonalBorrowingsInLiabilities: extraMeta.showPersonalBorrowingsInLiabilities }
+        : {}),
+      ...(extraMeta.customShortcuts !== undefined ? { customShortcuts: extraMeta.customShortcuts } : {}),
+      ...(extraMeta.isMerged !== undefined ? { isMerged: extraMeta.isMerged } : {}),
+      ...(extraMeta.mergedSourceVaultIds !== undefined
+        ? { mergedSourceVaultIds: extraMeta.mergedSourceVaultIds }
+        : {}),
     };
   }
 }

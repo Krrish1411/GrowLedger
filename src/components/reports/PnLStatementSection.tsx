@@ -89,10 +89,18 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
         t.subType === 'debt_payment' ||
         (Boolean(t.linkedLiabilityId) && t.type === 'expense');
 
+      const isPeopleSettlement =
+        t.subType === 'people_settlement' || Boolean(t.linkedPeopleEntryId);
+
       const cat = t.categoryId ? catMap.get(t.categoryId) : undefined;
       const catName = cat?.name || 'Uncategorized';
       const isCatInvestment =
         cat && (cat.name.toLowerCase().includes('invest') || cat.name.toLowerCase().includes('sip'));
+
+      if (isPeopleSettlement) {
+        // Balance-sheet settlement of Udhar/Holding is not Operating Income or Expense
+        return;
+      }
 
       if (t.type === 'income') {
         if (isAssetSale) {
@@ -130,40 +138,57 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
           // Debt repayments go to Balance Sheet (Memorandum)
           totalDebtPrincipalRepaid += t.amount;
         } else {
-          // Check if finance charge / interest
-          const isFinanceCharge =
-            catName.toLowerCase().includes('interest') ||
-            catName.toLowerCase().includes('finance charge') ||
-            catName.toLowerCase().includes('bank fee') ||
-            Boolean(t.tags && t.tags.includes('interest'));
+          const classifyExpenseSlice = (sliceCat: Category | undefined, sliceAmt: number, sliceTitle?: string) => {
+            const sliceCatName = sliceCat?.name || 'Uncategorized';
+            const isFinanceCharge =
+              sliceCatName.toLowerCase().includes('interest') ||
+              sliceCatName.toLowerCase().includes('finance charge') ||
+              sliceCatName.toLowerCase().includes('bank fee') ||
+              Boolean(t.tags && t.tags.includes('interest'));
 
-          if (isFinanceCharge) {
-            financeChargesList.push({
-              id: t.id,
-              date: t.date,
-              title: t.note || catName,
-              amount: t.amount,
+            if (isFinanceCharge) {
+              financeChargesList.push({
+                id: t.id,
+                date: t.date,
+                title: sliceTitle || t.note || sliceCatName,
+                amount: sliceAmt,
+              });
+            } else if (sliceCat?.isEssential) {
+              const entry = essentialExpenseMap.get(sliceCatName) || {
+                id: sliceCat?.id || 'uncat',
+                name: sliceCatName,
+                icon: sliceCat?.icon,
+                color: sliceCat?.color,
+                amount: 0,
+              };
+              entry.amount += sliceAmt;
+              essentialExpenseMap.set(sliceCatName, entry);
+            } else {
+              const entry = discretionaryExpenseMap.get(sliceCatName) || {
+                id: sliceCat?.id || 'uncat',
+                name: sliceCatName,
+                icon: sliceCat?.icon,
+                color: sliceCat?.color,
+                amount: 0,
+              };
+              entry.amount += sliceAmt;
+              discretionaryExpenseMap.set(sliceCatName, entry);
+            }
+          };
+
+          if (t.splits && t.splits.length > 0) {
+            t.splits.forEach((s) => {
+              if (s.linkedAssetId) {
+                totalInvestmentsPurchased += s.amount;
+              } else if (s.linkedLiabilityId) {
+                totalDebtPrincipalRepaid += s.amount;
+              } else {
+                const sCat = s.categoryId ? catMap.get(s.categoryId) : undefined;
+                classifyExpenseSlice(sCat, s.amount, s.note);
+              }
             });
-          } else if (cat?.isEssential) {
-            const entry = essentialExpenseMap.get(catName) || {
-              id: cat?.id || 'uncat',
-              name: catName,
-              icon: cat?.icon,
-              color: cat?.color,
-              amount: 0,
-            };
-            entry.amount += t.amount;
-            essentialExpenseMap.set(catName, entry);
           } else {
-            const entry = discretionaryExpenseMap.get(catName) || {
-              id: cat?.id || 'uncat',
-              name: catName,
-              icon: cat?.icon,
-              color: cat?.color,
-              amount: 0,
-            };
-            entry.amount += t.amount;
-            discretionaryExpenseMap.set(catName, entry);
+            classifyExpenseSlice(cat, t.amount);
           }
         }
       }
@@ -217,20 +242,26 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
     };
   }, [currentPeriodTxs, catMap, assetMap]);
 
-  // Export P&L to CSV
+  // Export P&L to CSV (formula-injection hardened + clean URL revocation)
   const handleExportPnLCSV = () => {
+    const csvCell = (val: string | number | undefined | null) => {
+      if (val === undefined || val === null) return '""';
+      let s = String(val);
+      if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
     const lines: string[] = [];
     lines.push(`STATEMENT OF PROFIT AND LOSS & COMPREHENSIVE INCOME`);
-    lines.push(`Reporting Entity,${vaultName}`);
-    lines.push(`Period,${selectedRange.label} (${selectedRange.start} to ${selectedRange.end})`);
-    lines.push(`Base Currency,${baseCurrency}`);
+    lines.push(`Reporting Entity,${csvCell(vaultName)}`);
+    lines.push(`Period,${csvCell(`${selectedRange.label} (${selectedRange.start} to ${selectedRange.end})`)}`);
+    lines.push(`Base Currency,${csvCell(baseCurrency)}`);
     lines.push(``);
 
     lines.push(`SCHEDULE I: OPERATING REVENUES`);
     lines.push(`Category,Amount (${baseCurrency}),Share of Revenue (%)`);
     pnl.operatingRevenueItems.forEach((item) => {
       const share = pnl.totalOperatingRevenue > 0 ? (item.amount / pnl.totalOperatingRevenue) * 100 : 0;
-      lines.push(`"${item.name}",${item.amount.toFixed(2)},${share.toFixed(1)}%`);
+      lines.push(`${csvCell(item.name)},${item.amount.toFixed(2)},${share.toFixed(1)}%`);
     });
     lines.push(`TOTAL OPERATING REVENUE (A),${pnl.totalOperatingRevenue.toFixed(2)},100.0%`);
     lines.push(``);
@@ -239,7 +270,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
     lines.push(`Date,Asset,Units Sold,Gross Considerations,Acquisition Cost Basis,Realized Gain/Loss,Note`);
     pnl.capitalGainsList.forEach((s) => {
       lines.push(
-        `"${s.date}","${s.assetName}",${s.unitsSold || '—'},${s.saleProceeds.toFixed(2)},${s.costBasis.toFixed(2)},${s.realizedGain.toFixed(2)},"${s.note || ''}"`
+        `${csvCell(s.date)},${csvCell(s.assetName)},${s.unitsSold || '—'},${s.saleProceeds.toFixed(2)},${s.costBasis.toFixed(2)},${s.realizedGain.toFixed(2)},${csvCell(s.note || '')}`
       );
     });
     lines.push(
@@ -255,7 +286,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
     lines.push(`Category,Amount (${baseCurrency}),Share of Expenses (%)`);
     pnl.essentialItems.forEach((item) => {
       const share = pnl.totalOperatingExpenses > 0 ? (item.amount / pnl.totalOperatingExpenses) * 100 : 0;
-      lines.push(`"${item.name}",${item.amount.toFixed(2)},${share.toFixed(1)}%`);
+      lines.push(`${csvCell(item.name)},${item.amount.toFixed(2)},${share.toFixed(1)}%`);
     });
     lines.push(`Sub-total Essential Needs,${pnl.totalEssentialExpenses.toFixed(2)}`);
     lines.push(``);
@@ -264,7 +295,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
     lines.push(`Category,Amount (${baseCurrency}),Share of Expenses (%)`);
     pnl.discretionaryItems.forEach((item) => {
       const share = pnl.totalOperatingExpenses > 0 ? (item.amount / pnl.totalOperatingExpenses) * 100 : 0;
-      lines.push(`"${item.name}",${item.amount.toFixed(2)},${share.toFixed(1)}%`);
+      lines.push(`${csvCell(item.name)},${item.amount.toFixed(2)},${share.toFixed(1)}%`);
     });
     lines.push(`Sub-total Discretionary Wants,${pnl.totalDiscretionaryExpenses.toFixed(2)}`);
     lines.push(`TOTAL OPERATING EXPENSES (C),${pnl.totalOperatingExpenses.toFixed(2)}`);
@@ -276,7 +307,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
     lines.push(`SCHEDULE IV: FINANCING CHARGES & INTEREST DRAG`);
     lines.push(`Title,Amount (${baseCurrency})`);
     pnl.financeChargesList.forEach((f) => {
-      lines.push(`"${f.title}",${f.amount.toFixed(2)}`);
+      lines.push(`${csvCell(f.title)},${f.amount.toFixed(2)}`);
     });
     lines.push(`TOTAL FINANCE CHARGES (D),${pnl.totalFinanceCharges.toFixed(2)}`);
     lines.push(``);
@@ -291,7 +322,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
     lines.push(`Net Capital Asset Additions,${pnl.netCapitalAssetAdditions.toFixed(2)}`);
     lines.push(`Debt Principal Repaid,${pnl.totalDebtPrincipalRepaid.toFixed(2)}`);
 
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
@@ -299,6 +330,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -584,8 +616,9 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
                   <td className="py-2.5 px-3.5 text-right font-mono text-muted">
                     {formatCurrency(pnl.totalCostBasis, baseCurrency, numberFormat, isPrivacyMode)}
                   </td>
-                  <td className="py-2.5 px-3.5 text-right font-mono text-pine-600">
-                    +{formatCurrency(pnl.totalRealizedGain, baseCurrency, numberFormat, isPrivacyMode)}
+                  <td className={`py-2.5 px-3.5 text-right font-mono ${pnl.totalRealizedGain >= 0 ? 'text-pine-600' : 'text-flare-600'}`}>
+                    {pnl.totalRealizedGain >= 0 ? '+' : '−'}
+                    {formatCurrency(Math.abs(pnl.totalRealizedGain), baseCurrency, numberFormat, isPrivacyMode)}
                   </td>
                   <td></td>
                 </tr>

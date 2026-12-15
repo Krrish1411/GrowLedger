@@ -144,3 +144,12 @@ Every item has a readiness gate. None of these may be built until the owner says
 4. **E4 — Optional "Skip password" polish**
    - **Scope:** Show a small "No password" badge in the vault switcher for passwordless vaults, and a yearly reminder in Settings: "Your vault has no password. Add one?"
    - **Gate:** Phase C shipped.
+
+5. **E5 — People Settlement Edit/Delete Linked History Sync**
+   - **Scope:** When editing or deleting an individual settlement inside `PeopleLedgerView` / `ContactDetailModal` (`VaultContext.tsx`), automatically update or remove the corresponding auto-generated `people_settlement` transaction in the main transaction ledger so transaction history stays 100% aligned with People Ledger settlements (currently account balances update accurately, while the linked history row stays untouched).
+   - **Gate:** Owner approves `"start E5"`.
+
+6. **E6 — WhatsApp-Ready Plain-Text Balance Summary Copy (Contact Details)**
+   - **Scope:** Add a 1-tap "Copy Summary" button inside `ContactDetailModal.tsx` that copies a clean, polite, WhatsApp-ready plain-text ledger summary for that person (open lent/borrowed/holding amounts, settlement dates, and net balance — zero external API calls, 100% offline clipboard copy).
+   - **Gate:** Owner approves `"start E6"`.
+

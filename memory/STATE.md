@@ -1,7 +1,7 @@
 # Project State — GrowLedger
 
 **Last Updated:** 2026-12-14  
-**Version:** `2.0.0` | **Branch:** `main` (synced with `origin/main` at `60fc8bc`)
+**Version:** `2.0.0` | **Branch:** `main` (local audit & bugfix updates applied)
 
 ## Current Status (Done)
 - Rebranded to **GrowLedger v2.0.0** (*Count it. Grow it.*) with Calm Money UI (`pine`, `neel`, `gulal` palettes, Light/Dark modes), Simple/Essentials/Pro lenses, `Ctrl+K` command palette, auto-backup on close, and 3-step onboarding tour.
@@ -10,15 +10,21 @@
 - Completed **Phase B (Platform & Updater):** Hidden PWA install prompt in native/standalone shells, synced v2.0.0 updater, daily auto-check default on packaged native apps, and `raw.githubusercontent.com` CSP allowlist.
 - Completed **Phase C (Passwordless Vaults):** Optional "Skip password" vault creation, auto-open on startup, Settings `PasswordProtectionCard` to add/remove password, and password-protected backup enforcement.
 - Completed **Phase D (Import, PDF & Backup):** Synced statement account selector, strict `parseStatementDate` validation, block-by-block visual PDF capture (`.pdf-capturing`), `pdfSafeText` sanitization, and 600k backup header + legacy roundtrip tests.
-- Completed **Phase E0 & Deep Memory Audit:** Documented gated Phase E roadmap in `PENDING_FEATURES.md` and audited all folders, DB adapters, Electron/Android shells, CI workflows, and UI views into `memory/` + `AGENTS.md`.
-- **Verification Baseline:** `npm test` passes (18 test files, 79 tests), `npx tsc --noEmit` passes (0 errors), `npm run lint` passes (0 errors, 10 existing `react-hooks/exhaustive-deps` warnings).
+- Completed **Full A-to-Z Security, CA Accounting, Cross-Platform, Performance & UX Audit:**
+  - **Security Hardening:** Removed `document.write()` XSS in `DocumentDetailModal.tsx`, blocked `javascript:` links in `markdown.tsx`, hardened Electron `save-auto-backup` against path traversal, added CSV formula-injection neutralization in `export.ts` & `PnLStatementSection.tsx`, disabled Android `allowMixedContent` in `capacitor.config.ts`.
+  - **Desktop Electron & Backup Fixes:** Added `meta_json` persistence + WAL checkpoint/safe restore in `electron/db.cjs` & `sqliteElectronAdapter.ts`, fixed `updater.ts` Linux AppImage/platform detection, preserved `documentFolders` & `iterations` across all encrypted backups/restores and auto-backup, and fixed `household_prefs` loading on `unlockVault()`.
+  - **Unlock Performance Fix:** Added 600k fast-path in `autoMigrateVaultTo600k()` so modern vaults skip redundant 250k PBKDF2 derivation & DB scans on every unlock (cutting unlock time ~50%).
+  - **CA Accounting & Reports Fixes:** Fixed Group Split double-debit in `QuickAddModal.tsx`, unified Dashboard & Reports Net Worth via `moneyEngine.ts`, excluded IOU dues from `availableToSpend`, fixed active-month average expense & multi-month DTI normalization, included credit card debt in ratios, excluded `people_settlement` from Reports/P&L/50-30-20, fixed split reversals on transaction delete, fixed Q1 Previous Quarter math, IST timezone dates, Privacy Mode leak in Reports, and Simple Mode sub-route redirect in `AppLayout.tsx`.
+  - **People Ledger Scale Upgrade (10–100+ contacts):** Added persistent **Cards / Compact Table** view toggle, search bar, sort selector, open/settled contact filters, and 25-row pagination in `PeopleLedgerView.tsx`.
+- **Verification Baseline:** `npm test` passes (19 test files, 85 tests), `npx tsc --noEmit` passes (0 errors), production build & lint pass cleanly, and live browser testing verified desktop + mobile flows with 0 console errors.
 
 ## Known Issues / Technical Debt
-- **Electron SQLite `vaults_meta` schema (`electron/db.cjs`, `src/db/sqliteElectronAdapter.ts`):** `vaults_meta` currently persists core vault columns only and omits newer optional `VaultMeta` fields (`iterations`, `passwordless`, `decoyConfig`, `isDemo`, `includeInFamilyOverview`, `showPersonalBorrowingsInLiabilities`, `customShortcuts`, `isMerged`, `mergedSourceVaultIds`); also `updater.ts` checks `electronAPI.getStorageInfo()` while `preload.cjs` exposes `sqlite.getDbInfo()` and `isAppImage`/`platform`. Fix before shipping Electron desktop builds with passwordless/merged vaults.
-- **ESLint warnings:** 10 non-blocking `react-hooks/exhaustive-deps` warnings across `WelcomeModal.tsx`, `GoogleDriveView.tsx`, `AppLayout.tsx`, `VaultContext.tsx`, `PlansView.tsx`, `ReportsView.tsx`, and `TransactionsView.tsx`.
-- **Gated Features:** Phase E & Phase I features in `PENDING_FEATURES.md` are intentionally unimplemented until owner readiness gates are met.
+- **Android Release Keystore & Unused Permissions (Owner Action Required):** `android/app/khataghar-release.keystore` and hardcoded signing passwords (`khataghar123`) are in `android/app/build.gradle`, and `AndroidManifest.xml` includes unused audio/video permissions (`RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`). Clean up before public Play Store / GitHub APK releases.
+- **People Settlement Edit/Delete Linked Tx Sync (`E5`):** Tracked in `PENDING_FEATURES.md` as gated item `E5` alongside `E6` (WhatsApp-ready plain-text balance summary copy in Contact Details).
+- **ESLint warnings:** Existing non-blocking `react-hooks/exhaustive-deps` warnings across legacy views.
+- **Gated Features:** Phase E (`E1`–`E6`) & Phase I (`I1`–`I8`) features in `PENDING_FEATURES.md` remain intentionally unimplemented until owner readiness gates are met.
 
 ## Next 3 Priorities
-1. **Monitor & pull upcoming GitHub updates:** Keep `main` synced with `origin/main` and run `npm test`, `npx tsc --noEmit`, and `npm run lint` on incoming changes.
-2. **Electron `SqliteElectronAdapter` metadata parity (when touching Desktop):** Persist missing `VaultMeta` flags (especially `passwordless`, `iterations`, `isDemo`, `decoyConfig`) in `electron/db.cjs` / `sqliteElectronAdapter.ts` and align `detectDistribution()` with `preload.cjs`.
-3. **Prepare Phase E2 / E4 when approved by owner:** Gather 2–3 real bank `.xlsx` samples before starting `E2` (Excel statement import via `exceljs`), or implement `E4` (optional "No password" badge + yearly reminder) once the owner says `"start E4"`.
+1. **Migrate Android signing key to GitHub Secrets & trim unused permissions:** Rotate keystore into GitHub Actions Secrets (`ANDROID_KEYSTORE_BASE64`, etc.), remove committed `.keystore`/hardcoded passwords from `android/app/build.gradle`, and trim unused audio/video permissions from `AndroidManifest.xml`.
+2. **Test real Desktop (Linux AppImage / Windows) & Android APK builds:** Verify the new SQLite `meta_json` migration, auto-backup folder writes, and People Ledger Table view on your CachyOS PC and Android phone.
+3. **Build approved Phase E items (`E2`, `E4`, `E5`, `E6`):** Start any gated item once the owner explicitly says `"start E<n>"`.

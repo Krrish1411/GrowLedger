@@ -134,6 +134,7 @@ export async function exportVaultEncryptedWithKey(
       exportDate: new Date().toISOString(),
       salt: vault.salt,
       iv: bufferToHex(iv),
+      iterations: vault.iterations ?? DEFAULT_PBKDF2_ITERATIONS,
     },
     ciphertext: bufferToBase64(ciphertextBuffer),
   };
@@ -216,6 +217,7 @@ export async function importVaultEncrypted(
   const newVaultKey = await deriveKey(effectiveSecret, newVaultSalt);
   restoredVault.salt = newVaultSalt;
   restoredVault.verifier = await generateVerifier(newVaultKey);
+  restoredVault.iterations = DEFAULT_PBKDF2_ITERATIONS;
 
   // Save to IndexedDB
   await db.vaults.put(restoredVault);
@@ -232,6 +234,7 @@ export async function importVaultEncrypted(
     { type: 'asset', items: parsed.data.assets || [] },
     { type: 'liability', items: parsed.data.liabilities || [] },
     { type: 'document', items: parsed.data.documents || [] },
+    { type: 'doc_folder', items: parsed.data.documentFolders || [] },
     { type: 'plan', items: parsed.data.plannedExpenses || [] },
     { type: 'note', items: (parsed.data as any).notes || [] },
     { type: 'folder', items: (parsed.data as any).folders || [] },
@@ -308,6 +311,7 @@ export async function importPlainSnapshot(
     createdAt: new Date().toISOString(),
     salt: newVaultSalt,
     verifier,
+    iterations: DEFAULT_PBKDF2_ITERATIONS,
   };
 
   await db.vaults.put(restoredVault);
@@ -324,6 +328,7 @@ export async function importPlainSnapshot(
     { type: 'asset', items: data.assets || [] },
     { type: 'liability', items: data.liabilities || [] },
     { type: 'document', items: data.documents || [] },
+    { type: 'doc_folder', items: data.documentFolders || [] },
     { type: 'plan', items: data.plannedExpenses || [] },
     { type: 'note', items: (data as any).notes || [] },
     { type: 'folder', items: (data as any).folders || [] },

@@ -1,7 +1,7 @@
 // Client-side statement CSV/XLSX parser and Indian UPI SMS regex extractor for Khata Ghar
 
 import type { Transaction, CurrencyCode } from '../types';
-import { parseStatementDate } from '../utils/dates';
+import { formatDateISO, parseStatementDate } from '../utils/dates';
 
 export interface ColumnMapping {
   dateCol: number;
@@ -288,7 +288,9 @@ export function processStatementRows(
     } else if (mapping.amountCol !== undefined) {
       const rawAmt = row[mapping.amountCol] || '';
       amount = parseCleanAmount(rawAmt);
-      const isDebit = rawAmt.includes('-') || (mapping.typeCol && (row[mapping.typeCol] || '').toLowerCase().includes('dr'));
+      const isDebit =
+        rawAmt.includes('-') ||
+        (mapping.typeCol !== undefined && (row[mapping.typeCol] || '').toLowerCase().includes('dr'));
       if (isDebit) {
         type = 'expense';
         rawFlow = 'outflow';
@@ -324,7 +326,7 @@ export function processStatementRows(
       type,
       rawFlow,
       currency,
-      categoryGuess: mapping.categoryCol ? row[mapping.categoryCol] : undefined,
+      categoryGuess: mapping.categoryCol !== undefined ? row[mapping.categoryCol] : undefined,
       isDuplicate,
       invalidDate,
       selected: !invalidDate && !isDuplicate, // Uncheck duplicates & invalid dates by default
@@ -420,7 +422,8 @@ export function parseIndianUpiSMS(smsText: string): ParsedSMSResult[] {
     const dateMatch = text.match(
       /\b(\d{1,2}[\s\-/](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s\-/]\d{2,4}|\d{1,2}[\s\-/]\d{1,2}[\s\-/]\d{2,4})\b/i
     );
-    const date = dateMatch ? normalizeDateString(dateMatch[1]) : new Date().toISOString().split('T')[0];
+    const parsedSmsDate = dateMatch ? parseStatementDate(dateMatch[1]) : null;
+    const date = parsedSmsDate || formatDateISO(new Date());
 
     // Extract Merchant / Beneficiary
     let merchant = 'UPI Payment';

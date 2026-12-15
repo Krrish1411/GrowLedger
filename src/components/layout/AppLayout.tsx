@@ -26,6 +26,7 @@ import { initHardwareBackButton, configureStatusBar } from '../../utils/native';
 import { FEATURES } from '../../config/features';
 import { CommandPalette } from '../../ui/CommandPalette';
 import { downloadFile, exportVaultEncryptedWithKey } from '../../services/backup';
+import { formatDateISO } from '../../utils/dates';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 
@@ -43,6 +44,7 @@ export const AppLayout: React.FC = () => {
     assets,
     liabilities,
     documents,
+    documentFolders,
     plannedExpenses,
     notes,
     folders,
@@ -102,6 +104,13 @@ export const AppLayout: React.FC = () => {
       setDisplayedRoute({ pathname: location.pathname, element: currentOutlet });
     }
   }, [location.pathname, currentOutlet, displayedRoute.pathname]);
+  // Simple Mode hides sidebar/header/bottom nav and lives strictly at '/' (SimpleHomeView)
+  useEffect(() => {
+    if (isSimple && location.pathname !== '/') {
+      navigate('/', { replace: true });
+    }
+  }, [isSimple, location.pathname, navigate]);
+
   const isFitScreenView = location.pathname === '/notes' || location.pathname === '/documents';
   const isDemoMode = Boolean(activeVault?.isDemo || activeVault?.name.toLowerCase().includes('demo'));
 
@@ -161,7 +170,7 @@ export const AppLayout: React.FC = () => {
 
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const dateStr = formatDateISO(new Date());
       const safeVaultName = (activeVault.name || 'GrowLedger').replace(/[^a-zA-Z0-9_-]/g, '_');
       const filename = `GrowLedger-AutoBackup-${safeVaultName}-${dateStr}.growledger`;
       exportVaultEncryptedWithKey(
@@ -176,6 +185,7 @@ export const AppLayout: React.FC = () => {
           assets,
           liabilities,
           documents,
+          documentFolders,
           plannedExpenses,
           notes,
           folders,
@@ -253,6 +263,7 @@ export const AppLayout: React.FC = () => {
     assets,
     liabilities,
     documents,
+    documentFolders,
     plannedExpenses,
     notes,
     folders,
@@ -418,7 +429,9 @@ export const AppLayout: React.FC = () => {
       if (totalEntries < 10) return;
 
       // Don't interrupt onboarding / initial tour
-      const welcomeSeen = localStorage.getItem('khataghar_welcome_seen') === 'true';
+      const welcomeSeen =
+        localStorage.getItem(`growledger_welcome_seen_${activeVault.id}`) === 'true' ||
+        localStorage.getItem('khataghar_welcome_seen') === 'true';
       if (!welcomeSeen || isWelcomeOpen) return;
 
       const lastPromptTsStr = localStorage.getItem('khata_coffee_last_prompt_ts');

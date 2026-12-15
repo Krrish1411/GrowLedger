@@ -57,17 +57,23 @@ function inline(text: string, keyBase: string): ReactNode[] {
     } else {
       const mm = /\[([^\]]+)\]\(([^)]+)\)/.exec(tok);
       if (mm) {
-        out.push(
-          <a
-            key={key}
-            href={mm[2]}
-            target="_blank"
-            rel="noreferrer"
-            className="text-pine-600 dark:text-pine-400 underline underline-offset-2 hover:text-pine-700 break-all"
-          >
-            {mm[1]}
-          </a>
-        );
+        const rawHref = mm[2].trim();
+        const isSafeHref = /^(https?:|mailto:)/i.test(rawHref);
+        if (isSafeHref) {
+          out.push(
+            <a
+              key={key}
+              href={rawHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-pine-600 dark:text-pine-400 underline underline-offset-2 hover:text-pine-700 break-all"
+            >
+              {mm[1]}
+            </a>
+          );
+        } else {
+          out.push(mm[1]);
+        }
       } else {
         out.push(tok);
       }

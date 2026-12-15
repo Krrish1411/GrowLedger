@@ -123,8 +123,11 @@ export function exportUnifiedTransactionsToCSV(
 
   const escapeCSV = (val: string | number | undefined | null) => {
     if (val === undefined || val === null) return '""';
-    const str = String(val).replace(/"/g, '""');
-    return `"${str}"`;
+    let str = String(val);
+    if (/^[=+\-@\t\r]/.test(str)) {
+      str = `'${str}`;
+    }
+    return `"${str.replace(/"/g, '""')}"`;
   };
 
   const rows = entries.map((item) => {
@@ -170,7 +173,8 @@ export function exportUnifiedTransactionsToCSV(
   });
 
   const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
-  const dateStr = new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const filename = `GrowLedger_${vault.name.replace(/\s+/g, '_')}_${filenameSuffix}_${dateStr}.csv`;
   downloadFile(csvContent, filename, 'text/csv;charset=utf-8;');
 }

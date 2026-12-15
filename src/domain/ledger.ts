@@ -335,6 +335,46 @@ export function applyDeleteTransaction(state: LedgerState, txId: string): Ledger
     }
   }
 
+  // Reverse split linked assets & liabilities
+  if (target.splits && target.splits.length > 0) {
+    for (const s of target.splits) {
+      if (s.linkedAssetId) {
+        const ast = assets.find((a) => a.id === s.linkedAssetId);
+        if (ast) {
+          const isSell = target.type === 'income';
+          const updatedAst: Asset = {
+            ...ast,
+            currentValue: isSell
+              ? round2(ast.currentValue + s.amount)
+              : Math.max(0, round2(ast.currentValue - s.amount)),
+            purchasePrice: isSell
+              ? ast.purchasePrice
+              : Math.max(0, round2((ast.purchasePrice || 0) - s.amount)),
+            updatedAt: nowISO,
+          };
+          assets = assets.map((a) => (a.id === updatedAst.id ? updatedAst : a));
+          dirtyAssetsMap.set(updatedAst.id, updatedAst);
+        }
+      }
+      if (s.linkedLiabilityId) {
+        const liab = liabilities.find((l) => l.id === s.linkedLiabilityId);
+        if (liab) {
+          const isLoanReceived = target.type === 'income' || target.subType === 'loan_received';
+          const nextBal = isLoanReceived
+            ? Math.max(0, round2(liab.outstandingBalance - s.amount))
+            : round2(liab.outstandingBalance + s.amount);
+          const updatedLiab: Liability = {
+            ...liab,
+            outstandingBalance: nextBal,
+            updatedAt: nowISO,
+          };
+          liabilities = liabilities.map((l) => (l.id === updatedLiab.id ? updatedLiab : l));
+          dirtyLiabsMap.set(updatedLiab.id, updatedLiab);
+        }
+      }
+    }
+  }
+
   const transactions = state.transactions.filter((t) => t.id !== txId);
   return {
     nextState: { ...state, accounts, transactions, assets, liabilities },

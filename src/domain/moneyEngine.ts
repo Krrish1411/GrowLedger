@@ -247,10 +247,19 @@ export function computeMoneySummary(input: MoneyEngineInput): DerivedFinancials 
     remainingEMIsTotal += Math.max(0, toBase(l.emiAmount, l.currency) - paidThisMonth);
   }
 
-  // Pending Planned Expenses / Dues due on or before end of current month (or overdue)
+  // Pending Planned Expenses / Dues due on or before end of current month (or overdue).
+  // Exclude IOU derived dues (kind === 'iou' / linkedPeopleEntryId): 'lent' is money owed TO you (not an outflow),
+  // and 'borrowed' is already subtracted in reservedLiquidTotal ("Others' Money"), preventing double-counting.
   const pendingPlannedBills = round2(
     plannedExpenses
-      .filter((pe) => pe.status !== 'paid' && pe.dueDate && pe.dueDate <= endOfMonthISO)
+      .filter(
+        (pe) =>
+          pe.status !== 'paid' &&
+          pe.kind !== 'iou' &&
+          !pe.linkedPeopleEntryId &&
+          pe.dueDate &&
+          pe.dueDate <= endOfMonthISO
+      )
       .reduce((sum, pe) => sum + Math.max(0, pe.amount || 0), 0)
   );
 
@@ -306,8 +315,18 @@ export function computeMoneySummary(input: MoneyEngineInput): DerivedFinancials 
     expPast.push(s.expense);
     incPast.push(s.income);
   }
-  const avgMonthlyExpense = round2((expPast.reduce((s, v) => s + v, 0) || thisM.expense) / 3);
-  const avgMonthlyIncome = round2((incPast.reduce((s, v) => s + v, 0) || thisM.income) / 3);
+  const activePastExp = expPast.filter((v) => v > 0);
+  const activePastInc = incPast.filter((v) => v > 0);
+  const avgMonthlyExpense = round2(
+    activePastExp.length > 0
+      ? activePastExp.reduce((s, v) => s + v, 0) / activePastExp.length
+      : thisM.expense
+  );
+  const avgMonthlyIncome = round2(
+    activePastInc.length > 0
+      ? activePastInc.reduce((s, v) => s + v, 0) / activePastInc.length
+      : thisM.income
+  );
 
   const savingsRate =
     thisM.income > 0 ? round2(Math.max(-1, Math.min(1, (thisM.income - thisM.expense) / thisM.income))) : 0;

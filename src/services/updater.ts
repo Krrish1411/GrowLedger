@@ -31,6 +31,15 @@ export async function detectDistribution(): Promise<AppDistribution> {
           return 'mac';
         }
       }
+      if (electronAPI.platform === 'win32') {
+        return electronAPI.isPortable ? 'windows-portable' : 'windows-setup';
+      }
+      if (electronAPI.platform === 'linux') {
+        return electronAPI.isAppImage ? 'linux-appimage' : 'linux-deb';
+      }
+      if (electronAPI.platform === 'darwin') {
+        return 'mac';
+      }
     } catch {}
 
     const ua = navigator.userAgent.toLowerCase();

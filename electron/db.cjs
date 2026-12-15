@@ -65,6 +65,7 @@ function createSchema() {
       is_primary INTEGER DEFAULT 1,
       auto_lock_minutes INTEGER DEFAULT 5,
       exchange_rates_json TEXT,
+      meta_json TEXT,
       created_at TEXT,
       updated_at TEXT
     );
@@ -91,6 +92,13 @@ function createSchema() {
 
   if (typeof db.exec === 'function') {
     db.exec(schemaSql);
+    // Safe additive migration for pre-existing desktop databases missing meta_json
+    try {
+      const cols = db.prepare ? db.prepare('PRAGMA table_info(vaults_meta)').all() : [];
+      if (Array.isArray(cols) && cols.length > 0 && !cols.some((c) => c.name === 'meta_json')) {
+        db.exec('ALTER TABLE vaults_meta ADD COLUMN meta_json TEXT;');
+      }
+    } catch {}
   }
 }
 
@@ -152,6 +160,11 @@ function vacuumDatabase() {
 
 function exportBackup() {
   if (!db) throw new Error('Database not initialized');
+  try {
+    if (typeof db.exec === 'function') {
+      db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+    }
+  } catch {}
   if (fs.existsSync(dbPath)) {
     return fs.readFileSync(dbPath);
   }
@@ -160,7 +173,21 @@ function exportBackup() {
 
 function importBackup(binaryData) {
   if (!db) throw new Error('Database not initialized');
-  fs.writeFileSync(dbPath, binaryData);
+  const userDataDir = path.dirname(dbPath);
+  try {
+    if (typeof db.close === 'function') {
+      db.close();
+    }
+  } catch {}
+  db = null;
+  // Remove stale WAL/SHM sidecars before overwriting main SQLite file
+  for (const suffix of ['-wal', '-shm']) {
+    try {
+      if (fs.existsSync(dbPath + suffix)) fs.unlinkSync(dbPath + suffix);
+    } catch {}
+  }
+  fs.writeFileSync(dbPath, Buffer.from(binaryData));
+  initDatabase(userDataDir);
   return { success: true };
 }
 
@@ -206,6 +233,7 @@ function createInMemorySqliteFallback(filePath) {
       return {
         run: (...params) => {
           if (lower.startsWith('insert or replace into vaults_meta')) {
+            const hasMetaJson = lower.includes('meta_json');
             storage.vaults_meta.set(params[0], {
               id: params[0],
               name: params[1],
@@ -217,8 +245,9 @@ function createInMemorySqliteFallback(filePath) {
               is_primary: params[7],
               auto_lock_minutes: params[8],
               exchange_rates_json: params[9],
-              created_at: params[10],
-              updated_at: params[11],
+              meta_json: hasMetaJson ? params[10] : null,
+              created_at: hasMetaJson ? params[11] : params[10],
+              updated_at: hasMetaJson ? params[12] : params[11],
             });
             persist();
             return { changes: 1 };
@@ -248,6 +277,14 @@ function createInMemorySqliteFallback(filePath) {
             storage.vaults_meta.delete(params[0]);
             persist();
             return { changes: 1 };
+          }
+          if (lower.startsWith('delete from records where id in')) {
+            let count = 0;
+            for (const id of params) {
+              if (storage.records.delete(id)) count++;
+            }
+            persist();
+            return { changes: count };
           }
           if (lower.startsWith('delete from records where id = ?')) {
             storage.records.delete(params[0]);

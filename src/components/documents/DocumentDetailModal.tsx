@@ -326,19 +326,42 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
 
   const handleOpenInNewTab = () => {
     if (pdfBlobUrl && isPdf) {
-      window.open(pdfBlobUrl, '_blank');
+      window.open(pdfBlobUrl, '_blank', 'noopener,noreferrer');
       return;
     }
-    if (!dataUrl) return;
-    const newWindow = window.open();
-    if (newWindow) {
-      newWindow.document.write(
-        `<html><head><title>${doc.name}</title></head><body style="margin:0;display:grid;place-items:center;background:#111;">` +
-          (isImage
-            ? `<img src="${dataUrl}" style="max-width:100%;max-height:100vh;object-contain:fit;" />`
-            : `<iframe src="${dataUrl}" style="width:100vw;height:100vh;border:none;"></iframe>`) +
-          `</body></html>`
-      );
+    if (!dataUrl || (!dataUrl.startsWith('data:') && !dataUrl.startsWith('blob:'))) return;
+
+    // Convert base64 data URLs to a safe Blob URL so the browser opens the file directly without HTML injection
+    let safeUrl = dataUrl;
+    let shouldRevoke = false;
+    if (dataUrl.startsWith('data:')) {
+      try {
+        const commaIdx = dataUrl.indexOf(',');
+        if (commaIdx > 0) {
+          const header = dataUrl.slice(0, commaIdx);
+          const payload = dataUrl.slice(commaIdx + 1);
+          const mimeMatch = /^data:([^;,]+)/i.exec(header);
+          const mimeType = mimeMatch ? mimeMatch[1] : doc.fileType || 'application/octet-stream';
+          // Avoid rendering raw HTML/SVG payloads directly as active documents
+          const safeMime =
+            /html|svg|javascript|xml/i.test(mimeType) ? 'text/plain;charset=utf-8' : mimeType;
+          const bytes = header.includes(';base64')
+            ? Uint8Array.from(atob(payload), (c) => c.charCodeAt(0))
+            : new TextEncoder().encode(decodeURIComponent(payload));
+          safeUrl = URL.createObjectURL(new Blob([bytes], { type: safeMime }));
+          shouldRevoke = true;
+        }
+      } catch {
+        return;
+      }
+    }
+
+    const newWindow = window.open(safeUrl, '_blank', 'noopener,noreferrer');
+    if (shouldRevoke) {
+      window.setTimeout(() => URL.revokeObjectURL(safeUrl), 60_000);
+    }
+    if (!newWindow) {
+      handleDownload();
     }
   };
 

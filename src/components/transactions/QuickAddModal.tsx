@@ -386,11 +386,11 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
 
         if (isSettlement) {
           const targetType = peopleType === 'holding_returned' ? 'holding' : peopleType === 'lent_repaid' ? 'lent' : 'borrowed';
-          // Find open entry of this contact and type
+          // Find open entry of this contact matching the exact ledger type
           const openEntry = peopleLedger.find(
             (p) =>
               p.contactName.trim().toLowerCase() === cNameLower &&
-              (p.type === targetType || (targetType === 'holding' && p.type === 'lent') || (targetType === 'lent' && p.type === 'holding')) &&
+              p.type === targetType &&
               p.status !== 'closed'
           );
 
@@ -520,31 +520,34 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
 
       // --- EXPENSE: GROUP / TRIP SPLIT ---
       if (entryMode === 'expense' && isGroupSplitMode) {
-        const myShare = parseFloat(myShareAmount) || 0;
+        const myShare = Math.round((parseFloat(myShareAmount) || 0) * 100) / 100;
         const validMembers = groupMembers.filter((m) => m.contactName.trim() && (parseFloat(m.amount) || 0) > 0);
         const others = validMembers.map((m) => ({
           contactName: m.contactName.trim(),
           amount: Math.round((parseFloat(m.amount) || 0) * 100) / 100,
         }));
 
-        // 1. Record total bill expense transaction debited from account
-        await addTransaction({
-          date,
-          amount: numAmount,
-          type: 'expense',
-          currency: activeVault?.currency || 'INR',
-          accountId,
-          categoryId: categoryId || undefined,
-          note: `[Group Split] ${note.trim() || 'Trip / Group Bill'} (My Share: ₹${myShare})`.trim(),
-          tags: [...(parsedTags.length > 0 ? parsedTags : []), 'group-split'],
-          groupSplit: {
-            totalBill: numAmount,
-            yourShare: myShare,
-            splits: others,
-          },
-        });
+        // 1. Record ONLY your own share as an operating expense (debits myShare from account)
+        if (myShare > 0) {
+          await addTransaction({
+            date,
+            amount: myShare,
+            type: 'expense',
+            currency: activeVault?.currency || 'INR',
+            accountId,
+            categoryId: categoryId || undefined,
+            note: `[Group Split] ${note.trim() || 'Trip / Group Bill'} (Total Bill: ₹${numAmount})`.trim(),
+            tags: [...(parsedTags.length > 0 ? parsedTags : []), 'group-split'],
+            groupSplit: {
+              totalBill: numAmount,
+              yourShare: myShare,
+              splits: others,
+            },
+          });
+        }
 
-        // 2. Automatically record lent receivable in peopleLedger for each friend
+        // 2. Record each friend's share as a lent receivable (debits each member.amount from account;
+        //    total bank debit = myShare + sum(others) = totalBill with zero double-debit!)
         for (const member of others) {
           await addPeopleEntry({
             contactName: member.contactName,
@@ -607,7 +610,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
 
       // --- LOAN RECEIVED (DISBURSEMENT CREDIT) ---
       if (entryMode === 'debt_payment' && debtSubMode === 'received') {
-        // Credit the bank account
+        // Credit the bank account (non-operating financing inflow)
         await addTransaction({
           date,
           amount: numAmount,
@@ -617,8 +620,8 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           note: note.trim() || 'Loan Disbursement Received',
           tags: [...(parsedTags.length > 0 ? parsedTags : []), 'loan-disbursement'],
           linkedLiabilityId: selectedLiabilityId || undefined,
-          subType: 'regular',
-        } as any);
+          subType: 'loan_received',
+        });
         onClose();
         return;
       }
@@ -957,7 +960,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                     className="text-pine-600 hover:text-pine-700 flex items-center gap-1 font-semibold cursor-pointer lowercase"
                   >
                     <Plus className="w-3 h-3" />
-                    <span>+ new account</span>
+                    <span>new account</span>
                   </button>
                 </div>
                 <StyledSelect
@@ -994,7 +997,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                     className="text-pine-600 hover:text-pine-700 flex items-center gap-1 font-semibold cursor-pointer lowercase"
                   >
                     <Plus className="w-3 h-3" />
-                    <span>+ new account</span>
+                    <span>new account</span>
                   </button>
                 </div>
                 <StyledSelect
@@ -1792,7 +1795,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                 className="text-pine-600 hover:text-pine-700 flex items-center gap-1 font-semibold cursor-pointer lowercase"
               >
                 <Plus className="w-3 h-3" />
-                <span>+ new account</span>
+                <span>new account</span>
               </button>
             </div>
             <StyledSelect

@@ -10,6 +10,7 @@ import type {
   HealthScoreBreakdown,
 } from '../types';
 import { isOperatingIncomeTx, isOperatingExpenseTx } from '../domain/moneyEngine';
+import { formatDateISO } from '../utils/dates';
 
 export interface RatioCalculatorParams {
   accounts: Account[];
@@ -79,21 +80,25 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
       if (isInvestment) {
         investedCapital += tx.amount;
       } else if (isOperatingExpenseTx(tx, categoryMap)) {
-        // Pure operational expense
-        const cat = tx.categoryId ? categoryMap.get(tx.categoryId) : undefined;
+        // Pure operational expense (split-aware for Essential vs Discretionary)
         operatingExpense += tx.amount;
         if (tx.isRecurring) {
           recurringExpense += tx.amount;
         }
 
-        if (cat) {
-          if (cat.isEssential) {
+        if (tx.splits && tx.splits.length > 0) {
+          tx.splits.forEach((s) => {
+            const sCat = s.categoryId ? categoryMap.get(s.categoryId) : undefined;
+            if (sCat?.isEssential) essentialExpense += s.amount;
+            else discretionaryExpense += s.amount;
+          });
+        } else {
+          const cat = tx.categoryId ? categoryMap.get(tx.categoryId) : undefined;
+          if (cat?.isEssential) {
             essentialExpense += tx.amount;
           } else {
             discretionaryExpense += tx.amount;
           }
-        } else {
-          discretionaryExpense += tx.amount;
         }
       }
     }
@@ -107,17 +112,6 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
   const netOperatingSavings = totalEconomicIncome - totalOperatingExpense;
   const savingsRate = totalEconomicIncome > 0 ? (netOperatingSavings / totalEconomicIncome) * 100 : 0;
   const expenseToIncomeRatio = totalEconomicIncome > 0 ? totalOperatingExpense / totalEconomicIncome : totalOperatingExpense > 0 ? 1 : 0;
-
-  // Liabilities & Debt Servicing
-  const totalDebtValue = liabilities.reduce((sum, l) => sum + l.outstandingBalance, 0);
-  const totalMonthlyEMI = liabilities.reduce((sum, l) => sum + (l.emiAmount || 0), 0);
-
-  // When debt is 0, DTI is strictly 0 (Debt-Free)
-  const debtToIncomeRatio = totalDebtValue === 0 || totalMonthlyEMI === 0
-    ? 0
-    : totalEconomicIncome > 0
-    ? totalMonthlyEMI / totalEconomicIncome
-    : 1;
 
   // Essential vs Discretionary spend ratio
   const essentialSpendRatio = totalOperatingExpense > 0 ? (essentialExpense / totalOperatingExpense) * 100 : 50;
@@ -140,18 +134,37 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
   }
 
   const averageDailySpend = totalOperatingExpense / daysInPeriod;
-  const expenseTxs = periodTxs.filter((t) => t.type === 'expense');
-  const averageTransactionSize = expenseTxs.length > 0 ? totalOperatingExpense / expenseTxs.length : 0;
+  const operatingExpenseTxs = periodTxs.filter((t) => isOperatingExpenseTx(t, categoryMap));
+  const averageTransactionSize =
+    operatingExpenseTxs.length > 0 ? totalOperatingExpense / operatingExpenseTxs.length : 0;
 
-  // Liquid assets (bank accounts + cash + liquid wallets)
+  // Liquid assets (bank accounts + cash + liquid wallets) & Credit Card Revolving Debt
   const liquidAccountsBalance = accounts
     .filter((a) => ['bank', 'cash', 'wallet', 'upi'].includes(a.type))
     .reduce((sum, a) => sum + a.balance, 0);
+
+  const creditCardAccountDebt = accounts
+    .filter((a) => a.type === 'credit_card' && a.balance < 0)
+    .reduce((sum, a) => sum + Math.abs(a.balance), 0);
+
+  // Liabilities & Debt Servicing (normalized to 30-day monthly income velocity)
+  const totalDebtValue =
+    liabilities.reduce((sum, l) => sum + l.outstandingBalance, 0) + creditCardAccountDebt;
+  const totalMonthlyEMI = liabilities.reduce((sum, l) => sum + (l.emiAmount || 0), 0);
+  const monthlyDebtObligation = totalMonthlyEMI + creditCardAccountDebt * 0.05;
 
   // Net Burn Rate: Total monthly outlays minus monthly income
   const monthlyGrossBurn = (averageDailySpend * 30) + totalMonthlyEMI;
   const monthlyIncomeVelocity = (totalEconomicIncome / daysInPeriod) * 30;
   const netMonthlyBurn = Math.max(0, monthlyGrossBurn - monthlyIncomeVelocity);
+
+  // When debt is 0, DTI is strictly 0 (Debt-Free)
+  const debtToIncomeRatio =
+    totalDebtValue === 0 || monthlyDebtObligation === 0
+      ? 0
+      : monthlyIncomeVelocity > 0
+      ? monthlyDebtObligation / monthlyIncomeVelocity
+      : 1;
 
   // Runway: If cashflow positive (income >= outflows), runway is infinite (flagged as 999)
   const runwayMonths = netMonthlyBurn === 0 ? 999 : (liquidAccountsBalance > 0 ? liquidAccountsBalance / netMonthlyBurn : 0);
@@ -162,23 +175,29 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
   const investmentRate = totalEconomicIncome > 0 ? (netInvested / totalEconomicIncome) * 100 : 0;
 
   // Short term liabilities (credit card balances + due EMIs next 3 months)
-  const shortTermDebt = liabilities
-    .filter((l) => l.type === 'credit_card')
-    .reduce((sum, l) => sum + l.outstandingBalance, 0) + totalMonthlyEMI * 3;
+  const shortTermDebt =
+    liabilities
+      .filter((l) => l.type === 'credit_card')
+      .reduce((sum, l) => sum + l.outstandingBalance, 0) +
+    creditCardAccountDebt +
+    totalMonthlyEMI * 3;
 
   // Liquidity Ratio (-1 indicates Debt-Free / fully liquid)
   const liquidityRatio = shortTermDebt === 0 ? -1 : (liquidAccountsBalance > 0 ? liquidAccountsBalance / shortTermDebt : 0);
 
-  // People Ledger Net Position = Lent - Borrowed
+  // People Ledger Net Position = Lent - Borrowed - Holding (matches moneyEngine)
   let totalLent = 0;
   let totalBorrowed = 0;
+  let totalHolding = 0;
   peopleLedger.forEach((entry) => {
+    if (entry.status === 'closed') return;
     const settledAmount = (entry.settlements || []).reduce((s, r) => s + r.amount, 0);
     const outstanding = Math.max(0, entry.amount - settledAmount);
     if (entry.type === 'lent') totalLent += outstanding;
     else if (entry.type === 'borrowed') totalBorrowed += outstanding;
+    else if (entry.type === 'holding') totalHolding += outstanding;
   });
-  const peopleNetPosition = totalLent - totalBorrowed;
+  const peopleNetPosition = totalLent - totalBorrowed - totalHolding;
 
   // Recurring vs one-time expense ratio
   const recurringExpenseRatio = totalOperatingExpense > 0 ? (recurringExpense / totalOperatingExpense) * 100 : 0;
@@ -318,8 +337,8 @@ export function computeHealthScore(params: RatioCalculatorParams): HealthScoreBr
   let budgetAdvice = 'Spending is within budgeted caps.';
   if (budgets.length > 0) {
     const now = new Date();
-    const defaultStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-    const defaultEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+    const defaultStart = formatDateISO(new Date(now.getFullYear(), now.getMonth(), 1));
+    const defaultEnd = formatDateISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
     const budgetStart = params.startDate || defaultStart;
     const budgetEnd = params.endDate || defaultEnd;
 
@@ -402,17 +421,24 @@ export function computeHealthScore(params: RatioCalculatorParams): HealthScoreBr
   else if (totalScore >= 35) rating = 'Fair';
   else rating = 'Critical';
 
-  // Compute 50/30/20 Rule proportions from actual economic metrics
+  // Compute 50/30/20 Rule proportions from actual operating economic metrics for the selected period
   let needsPercent = 50;
   let wantsPercent = 30;
   let savingsPercent = 20;
 
-  const totalSpend = (params.transactions || [])
-    .filter((t) => t.type === 'expense')
+  const categoryMap = new Map<string, Category>(params.categories.map((c) => [c.id, c]));
+  const periodTxs = (params.transactions || []).filter((tx) => {
+    if (params.startDate && tx.date < params.startDate) return false;
+    if (params.endDate && tx.date > params.endDate) return false;
+    return true;
+  });
+
+  const totalSpend = periodTxs
+    .filter((t) => isOperatingExpenseTx(t, categoryMap))
     .reduce((sum, t) => sum + t.amount, 0);
 
-  const totalIncome = (params.transactions || [])
-    .filter((t) => t.type === 'income')
+  const totalIncome = periodTxs
+    .filter((t) => isOperatingIncomeTx(t))
     .reduce((sum, t) => sum + t.amount, 0);
 
   if (totalIncome > 0) {
