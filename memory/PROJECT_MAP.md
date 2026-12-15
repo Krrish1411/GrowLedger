@@ -14,7 +14,7 @@
 ## 3. Folder Map
 - `src/main.tsx` — App entry; unregisters Service Workers in Capacitor/Electron to prevent stale cache traps, registers PWA SW on HTTP web
 - `src/App.tsx` — Provider tree (`ThemeProvider` → `LensProvider` → `AuthProvider` → `PrivacyProvider` → `DialogProvider` → `ToastProvider` → `ConfirmSheetProvider`), lock gate, `HashRouter`, and lazy routes
-- `src/config/features.ts` — Feature flags (`P2P_SYNC_ENABLED: false`)
+- `src/config/` — `features.ts` (`P2P_SYNC_ENABLED: false`) and `support.ts` (GitHub Issues URL, Email/Instagram placeholders, strict `https:`/`mailto:` sanitizer)
 - `src/context/` — Global state:
   - `AuthContext.tsx`: vault list, demo purge on startup, passwordless auto-open, unlock/migration, failure backoff & `UnlockWaitBanner` timer, auto-lock timers, decoy mode
   - `VaultContext.tsx`: decrypts active vault, syncs derived dues & recurring entries, executes atomic CRUD & double-entry balance updates, goal milestone toasts
@@ -24,9 +24,9 @@
   - `DialogContext.tsx`: app-wide confirmation dialog hook
 - `src/store/` — `vaultStore.ts` (`useSyncExternalStore` slice) and `persistence.ts` (`enqueueAtomicPersist` serialized DB transactions)
 - `src/db/` — Database layer: `index.ts` (runtime router), `types.ts` (`IDatabase`), `schema.ts` / `indexedDbAdapter.ts` (`KhataGharDB`), `webSqlite.ts` (Web/Android adapter + `.khataghar` snapshot export/import), `sqliteElectronAdapter.ts` (Electron IPC adapter), `deviceKey.ts` (device-bound AES-GCM key)
-- `src/domain/` — Pure, unit-tested business logic (`__tests__/` with 17 test files):
+- `src/domain/` — Pure, unit-tested business logic (`__tests__/` with 18 test files):
   - `ledger.ts` (double-entry transaction/transfer/asset/loan/people math), `moneyEngine.ts` (net worth, spendable cash, ratios, charts), `dues.ts` (auto-EMI/expiry/IOU dues), `recurring.ts`, `xirr.ts`, `fx.ts`, `validators.ts`, `householdCash.ts`, `householdPrefs.ts`, `envelope.ts`, `expensePresets.ts`
-- `src/services/` — Core engines: `crypto.ts`, `storage.ts` (vault CRUD, fast-path 600k migration, decoy blob, password change, merged vault sync), `backup.ts` (encrypted `.growledger`/`.khata` & plain `.khataghar`), `export.ts` (CSV, multi-sheet XLSX, vector PDF, `exportDOMToPDF`), `parser.ts` (CSV & UPI SMS), `updater.ts` (GitHub releases + `version.json`), `insights.ts`, `ratios.ts`, `demoData.ts`, `shortcuts.ts`
+- `src/services/` — Core engines: `crypto.ts`, `storage.ts` (vault CRUD, fast-path 600k migration, decoy blob, password change, merged vault sync), `backup.ts` (encrypted `.growledger`/`.khata` & plain `.khataghar`), `fileSaver.ts` (cross-platform Web/Android `Downloads/GrowLedger` saver & toast/share helper), `export.ts` (CSV, multi-sheet XLSX, vector PDF, `exportDOMToPDF`), `parser.ts` (CSV & UPI SMS), `updater.ts` (GitHub releases + `version.json` + multi-notice parser), `insights.ts`, `ratios.ts`, `demoData.ts`, `shortcuts.ts`
 - `src/views/` — All 18 routes:
   - `/` (`SimpleHomeView` in Simple lens; `DashboardView` in Essentials/Pro)
   - `/accounts` (`AccountsView`), `/transactions` (`TransactionsView`), `/people` (`PeopleLedgerView` with Cards/Table mode & pagination), `/plans` (`PlansView`), `/budgets` (`BudgetsGoalsView`)
@@ -38,13 +38,13 @@
 - `src/ui/` — Shared primitives (`CommandPalette`, `ConfirmSheet`, `ErrorBoundary`, `Skeleton`, `SuccessTick`, `Toast`)
 - `src/utils/` — Pure helpers (`dates.ts`, `pdfText.ts`, `passwordless.ts`, `passwordStrength.ts`, `runtime.ts`, `formatters.ts`, `mathEval.ts`, `categories.ts`, `compression.ts`, `imageCompressor.ts`, `markdown.tsx`, `native.ts`, `nativeNotification.ts`, `haptics.ts`, `mobileBridge.ts`, `financials.ts`, `scrollLock.ts`, `cn.ts`) & `__tests__/`
 - `electron/` — Desktop main process (`main.cjs`), IPC preload (`preload.cjs`), native SQLite engine (`db.cjs` with `meta_json` & WAL backup/restore)
-- `android/` — Capacitor Android Gradle project (`com.khataghar.app`, minimal on-demand permissions, GitHub-Secrets release signing)
+- `android/` — Capacitor Android Gradle project (`com.khataghar.app`, minimal on-demand permissions, `GrowLedgerFilesPlugin.java` native `Downloads/GrowLedger` saver & `ACTION_SEND` sharer, GitHub-Secrets release signing)
 - `public/` — Static assets, `version.json`, and `notice.json` (remote read-only announcement banner config)
 - `.github/workflows/` — `ci.yml` (tsc, lint, vitest, build, GitHub Pages), `desktop-build.yml`, `android-build.yml`, `release.yml`, `dependency-review.yml`
 
 ## 4. End-to-End Data & Storage Flows
 1. **Startup & Unlock Flow:** `App.tsx` → `AuthContext` purges `isDemo` vaults → checks `shouldAutoOpen()` for `passwordless` vaults → otherwise shows `LockScreen` (+ `UnlockWaitBanner` if delayed) → `autoMigrateVaultTo600k()` fast-paths modern 600k vaults and silently upgrades legacy 250k vaults → `VaultContext` decrypts all records (including `household_prefs`) and keeps `document` metadata separate from `doc_payload` binaries.
 2. **Ledger Write Flow:** UI modal → `VaultContext` applies pure `domain/ledger.ts` mutation → updates React state + synchronous refs → encrypts dirty records with `AES-256-GCM` and writes via `storage.ts` / `enqueueAtomicPersist()` to `db` (`SqliteElectronAdapter` on Desktop, `WebSqliteAdapter` → `KhataGharDB` IndexedDB on Web/Android).
-3. **Auto-Backup & Native Bridges:** `AppLayout` prepares an encrypted `.growledger` snapshot using `sessionKey` (including `documentFolders` and `householdPrefs`); on Electron close it writes via `electronAPI.system.saveAutoBackup` (path-hardened, keeps latest 10 in `Documents/GrowLedger Backups`), on Android it triggers on `appStateChange`, and on Web it downloads on `pagehide` if enabled.
-4. **Update & Notice Check Flow:** `AppLayout` runs `checkDailyUpdate()` once per 24h (auto-enabled on packaged native apps) → queries GitHub Releases API (`api.github.com`) with fallback to `raw.githubusercontent.com/.../public/version.json`; if no new version modal opens, `fetchPendingRemoteNotice()` checks `raw.githubusercontent.com/.../public/notice.json` and displays `NoticeModal` once per announcement ID.
+3. **Auto-Backup & Native Bridges:** `AppLayout` prepares an encrypted `.growledger` snapshot using `sessionKey` (including `documentFolders` and `householdPrefs`); on Electron close it writes via `electronAPI.system.saveAutoBackup` (path-hardened, keeps latest 10 in `Documents/GrowLedger Backups`), on Android it triggers on `appStateChange` into `Downloads/GrowLedger` (with plaintext signature deduplication & in-place same-day replacement), and on Web it downloads on `pagehide` if enabled.
+4. **Update & Notice Check Flow:** `AppLayout` runs `checkDailyUpdate()` once per 24h (auto-enabled on packaged native apps) → queries GitHub Releases API (`api.github.com`) with fallback to `raw.githubusercontent.com/.../public/version.json`; if no new version modal opens, `fetchPendingRemoteNotices()` checks `raw.githubusercontent.com/.../public/notice.json` and displays pending notices in `NoticeModal` queued one at a time by priority, while Settings → General permanently renders `FeedbackSupportCard`.
 5. **Non-Sensitive Browser `localStorage` Keys:** UI preferences only (theme/palette, active lens, `growledger_people_view_mode`, `calc_state_v1`, starred docs, notification toggle/tone, auto-backup toggle, update/notice check timestamps & dismissed notice IDs, goal milestone toast history, and 15m TTL unlock failure counters). **Never** stores vault passwords, keys, or financial records.

@@ -388,17 +388,76 @@ export function shouldShowRemoteNotice(
   return true;
 }
 
+export function extractRemoteNotices(payload: unknown): RemoteNoticeInfo[] {
+  if (!payload || typeof payload !== 'object') return [];
+
+  const collected: RemoteNoticeInfo[] = [];
+  const seenIds = new Set<string>();
+
+  const pushIfValid = (item: unknown) => {
+    if (!item || typeof item !== 'object') return;
+    const candidate = item as RemoteNoticeInfo;
+    if (typeof candidate.id !== 'string' || !candidate.id.trim()) return;
+    const cleanId = candidate.id.trim();
+    if (seenIds.has(cleanId)) return;
+    seenIds.add(cleanId);
+    collected.push({ ...candidate, id: cleanId });
+  };
+
+  if (Array.isArray(payload)) {
+    for (const entry of payload) {
+      pushIfValid(entry);
+    }
+    return collected;
+  }
+
+  const obj = payload as Record<string, unknown>;
+  if (Array.isArray(obj.notices)) {
+    for (const entry of obj.notices) {
+      pushIfValid(entry);
+    }
+  }
+
+  // Backward compatibility: support root-level RemoteNoticeInfo object (used by v2.1.0 builds)
+  if (typeof obj.id === 'string' && obj.id.trim()) {
+    pushIfValid(obj);
+  }
+
+  return collected;
+}
+
+const NOTICE_TYPE_PRIORITY: Record<string, number> = {
+  warning: 0,
+  update: 1,
+  info: 2,
+};
+
+export function filterAndSortPendingNotices(
+  notices: RemoteNoticeInfo[],
+  currentVersion: string,
+  dist: AppDistribution,
+  dismissedIds: string[]
+): RemoteNoticeInfo[] {
+  return notices
+    .filter((notice) => shouldShowRemoteNotice(notice, currentVersion, dist, dismissedIds))
+    .sort((a, b) => {
+      const pA = NOTICE_TYPE_PRIORITY[a.type || 'info'] ?? 2;
+      const pB = NOTICE_TYPE_PRIORITY[b.type || 'info'] ?? 2;
+      return pA - pB;
+    });
+}
+
 /**
- * Fetches optional read-only remote announcement from public/notice.json on GitHub.
+ * Fetches optional read-only remote announcements from public/notice.json on GitHub.
  * Respects isAutoUpdateEnabled(), sends zero user data, and shows each notice id at most once.
  */
-export async function fetchPendingRemoteNotice(
+export async function fetchPendingRemoteNotices(
   currentVersion: string = APP_VERSION,
   force: boolean = false
-): Promise<RemoteNoticeInfo | null> {
+): Promise<RemoteNoticeInfo[]> {
   try {
     if (!force && !isAutoUpdateEnabled()) {
-      return null;
+      return [];
     }
 
     const lastCheckStr = typeof localStorage !== 'undefined' ? localStorage.getItem(LAST_NOTICE_CHECK_KEY) : null;
@@ -406,12 +465,12 @@ export async function fetchPendingRemoteNotice(
     const now = Date.now();
 
     if (!force && now - lastCheck < NOTICE_CHECK_INTERVAL_MS) {
-      return null;
+      return [];
     }
 
-    const notice = await safeFetchJson<RemoteNoticeInfo>(REMOTE_NOTICE_URL, 6000);
-    if (!notice) {
-      return null;
+    const payload = await safeFetchJson<unknown>(REMOTE_NOTICE_URL, 6000);
+    if (!payload) {
+      return [];
     }
 
     if (typeof localStorage !== 'undefined') {
@@ -424,8 +483,20 @@ export async function fetchPendingRemoteNotice(
 
     const dist = await detectDistribution();
     const dismissed = getDismissedNoticeIds();
-    return shouldShowRemoteNotice(notice, currentVersion, dist, dismissed) ? notice : null;
+    const extracted = extractRemoteNotices(payload);
+    return filterAndSortPendingNotices(extracted, currentVersion, dist, dismissed);
   } catch {
-    return null;
+    return [];
   }
+}
+
+/**
+ * Backward-compatible single-notice helper returning the highest-priority pending notice.
+ */
+export async function fetchPendingRemoteNotice(
+  currentVersion: string = APP_VERSION,
+  force: boolean = false
+): Promise<RemoteNoticeInfo | null> {
+  const pending = await fetchPendingRemoteNotices(currentVersion, force);
+  return pending[0] ?? null;
 }

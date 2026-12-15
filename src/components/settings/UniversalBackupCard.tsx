@@ -6,6 +6,7 @@ import { Input } from '../common/Input';
 import { useAuth } from '../../context/AuthContext';
 import { useVault } from '../../context/VaultContext';
 import { exportVaultEncrypted, importVaultEncrypted, importPlainSnapshot } from '../../services/backup';
+import { buildPostSaveToastOptions, saveAppFile } from '../../services/fileSaver';
 import { SimpleBackupButton } from '../household/SimpleBackupButton';
 import type { VaultData } from '../../types';
 import {
@@ -120,19 +121,17 @@ export const UniversalBackupCard: React.FC = () => {
         data,
       };
 
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {
-        type: 'application/octet-stream',
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
       const dateStr = new Date().toISOString().split('T')[0];
-      a.href = url;
-      a.download = `GrowLedger_Snapshot_${activeVault.name.replace(/\s+/g, '_')}_${dateStr}.khataghar`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const safeName = (activeVault.name || 'GrowLedger').replace(/\s+/g, '_');
+      const filename = `GrowLedger_Snapshot_${safeName}_${dateStr}.khataghar`;
+      const result = await saveAppFile({
+        content: JSON.stringify(payload, null, 2),
+        filename,
+        mimeType: 'application/octet-stream',
+        notifyToast: false,
+      });
       setIsPlainWarningOpen(false);
+      toast(buildPostSaveToastOptions(result));
     } catch (err: any) {
       console.error('Failed to export plain snapshot:', err);
       toast({ message: 'Failed to export snapshot: ' + (err?.message || 'Unknown error') });
@@ -170,22 +169,20 @@ export const UniversalBackupCard: React.FC = () => {
         exportPassword
       );
 
-      const blob = new Blob([encryptedBackupJson], {
-        type: 'application/octet-stream',
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
       const dateStr = new Date().toISOString().split('T')[0];
-      a.href = url;
-      a.download = `GrowLedger_Protected_${activeVault.name.replace(/\s+/g, '_')}_${dateStr}.khataghar`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const safeName = (activeVault.name || 'GrowLedger').replace(/\s+/g, '_');
+      const filename = `GrowLedger_Protected_${safeName}_${dateStr}.khataghar`;
+      const result = await saveAppFile({
+        content: encryptedBackupJson,
+        filename,
+        mimeType: 'application/octet-stream',
+        notifyToast: false,
+      });
 
       setIsPasswordModalOpen(false);
       setExportPassword('');
       setConfirmExportPassword('');
+      toast(buildPostSaveToastOptions(result));
     } catch (err: any) {
       setPasswordError('Export failed: ' + (err?.message || 'Encryption error'));
     } finally {
@@ -393,7 +390,7 @@ export const UniversalBackupCard: React.FC = () => {
               </span>
             </div>
             <p className="text-sm text-muted">
-              Desktop &amp; Android save an <b className="text-ink">AES-256 encrypted</b> backup automatically on exit; Browser auto-downloads an encrypted <code className="font-mono font-bold text-ink">.growledger</code> file before closing the tab (unlocks with your Master Password).
+              Desktop saves to <code className="font-mono font-bold text-ink">Documents/GrowLedger Backups</code> and Android saves to <code className="font-mono font-bold text-ink">Downloads/GrowLedger</code> automatically on exit as an <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file (unlocks with your Master Password).
             </p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer shrink-0 self-start sm:self-center">

@@ -61,26 +61,36 @@ export function initHardwareBackButton(onBack: () => boolean): () => void {
  */
 export async function openExternalLink(url: string): Promise<void> {
   if (!url) return;
+  const trimmed = url.trim();
+  if (!/^(https:\/\/|http:\/\/|mailto:)/i.test(trimmed)) return;
 
   // 1. Electron Desktop
   if (typeof window !== 'undefined' && (window as any).electronAPI?.openExternal) {
     try {
-      await (window as any).electronAPI.openExternal(url);
+      await (window as any).electronAPI.openExternal(trimmed);
       return;
     } catch (e) {
       console.warn('[Native] Electron openExternal error:', e);
     }
   }
 
-  // 2. Standard Web or Fallback
+  // 2. Native Android mailto: intent triggers cleanly via location.href
+  if (isNativeMobile && /^mailto:/i.test(trimmed)) {
+    if (typeof window !== 'undefined') {
+      window.location.href = trimmed;
+    }
+    return;
+  }
+
+  // 3. Standard Web or Fallback
   try {
-    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    const opened = window.open(trimmed, '_blank', 'noopener,noreferrer');
     if (!opened && typeof window !== 'undefined') {
-      window.location.href = url;
+      window.location.href = trimmed;
     }
   } catch {
     if (typeof window !== 'undefined') {
-      window.location.href = url;
+      window.location.href = trimmed;
     }
   }
 }

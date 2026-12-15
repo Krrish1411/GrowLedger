@@ -7,6 +7,8 @@ import { useToast } from '../../ui/Toast';
 import { formatFileSize, formatCurrency } from '../../utils/formatters';
 import { formatReadableDate, formatReadableDateTime } from '../../utils/dates';
 import { processFileForVault } from '../../utils/imageCompressor';
+import { buildPostSaveToastOptions, saveDataUrlFile, shareSavedAndroidFile } from '../../services/fileSaver';
+import { Capacitor } from '@capacitor/core';
 import type { LinkedEntityType, DocumentRecord, DocumentLink } from '../../types';
 import { InternxtFileIcon } from './InternxtFileIcon';
 import { FolderIconBadge } from './GoogleDriveView';
@@ -314,14 +316,19 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
 
   if (!doc) return null;
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!dataUrl) return;
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = doc.name;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    try {
+      const result = await saveDataUrlFile(
+        dataUrl,
+        doc.name,
+        doc.fileType || 'application/octet-stream',
+        false
+      );
+      toast(buildPostSaveToastOptions(result));
+    } catch (err) {
+      toast({ message: err instanceof Error ? err.message : 'Download failed' });
+    }
   };
 
   const handleOpenInNewTab = () => {
@@ -367,6 +374,24 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
 
   const handleShare = async () => {
     if (!dataUrl) return;
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const result = await saveDataUrlFile(
+          dataUrl,
+          doc.name,
+          doc.fileType || 'application/octet-stream',
+          false
+        );
+        if (result.uri) {
+          await shareSavedAndroidFile(result.uri, result.filename, result.mimeType, doc.name);
+        }
+        toast(buildPostSaveToastOptions(result));
+        return;
+      } catch (err) {
+        toast({ message: err instanceof Error ? err.message : 'Share failed' });
+        return;
+      }
+    }
     if (navigator.share) {
       try {
         const response = await fetch(dataUrl);
@@ -380,10 +405,10 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
           return;
         }
       } catch {
-        // Fall back to sharing URL or download
+        // Fall back to download
       }
     }
-    handleDownload();
+    await handleDownload();
   };
 
   const handleDelete = async () => {

@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-15 — Android `Downloads/GrowLedger` Native Saver, Multi-Notice Feedback & Settings Contact Card
+- Built `GrowLedgerFilesPlugin.java` + `src/services/fileSaver.ts` so all Android backups (manual, One-Tap Simple Mode, Auto-Backup) and all CSV/XLSX/PDF/PNG/Document exports write reliably into `Downloads/GrowLedger` without broad storage permissions, displaying the exact path toast + Share button only on real write success (also fixed `SimpleBackupButton` `documentFolders` omission and Android Auto-Backup same-day deduplication).
+- Upgraded `updater.ts`, `NoticeModal.tsx`, and `public/notice.json` for backward-compatible multi-notice queues (`notices[]` + legacy root notice) and added `v2.1.1-feedback-welcome` inviting bug reports and feature requests.
+- Added `src/config/support.ts` and `FeedbackSupportCard.tsx` inside Settings → General with live GitHub Issues links and sanitized optional Email/Instagram placeholders, plus unit tests in `fileSaver.test.ts` and `updaterNotice.test.ts` (21 files, 98/98 tests passing).
+
 ## 2026-12-15 — Release v2.1.0: Secure Android Signing, Minimal Permissions & Remote Notice System
 - Removed committed `android/app/khataghar-release.keystore` & hardcoded passwords; configured `android/app/build.gradle`, `.gitignore`, and `.github/workflows/android-build.yml` to sign releases from GitHub Secrets (`ANDROID_KEYSTORE_*`), and removed broad Android storage/media permissions (`READ_MEDIA_*`, `EXTERNAL_STORAGE`, `MODIFY_AUDIO_SETTINGS`) from `AndroidManifest.xml`.
 - Added read-only remote announcement support (`public/notice.json`, `NoticeModal.tsx`, `fetchPendingRemoteNotice`/`shouldShowRemoteNotice` in `updater.ts`) with one-time ID dismissal and `[REINSTALL_REQUIRED]` banner support in `UpdateModal.tsx`, plus tests in `updaterNotice.test.ts`.

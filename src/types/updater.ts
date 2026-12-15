@@ -32,6 +32,14 @@ export interface AppVersionInfo {
   };
 }
 
+export interface RemoteNoticeLink {
+  id?: string;
+  label: string;
+  url: string;
+  kind?: 'github' | 'email' | 'instagram' | 'web';
+  variant?: 'primary' | 'outline';
+}
+
 export interface RemoteNoticeInfo {
   id: string;
   enabled: boolean;
@@ -44,4 +52,5 @@ export interface RemoteNoticeInfo {
   bullets?: string[];
   ctaLabel?: string;
   ctaUrl?: string;
+  links?: RemoteNoticeLink[];
 }

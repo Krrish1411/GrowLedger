@@ -16,6 +16,7 @@ import {
 } from './crypto';
 import { db } from '../db';
 import { generateUUID } from './storage';
+import { saveAppFile, type SaveFileResult } from './fileSaver';
 
 export interface BackupHeader {
   app: 'KhataGhar' | 'GrowLedger';
@@ -268,17 +269,21 @@ export async function importVaultEncrypted(
   };
 }
 
-// Trigger browser file download
-export function downloadFile(content: string, filename: string, mimeType: string = 'application/json') {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+// Trigger cross-platform file download / native Android Downloads/GrowLedger save
+export async function downloadFile(
+  content: string,
+  filename: string,
+  mimeType: string = 'application/json',
+  options?: { replaceExisting?: boolean; notifyToast?: boolean; toastMessage?: string }
+): Promise<SaveFileResult> {
+  return saveAppFile({
+    content,
+    filename,
+    mimeType,
+    replaceExisting: options?.replaceExisting,
+    notifyToast: options?.notifyToast,
+    toastMessage: options?.toastMessage,
+  });
 }
 
 // Restore Vault from Unencrypted Portable Snapshot (.khataghar)

@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { Download, Share2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useVault } from '../../context/VaultContext';
 import { useToast } from '../../ui/Toast';
-import { downloadFile, exportVaultEncryptedWithKey } from '../../services/backup';
+import { exportVaultEncryptedWithKey } from '../../services/backup';
+import { buildPostSaveToastOptions, saveAppFile } from '../../services/fileSaver';
 import type { VaultData } from '../../types';
 
 const LAST_BACKUP_PREFIX = 'growledger_last_backup_at_';
@@ -61,6 +63,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
     assets,
     liabilities,
     documents,
+    documentFolders,
     plannedExpenses,
     notes,
     folders,
@@ -89,6 +92,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
         assets,
         liabilities,
         documents,
+        documentFolders,
         plannedExpenses,
         notes,
         folders,
@@ -102,6 +106,20 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
       const dateStr = new Date().toISOString().slice(0, 10);
       const safeName = (activeVault.name || 'GrowLedger').replace(/[^a-zA-Z0-9_-]/g, '_');
       const filename = `GrowLedger_Backup_${safeName}_${dateStr}.khataghar`;
+
+      if (Capacitor.isNativePlatform()) {
+        const result = await saveAppFile({
+          content: encryptedJson,
+          filename,
+          mimeType: 'application/octet-stream',
+          notifyToast: false,
+        });
+        const nowIso = new Date().toISOString();
+        setLastBackupAt(activeVault.id, nowIso);
+        setLastBackupIso(nowIso);
+        toast(buildPostSaveToastOptions(result, labels?.backupReady || 'Backup ready'));
+        return;
+      }
 
       let shared = false;
       if (navigator.share) {
@@ -120,14 +138,23 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
         }
       }
 
-      if (!shared) {
-        downloadFile(encryptedJson, filename, 'application/octet-stream');
+      if (shared) {
+        const nowIso = new Date().toISOString();
+        setLastBackupAt(activeVault.id, nowIso);
+        setLastBackupIso(nowIso);
+        toast({ message: labels?.backupReady || 'Backup ready' });
+      } else {
+        const result = await saveAppFile({
+          content: encryptedJson,
+          filename,
+          mimeType: 'application/octet-stream',
+          notifyToast: false,
+        });
+        const nowIso = new Date().toISOString();
+        setLastBackupAt(activeVault.id, nowIso);
+        setLastBackupIso(nowIso);
+        toast(buildPostSaveToastOptions(result, labels?.backupReady || 'Backup ready'));
       }
-
-      const nowIso = new Date().toISOString();
-      setLastBackupAt(activeVault.id, nowIso);
-      setLastBackupIso(nowIso);
-      toast({ message: labels?.backupReady || 'Backup ready' });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Backup failed';
       toast({ message: msg });

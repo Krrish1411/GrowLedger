@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { SlidersHorizontal, Share2, Check, X } from 'lucide-react';
 import type { Account, Transaction } from '../../types';
 import { weeklyEnvelope } from '../../domain/envelope';
@@ -7,6 +8,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { useToast } from '../../ui/Toast';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { useVault } from '../../context/VaultContext';
+import { buildPostSaveToastOptions, saveAppFile } from '../../services/fileSaver';
 
 interface WeeklyEnvelopeBarProps {
   vaultId: string;
@@ -75,30 +77,31 @@ export const WeeklyEnvelopeBar: React.FC<WeeklyEnvelopeBarProps> = ({
       if (!blob) throw new Error('Image export failed');
 
       const filename = `GrowLedger-Household-Cash-${new Date().toISOString().slice(0, 10)}.png`;
-      const file = new File([blob], filename, { type: 'image/png' });
 
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: 'Household Cash — Weekly Summary',
-          });
-          toast({ message: labels?.sharedToast || 'Weekly summary shared' });
-          return;
-        } catch {
-          // Fall through to PNG download if user cancels native share or share rejects
+      if (!Capacitor.isNativePlatform()) {
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'Household Cash — Weekly Summary',
+            });
+            toast({ message: labels?.sharedToast || 'Weekly summary shared' });
+            return;
+          } catch {
+            // Fall through to PNG download if user cancels native share or share rejects
+          }
         }
       }
 
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      toast({ message: labels?.sharedToast || 'Weekly summary image saved' });
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const result = await saveAppFile({
+        content: bytes,
+        filename,
+        mimeType: 'image/png',
+        notifyToast: false,
+      });
+      toast(buildPostSaveToastOptions(result, labels?.sharedToast || 'Weekly summary image saved'));
     } catch {
       toast({ message: 'Could not create summary image.' });
     } finally {

@@ -58,6 +58,7 @@ import { APP_SHORTCUTS, formatKeyDisplay } from '../services/shortcuts';
 import { UniversalBackupCard } from '../components/settings/UniversalBackupCard';
 import { StorageDiagnosticsCard } from '../components/settings/StorageDiagnosticsCard';
 import { SupportSettingsCard } from '../components/settings/SupportSettingsCard';
+import { FeedbackSupportCard } from '../components/settings/FeedbackSupportCard';
 import { UpdateSettingsCard } from '../components/settings/UpdateSettingsCard';
 import { SupportCoffeeModal } from '../components/common/SupportCoffeeModal';
 import { ReconciliationDiffModal } from '../components/accounts/ReconciliationDiffModal';
@@ -807,6 +808,9 @@ export const SettingsView: React.FC = () => {
 
       {/* ── APP UPDATES & RELEASE CHANNEL ─────────────────────── */}
       <UpdateSettingsCard />
+
+      {/* ── FEEDBACK, BUG REPORTS & CONTACT ────────────────────── */}
+      <FeedbackSupportCard />
 
       {/* ── INDEPENDENT DEVELOPMENT & SUPPORT ────────────────────── */}
       <SupportSettingsCard onOpenPreview={() => setIsSupportPreviewOpen(true)} />

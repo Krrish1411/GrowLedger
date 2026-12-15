@@ -17,9 +17,10 @@
   - Optional "Skip password" checkbox uses `PASSWORDLESS_SECRET` (`passwordless: true`).
   - Auto-opens once at startup (`shouldAutoOpen`), hides Header Lock Vault button, skips auto-lock timers/tab-lock/decoy checks/failure backoff, and supports adding or removing a password in Settings (`PasswordProtectionCard`).
   - Backup export of a passwordless vault **must** prompt for a real passphrase, and `importVaultEncrypted` must always restore vaults with `passwordless: false`.
-- **Encrypted & Portable Backups (`src/services/backup.ts`, `src/components/settings/UniversalBackupCard.tsx`):**
+- **Encrypted & Portable Backups & Exports (`src/services/backup.ts`, `src/services/fileSaver.ts`, `GrowLedgerFilesPlugin.java`, `src/services/export.ts`):**
   - Backup headers store `iterations: 600000` and restore both 600k and legacy backups that omit `header.iterations`.
-  - Auto-backup on close (`AppLayout.tsx`) encrypts with the in-memory `sessionKey` (never plaintext) and skips demo vaults.
+  - Auto-backup on close (`AppLayout.tsx`) encrypts with the in-memory `sessionKey` (never plaintext), skips demo vaults, and on Android uses plaintext signature deduplication + `replaceExisting: true`.
+  - On Capacitor Android, all backups and CSV/XLSX/PDF/PNG/Document exports must save through `saveAppFile()` → `GrowLedgerFilesPlugin` into `Downloads/GrowLedger` (`application/octet-stream` forced for `.khataghar`/`.growledger`), update backup timestamps and show the exact path toast + Share action **only** after write success.
 
 ## 3. Double-Entry Ledger, Financial Math & Demo Isolation
 - **Atomic ledger math (`src/domain/ledger.ts`, `src/context/VaultContext.tsx`):**
@@ -55,7 +56,7 @@
   - Hide "Install Offline App" when `isNativeApp()` is true.
   - Default daily update checks to ON for packaged native apps (`isPackagedNativeApp()`), matching `APP_VERSION` (`2.1.0`).
   - `UpdateModal.tsx` renders the reinstall warning banner whenever `requiresReinstall` / `[REINSTALL_REQUIRED]` is present.
-  - `fetchPendingRemoteNotice()` fetches only `raw.githubusercontent.com/.../public/notice.json` (read-only, respects `isAutoUpdateEnabled()`), sends zero device data, restricts CTAs to `https://`, and persists dismissed notice IDs in `growledger_dismissed_notice_ids`.
+  - `fetchPendingRemoteNotices()` / `extractRemoteNotices()` fetches only `raw.githubusercontent.com/.../public/notice.json` (read-only, respects `isAutoUpdateEnabled()`), keeps root-level notice fields for older v2.1.0 clients alongside `notices[]`, sends zero device data, restricts all notice & `FeedbackSupportCard` CTAs via `sanitizeExternalActionUrl` to `https://` / `mailto:` (ignoring `REPLACE_WITH_*` placeholders), and persists dismissed notice IDs in `growledger_dismissed_notice_ids`.
 - **Android Keystore & Minimal Permissions (`android/app/build.gradle`, `AndroidManifest.xml`, `.github/workflows/android-build.yml`, `.gitignore`):**
   - Never commit `.keystore`/`.jks`/`keystore.properties` or hardcoded signing passwords; CI signs exclusively via GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) and cleans temporary keystore files (`if: always()`).
   - Never re-add broad gallery/storage/media permissions (`READ_MEDIA_*`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `MODIFY_AUDIO_SETTINGS`); attachments must use Android's on-demand OS picker.

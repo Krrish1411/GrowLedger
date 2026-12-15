@@ -12,6 +12,7 @@ import { useConfirmSheet } from '../../ui/ConfirmSheet';
 import { useToast } from '../../ui/Toast';
 import { formatCurrency } from '../../utils/formatters';
 import { formatReadableDate } from '../../utils/dates';
+import { buildPostSaveToastOptions, saveAppFile } from '../../services/fileSaver';
 import type { PeopleLedgerEntry, SettlementRecord, PeopleEntryType } from '../../types';
 import {
   Users2,
@@ -173,32 +174,41 @@ export const ContactDetailModal: React.FC<ContactDetailModalProps> = ({
   }, [contactEntries]);
 
   // Export to CSV
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
+    const csvCell = (val: string | number | undefined | null) => {
+      if (val === undefined || val === null) return '""';
+      let s = String(val);
+      if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
     const headers = ['Date', 'Type', 'Flow', 'Amount', 'Currency', 'Account', 'Notes', 'Status'];
     const rows = timeline.map((item) => {
       const acc = item.accountId ? accountLookup.get(item.accountId)?.name || 'Linked Account' : 'None';
       return [
-        item.date,
-        `"${item.typeLabel}"`,
-        item.flow.toUpperCase(),
+        csvCell(item.date),
+        csvCell(item.typeLabel),
+        csvCell(item.flow.toUpperCase()),
         item.amount.toFixed(2),
-        baseCurrency,
-        `"${acc}"`,
-        `"${(item.notes || '').replace(/"/g, '""')}"`,
-        item.status || '',
+        csvCell(baseCurrency),
+        csvCell(acc),
+        csvCell(item.notes || ''),
+        csvCell(item.status || ''),
       ];
     });
 
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `${currentContactName.replace(/\s+/g, '_')}_ledger.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    const filename = `${currentContactName.replace(/\s+/g, '_')}_ledger.csv`;
+    try {
+      const result = await saveAppFile({
+        content: csvContent,
+        filename,
+        mimeType: 'text/csv;charset=utf-8;',
+        notifyToast: false,
+      });
+      toast(buildPostSaveToastOptions(result));
+    } catch (err) {
+      toast({ message: err instanceof Error ? err.message : 'Failed to export CSV' });
+    }
   };
 
   const getInitials = (name: string) => {

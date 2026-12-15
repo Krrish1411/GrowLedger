@@ -3,6 +3,7 @@ import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { formatCurrency, formatCompactCurrency, formatPercent } from '../../utils/formatters';
+import { saveAppFile } from '../../services/fileSaver';
 import type { Liability, NumberFormatType, CurrencyCode } from '../../types';
 import {
   Calendar,
@@ -183,13 +184,12 @@ export const AmortizationScheduleModal: React.FC<AmortizationScheduleModalProps>
         ].join(',')
       );
     });
-    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${liability.name.replace(/[^a-z0-9]/gi, '_')}_Amortization_Schedule.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    void saveAppFile({
+      content: '\uFEFF' + csvLines.join('\r\n'),
+      filename: `${liability.name.replace(/[^a-z0-9]/gi, '_')}_Amortization_Schedule.csv`,
+      mimeType: 'text/csv;charset=utf-8;',
+      notifyToast: true,
+    });
   };
 
   const isFloating = liability.interestType === 'floating';

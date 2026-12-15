@@ -3,6 +3,7 @@ import { Badge } from '../common/Badge';
 import { AnimatedNumber } from '../common/AnimatedNumber';
 import { formatCurrency, formatCompactCurrency, formatPercent } from '../../utils/formatters';
 import { IconRenderer } from '../common/IconRenderer';
+import { saveAppFile } from '../../services/fileSaver';
 import type { Category, Transaction, Asset, Liability, Account, NumberFormatType } from '../../types';
 import {
   TrendingUp,
@@ -322,15 +323,12 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
     lines.push(`Net Capital Asset Additions,${pnl.netCapitalAssetAdditions.toFixed(2)}`);
     lines.push(`Debt Principal Repaid,${pnl.totalDebtPrincipalRepaid.toFixed(2)}`);
 
-    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `GrowLedger_PnL_Statement_${selectedRange.start}_${selectedRange.end}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    void saveAppFile({
+      content: '\uFEFF' + lines.join('\r\n'),
+      filename: `GrowLedger_PnL_Statement_${selectedRange.start}_${selectedRange.end}.csv`,
+      mimeType: 'text/csv;charset=utf-8;',
+      notifyToast: true,
+    });
   };
 
   return (

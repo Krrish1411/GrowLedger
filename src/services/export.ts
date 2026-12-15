@@ -16,6 +16,7 @@ import { formatRawNumber, CURRENCY_SYMBOLS } from '../utils/formatters';
 import { pdfSafeText } from '../utils/pdfText';
 import { formatReadableDate } from '../utils/dates';
 import { downloadFile } from './backup';
+import { saveAppFile, type SaveFileResult } from './fileSaver';
 
 export function getPdfCurrencySymbol(currency: string): string {
   if (currency === 'INR') return 'Rs. ';
@@ -64,17 +65,19 @@ export interface ComprehensiveReportData extends ReportExportData {
   options: ComprehensivePdfOptions;
 }
 
-// Helper to trigger binary file downloads (e.g. for Excel)
-export function downloadBinary(buffer: ArrayBuffer | Uint8Array, filename: string, mimeType: string) {
-  const blob = new Blob([buffer], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+// Helper to trigger binary file downloads (e.g. for Excel & PDF)
+export async function downloadBinary(
+  buffer: ArrayBuffer | Uint8Array,
+  filename: string,
+  mimeType: string,
+  notifyToast: boolean = true
+): Promise<SaveFileResult> {
+  return saveAppFile({
+    content: buffer,
+    filename,
+    mimeType,
+    notifyToast,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -176,7 +179,7 @@ export function exportUnifiedTransactionsToCSV(
   const now = new Date();
   const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const filename = `GrowLedger_${vault.name.replace(/\s+/g, '_')}_${filenameSuffix}_${dateStr}.csv`;
-  downloadFile(csvContent, filename, 'text/csv;charset=utf-8;');
+  return downloadFile(csvContent, filename, 'text/csv;charset=utf-8;', { notifyToast: true });
 }
 
 // Backward-compatible alias
@@ -186,7 +189,7 @@ export function exportTransactionsToCSV(
   accounts: Account[],
   vault: VaultMeta
 ) {
-  exportUnifiedTransactionsToCSV(transactions, categories, accounts, vault, 'Transactions');
+  return exportUnifiedTransactionsToCSV(transactions, categories, accounts, vault, 'Transactions');
 }
 
 // ---------------------------------------------------------------------------
@@ -330,10 +333,11 @@ export async function exportTransactionsToExcel(
   const wbout = new Uint8Array(buffer as ArrayBuffer);
   const dateStr = new Date().toISOString().split('T')[0];
   const filename = `GrowLedger_${vault.name.replace(/\s+/g, '_')}_${filenameSuffix}_${dateStr}.xlsx`;
-  downloadBinary(
+  return downloadBinary(
     wbout,
     filename,
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    true
   );
 }
 
@@ -600,7 +604,14 @@ export async function exportFinancialReportPDF(data: ReportExportData) {
   });
 
   drawRunningFooter(doc, vault);
-  doc.save(`GrowLedger_Statement_${vault.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`);
+  const pdfFilename = `GrowLedger_Statement_${vault.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+  const pdfBuffer = doc.output('arraybuffer');
+  return saveAppFile({
+    content: pdfBuffer,
+    filename: pdfFilename,
+    mimeType: 'application/pdf',
+    notifyToast: true,
+  });
 }
 
 // Export 2: Look-Alike Institutional Dossier & Balance Sheet PDF
@@ -960,7 +971,14 @@ export async function exportComprehensiveDossierPDF(data: ComprehensiveReportDat
   }
 
   drawRunningFooter(doc, vault);
-  doc.save(`GrowLedger_Dossier_${vault.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`);
+  const pdfFilename = `GrowLedger_Dossier_${vault.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+  const pdfBuffer = doc.output('arraybuffer');
+  return saveAppFile({
+    content: pdfBuffer,
+    filename: pdfFilename,
+    mimeType: 'application/pdf',
+    notifyToast: true,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -1079,7 +1097,13 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
     }
 
     addFooter(pageNum);
-    pdf.save(filename);
+    const pdfBuffer = pdf.output('arraybuffer');
+    await saveAppFile({
+      content: pdfBuffer,
+      filename,
+      mimeType: 'application/pdf',
+      notifyToast: true,
+    });
   } finally {
     element.classList.remove('pdf-capturing');
   }
