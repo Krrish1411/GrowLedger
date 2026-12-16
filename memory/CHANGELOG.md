@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-16 — Tagged Release v2.2.0, Configured Instagram Support & Cleaned Remote Notices
+- Updated `src/config/support.ts` with `SUPPORT_INSTAGRAM_HANDLE = 'krrish_1411'` (leaving email placeholder hidden until configured later).
+- Cleaned `public/version.json` (`releaseDate: 2026-12-16`), `public/notice.json` (kept `v2.1.0-android-key-upgrade` scoped to `maxVersion: 2.0.99` pointing to `v2.2.0`, bumped `v2.2.0-feedback-welcome` with casual feedback note + Instagram link), and updated `.github/workflows/android-build.yml` fallback tag to `v2.2.0`.
+- Refreshed `CHANGELOG.md` and `.github/workflows/release.yml` with accurate `v2.1.0 → v2.2.0` release notes before tagging and pushing `v2.2.0`.
+
 ## 2026-12-15 — Fixed Welcome Header Overlap, Multi-Vault & Demo Passwordless Lock/Unlock & Direct Welcome Shortcuts
 - Fixed `WelcomeLandingView.tsx` sticky header overflow when `Back to Vault` is displayed so navigation links (`Philosophy`, `Downloads`) never collide behind the theme palette dots across `xl`/`2xl` viewports.
 - Made Demo enclaves passwordless (`WelcomeLandingView.tsx`, `passwordless.ts`, `PasswordProtectionCard.tsx`) and enabled manual Lock + 1-click password-free unlock/switch (`AuthContext.tsx`, `LockScreen.tsx`, `Header.tsx`, `FamilyOverviewView.tsx`, `MergedVaultModal.tsx`, `SyncMergedVaultModal.tsx`) for both Demo and passwordless vaults alongside password-protected vaults (`99/99` Vitest).
@@ -42,8 +47,3 @@
 - Fixed critical security, desktop, and performance issues: neutralized `DocumentDetailModal` preview XSS, `markdown.tsx` `javascript:` links, CSV formula injection, Electron backup path traversal, Android `allowMixedContent`, Electron SQLite `meta_json` + WAL backup/restore, `updater.ts` Linux AppImage detection, backup `documentFolders`/`household_prefs` parity, and cut 600k vault unlock time ~50%.
 - Fixed CA accounting & UI bugs across `QuickAddModal` (Group Split double-debit), `moneyEngine.ts` (IOU spendable exclusion & active-month average), `dues.ts` (auto-close paid EMIs/IOUs), `ledger.ts`/`VaultContext.tsx` (split asset/liability reversal), `ratios.ts` (multi-month DTI & credit card debt), `ReportsView.tsx`/`PnLStatementSection.tsx` (unified Net Worth, operating-only P&L, Q1 prior-quarter, Privacy Mode), `DashboardView.tsx`, and `AppLayout.tsx` (Simple Mode sub-route redirect).
 - Upgraded `PeopleLedgerView.tsx` for 10–100+ contacts with a persistent **Cards | Table** view switcher, search, sort, balance filters, and 25/page pagination; added 6 unit tests in `auditFixes.test.ts` (85/85 passing) and verified live in desktop + mobile headless Chromium.
-
-## 2026-12-14 — Deep Repository Audit & Memory Expansion (v2.0.0 @ `60fc8bc`)
-- Completed full audit across all 18 views, components, hooks, domain modules, database adapters (`IndexedDbAdapter`, `WebSqliteAdapter`, `SqliteElectronAdapter`), Electron IPC, Capacitor Android config, and GitHub Actions workflows.
-- Expanded `memory/PROJECT_MAP.md` and `memory/DO_NOT_BREAK.md` with complete folder/route/flow coverage, non-sensitive `localStorage` usage, Service Worker native-shell guard, and Electron security rules.
-- Recorded Electron `SqliteElectronAdapter` / `electron/db.cjs` `VaultMeta` column-parity gap in `memory/STATE.md`.

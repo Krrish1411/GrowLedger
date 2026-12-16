@@ -5,11 +5,11 @@
   "platforms": ["android"],
   "maxVersion": "2.0.99",
   "title": "Action Required Before Updating Android App",
-  "message": "GrowLedger v2.1.0 uses a newly secured Android signing key. Please follow these 3 quick steps once:",
+  "message": "GrowLedger v2.1.0+ uses a newly secured Android signing key. Please follow these 3 quick steps once:",
   "bullets": [
     "1. Open Settings → Backup and save a .growledger backup file.",
     "2. Uninstall your older GrowLedger Android app.",
-    "3. Install the new v2.1.0 APK from GitHub Releases and restore your backup."
+    "3. Install the new v2.2.0 APK from GitHub Releases and restore your backup."
   ],
   "ctaLabel": "Open GitHub Releases",
   "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest",
@@ -21,25 +21,25 @@
       "platforms": ["android"],
       "maxVersion": "2.0.99",
       "title": "Action Required Before Updating Android App",
-      "message": "GrowLedger v2.1.0 uses a newly secured Android signing key. Please follow these 3 quick steps once:",
+      "message": "GrowLedger v2.1.0+ uses a newly secured Android signing key. Please follow these 3 quick steps once:",
       "bullets": [
         "1. Open Settings → Backup and save a .growledger backup file.",
         "2. Uninstall your older GrowLedger Android app.",
-        "3. Install the new v2.1.0 APK from GitHub Releases and restore your backup."
+        "3. Install the new v2.2.0 APK from GitHub Releases and restore your backup."
       ],
       "ctaLabel": "Open GitHub Releases",
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest"
     },
     {
-      "id": "v2.1.1-feedback-welcome",
+      "id": "v2.2.0-feedback-welcome",
       "enabled": true,
       "type": "info",
       "platforms": ["all"],
-      "title": "Feedback & Feature Requests Welcome",
-      "message": "Facing any issue, bug, or backup/export problem — or want a new feature in GrowLedger? Your suggestions are always welcome!",
+      "title": "Hey! Actually Using GrowLedger?",
+      "message": "If you're actually using GrowLedger (and not just peeking at it 👀), drop a quick hi and tell me how it's going — it genuinely makes my day!",
       "bullets": [
-        "Report bugs or request new features anytime via GitHub Issues.",
-        "You can also revisit all contact channels anytime under Settings → General → Feedback, Bug Reports & Contact."
+        "Found a bug, export hiccup, or have a cool feature idea? Tell me on GitHub Issues or Instagram.",
+        "You can always reach these links later in Settings → General → Feedback, Bug Reports & Contact."
       ],
       "ctaLabel": "Open GitHub Issues",
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/issues",
@@ -52,16 +52,9 @@
           "variant": "primary"
         },
         {
-          "id": "email",
-          "label": "Email Developer",
-          "url": "mailto:REPLACE_WITH_YOUR_EMAIL@example.com?subject=GrowLedger%20Feedback",
-          "kind": "email",
-          "variant": "outline"
-        },
-        {
           "id": "instagram",
-          "label": "Instagram",
-          "url": "https://instagram.com/REPLACE_WITH_YOUR_INSTAGRAM_HANDLE",
+          "label": "Instagram (@krrish_1411)",
+          "url": "https://instagram.com/krrish_1411",
           "kind": "instagram",
           "variant": "outline"
         }

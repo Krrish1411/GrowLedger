@@ -6,30 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
-## [2.2.0] - 2026-12-15 — Casio MJ-12D, Zero-Reload UX, Editorial Reports & Custom Themes
+## [2.2.0] - 2026-12-16 — Calculator & Tools, Fixed Sidebar, Visual Reports, Custom Themes & Multi-Vault UX
 
 ### Pre-v2.1.0 Android Upgrade Notice (Older Signing Key)
 - **Already on v2.1.0+?** Install `GrowLedger-Android-v2.2.0.apk` normally over your existing app — your encrypted vault stays untouched.
 - **Still on v2.0.0 or earlier?** Because the release APK signing key rotated out of source control into GitHub Secrets in v2.1.0: first save a `.growledger` backup in **Settings → Backup**, uninstall the older APK, install **v2.2.0**, and restore your `.growledger` file.
 
 ### Added & Improved
-- **Casio MJ-12D 12-Digit Desk Calculator**: Upgraded the Basic Calculator with full memory (`M+`, `M-`, `MR`, `MC`), Grand Total (`GT`), Mark-Up (`MU`), 150-step `CHECK ▲/▼` tape + `CORRECT`, `+/-`, `00`, `%`, `AC`, `C/⌫`, desktop keyboard bindings, and 1-tap clipboard copy on LCD totals, tape steps, and history rows.
-- **Instant Zero-Reload Navigation**: Permanently mounted `AppShell` and eager background route preloading remove white-screen flashes when navigating from the Sidebar. Security & Lock architecture moved cleanly into a Settings popup, and desktop keyboard shortcut hints hide automatically on touch/mobile devices.
-- **Dashboard & Household Cash Accuracy**:
-  - Separated `pureDebtTotal` from `reservedTotal` (*Holding for Others*) on Dashboard Net Worth (`₹10K` Holding displays `+₹10K assets − ₹0 owed − ₹10K others' money`).
-  - Recent Entries now surface People Ledger & Settlement records and fix false "No entries yet" states.
-  - `HouseholdCashCard` appears on the Dashboard regardless of filter status with a 1-tap **Log Spend** button; *Count Cash* from a `₹0` balance explicitly prompts *Set as Starting Cash Balance* vs *Record as Cash Added*.
-- **Account Lifecycle, Order & QuickAdd Memory**:
-  - Added account reordering (`Move Earlier` / `Move Later`) respected across QuickAdd and Accounts dropdowns.
-  - Added a 3-option **Delete Account** wizard (Preserve entries default / 1-click Move to an existing or newly created account / Delete All).
-  - Hid Bank/Last-4 fields when `type === 'cash'`, streamlined secondary fields inside collapsible toggles, and persisted `growledger_last_account_id` across all `QuickAddModal` save modes.
-- **Editorial Reports Hub & Custom Accent Color Engine**:
-  - Redesigned Reports into 5 clean editorial tabs (`P&L Statement`, `Overview & Runway`, `Cashflow & Mix`, `16 Ratios & Insights`, `Retrospective Audit`) with tabular accounting tables while keeping CSV/Excel/PDF exports intact.
-  - Added a 4th **Custom** accent color picker with swatches, hex input, and live WCAG AA contrast computation in both Light and Dark themes.
-- **Auto-Backup Retention, Native Share & Linux Download Fixes**:
-  - Added configurable Auto-Backup retention (`Last 5 / 10 / 15 / 20 / 30`, default `10`) across Electron and Android `Downloads/GrowLedger`, plus Android native Share Sheet continuity on backup creation.
-  - Enabled universal first-open `notice.json` checks on Web, PWA, Desktop, and Android.
-  - Fixed broken Linux `.AppImage` / `.deb` / `.tar.gz` download URLs in `WelcomeLandingView`, `UpdateModal`, and `version.json`, and refreshed the 3-step Welcome Tour with a direct **Set up Household Cash & Start** path.
+- **12-Digit Desk Calculator & Tools**: Full memory (`M+`, `M-`, `MR`, `MC`), Grand Total (`GT`), Mark-Up (`MU`), unlimited `CHECK ▲/▼` & `CORRECT` history, `+/-`, `00`, `%`, `AC`, `C/⌫`, desktop keyboard bindings, dynamic per-tab header, URL deep-linking, and 1-tap clipboard copy.
+- **Instant Zero-Reload Navigation, Fixed Sidebar & Crore Scaling**: Permanently mounted `AppLayout` + route preloading, pinned `fixed` Sidebar with native document scroll (no scroll jitter), `.gl-page-enter` transitions, fluid `.num-hero`/`.num-kpi`/`.num-card` sizing for ₹100+ Crore balances across `360px`–`1440px`, Security Spec popup in Settings, and cross-view `[data-record-id]` highlight deep-linking.
+- **Dashboard & Household Cash Accuracy**: Separated `pureDebtTotal` from `reservedTotal` (*Holding for Others*), surfaced People Ledger & Settlement records in Recent Entries, rendered `HouseholdCashCard` unconditionally with 1-tap **Log Spend**, and prompted *Set as Starting Cash Balance* vs *Record as Cash Added* when counting from `₹0`.
+- **Account Lifecycle, Drag-and-Drop & QuickAdd Memory**: Mouse drag-and-drop + Move Earlier/Later account reordering (`displayOrder`), 3-option **Delete Account** wizard (Preserve / 1-Click Move / Delete All), hidden Bank/Last-4 fields on `cash` accounts, and persisted `growledger_last_account_id` across all `QuickAddModal` modes.
+- **Multi-Vault Passwordless UX & Welcome Shortcuts**: Demo enclaves are passwordless; manual Lock + 1-click unlock/switch works for Demo and passwordless vaults across `LockScreen`, `Header`, `FamilyOverviewView`, and merged vault modals; added direct **Welcome Page** links in `Sidebar`, `Header`, and `SimpleHomeView` and fixed sticky header overlap.
+- **Visual Reports Hub & Custom Accent Color Engine**: Upgraded Reports across 5 tabs with KPI delta cards, runway cards, and color-coded Ratio diagnostic tiles with drill-downs (preserving CSV/Excel/PDF exports); added 4th **Custom** accent color picker with WCAG AA Light/Dark auto-contrast.
+- **Native Android `Downloads/GrowLedger`, Remote Notices & CI Fixes**: Registered `GrowLedgerFilesPlugin.java` (`Downloads/GrowLedger` saves, Share Sheet, same-day dedup, `5–30` retention), refreshed `public/notice.json` (`v2.2.0-feedback-welcome` with Instagram `@krrish_1411` & GitHub Issues), fixed Linux `.AppImage`/`.deb`/`.tar.gz` URLs, and fixed duplicate GitHub Pages artifact errors on CI re-runs.
 
 ---
 

@@ -9,7 +9,7 @@ export const GITHUB_ISSUES_URL = 'https://github.com/Krrish1411/GrowLedger/issue
 export const SUPPORT_EMAIL = 'REPLACE_WITH_YOUR_EMAIL@example.com';
 
 // Replace with your real Instagram username without '@' (e.g. 'growledger.app')
-export const SUPPORT_INSTAGRAM_HANDLE = 'REPLACE_WITH_YOUR_INSTAGRAM_HANDLE';
+export const SUPPORT_INSTAGRAM_HANDLE = 'krrish_1411';
 
 const PLACEHOLDER_RE = /replace_with_|your_email|your_instagram|example\.com/i;
 

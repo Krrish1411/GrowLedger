@@ -46,29 +46,32 @@ jobs:
 
             <!-- [REINSTALL_REQUIRED] -->
             - ⚠️ **Android Users on v2.0.0 or Earlier (Old Key Upgrade):** First open **Settings → Backup** and save a `.growledger` backup file, uninstall the older APK, install `GrowLedger-Android-${{ github.ref_name }}.apk`, and restore your backup. *(Users already on `v2.1.0+` can update directly without uninstalling.)*
-            - 🧮 **Casio MJ-12D Calculator:** Added full 12-digit `M+ / M- / MR / MC`, `GT`, `MU`, 150-step `CHECK ▲/▼` & `CORRECT`, plus 1-tap copy on LCD & tape rows.
-            - ⚡ **Zero-Reload Sidebar, Dashboard & QuickAdd Fixes:** Eliminated page flicker on navigation, fixed Holding-for-Other Net Worth breakdown + People Recent Entries + `₹0` Count Cash Starting Balance prompt, added Household Cash quick Log Spend, and persisted last-used account everywhere.
-            - 🎨 **Editorial Reports, Custom Themes & Account Lifecycle:** 5-tab accounting Reports Hub, WCAG AA custom accent color picker, account reordering + 3-option Delete Account wizard, configurable Auto-Backup retention (`5–30`), Android Share Sheet continuity, and fixed Linux `.AppImage` / `.deb` / `.tar.gz` download links.
+            - 🧮 **12-Digit Desk Calculator & Tools:** Full `M+ / M- / MR / MC`, `GT`, `MU`, unlimited `CHECK ▲/▼` & `CORRECT` history, keyboard shortcuts, and 1-tap copy on LCD & tape rows.
+            - ⚡ **Zero-Reload Navigation, Fixed Sidebar & Crore Scaling:** Eliminated page flicker, fixed long-page sidebar jitter, added cross-view highlight deep-linking, and prevented overflow for ₹100+ Crore balances across `360px`–`1440px`.
+            - 🎨 **Visual Reports, Custom Themes, Demo/Passwordless Switching & Native Android Saves:** 5-tab Reports Hub with Ratio tiles, WCAG AA custom accent picker, `Downloads/GrowLedger` native saver + Share Sheet + `5–30` auto-backup pruning, 1-click Demo/passwordless Lock & Unlock, direct Welcome Page shortcuts, and fixed Linux download links.
 
             ---
 
             ### 🆕 What's New in v2.2.0 (Since v2.1.0)
 
-            #### 🧮 Casio MJ-12D Desk Calculator & Everyday Usability
-            - **12-Digit Casio Desk Matrix:** Full `M+`, `M-`, `MR`, `MC`, `GT`, `MU`, `CHECK ▲/▼` (150 steps), `CORRECT`, `+/-`, `00`, `%`, `AC`, `C/⌫` with desktop keyboard shortcuts.
-            - **Tap-to-Copy Everywhere:** Click any LCD total, tape step, or saved history row to copy straight to clipboard.
-            - **Zero-Reload Navigation & Clean Mobile Layout:** Permanently mounted shell with background route preloading removes blank flashes; Security Spec moved cleanly into Settings; desktop shortcut badges auto-hide on mobile/touch viewports.
+            #### 🧮 Calculator & Tools + Zero-Reload Shell
+            - **12-Digit Desk Calculator:** Full `M+`, `M-`, `MR`, `MC`, `GT`, `MU`, unlimited-history `CHECK ▲/▼` & `CORRECT` inline recalculation, `+/-`, `00`, `%`, `AC`, `C/⌫`, desktop keyboard shortcuts, and 1-tap clipboard copy.
+            - **Zero-Reload Shell & Fixed Sidebar:** Permanently mounted layout with background route preloading, pinned `fixed` Sidebar with native document scroll (zero scroll jitter), `.gl-page-enter` transitions, and automatic scroll-to-top on navigation.
+            - **Crore-Scale Mobile Containment:** Fluid `.num-hero`/`.num-kpi`/`.num-card` sizing and wrapping buttons/tabs ensure ₹100+ Crore numbers never overflow `360px`+ screens.
+            - **Cross-View Highlight Navigation:** Deep-linking from Command Palette (`Ctrl+K`), Dashboard, and Reports scrolls straight to and highlights the exact record across Accounts, Transactions, Assets & Loans, People Ledger, Budgets & Goals, and Notes.
 
-            #### 🏠 Dashboard, Accounts & QuickAdd Intelligence
-            - **Holding-for-Others Net Worth Fix:** Pure personal debt (`pureDebtTotal`) is separated from custodian holdings (`reservedTotal`) so `₹10K` held for someone else never looks like personal wealth.
-            - **Household Cash Upgrades:** Unconditional Dashboard presence with a 1-tap **Log Spend** action, plus an explicit *Set as Starting Cash Balance* vs *Record as Cash Added* prompt when counting from `₹0`.
-            - **Accounts & Delete Wizard:** Cash accounts automatically hide Bank/Last-4 fields, accounts can be reordered everywhere (`displayOrder`), `QuickAdd` remembers your last account across every tab, and deleting an account offers **Preserve** (default), **1-Click Move** (existing or new account), or **Delete All**.
+            #### 🏠 Dashboard, Accounts, QuickAdd & Multi-Vault Passwordless UX
+            - **Holding-for-Others Net Worth Fix:** Separates pure personal debt (`pureDebtTotal`) from custodian holdings (`reservedTotal`) so money held for others never counts as personal wealth.
+            - **Household Cash Upgrades:** Unconditional Dashboard card with 1-tap **Log Spend**, plus an explicit *Set as Starting Cash Balance* vs *Record as Cash Added* prompt when counting from `₹0`.
+            - **Accounts Drag-and-Drop & Delete Wizard:** Mouse drag-and-drop + Move Earlier/Later ordering (`displayOrder`), hidden Bank/Last-4 fields for cash accounts, `QuickAdd` last-account memory across every mode, and 3-option **Delete Account** wizard (Preserve / 1-Click Move / Delete All).
+            - **Multi-Vault & Demo Passwordless Lock/Switch:** Demo enclaves are passwordless; users can manually lock Demo or passwordless vaults and unlock/switch in 1 click without password prompts across `LockScreen`, `Header`, `FamilyOverviewView`, and merged vault modals.
+            - **Direct Welcome Page Shortcuts:** One-click **Welcome Page** links in `Sidebar`, `Header` vault menu, and `SimpleHomeView` footer (plus fixed sticky header overlap when `Back to Vault` is shown).
 
-            #### 📊 Reports Hub, Themes, Backups & Linux Fixes
-            - **Editorial Reports Redesign:** Organized into 5 focused tabs (`P&L Statement`, `Overview & Runway`, `Cashflow & Mix`, `16 Ratios & Insights`, `Retrospective Audit`) with clean tabular statements and intact CSV/Excel/PDF exports.
-            - **Custom Color Theme Engine:** Pick any accent color with swatches or hex input and automatic Light/Dark WCAG AA contrast.
-            - **Auto-Backup Retention & Native Share:** Choose `Last 5 / 10 / 15 / 20 / 30` auto-backups on Desktop and Android `Downloads/GrowLedger`, plus instant Share Sheet support on Android backups and universal first-open `notice.json` checks across all platforms.
-            - **Fixed Linux Downloads:** Corrected `.AppImage` (`x86_64`), `.deb` (`amd64`), and `.tar.gz` (`x64`) release URLs with live GitHub Release asset resolution.
+            #### 📊 Visual Reports, Custom Themes, Native Android & CI
+            - **5-Tab Visual Reports Hub:** Upgraded `P&L Statement`, `Overview & Runway`, `Cashflow & Mix`, `16 Ratios & Insights`, and `Retrospective Audit` with KPI delta cards, runway cards, and color-coded Ratio diagnostic tiles with drill-downs.
+            - **Custom Color Theme Engine:** Pick any accent color via swatches or hex input with automatic WCAG AA contrast in Light & Dark modes.
+            - **Native Android `Downloads/GrowLedger` Saver & Share Sheet:** Registered `GrowLedgerFilesPlugin.java` so backups and CSV/XLSX/PDF/PNG exports save reliably into `Downloads/GrowLedger` with exact path toast, native Share Sheet, same-day deduplication, and configurable `5–30` auto-backup retention.
+            - **Remote Notices, Feedback & Linux/CI Fixes:** Updated `public/notice.json` multi-notice queue (with live Instagram `@krrish_1411` & GitHub Issues links), fixed Linux `.AppImage` (`x86_64`) / `.deb` (`amd64`) / `.tar.gz` (`x64`) URLs, and fixed duplicate GitHub Pages artifact errors on CI re-runs.
 
             ---
 
