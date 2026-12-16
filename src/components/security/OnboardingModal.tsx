@@ -5,6 +5,7 @@ import { Select } from '../common/Select';
 import { Button } from '../common/Button';
 import { Surface } from '../common/Card';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
+import { PasswordRequirementsList } from './PasswordRequirementsList';
 import { createVault } from '../../services/storage';
 import { isAcceptablePassword } from '../../services/crypto';
 import { useAuth } from '../../context/AuthContext';
@@ -138,12 +139,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               <Input
                 type="password"
                 label="Master Password (Crucial)"
-                placeholder="At least 8 characters"
+                placeholder="Min 10 chars (A-Z, a-z, 0-9, symbol)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 leftIcon={<KeyRound className="w-4 h-4" />}
               />
+              <PasswordRequirementsList password={password} confirmPassword={confirmPassword} />
               <PasswordStrengthMeter password={password} />
             </div>
 

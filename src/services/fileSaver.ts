@@ -30,6 +30,7 @@ export interface AndroidShareFileParams {
 export interface GrowLedgerFilesPluginInterface {
   saveFile(options: AndroidSaveFileParams): Promise<AndroidSaveFileResponse>;
   shareFile(options: AndroidShareFileParams): Promise<{ shared: boolean }>;
+  openBackupFolder(): Promise<{ opened: boolean; message?: string }>;
 }
 
 const GrowLedgerFiles = registerPlugin<GrowLedgerFilesPluginInterface>('GrowLedgerFiles');
@@ -132,6 +133,29 @@ export async function shareSavedAndroidFile(
     title: title || filename,
   });
   return Boolean(res?.shared);
+}
+
+export async function openAppBackupFolder(): Promise<{
+  opened: boolean;
+  path?: string;
+  message?: string;
+}> {
+  if (typeof window !== 'undefined') {
+    const win = window as unknown as {
+      electronAPI?: {
+        system?: {
+          openBackupFolder?: () => Promise<{ opened: boolean; path?: string; message?: string }>;
+        };
+      };
+    };
+    if (win.electronAPI?.system?.openBackupFolder) {
+      return await win.electronAPI.system.openBackupFolder();
+    }
+  }
+  if (Capacitor.isNativePlatform()) {
+    return await GrowLedgerFiles.openBackupFolder();
+  }
+  return { opened: false, message: 'Check your browser Downloads folder.' };
 }
 
 export function emitGlobalToast(options: ToastOptions): void {

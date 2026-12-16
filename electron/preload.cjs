@@ -28,6 +28,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
     openExternal: (url) => ipcRenderer.invoke('open-external', url),
     saveAutoBackup: (filename, content, maxBackups) =>
       ipcRenderer.invoke('save-auto-backup', filename, content, maxBackups),
+    openBackupFolder: () => ipcRenderer.invoke('open-backup-folder'),
+    onPrepareClose: (callback) => {
+      if (typeof callback !== 'function') return () => {};
+      const listener = () => callback();
+      ipcRenderer.on('app-prepare-close', listener);
+      return () => ipcRenderer.removeListener('app-prepare-close', listener);
+    },
+    notifyCloseReady: () => ipcRenderer.send('app-close-ready'),
   },
 
   notification: {

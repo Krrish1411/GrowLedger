@@ -4,6 +4,11 @@ const fs = require('fs');
 const db = require('./db.cjs');
 
 let mainWindow = null;
+let isQuittingAfterBackup = false;
+
+function getAutoBackupDir() {
+  return path.resolve(path.join(app.getPath('documents'), 'GrowLedger Backups'));
+}
 
 // Enforce single instance lock to prevent multiple instances consuming double RAM
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
@@ -41,6 +46,37 @@ function createWindow() {
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
+  });
+
+  // Coordinate auto-backup flush before Electron destroys the renderer on close
+  mainWindow.on('close', (event) => {
+    if (isQuittingAfterBackup || !mainWindow || mainWindow.isDestroyed()) {
+      return;
+    }
+    event.preventDefault();
+
+    let finished = false;
+    const finishClose = () => {
+      if (finished) return;
+      finished = true;
+      isQuittingAfterBackup = true;
+      ipcMain.removeListener('app-close-ready', onCloseReady);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.destroy();
+      }
+    };
+    const onCloseReady = () => finishClose();
+
+    ipcMain.once('app-close-ready', onCloseReady);
+    const timeoutId = setTimeout(finishClose, 2500);
+    ipcMain.once('app-close-ready', () => clearTimeout(timeoutId));
+
+    try {
+      mainWindow.webContents.send('app-prepare-close');
+    } catch {
+      clearTimeout(timeoutId);
+      finishClose();
+    }
   });
 
   // Memory optimization: clear cache on minimize/hide
@@ -193,7 +229,7 @@ function registerIpcHandlers() {
         .replace(/\.{2,}/g, '_')
         .replace(/^\.+/, '');
       const safeName = sanitized || 'GrowLedger-AutoBackup.growledger';
-      const backupsDir = path.resolve(path.join(app.getPath('documents'), 'GrowLedger Backups'));
+      const backupsDir = getAutoBackupDir();
       fs.mkdirSync(backupsDir, { recursive: true });
       const targetPath = path.resolve(backupsDir, safeName);
       if (!targetPath.startsWith(backupsDir + path.sep)) {
@@ -218,6 +254,20 @@ function registerIpcHandlers() {
     } catch (e) {
       console.warn('Auto-backup write error:', e);
       return { ok: false };
+    }
+  });
+
+  ipcMain.handle('open-backup-folder', async () => {
+    try {
+      const backupsDir = getAutoBackupDir();
+      fs.mkdirSync(backupsDir, { recursive: true });
+      const errMsg = await shell.openPath(backupsDir);
+      if (errMsg) {
+        return { opened: false, path: backupsDir, message: errMsg };
+      }
+      return { opened: true, path: backupsDir };
+    } catch (e) {
+      return { opened: false, message: e?.message || 'Could not open backup folder' };
     }
   });
 }

@@ -13,6 +13,7 @@ import {
   encryptData,
   DEFAULT_PBKDF2_ITERATIONS,
   LEGACY_PBKDF2_ITERATIONS,
+  PASSWORDLESS_SECRET,
 } from './crypto';
 import { db } from '../db';
 import { generateUUID } from './storage';
@@ -143,14 +144,112 @@ export async function exportVaultEncryptedWithKey(
   return JSON.stringify(backupObj, null, 2);
 }
 
-// Restore Vault from Encrypted JSON
-export async function importVaultEncrypted(
-  backupJsonString: string,
-  backupSecret: string,
-  newVaultNameOverride?: string
-): Promise<{ vault: VaultMeta; data: VaultData; key: CryptoKey }> {
-  const backupObj = JSON.parse(backupJsonString) as BackupFileStructure;
+export interface ImportVaultOptions {
+  newVaultName?: string;
+  passwordless?: boolean;
+}
 
+export interface InspectedBackupInfo {
+  isEncrypted: boolean;
+  suggestedName: string;
+  sourceVaultName?: string;
+  format: 'encrypted' | 'plain-snapshot';
+  counts?: {
+    accounts: number;
+    transactions: number;
+    categories: number;
+    people: number;
+    assets: number;
+    liabilities: number;
+    goals: number;
+    budgets: number;
+    plans: number;
+    documents: number;
+    notes: number;
+  };
+}
+
+function cleanBackupFilenameToVaultName(fileName?: string): string {
+  if (!fileName) return '';
+  return fileName
+    .replace(/\.(growledger|khataghar|json)$/i, '')
+    .replace(/^GrowLedger_(Snapshot|Backup|AutoBackup)_/i, '')
+    .replace(/_\d{4}-\d{2}-\d{2}(T\d{2}-\d{2})?$/i, '')
+    .replace(/_/g, ' ')
+    .trim();
+}
+
+function resolveImportOptions(
+  optionsOrName?: string | ImportVaultOptions
+): ImportVaultOptions {
+  if (typeof optionsOrName === 'string') {
+    return { newVaultName: optionsOrName };
+  }
+  return optionsOrName || {};
+}
+
+export function inspectBackupPayload(fileText: string, fileName?: string): InspectedBackupInfo {
+  const parsed = JSON.parse(fileText);
+  const isPlain =
+    Boolean(parsed?.data) &&
+    !parsed?.isEncrypted &&
+    (parsed?.format === 'khataghar-portable-snapshot' ||
+      parsed?.format === 'growledger-portable-snapshot' ||
+      parsed?.app === 'GrowLedger' ||
+      parsed?.app === 'KhataGhar');
+
+  if (isPlain) {
+    const data = parsed.data as VaultData;
+    const rawMetaName = typeof parsed.vaultMeta?.name === 'string' ? parsed.vaultMeta.name.trim() : '';
+    const suggestedName = rawMetaName || cleanBackupFilenameToVaultName(fileName) || 'Restored Vault';
+    return {
+      isEncrypted: false,
+      format: 'plain-snapshot',
+      suggestedName,
+      sourceVaultName: rawMetaName || undefined,
+      counts: {
+        accounts: (data.accounts || []).length,
+        transactions: (data.transactions || []).length,
+        categories: (data.categories || []).length,
+        people: (data.peopleLedger || []).length,
+        assets: (data.assets || []).length,
+        liabilities: (data.liabilities || []).length,
+        goals: (data.goals || []).length,
+        budgets: (data.budgets || []).length,
+        plans: (data.plannedExpenses || []).length,
+        documents: (data.documents || []).length,
+        notes: (data.notes || []).length,
+      },
+    };
+  }
+
+  const headerName = typeof parsed?.header?.vaultName === 'string' ? parsed.header.vaultName.trim() : '';
+  return {
+    isEncrypted: true,
+    format: 'encrypted',
+    suggestedName: headerName || cleanBackupFilenameToVaultName(fileName) || 'Restored Vault',
+    sourceVaultName: headerName || undefined,
+  };
+}
+
+export async function decryptBackupToVaultData(
+  backupJsonString: string,
+  backupSecret?: string
+): Promise<{ vaultMeta: Partial<VaultMeta>; data: VaultData; effectiveSecret?: string }> {
+  const inspected = inspectBackupPayload(backupJsonString);
+  if (!inspected.isEncrypted) {
+    const parsed = JSON.parse(backupJsonString);
+    return {
+      vaultMeta: parsed.vaultMeta || {},
+      data: parsed.data as VaultData,
+    };
+  }
+
+  if (!backupSecret) {
+    throw new Error('Please enter the backup password or passphrase.');
+  }
+
+  const backupObj = JSON.parse(backupJsonString) as BackupFileStructure;
   if (backupObj.header?.app !== 'KhataGhar' && backupObj.header?.app !== 'GrowLedger') {
     throw new Error('Invalid backup file: Not a GrowLedger / KhataGHAR backup.');
   }
@@ -178,10 +277,7 @@ export async function importVaultEncrypted(
       try {
         const key = await deriveKey(secret, salt, iter);
         decryptedBuffer = await crypto.subtle.decrypt(
-          {
-            name: 'AES-GCM',
-            iv: ivBytes,
-          },
+          { name: 'AES-GCM', iv: ivBytes },
           key,
           ciphertextBytes
         );
@@ -190,7 +286,7 @@ export async function importVaultEncrypted(
           break;
         }
       } catch {
-        // Try next iteration / secret candidate
+        // Try next candidate
       }
     }
     if (decryptedBuffer) break;
@@ -201,21 +297,38 @@ export async function importVaultEncrypted(
   }
 
   const decoder = new TextDecoder();
-  const jsonString = decoder.decode(decryptedBuffer);
-  const parsed = JSON.parse(jsonString) as { vault: VaultMeta; data: VaultData };
+  const parsed = JSON.parse(decoder.decode(decryptedBuffer)) as { vault: VaultMeta; data: VaultData };
+  return {
+    vaultMeta: parsed.vault || {},
+    data: parsed.data,
+    effectiveSecret,
+  };
+}
+
+// Restore Vault from Encrypted JSON
+export async function importVaultEncrypted(
+  backupJsonString: string,
+  backupSecret: string,
+  optionsOrName?: string | ImportVaultOptions
+): Promise<{ vault: VaultMeta; data: VaultData; key: CryptoKey }> {
+  const options = resolveImportOptions(optionsOrName);
+  const { vaultMeta, data, effectiveSecret } = await decryptBackupToVaultData(backupJsonString, backupSecret);
+  const parsed = { vault: vaultMeta as VaultMeta, data };
+  const isPasswordless = Boolean(options.passwordless);
+  const vaultSecret = isPasswordless ? PASSWORDLESS_SECRET : (effectiveSecret || backupSecret);
 
   const restoredVault: VaultMeta = {
     ...parsed.vault,
     id: generateUUID(),
-    name: newVaultNameOverride || `${parsed.vault.name} (Restored)`,
+    name: options.newVaultName || `${parsed.vault.name} (Restored)`,
     isPrimary: false,
-    passwordless: false,
+    passwordless: isPasswordless,
     createdAt: new Date().toISOString(),
   };
 
-  // Re-key vault with the user's effectiveSecret so it can be unlocked with the same secret
+  // Re-key vault with chosen secret (user's passphrase or PASSWORDLESS_SECRET)
   const newVaultSalt = generateSalt();
-  const newVaultKey = await deriveKey(effectiveSecret, newVaultSalt);
+  const newVaultKey = await deriveKey(vaultSecret, newVaultSalt);
   restoredVault.salt = newVaultSalt;
   restoredVault.verifier = await generateVerifier(newVaultKey);
   restoredVault.iterations = DEFAULT_PBKDF2_ITERATIONS;
@@ -298,21 +411,28 @@ export async function downloadFile(
 export async function importPlainSnapshot(
   snapshotJsonString: string,
   masterPassword: string,
-  overrideName?: string
+  optionsOrName?: string | ImportVaultOptions
 ): Promise<{ vault: VaultMeta; data: VaultData; key: CryptoKey }> {
+  const options = resolveImportOptions(optionsOrName);
   const parsed = JSON.parse(snapshotJsonString);
   const data: VaultData = parsed.data;
   if (!data) throw new Error('Invalid snapshot: missing data payload.');
 
+  const isPasswordless = Boolean(options.passwordless);
+  const vaultSecret = isPasswordless ? PASSWORDLESS_SECRET : masterPassword;
+  if (!isPasswordless && !vaultSecret) {
+    throw new Error('Master password is required unless passwordless mode is chosen.');
+  }
+
   const sourceMeta = parsed.vaultMeta || {};
   const newVaultSalt = generateSalt();
-  const newVaultKey = await deriveKey(masterPassword, newVaultSalt);
+  const newVaultKey = await deriveKey(vaultSecret, newVaultSalt);
   const verifier = await generateVerifier(newVaultKey);
 
   const restoredVault: VaultMeta = {
     ...sourceMeta,
     id: generateUUID(),
-    name: overrideName || (sourceMeta.name ? `${sourceMeta.name} (Restored)` : 'Restored Vault'),
+    name: options.newVaultName || (sourceMeta.name ? `${sourceMeta.name} (Restored)` : 'Restored Vault'),
     currency: sourceMeta.currency || 'INR',
     numberFormat: sourceMeta.numberFormat || 'indian',
     fyStartMonth: sourceMeta.fyStartMonth || 4,
@@ -320,7 +440,7 @@ export async function importPlainSnapshot(
     autoLockMinutes: sourceMeta.autoLockMinutes ?? 15,
     exchangeRates: sourceMeta.exchangeRates || { USD: 83.5, EUR: 90.2, GBP: 105.4, AED: 22.7, SGD: 62.1, CAD: 61.2, AUD: 54.8 },
     isPrimary: false,
-    passwordless: false,
+    passwordless: isPasswordless,
     createdAt: new Date().toISOString(),
     salt: newVaultSalt,
     verifier,

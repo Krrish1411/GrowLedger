@@ -9,9 +9,12 @@ const FALLBACK_VERSION_URL = 'https://raw.githubusercontent.com/Krrish1411/GrowL
 const REMOTE_NOTICE_URL = 'https://raw.githubusercontent.com/Krrish1411/GrowLedger/main/public/notice.json';
 const LOCAL_VERSION_URL = './version.json';
 const LAST_CHECK_KEY = 'khataghar_last_update_check';
+const SESSION_UPDATE_CHECKED_KEY = 'growledger_session_update_checked';
 const LAST_NOTICE_CHECK_KEY = 'growledger_last_notice_check';
 const DISMISSED_NOTICES_KEY = 'growledger_dismissed_notice_ids';
-const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 Hours
+const DEMO_NOTICE_SHOWN_KEY = 'growledger_notice_shown_demo_ids';
+const REAL_VAULT_NOTICE_SHOWN_KEY = 'growledger_notice_shown_real_vault_ids';
+const CHECK_INTERVAL_MS = 60 * 60 * 1000; // 1 Hour (plus fresh-launch session check)
 const NOTICE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 Hours
 
 /**
@@ -279,12 +282,9 @@ export function isAutoUpdateEnabled(): boolean {
   if (typeof window === 'undefined') return false;
   try {
     const stored = localStorage.getItem(AUTO_UPDATE_KEY);
-    if (isPackagedNativeApp()) {
-      return stored !== 'false';
-    }
-    return stored === 'true';
+    return stored !== 'false';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -298,9 +298,9 @@ export function setAutoUpdateEnabled(enabled: boolean): void {
 }
 
 /**
- * Silent daily background update checker.
- * Executes at most once every 24 hours on launch.
- * Returns AppVersionInfo if a newer version is discovered, or null if up-to-date / offline.
+ * Silent background update checker.
+ * Runs once per fresh app launch (and at most once per hour within the same session)
+ * so new releases surface automatically without waiting 24 hours.
  */
 export async function checkDailyUpdate(currentVersion: string = APP_VERSION): Promise<AppVersionInfo | null> {
   try {
@@ -308,17 +308,33 @@ export async function checkDailyUpdate(currentVersion: string = APP_VERSION): Pr
       return null;
     }
 
+    const sessionChecked =
+      typeof sessionStorage !== 'undefined'
+        ? sessionStorage.getItem(SESSION_UPDATE_CHECKED_KEY) === '1'
+        : false;
     const lastCheckStr = typeof window !== 'undefined' ? localStorage.getItem(LAST_CHECK_KEY) : null;
     const lastCheck = lastCheckStr ? parseInt(lastCheckStr, 10) : 0;
     const now = Date.now();
 
-    // Check at most once every 24 hours
-    if (now - lastCheck < CHECK_INTERVAL_MS) {
+    if (sessionChecked && now - lastCheck < CHECK_INTERVAL_MS) {
       return null;
     }
 
     const data = await fetchRemoteVersionInfo();
-    localStorage.setItem(LAST_CHECK_KEY, String(now));
+    const gotLiveResult =
+      Boolean(data?.downloads && Object.keys(data.downloads).length > 0) ||
+      isNewerVersion(data.version, currentVersion);
+
+    if (gotLiveResult) {
+      try {
+        localStorage.setItem(LAST_CHECK_KEY, String(now));
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem(SESSION_UPDATE_CHECKED_KEY, '1');
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
 
     if (data?.version && isNewerVersion(data.version, currentVersion)) {
       return data;
@@ -353,6 +369,35 @@ export function dismissRemoteNotice(id: string): void {
   try {
     const existing = getDismissedNoticeIds().filter((x) => x !== id);
     localStorage.setItem(DISMISSED_NOTICES_KEY, JSON.stringify([...existing.slice(-29), id]));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export type NoticeMilestoneContext = 'demo' | 'real_vault';
+
+function getMilestoneStorageKey(context: NoticeMilestoneContext): string {
+  return context === 'demo' ? DEMO_NOTICE_SHOWN_KEY : REAL_VAULT_NOTICE_SHOWN_KEY;
+}
+
+export function getMilestoneShownNoticeIds(context: NoticeMilestoneContext): string[] {
+  if (typeof localStorage === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(getMilestoneStorageKey(context));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function markMilestoneNoticeShown(context: NoticeMilestoneContext, id: string): void {
+  if (typeof localStorage === 'undefined' || !id) return;
+  try {
+    const key = getMilestoneStorageKey(context);
+    const existing = getMilestoneShownNoticeIds(context).filter((x) => x !== id);
+    localStorage.setItem(key, JSON.stringify([...existing.slice(-29), id]));
   } catch {
     // ignore storage errors
   }
@@ -496,4 +541,42 @@ export async function fetchPendingRemoteNotice(
 ): Promise<RemoteNoticeInfo | null> {
   const pending = await fetchPendingRemoteNotices(currentVersion, force);
   return pending[0] ?? null;
+}
+
+/**
+ * Fetches all active remote developer notices for the current platform/version,
+ * ignoring dismissed state and 6h throttle (used by Settings "Developer Notice" viewer).
+ */
+export async function fetchAllActiveRemoteNotices(
+  currentVersion: string = APP_VERSION
+): Promise<RemoteNoticeInfo[]> {
+  try {
+    const payload = await safeFetchJson<unknown>(REMOTE_NOTICE_URL, 6000);
+    if (!payload) return [];
+    const dist = await detectDistribution();
+    const extracted = extractRemoteNotices(payload);
+    return filterAndSortPendingNotices(extracted, currentVersion, dist, []);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Ensures active notices surface on BOTH first Demo open AND first Real Vault creation,
+ * without one context's dismissal suppressing the other.
+ */
+export async function fetchMilestoneRemoteNotices(
+  context: NoticeMilestoneContext,
+  currentVersion: string = APP_VERSION
+): Promise<RemoteNoticeInfo[]> {
+  try {
+    const payload = await safeFetchJson<unknown>(REMOTE_NOTICE_URL, 6000);
+    if (!payload) return [];
+    const dist = await detectDistribution();
+    const shownInMilestone = getMilestoneShownNoticeIds(context);
+    const extracted = extractRemoteNotices(payload);
+    return filterAndSortPendingNotices(extracted, currentVersion, dist, shownInMilestone);
+  } catch {
+    return [];
+  }
 }

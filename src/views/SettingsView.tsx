@@ -10,10 +10,11 @@ import { Select } from '../components/common/Select';
 import { Card } from '../components/common/Card';
 import { Modal } from '../components/common/Modal';
 import { PasswordStrengthMeter } from '../components/security/PasswordStrengthMeter';
+import { PasswordRequirementsList } from '../components/security/PasswordRequirementsList';
 import { passwordStrength } from '../utils/passwordStrength';
 import { OnboardingModal } from '../components/security/OnboardingModal';
 import { SyncMergedVaultModal } from '../components/vault/SyncMergedVaultModal';
-import { changeVaultPassword, deleteVaultCompletely } from '../services/storage';
+import { changeVaultPassword, deleteVaultCompletely, autoMigrateVaultTo600k } from '../services/storage';
 import { isAcceptablePassword, deriveKey, encryptData, generateVerifier, DEFAULT_PBKDF2_ITERATIONS } from '../services/crypto';
 import { db } from '../db';
 import { NotificationSettingsCard } from '../components/settings/NotificationSettingsCard';
@@ -431,23 +432,40 @@ export const SettingsView: React.FC = () => {
   // Delete Vault Modal State
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
+  const [deleteConfirmPassword, setDeleteConfirmPassword] = useState('');
+  const [showDeletePassword, setShowDeletePassword] = useState(false);
   const [isDeletingVault, setIsDeletingVault] = useState(false);
   const [deleteVaultError, setDeleteVaultError] = useState('');
 
   const handleOpenDeleteModal = () => {
     setDeleteConfirmName('');
+    setDeleteConfirmPassword('');
+    setShowDeletePassword(false);
     setDeleteVaultError('');
     setIsDeleteModalOpen(true);
   };
 
   const handleConfirmDeleteVault = async () => {
     if (!activeVault || deleteConfirmName.trim() !== activeVault.name.trim()) return;
+    if (!activeVault.passwordless && !deleteConfirmPassword) {
+      setDeleteVaultError('Please enter your Master Password to confirm vault deletion.');
+      return;
+    }
     try {
       setIsDeletingVault(true);
       setDeleteVaultError('');
+      if (!activeVault.passwordless) {
+        const check = await autoMigrateVaultTo600k(activeVault, deleteConfirmPassword);
+        if (!check.isValid) {
+          setDeleteVaultError('Incorrect Master Password. Vault deletion cancelled.');
+          setIsDeletingVault(false);
+          return;
+        }
+      }
       await deleteVaultCompletely(activeVault.id);
       setIsDeleteModalOpen(false);
       setDeleteConfirmName('');
+      setDeleteConfirmPassword('');
       window.location.reload();
     } catch (err: any) {
       console.error('Failed to delete vault completely:', err);
@@ -1468,10 +1486,15 @@ export const SettingsView: React.FC = () => {
                 <Input
                   type="password"
                   label="New Master Password"
-                  placeholder="Enter new password…"
+                  placeholder="Min 10 chars (A-Z, a-z, 0-9, symbol)…"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
+                />
+
+                <PasswordRequirementsList
+                  password={newPassword}
+                  confirmPassword={confirmNewPassword}
                 />
 
                 {newPassword && <PasswordStrengthMeter password={newPassword} />}
@@ -1904,6 +1927,31 @@ export const SettingsView: React.FC = () => {
               />
             </div>
 
+            {!activeVault.passwordless && (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-ink">
+                  Verify Master Password:
+                </label>
+                <div className="relative">
+                  <input
+                    type={showDeletePassword ? 'text' : 'password'}
+                    value={deleteConfirmPassword}
+                    onChange={(e) => setDeleteConfirmPassword(e.target.value)}
+                    placeholder="Enter your Master Password…"
+                    className="w-full px-3 py-2 pr-10 rounded-xl bg-moss/50 border border-line text-xs text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-flare-500/50"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowDeletePassword((v) => !v)}
+                    className="absolute right-3 top-2 text-muted hover:text-ink cursor-pointer"
+                    aria-label={showDeletePassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showDeletePassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
               <Button
                 variant="ghost"
@@ -1911,6 +1959,7 @@ export const SettingsView: React.FC = () => {
                 onClick={() => {
                   setIsDeleteModalOpen(false);
                   setDeleteConfirmName('');
+                  setDeleteConfirmPassword('');
                   setDeleteVaultError('');
                 }}
                 disabled={isDeletingVault}
@@ -1922,7 +1971,11 @@ export const SettingsView: React.FC = () => {
                 variant="danger"
                 size="sm"
                 onClick={handleConfirmDeleteVault}
-                disabled={isDeletingVault || deleteConfirmName.trim() !== activeVault.name.trim()}
+                disabled={
+                  isDeletingVault ||
+                  deleteConfirmName.trim() !== activeVault.name.trim() ||
+                  (!activeVault.passwordless && !deleteConfirmPassword)
+                }
                 className="text-xs font-bold gap-1.5"
               >
                 <Trash2 className="w-4 h-4" />

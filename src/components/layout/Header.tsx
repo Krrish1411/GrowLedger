@@ -33,6 +33,7 @@ interface HeaderProps {
   onOpenWelcome?: () => void;
   onOpenSync?: () => void;
   onOpenSearch?: () => void;
+  hasTopBanner?: boolean;
 }
 
 const CURATED_PALETTES: Array<{ id: CuratedPalette; name: string; color: string }> = [
@@ -41,7 +42,13 @@ const CURATED_PALETTES: Array<{ id: CuratedPalette; name: string; color: string 
   { id: 'gulal', name: 'Gulal Plum', color: '#A21D6B' },
 ];
 
-export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMenu, onOpenWelcome, onOpenSearch }) => {
+export const Header: React.FC<HeaderProps> = ({
+  onOpenQuickAdd,
+  onToggleMobileMenu,
+  onOpenWelcome,
+  onOpenSearch,
+  hasTopBanner = false,
+}) => {
   const { activeVault, allVaults, lockVault, unlockVaultWithPassword, isPasswordless, openWelcomePage } = useAuth();
   const { isPrivacyMode, togglePrivacy } = usePrivacy();
   const { palette, setPalette, effectiveTheme, setMode } = useTheme();
@@ -80,7 +87,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuickAdd, onToggleMobileMe
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-moss/85 backdrop-blur-md border-b border-line px-3 sm:px-6 pt-[env(safe-area-inset-top,0px)] h-[calc(60px+env(safe-area-inset-top,0px))] flex items-center transition-colors">
+    <header
+      className={`sticky top-0 z-30 bg-moss/85 backdrop-blur-md border-b border-line px-3 sm:px-6 flex items-center transition-colors ${
+        hasTopBanner
+          ? 'h-[60px]'
+          : 'pt-[env(safe-area-inset-top,0px)] h-[calc(60px+env(safe-area-inset-top,0px))]'
+      }`}
+    >
       <div className="flex items-center justify-between gap-2 sm:gap-3 w-full max-w-[1600px] mx-auto min-w-0">
         {/* Left: Mobile Menu Trigger + Vault Selector */}
         <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">

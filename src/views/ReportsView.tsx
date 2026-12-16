@@ -585,6 +585,23 @@ export const ReportsView: React.FC = () => {
 
     const categoryLookup = new Map<string, Category>(categories.map((c) => [c.id, c]));
     const txs = transactions.filter((t) => t.date >= rStart && t.date <= rEnd);
+    if (txs.length === 0) {
+      return {
+        hasData: false,
+        txCount: 0,
+        totalVaultTxCount: transactions.length,
+        label,
+        inc: 0,
+        exp: 0,
+        netSav: 0,
+        savRate: 0,
+        rights: [] as string[],
+        wrongs: [] as string[],
+        prescriptions: [] as string[],
+        topLeak: undefined,
+      };
+    }
+
     let inc = 0;
     let exp = 0;
     const catMap = new Map<string, number>();
@@ -627,8 +644,10 @@ export const ReportsView: React.FC = () => {
       rights.push(`Robust savings rate of ${savRate.toFixed(1)}% achieved (comfortably above the 20% benchmark).`);
     } else if (netSav > 0) {
       rights.push(`Maintained net surplus of ${formatCompactCurrency(netSav, baseCurrency, numberFormat, isPrivacyMode)}.`);
+    } else if (inc > 0) {
+      rights.push(`Recorded ${formatCompactCurrency(inc, baseCurrency, numberFormat, isPrivacyMode)} in operating inflows across accounts.`);
     } else {
-      rights.push('Income maintained steady cash generation across accounts.');
+      rights.push('Tracked all outflows accurately without uncategorized cash gaps.');
     }
 
     const totalAssetsVal = assets.reduce((s, a) => s + a.currentValue, 0);
@@ -638,9 +657,9 @@ export const ReportsView: React.FC = () => {
 
     const totalLiabs = liabilities.reduce((s, l) => s + l.outstandingBalance, 0);
     if (totalLiabs === 0) {
-      rights.push('100% Debt-free financial architecture with zero loan servicing drag.');
+      rights.push('Zero tracked debt liabilities in the ledger.');
     } else {
-      rights.push('Active debt servicing maintained without reported defaults or missed EMIs.');
+      rights.push('Active debt balances tracked against current obligations.');
     }
 
     const wrongs: string[] = [];
@@ -650,24 +669,37 @@ export const ReportsView: React.FC = () => {
     if (savRate < 10 && inc > 0) {
       wrongs.push(`Sub-optimal savings rate of ${savRate.toFixed(1)}% (fell below safety threshold of 15%).`);
     }
-    if (cashflowStats.runwayMonths < 4 && !cashflowStats.isCashflowPositive) {
+    if (inc === 0 && exp > 0) {
+      wrongs.push('No operating income recorded during this period to offset expenses.');
+    }
+    if (cashflowStats.runwayMonths < 4 && !cashflowStats.isCashflowPositive && exp > 0) {
       wrongs.push(`Compressed liquid runway of only ${cashflowStats.runwayMonths.toFixed(1)} months leaves vulnerability to cashflow shocks.`);
     }
     if (wrongs.length === 0) {
-      wrongs.push('Occasional discretionary spikes on dining and weekend non-essentials.');
+      wrongs.push('No major spending anomalies or deficit flags detected in this period.');
     }
 
-    const prescriptions: string[] = [
-      `Enforce a hard ceiling on "${sortedCats[0]?.name || 'Discretionary'}" spending to recapture ${formatCompactCurrency((sortedCats[0]?.amount || 5000) * 0.15, baseCurrency, numberFormat, isPrivacyMode)} per month.`,
+    const prescriptions: string[] = [];
+    if (sortedCats[0] && sortedCats[0].amount > 0) {
+      prescriptions.push(
+        `Review "${sortedCats[0].name}" (${formatCompactCurrency(sortedCats[0].amount, baseCurrency, numberFormat, isPrivacyMode)}): trimming 15% could save ${formatCompactCurrency(sortedCats[0].amount * 0.15, baseCurrency, numberFormat, isPrivacyMode)}.`
+      );
+    }
+    prescriptions.push(
       cashflowStats.runwayMonths < 6 && !cashflowStats.isCashflowPositive
         ? 'Route next surplus income into liquid bank funds to attain the 6-month buffer threshold.'
-        : 'Deploy surplus liquidity beyond 6-month runway into long-term diversified equity index SIPs.',
-      totalLiabs > 0
-        ? 'Utilize the Debt Payoff Simulator to allocate an extra 10% prepayment towards the highest-rate liability.'
-        : 'Rebalance portfolio across sovereign gold bonds and liquid emergency reserves.',
-    ];
+        : 'Keep surplus liquidity working across diversified emergency and long-term reserves.'
+    );
+    if (totalLiabs > 0) {
+      prescriptions.push(
+        'Use the Debt Payoff Simulator to test extra prepayments toward the highest-rate liability.'
+      );
+    }
 
     return {
+      hasData: true,
+      txCount: txs.length,
+      totalVaultTxCount: transactions.length,
       label,
       inc,
       exp,
@@ -1621,51 +1653,66 @@ export const ReportsView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-line">
-                <div className="p-5 space-y-2.5">
-                  <div className="flex items-center gap-2 text-pine-text font-bold text-xs uppercase tracking-wider">
-                    <CheckCircle className="w-4 h-4" />
-                    <span>What Went Right</span>
-                  </div>
-                  <ul className="space-y-2 text-xs text-ink/85">
-                    {retroData.rights.map((r, i) => (
-                      <li key={i} className="flex items-start gap-2 leading-relaxed">
-                        <span className="text-pine-text font-bold">•</span>
-                        <span>{r}</span>
-                      </li>
-                    ))}
-                  </ul>
+              {!retroData.hasData ? (
+                <div className="p-8 text-center space-y-2">
+                  <p className="font-display font-bold text-base text-ink">
+                    No transactions found for {retroData.label}
+                  </p>
+                  <p className="text-xs text-muted max-w-md mx-auto leading-relaxed">
+                    {retroData.totalVaultTxCount === 0
+                      ? 'This vault is brand new with zero transactions. Add income or expense entries first so GrowLedger can generate an accurate retrospective audit.'
+                      : 'There are no recorded transactions inside this closed window. Try switching to another period or adding entries.'}
+                  </p>
                 </div>
-
-                <div className="p-5 space-y-2.5">
-                  <div className="flex items-center gap-2 text-flare-600 font-bold text-xs uppercase tracking-wider">
-                    <AlertCircle className="w-4 h-4" />
-                    <span>Leakages &amp; Risks</span>
-                  </div>
-                  <ul className="space-y-2 text-xs text-ink/85">
-                    {retroData.wrongs.map((w, i) => (
-                      <li key={i} className="flex items-start gap-2 leading-relaxed">
-                        <span className="text-flare-600 font-bold">•</span>
-                        <span>{w}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="p-5 border-t border-line bg-moss/25 space-y-2">
-                <span className="text-xs font-bold text-mari-700 dark:text-mari-300 uppercase tracking-wider block">
-                  Action Plan for Next Period
-                </span>
-                <div className="space-y-1.5 text-xs text-ink/85">
-                  {retroData.prescriptions.map((p, i) => (
-                    <div key={i} className="flex items-start gap-2">
-                      <ArrowRight className="w-3.5 h-3.5 text-mari-600 shrink-0 mt-0.5" />
-                      <span>{p}</span>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-line">
+                    <div className="p-5 space-y-2.5">
+                      <div className="flex items-center gap-2 text-pine-text font-bold text-xs uppercase tracking-wider">
+                        <CheckCircle className="w-4 h-4" />
+                        <span>What Went Right</span>
+                      </div>
+                      <ul className="space-y-2 text-xs text-ink/85">
+                        {retroData.rights.map((r, i) => (
+                          <li key={i} className="flex items-start gap-2 leading-relaxed">
+                            <span className="text-pine-text font-bold">•</span>
+                            <span>{r}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  ))}
-                </div>
-              </div>
+
+                    <div className="p-5 space-y-2.5">
+                      <div className="flex items-center gap-2 text-flare-600 font-bold text-xs uppercase tracking-wider">
+                        <AlertCircle className="w-4 h-4" />
+                        <span>Leakages &amp; Risks</span>
+                      </div>
+                      <ul className="space-y-2 text-xs text-ink/85">
+                        {retroData.wrongs.map((w, i) => (
+                          <li key={i} className="flex items-start gap-2 leading-relaxed">
+                            <span className="text-flare-600 font-bold">•</span>
+                            <span>{w}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="p-5 border-t border-line bg-moss/25 space-y-2">
+                    <span className="text-xs font-bold text-mari-700 dark:text-mari-300 uppercase tracking-wider block">
+                      Action Plan for Next Period
+                    </span>
+                    <div className="space-y-1.5 text-xs text-ink/85">
+                      {retroData.prescriptions.map((p, i) => (
+                        <div key={i} className="flex items-start gap-2">
+                          <ArrowRight className="w-3.5 h-3.5 text-mari-600 shrink-0 mt-0.5" />
+                          <span>{p}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}

@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.2.1] - 2026-12-16 — Deep Vault Merge, Passwordless Restore, Notch/Toast Fixes, Close Auto-Backup & Auto-Update Fix
+
+### Added & Improved
+- **Deep Vault Merge & Interactive Account/Category Matcher:** Settings Import lets you either **Merge into current vault** (no new password prompt, interactive Account & Category matching dropdowns, 2-tier duplicate skipping, full 14-type FK remapping, and live balance preview) or **Create a new vault** (pre-filled name + optional passwordless).
+- **Passwordless Restore & Unified Password Checklist:** `LockScreen`, `WelcomeLandingView`, and `UniversalBackupCard` support restoring encrypted/plain backups as passwordless; `OnboardingModal`, Restore, and `SettingsView` display the live `10+ chars, A-Z, a-z, 0-9, symbol, match` checklist consistently.
+- **Delete Vault Verification & Empty-Vault Report Guards:** Deleting a password-protected vault verifies your Master Password; Retrospective Audit and Financial Health Score show honest empty states when a vault/period has 0 transactions.
+- **Developer Notices & Automatic Update Popups:** Fixed `checkDailyUpdate` so fresh app launches check for updates automatically across all platforms (`1h` repeat cap, no offline lockouts); added a **Developer Notice** button in Settings and independent First Demo / First Real Vault triggers.
+- **Android Notch Safe-Area, Toast Wrapping & Desktop Close Auto-Backup:** Added Android 15/16 `WindowInsetsCompat` padding in `MainActivity.java`, wrapped long backup toast filenames beside `Share`, added platform-specific auto-backup paths + **Open Backup Folder** on Desktop & Android, and coordinated Electron window close flush via `app-prepare-close`/`app-close-ready` IPC.
+
+---
+
 ## [2.2.0] - 2026-12-16 — Calculator & Tools, Fixed Sidebar, Visual Reports, Custom Themes & Multi-Vault UX
 
 ### Pre-v2.1.0 Android Upgrade Notice (Older Signing Key)

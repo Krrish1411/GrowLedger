@@ -4,10 +4,11 @@ import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Modal } from '../common/Modal';
 import { OnboardingModal } from './OnboardingModal';
+import { PasswordRequirementsList } from './PasswordRequirementsList';
 import { WelcomeLandingView } from '../welcome/WelcomeLandingView';
-import { importVaultEncrypted } from '../../services/backup';
-import { PASSWORDLESS_SECRET } from '../../services/crypto';
-import { Lock, Unlock, Shield, Plus, Upload, KeyRound, CheckCircle2, Sparkles } from 'lucide-react';
+import { importVaultEncrypted, importPlainSnapshot, inspectBackupPayload } from '../../services/backup';
+import { PASSWORDLESS_SECRET, isAcceptablePassword } from '../../services/crypto';
+import { Lock, Unlock, Shield, Plus, Upload, KeyRound, CheckCircle2, Sparkles, Eye, EyeOff } from 'lucide-react';
 
 export const LockScreen: React.FC = () => {
   const { allVaults, activeVault, unlockVaultWithPassword, setActiveVaultMeta, refreshVaultList } = useAuth();
@@ -24,6 +25,10 @@ export const LockScreen: React.FC = () => {
   const [backupFileText, setBackupFileText] = useState('');
   const [backupFileName, setBackupFileName] = useState('');
   const [backupSecret, setBackupSecret] = useState('');
+  const [confirmBackupSecret, setConfirmBackupSecret] = useState('');
+  const [showBackupSecret, setShowBackupSecret] = useState(false);
+  const [isBackupEncrypted, setIsBackupEncrypted] = useState(true);
+  const [restorePasswordless, setRestorePasswordless] = useState(false);
   const [restoreError, setRestoreError] = useState('');
   const [isRestoring, setIsRestoring] = useState(false);
 
@@ -61,26 +66,66 @@ export const LockScreen: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     setBackupFileName(file.name);
+    setRestoreError('');
+    setBackupSecret('');
+    setConfirmBackupSecret('');
+    setRestorePasswordless(false);
     const reader = new FileReader();
     reader.onload = (evt) => {
-      setBackupFileText(evt.target?.result as string);
+      const content = evt.target?.result as string;
+      setBackupFileText(content);
+      try {
+        const info = inspectBackupPayload(content, file.name);
+        setIsBackupEncrypted(info.isEncrypted);
+      } catch {
+        setIsBackupEncrypted(true);
+      }
     };
     reader.readAsText(file);
   };
 
   const handleRestoreSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!backupFileText || !backupSecret) return;
+    if (!backupFileText) return;
 
     setIsRestoring(true);
     setRestoreError('');
 
     try {
-      await importVaultEncrypted(backupFileText, backupSecret);
+      if (!isBackupEncrypted) {
+        if (!restorePasswordless) {
+          const check = isAcceptablePassword(backupSecret);
+          if (!check.valid) {
+            setRestoreError(check.reason || 'Please meet all password requirements.');
+            setIsRestoring(false);
+            return;
+          }
+          if (backupSecret !== confirmBackupSecret) {
+            setRestoreError('Master passwords do not match.');
+            setIsRestoring(false);
+            return;
+          }
+        }
+        await importPlainSnapshot(backupFileText, restorePasswordless ? '' : backupSecret, {
+          passwordless: restorePasswordless,
+        });
+      } else {
+        if (!backupSecret) {
+          setRestoreError('Please enter your backup password or recovery phrase.');
+          setIsRestoring(false);
+          return;
+        }
+        await importVaultEncrypted(backupFileText, backupSecret, {
+          passwordless: restorePasswordless,
+        });
+      }
+
       await refreshVaultList();
       setIsRestoreOpen(false);
       setBackupFileText('');
       setBackupSecret('');
+      setConfirmBackupSecret('');
+      setRestorePasswordless(false);
       setError('');
     } catch (err: any) {
       setRestoreError(err?.message || 'Restore failed. Check file and password.');
@@ -294,14 +339,80 @@ export const LockScreen: React.FC = () => {
               )}
             </div>
 
-            <Input
-              type="password"
-              label="Backup Password or 12-Word Phrase"
-              placeholder="Enter password or phrase…"
-              value={backupSecret}
-              onChange={(e) => setBackupSecret(e.target.value)}
-              required
-            />
+            {backupFileText && (
+              <>
+                {isBackupEncrypted ? (
+                  <div className="relative">
+                    <Input
+                      type={showBackupSecret ? 'text' : 'password'}
+                      label="Backup Password or 12-Word Phrase"
+                      placeholder="Enter backup decryption password or phrase…"
+                      value={backupSecret}
+                      onChange={(e) => setBackupSecret(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowBackupSecret(!showBackupSecret)}
+                      className="absolute right-3 top-8 text-muted hover:text-ink cursor-pointer"
+                      aria-label={showBackupSecret ? 'Hide password' : 'Show password'}
+                    >
+                      {showBackupSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                ) : (
+                  !restorePasswordless && (
+                    <div className="space-y-3">
+                      <div className="relative">
+                        <Input
+                          type={showBackupSecret ? 'text' : 'password'}
+                          label="New Vault Master Password"
+                          placeholder="Min 10 chars (A-Z, a-z, 0-9, symbol)…"
+                          value={backupSecret}
+                          onChange={(e) => setBackupSecret(e.target.value)}
+                          required
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowBackupSecret(!showBackupSecret)}
+                          className="absolute right-3 top-8 text-muted hover:text-ink cursor-pointer"
+                          aria-label={showBackupSecret ? 'Hide password' : 'Show password'}
+                        >
+                          {showBackupSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+
+                      <PasswordRequirementsList
+                        password={backupSecret}
+                        confirmPassword={confirmBackupSecret}
+                      />
+
+                      <Input
+                        type={showBackupSecret ? 'text' : 'password'}
+                        label="Confirm Master Password"
+                        placeholder="Re-enter master password…"
+                        value={confirmBackupSecret}
+                        onChange={(e) => setConfirmBackupSecret(e.target.value)}
+                        required
+                      />
+                    </div>
+                  )
+                )}
+
+                <label className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={restorePasswordless}
+                    onChange={(e) => setRestorePasswordless(e.target.checked)}
+                    className="w-4 h-4 mt-0.5 shrink-0 accent-amber-600 cursor-pointer"
+                  />
+                  <span className="text-xs text-ink leading-snug">
+                    <strong className="block">Open restored vault without password (Passwordless)</strong>
+                    <span className="text-muted">Skip lock screen password on this device. Use only on a personal device.</span>
+                  </span>
+                </label>
+              </>
+            )}
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
               <Button
@@ -317,9 +428,14 @@ export const LockScreen: React.FC = () => {
                 variant="primary"
                 size="sm"
                 isLoading={isRestoring}
-                disabled={!backupFileText || !backupSecret}
+                disabled={
+                  !backupFileText ||
+                  (isBackupEncrypted
+                    ? !backupSecret
+                    : !restorePasswordless && (!backupSecret || backupSecret !== confirmBackupSecret))
+                }
               >
-                Decrypt & Restore
+                {isBackupEncrypted ? 'Decrypt & Restore' : restorePasswordless ? 'Restore Passwordless Vault' : 'Encrypt & Restore'}
               </Button>
             </div>
           </form>

@@ -22,7 +22,10 @@ import type {
   NoteFolder,
   VaultData,
   HouseholdPrefsRecord,
+  EncryptedRecord,
+  RecordType,
 } from '../types';
+import type { VaultMergePlan } from '../domain/vaultMerge';
 import { useAuth } from './AuthContext';
 import { FEATURES } from '../config/features';
 import { syncDerivedDues, buildDuePayTransaction, advanceDueDate } from '../domain/dues';
@@ -63,6 +66,7 @@ interface VaultContextType {
   // Demo Data Seeder & Reload
   loadDemoData: () => Promise<void>;
   reloadVaultData: () => Promise<void>;
+  mergeVaultData: (plan: VaultMergePlan) => Promise<void>;
 
   // In-Memory Data
   accounts: Account[];
@@ -3405,12 +3409,62 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     await loadVaultData();
   };
 
+  const mergeVaultData = async (plan: VaultMergePlan): Promise<void> => {
+    if (!activeVault || !sessionKey) throw new Error('Vault is locked');
+
+    const groups: Array<{ type: RecordType; items: any[] }> = [
+      { type: 'account', items: [...plan.newAccounts, ...plan.updatedAccounts] },
+      { type: 'category', items: plan.newCategories },
+      { type: 'asset', items: [...plan.newAssets, ...plan.updatedAssets] },
+      { type: 'liability', items: plan.newLiabilities },
+      { type: 'doc_folder', items: plan.newDocumentFolders },
+      { type: 'document', items: plan.newDocuments },
+      { type: 'doc_payload', items: plan.newDocumentPayloads },
+      { type: 'people', items: [...plan.newPeopleEntries, ...plan.updatedPeopleEntries] },
+      { type: 'transaction', items: plan.newTransactions },
+      { type: 'budget', items: plan.newBudgets },
+      { type: 'goal', items: plan.newGoals },
+      { type: 'plan', items: plan.newPlannedExpenses },
+      { type: 'folder', items: plan.newNoteFolders },
+      { type: 'note', items: plan.newNotes },
+      {
+        type: 'household_prefs',
+        items: plan.updatedHouseholdPrefs ? [plan.updatedHouseholdPrefs] : [],
+      },
+    ];
+
+    const recordsToPut: EncryptedRecord[] = [];
+    for (const group of groups) {
+      for (const item of group.items) {
+        const enc = await encryptData(item, sessionKey);
+        recordsToPut.push({
+          id: item.id,
+          vaultId: activeVault.id,
+          type: group.type,
+          iv: enc.iv,
+          ciphertext: enc.ciphertext,
+          updatedAt: item.updatedAt || new Date().toISOString(),
+        });
+      }
+    }
+
+    if (recordsToPut.length > 0) {
+      await db.transaction('rw', db.vaults, db.records, async () => {
+        await db.records.bulkPut(recordsToPut);
+      });
+    }
+
+    await loadVaultData();
+    scheduleBroadcast();
+  };
+
   return (
     <VaultContext.Provider
       value={{
         activeVault,
         loadDemoData,
         reloadVaultData,
+        mergeVaultData,
         accounts,
         transactions,
         categories,

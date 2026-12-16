@@ -139,6 +139,19 @@ export const HealthScoreView: React.FC = () => {
         </div>
       </div>
 
+      {transactions.length === 0 ? (
+        <Card className="p-8 text-center space-y-2">
+          <Sparkles className="w-8 h-8 text-pine-text mx-auto opacity-80" />
+          <h2 className="font-display font-bold text-base text-ink">
+            Awaiting Transactions
+          </h2>
+          <p className="text-xs text-muted max-w-md mx-auto leading-relaxed">
+            Your vault does not have any income or expense transactions yet. Add a few real entries so GrowLedger can compute an accurate Health Score without false warnings.
+          </p>
+        </Card>
+      ) : (
+        <>
+
       {/* Main Score Hero Card */}
       <div className="rounded-2xl border border-line bg-card p-6 sm:p-7 space-y-6 shadow-sm lift">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
@@ -541,6 +554,8 @@ export const HealthScoreView: React.FC = () => {
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

@@ -8,11 +8,14 @@ import {
   Check,
   ExternalLink,
   ShieldCheck,
+  Megaphone,
 } from 'lucide-react';
-import { APP_VERSION } from '../../types';
+import { APP_VERSION, type RemoteNoticeInfo } from '../../types';
 import { getSupportContactChannels } from '../../config/support';
+import { fetchAllActiveRemoteNotices } from '../../services/updater';
 import { openExternalLink } from '../../utils/native';
 import { Button } from '../common/Button';
+import { NoticeModal } from '../common/NoticeModal';
 
 const InstagramGlyph: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg
@@ -34,6 +37,26 @@ const InstagramGlyph: React.FC<{ className?: string }> = ({ className = 'w-4 h-4
 export const FeedbackSupportCard: React.FC = () => {
   const channels = getSupportContactChannels(APP_VERSION);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [loadingNotices, setLoadingNotices] = useState(false);
+  const [noticesQueue, setNoticesQueue] = useState<RemoteNoticeInfo[]>([]);
+  const [noticeStatusMsg, setNoticeStatusMsg] = useState('');
+
+  const handleOpenDeveloperNotice = async () => {
+    setLoadingNotices(true);
+    setNoticeStatusMsg('');
+    try {
+      const notices = await fetchAllActiveRemoteNotices(APP_VERSION);
+      if (notices.length > 0) {
+        setNoticesQueue(notices);
+      } else {
+        setNoticeStatusMsg('No active developer notices right now (or offline).');
+      }
+    } catch {
+      setNoticeStatusMsg('Could not fetch developer notices while offline.');
+    } finally {
+      setLoadingNotices(false);
+    }
+  };
 
   const handleCopyEmail = async () => {
     if (!channels.email) return;
@@ -149,7 +172,33 @@ export const FeedbackSupportCard: React.FC = () => {
             <ExternalLink className="w-3.5 h-3.5 opacity-70 shrink-0" />
           </Button>
         )}
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleOpenDeveloperNotice}
+          isLoading={loadingNotices}
+          className="gap-2 w-full sm:w-auto"
+        >
+          <Megaphone className="w-4 h-4 shrink-0 text-pine-text" />
+          <span>Developer Notice</span>
+        </Button>
       </div>
+
+      {noticeStatusMsg && (
+        <p className="text-xs font-medium text-muted bg-moss/60 border border-line rounded-xl px-3 py-2">
+          {noticeStatusMsg}
+        </p>
+      )}
+
+      <NoticeModal
+        open={noticesQueue.length > 0}
+        notice={noticesQueue[0] || null}
+        onDismiss={(id) => {
+          setNoticesQueue((prev) => prev.filter((n) => n.id !== id));
+        }}
+      />
 
       <p className="text-xs text-muted flex items-center gap-1.5 pt-1">
         <ShieldCheck className="w-3.5 h-3.5 text-pine-text shrink-0" />

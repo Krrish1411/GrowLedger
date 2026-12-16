@@ -9,7 +9,7 @@
   "bullets": [
     "1. Open Settings → Backup and save a .growledger backup file.",
     "2. Uninstall your older GrowLedger Android app.",
-    "3. Install the new v2.2.0 APK from GitHub Releases and restore your backup."
+    "3. Install the new v2.2.1 APK from GitHub Releases and restore your backup."
   ],
   "ctaLabel": "Open GitHub Releases",
   "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest",
@@ -25,21 +25,21 @@
       "bullets": [
         "1. Open Settings → Backup and save a .growledger backup file.",
         "2. Uninstall your older GrowLedger Android app.",
-        "3. Install the new v2.2.0 APK from GitHub Releases and restore your backup."
+        "3. Install the new v2.2.1 APK from GitHub Releases and restore your backup."
       ],
       "ctaLabel": "Open GitHub Releases",
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest"
     },
     {
-      "id": "v2.2.0-feedback-welcome",
+      "id": "v2.2.1-feedback-welcome",
       "enabled": true,
       "type": "info",
       "platforms": ["all"],
       "title": "Hey! Actually Using GrowLedger?",
       "message": "If you're actually using GrowLedger (and not just peeking at it 👀), drop a quick hi and tell me how it's going — it genuinely makes my day!",
       "bullets": [
-        "Found a bug, export hiccup, or have a cool feature idea? Tell me on GitHub Issues or Instagram.",
-        "You can always reach these links later in Settings → General → Feedback, Bug Reports & Contact."
+        "v2.2.1 brings Deep Vault Merge (with Account & Category matching), Passwordless Restore, Android notch/toast fixes, and reliable Desktop close auto-backups.",
+        "Found a bug or have a feature idea? Message me on GitHub Issues or Instagram — or reopen this notice anytime from Settings → Developer Notice."
       ],
       "ctaLabel": "Open GitHub Issues",
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/issues",

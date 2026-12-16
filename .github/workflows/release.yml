@@ -52,7 +52,16 @@ jobs:
 
             ---
 
-            ### 🆕 What's New in v2.2.0 (Since v2.1.0)
+            ### 🆕 What's New in v2.2.1
+            - **Deep Vault Merge & Interactive Account Matching:** Import backups into your open vault without creating a duplicate password — manually match or auto-match Accounts & Categories, skip exact/likely duplicates, and preview live balance changes before committing.
+            - **Passwordless Restore & Unified Password Checklist:** Restore encrypted backups or portable snapshots as Passwordless when desired, and see live `10+ chars, A-Z, a-z, 0-9, symbol` requirements across Onboarding, Restore, and Settings.
+            - **Delete Vault Password Check & Accurate Empty Audits:** Password-protected vaults require Master Password verification to delete; brand-new empty vaults show clean empty states in Retrospective Audit and Financial Health Score instead of false warnings.
+            - **Android Notch Safe-Area, Toast Wrapping & Open Backup Folder:** Fixed Android 15/16 status bar/camera notch overlap, wrapped long backup filenames cleanly beside `Share`, added platform-specific backup paths + **Open Backup Folder** button, and fixed Desktop close auto-backup flush.
+            - **Automatic Update Popups & Settings Developer Notice:** Fixed auto-update checks (`1h` + fresh-launch check across all platforms), added a **Developer Notice** button in Settings, and ensured first Demo open + first Real Vault creation both show notices independently.
+
+            ---
+
+            ### 📦 Earlier in v2.2.0 (Since v2.1.0)
 
             #### 🧮 Calculator & Tools + Zero-Reload Shell
             - **12-Digit Desk Calculator:** Full `M+`, `M-`, `MR`, `MC`, `GT`, `MU`, unlimited-history `CHECK ▲/▼` & `CORRECT` inline recalculation, `+/-`, `00`, `%`, `AC`, `C/⌫`, desktop keyboard shortcuts, and 1-tap clipboard copy.

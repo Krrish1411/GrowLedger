@@ -7,6 +7,7 @@ import { useToast } from '../../ui/Toast';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { PasswordStrengthMeter } from '../security/PasswordStrengthMeter';
+import { PasswordRequirementsList } from '../security/PasswordRequirementsList';
 import { passwordStrength } from '../../utils/passwordStrength';
 import {
   isAcceptablePassword,
@@ -175,11 +176,12 @@ export const PasswordProtectionCard: React.FC = () => {
                 <Input
                   type="password"
                   label="New Master Password"
-                  placeholder="Enter new password…"
+                  placeholder="Min 10 chars (A-Z, a-z, 0-9, symbol)…"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
                 />
+                <PasswordRequirementsList password={newPassword} confirmPassword={confirmPassword} />
                 {newPassword && <PasswordStrengthMeter password={newPassword} />}
                 {newPassword && (() => {
                   const pwCheck = passwordStrength(newPassword);

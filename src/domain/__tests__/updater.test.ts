@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { isNewerVersion } from '../../services/updater';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { isAutoUpdateEnabled, isNewerVersion, setAutoUpdateEnabled } from '../../services/updater';
 
 describe('isNewerVersion', () => {
   it('detects newer patch/minor/major versions', () => {
@@ -20,5 +20,19 @@ describe('isNewerVersion', () => {
   it('ignores leading v prefix', () => {
     expect(isNewerVersion('v2.0.1', '2.0.0')).toBe(true);
     expect(isNewerVersion('v2.0.0', '2.0.0')).toBe(false);
+  });
+});
+
+describe('isAutoUpdateEnabled', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('defaults to true and respects explicit opt-out', () => {
+    expect(isAutoUpdateEnabled()).toBe(true);
+    setAutoUpdateEnabled(false);
+    expect(isAutoUpdateEnabled()).toBe(false);
+    setAutoUpdateEnabled(true);
+    expect(isAutoUpdateEnabled()).toBe(true);
   });
 });

@@ -7,7 +7,9 @@ import { generateDemoDataset } from '../../services/demoData';
 import { encryptData, deriveKey, PASSWORDLESS_SECRET } from '../../services/crypto';
 import { db } from '../../db';
 import { OnboardingModal } from '../security/OnboardingModal';
-import { importVaultEncrypted, importPlainSnapshot } from '../../services/backup';
+import { PasswordRequirementsList } from '../security/PasswordRequirementsList';
+import { importVaultEncrypted, importPlainSnapshot, inspectBackupPayload } from '../../services/backup';
+import { isAcceptablePassword } from '../../services/crypto';
 import { fetchRemoteVersionInfo } from '../../services/updater';
 import type { AppVersionInfo, EncryptedRecord } from '../../types';
 import {
@@ -111,6 +113,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
   const [confirmBackupSecret, setConfirmBackupSecret] = useState('');
   const [showRestoreSecret, setShowRestoreSecret] = useState(false);
   const [isFileEncrypted, setIsFileEncrypted] = useState(true);
+  const [restorePasswordless, setRestorePasswordless] = useState(false);
   const [restoreError, setRestoreError] = useState('');
   const [restoreSuccess, setRestoreSuccess] = useState('');
   const [isRestoring, setIsRestoring] = useState(false);
@@ -310,17 +313,16 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
     setBackupFileName(f.name);
     setRestoreError('');
     setRestoreSuccess('');
+    setRestorePasswordless(false);
+    setBackupSecret('');
+    setConfirmBackupSecret('');
     const r = new FileReader();
     r.onload = (evt) => {
       const content = evt.target?.result as string;
       setBackupFileText(content);
       try {
-        const parsed = JSON.parse(content);
-        if (parsed.format === 'khataghar-portable-snapshot' && !parsed.isEncrypted) {
-          setIsFileEncrypted(false);
-        } else {
-          setIsFileEncrypted(true);
-        }
+        const info = inspectBackupPayload(content, f.name);
+        setIsFileEncrypted(info.isEncrypted);
       } catch {
         setIsFileEncrypted(true);
       }
@@ -337,23 +339,25 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
 
     try {
       if (!isFileEncrypted) {
-        if (!backupSecret) {
-          setRestoreError('Please enter a master password to protect this vault on your device.');
-          setIsRestoring(false);
-          return;
-        }
-        if (backupSecret.length < 6) {
-          setRestoreError('Master password must be at least 6 characters.');
-          setIsRestoring(false);
-          return;
-        }
-        if (backupSecret !== confirmBackupSecret) {
-          setRestoreError('Master passwords do not match.');
-          setIsRestoring(false);
-          return;
+        if (!restorePasswordless) {
+          const acceptability = isAcceptablePassword(backupSecret);
+          if (!acceptability.valid) {
+            setRestoreError(acceptability.reason || 'Password does not meet all security requirements.');
+            setIsRestoring(false);
+            return;
+          }
+          if (backupSecret !== confirmBackupSecret) {
+            setRestoreError('Master passwords do not match.');
+            setIsRestoring(false);
+            return;
+          }
         }
 
-        const imported = await importPlainSnapshot(backupFileText, backupSecret);
+        const imported = await importPlainSnapshot(
+          backupFileText,
+          restorePasswordless ? '' : backupSecret,
+          { passwordless: restorePasswordless }
+        );
         setRestoreSuccess(`Vault "${imported.vault.name}" restored successfully! Opening…`);
         await refreshVaultList();
         setTimeout(() => {
@@ -369,7 +373,9 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
           return;
         }
 
-        const imported = await importVaultEncrypted(backupFileText, backupSecret);
+        const imported = await importVaultEncrypted(backupFileText, backupSecret, {
+          passwordless: restorePasswordless,
+        });
         setRestoreSuccess(`Vault "${imported.vault.name}" decrypted and restored! Opening…`);
         await refreshVaultList();
         setTimeout(() => {
@@ -2134,60 +2140,56 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                         <div className="space-y-0.5">
                           <div className="font-bold">Unencrypted Snapshot Detected</div>
                           <p className="text-ink/80 leading-relaxed">
-                            GrowLedger strictly encrypts all financial data at rest with AES-256. Choose a master password to encrypt and protect this restored vault on this device.
+                            Choose a strong Master Password to protect this vault, or skip password on a personal device.
                           </p>
                         </div>
                       </div>
 
-                      <div className="relative">
-                        <label className="block text-xs font-semibold text-ink mb-1">
-                          Create Vault Master Password
-                        </label>
-                        <input
-                          type={showRestoreSecret ? 'text' : 'password'}
-                          placeholder="Choose master password (min 6 chars)…"
-                          value={backupSecret}
-                          onChange={(e) => setBackupSecret(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-ground text-ink text-xs focus:ring-2 focus:ring-pine-500 outline-none pr-10"
-                          autoFocus
-                          required
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowRestoreSecret(!showRestoreSecret)}
-                          className="absolute right-3 top-7 text-muted hover:text-ink cursor-pointer"
-                          title={showRestoreSecret ? "Hide password" : "Show password"}
-                        >
-                          {showRestoreSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-ink mb-1">
-                          Confirm Master Password
-                        </label>
-                        <input
-                          type={showRestoreSecret ? 'text' : 'password'}
-                          placeholder="Re-enter master password…"
-                          value={confirmBackupSecret}
-                          onChange={(e) => setConfirmBackupSecret(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-ground text-ink text-xs focus:ring-2 focus:ring-pine-500 outline-none"
-                          required
-                        />
-                        {confirmBackupSecret && (
-                          <div className="mt-1 text-xs flex items-center gap-1">
-                            {backupSecret === confirmBackupSecret ? (
-                              <span className="text-pine-600 flex items-center gap-1 font-semibold">
-                                <CheckCircle2 className="w-3 h-3" /> Passwords match
-                              </span>
-                            ) : (
-                              <span className="text-flare-600 font-semibold">
-                                Passwords do not match
-                              </span>
-                            )}
+                      {!restorePasswordless && (
+                        <>
+                          <div className="relative">
+                            <label className="block text-xs font-semibold text-ink mb-1">
+                              Create Vault Master Password
+                            </label>
+                            <input
+                              type={showRestoreSecret ? 'text' : 'password'}
+                              placeholder="Min 10 chars (A-Z, a-z, 0-9, symbol)…"
+                              value={backupSecret}
+                              onChange={(e) => setBackupSecret(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-ground text-ink text-xs focus:ring-2 focus:ring-pine-500 outline-none pr-10"
+                              autoFocus
+                              required
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowRestoreSecret(!showRestoreSecret)}
+                              className="absolute right-3 top-7 text-muted hover:text-ink cursor-pointer"
+                              title={showRestoreSecret ? "Hide password" : "Show password"}
+                            >
+                              {showRestoreSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
                           </div>
-                        )}
-                      </div>
+
+                          <PasswordRequirementsList
+                            password={backupSecret}
+                            confirmPassword={confirmBackupSecret}
+                          />
+
+                          <div>
+                            <label className="block text-xs font-semibold text-ink mb-1">
+                              Confirm Master Password
+                            </label>
+                            <input
+                              type={showRestoreSecret ? 'text' : 'password'}
+                              placeholder="Re-enter master password…"
+                              value={confirmBackupSecret}
+                              onChange={(e) => setConfirmBackupSecret(e.target.value)}
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-ground text-ink text-xs focus:ring-2 focus:ring-pine-500 outline-none"
+                              required
+                            />
+                          </div>
+                        </>
+                      )}
                     </div>
                   ) : (
                     <div className="space-y-3 pt-1">
@@ -2225,6 +2227,18 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                       </div>
                     </div>
                   )}
+                  <label className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={restorePasswordless}
+                      onChange={(e) => setRestorePasswordless(e.target.checked)}
+                      className="w-4 h-4 mt-0.5 shrink-0 accent-amber-600 cursor-pointer"
+                    />
+                    <span className="text-xs text-ink leading-snug">
+                      <strong className="block">Open restored vault without password (Passwordless)</strong>
+                      <span className="text-muted">Skip lock screen password on this device. Use only on a personal device.</span>
+                    </span>
+                  </label>
                 </>
               )}
 
@@ -2244,11 +2258,11 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                     !backupFileText ||
                     (isFileEncrypted
                       ? !backupSecret
-                      : !backupSecret || backupSecret !== confirmBackupSecret || backupSecret.length < 6)
+                      : !restorePasswordless && (!backupSecret || backupSecret !== confirmBackupSecret))
                   }
                   className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 disabled:opacity-50 text-white text-xs font-bold shadow-sm cursor-pointer"
                 >
-                  {isRestoring ? 'Restoring…' : isFileEncrypted ? 'Decrypt & Open Vault' : 'Encrypt & Open Vault'}
+                  {isRestoring ? 'Restoring…' : isFileEncrypted ? 'Decrypt & Open Vault' : restorePasswordless ? 'Restore Passwordless Vault' : 'Encrypt & Open Vault'}
                 </button>
               </div>
             </form>

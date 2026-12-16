@@ -160,16 +160,44 @@ public class GrowLedgerFilesPlugin extends Plugin {
                 chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 activity.startActivity(chooser);
 
-                JSObject res = new JSObject();
-                res.put("shared", true);
-                call.resolve(res);
-            } catch (ActivityNotFoundException ex) {
-                call.reject("No app available on this device to share this file", ex);
-            } catch (Exception ex) {
-                call.reject("Could not open Android share sheet: " + ex.getMessage(), ex);
-            }
-        });
+        JSObject res = new JSObject();
+        res.put("shared", true);
+        call.resolve(res);
+      } catch (ActivityNotFoundException ex) {
+        call.reject("No app available on this device to share this file", ex);
+      } catch (Exception ex) {
+        call.reject("Could not open Android share sheet: " + ex.getMessage(), ex);
+      }
+    });
+  }
+
+  @PluginMethod
+  public void openBackupFolder(PluginCall call) {
+    final Activity activity = getActivity();
+    if (activity == null) {
+      JSObject res = new JSObject();
+      res.put("opened", false);
+      res.put("message", "Open your Files app → Downloads → GrowLedger");
+      call.resolve(res);
+      return;
     }
+
+    activity.runOnUiThread(() -> {
+      try {
+        Intent intent = new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        activity.startActivity(intent);
+        JSObject res = new JSObject();
+        res.put("opened", true);
+        call.resolve(res);
+      } catch (Exception ex) {
+        JSObject res = new JSObject();
+        res.put("opened", false);
+        res.put("message", "Open your Files app → Downloads → GrowLedger");
+        call.resolve(res);
+      }
+    });
+  }
 
     private JSObject saveViaMediaStoreQ(
         Context context,

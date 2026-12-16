@@ -1,26 +1,26 @@
 {
-  "version": "2.2.0",
-  "tagName": "v2.2.0",
+  "version": "2.2.1",
+  "tagName": "v2.2.1",
   "releaseDate": "2026-12-16",
   "minRequiredVersion": "1.0.0",
   "requiresReinstall": true,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.2.0",
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.2.1",
   "changelog": [
-    "Pre-v2.1.0 Android Users (Old Signing Key Upgrade): First save a .growledger backup in Settings, uninstall the older APK, install v2.2.0, then restore. Users on v2.1.0+ can update directly.",
-    "12-Digit Calculator & Tap-to-Copy: Full desk calculator with M+/M-/MR/MC, GT, MU, Check & Correct history, plus 1-tap copy on LCD display and history rows.",
-    "Zero-Reload Sidebar, Dashboard & QuickAdd Fixes: Seamless cached route switching, accurate Holding-for-Other Net Worth math, People entries shown on Dashboard, unconditional Household Cash + Log Spend, zero-start Count Cash prompt, and last-account QuickAdd memory.",
-    "Accounts Lifecycle & Custom Color Theme: Custom accent color picker with live WCAG AA auto-contrast, drag-free account reordering, 3-option Delete Account wizard (Preserve default / 1-click Move / Delete All), and hidden bank fields for cash accounts.",
-    "Reports Hub Redesign, Linux Downloads & Native Continuity: Editorial 5-tab Reports Hub, Settings-housed Security Spec, Downloads/GrowLedger auto-pruned backups (5–30 limit), native Android backup sharing, universal remote notice checks, and fixed Linux .AppImage / .deb / .tar.gz download links."
+    "Deep Vault Merge & Passwordless Restore: Import backups into your open vault with interactive Account & Category matching, duplicate skipping, and balance preview, or restore vaults passwordless.",
+    "Password Checklist & Delete Verification: Always-visible 10+ character Master Password checklist everywhere, plus Master Password verification before deleting password-protected vaults.",
+    "Android Notch & Toast Fixes: Native edge-to-edge safe-area padding prevents camera notch and status bar overlap, and long backup filenames wrap cleanly beside the Share button.",
+    "Reliable Desktop Close Auto-Backup & Open Folder: Desktop close waits for encrypted backup completion before exiting, with platform-specific backup paths and an Open Backup Folder button.",
+    "Automatic Update Check, Developer Notices & Report Guards: Automatic update popups on fresh launch across all platforms, Settings Developer Notice viewer, independent Demo/Real Vault notices, and empty-vault Retrospective Audit & Health Score guards."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.0/GrowLedger-Windows-Setup-2.2.0.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.0/GrowLedger-Windows-Portable-2.2.0.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.0/GrowLedger-Linux-2.2.0-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.0/GrowLedger-Linux-2.2.0-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.0/GrowLedger-Linux-2.2.0-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.0/GrowLedger-macOS-2.2.0-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.0/GrowLedger-macOS-2.2.0-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.0/GrowLedger-Android-v2.2.0.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.0/growledger-v2.2.0.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.1/GrowLedger-Windows-Setup-2.2.1.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.1/GrowLedger-Windows-Portable-2.2.1.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.1/GrowLedger-Linux-2.2.1-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.1/GrowLedger-Linux-2.2.1-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.1/GrowLedger-Linux-2.2.1-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.1/GrowLedger-macOS-2.2.1-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.1/GrowLedger-macOS-2.2.1-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.1/GrowLedger-Android-v2.2.1.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.2.1/growledger-v2.2.1.zip"
   }
 }

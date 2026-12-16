@@ -14,7 +14,13 @@ import { SupportCoffeeModal } from '../common/SupportCoffeeModal';
 import { UpdateModal } from '../common/UpdateModal';
 import { NoticeModal } from '../common/NoticeModal';
 import { VaultRecoveryModal } from '../security/VaultRecoveryModal';
-import { checkDailyUpdate, fetchPendingRemoteNotices, dismissRemoteNotice } from '../../services/updater';
+import {
+  checkDailyUpdate,
+  fetchPendingRemoteNotices,
+  fetchMilestoneRemoteNotices,
+  dismissRemoteNotice,
+  markMilestoneNoticeShown,
+} from '../../services/updater';
 import { APP_VERSION, AppVersionInfo, RemoteNoticeInfo } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { useVault } from '../../context/VaultContext';
@@ -151,6 +157,22 @@ export const AppLayout: React.FC = () => {
       .catch(() => {});
   }, []);
 
+  // Ensure Developer Notice shows cleanly on first Demo open AND first Real Vault creation
+  useEffect(() => {
+    if (!activeVault) return;
+    const context = isDemoMode ? 'demo' : 'real_vault';
+    fetchMilestoneRemoteNotices(context, APP_VERSION)
+      .then((notices) => {
+        if (notices.length === 0) return;
+        setRemoteNotices((prev) => {
+          const seen = new Set(prev.map((n) => n.id));
+          const additions = notices.filter((n) => !seen.has(n.id));
+          return additions.length > 0 ? [...prev, ...additions] : prev;
+        });
+      })
+      .catch(() => {});
+  }, [activeVault?.id, isDemoMode]);
+
   const encryptedBackupRef = useRef<{ filename: string; ciphertextJson: string; stateSig: string } | null>(null);
   const lastSavedAndroidBackupSigRef = useRef<string | null>(null);
 
@@ -167,7 +189,11 @@ export const AppLayout: React.FC = () => {
     }
 
     let cancelled = false;
-    const timer = window.setTimeout(() => {
+    const buildPreparedBackup = async (): Promise<{
+      filename: string;
+      ciphertextJson: string;
+      stateSig: string;
+    }> => {
       const dateStr = formatDateISO(new Date());
       const safeVaultName = (activeVault.name || 'GrowLedger').replace(/[^a-zA-Z0-9_-]/g, '_');
       const filename = `GrowLedger-AutoBackup-${safeVaultName}-${dateStr}.growledger`;
@@ -189,21 +215,28 @@ export const AppLayout: React.FC = () => {
       };
       const stateSig = `${activeVault.id}|${dateStr}|${JSON.stringify(snapshotPayload).length}|${accounts.map((a) => a.balance).join(',')}|${transactions.length}|${transactions[0]?.updatedAt || ''}|${transactions[transactions.length - 1]?.updatedAt || ''}|${peopleLedger.length}|${documents.length}|${notes.length}`;
 
-      exportVaultEncryptedWithKey(activeVault, snapshotPayload, sessionKey)
-        .then((ciphertextJson) => {
-          if (!cancelled) {
-            encryptedBackupRef.current = { filename, ciphertextJson, stateSig };
-          }
-        })
-        .catch(() => {});
+      if (encryptedBackupRef.current && encryptedBackupRef.current.stateSig === stateSig) {
+        return encryptedBackupRef.current;
+      }
+      const ciphertextJson = await exportVaultEncryptedWithKey(
+        activeVault,
+        snapshotPayload,
+        sessionKey
+      );
+      const prepared = { filename, ciphertextJson, stateSig };
+      if (!cancelled) {
+        encryptedBackupRef.current = prepared;
+      }
+      return prepared;
+    };
+
+    const timer = window.setTimeout(() => {
+      void buildPreparedBackup().catch(() => {});
     }, 800);
 
-    const handleBeforeUnload = () => {
+    const flushElectronBackup = async () => {
       try {
         if (localStorage.getItem(AUTO_BACKUP_CLOSE_KEY) === 'false') return;
-        const prepared = encryptedBackupRef.current;
-        if (!prepared) return;
-        const maxBackups = getStoredAutoBackupLimit();
         const win = window as unknown as {
           electronAPI?: {
             system?: {
@@ -211,12 +244,45 @@ export const AppLayout: React.FC = () => {
             };
           };
         };
-        if (win.electronAPI?.system?.saveAutoBackup) {
-          void win.electronAPI.system.saveAutoBackup(
-            prepared.filename,
-            prepared.ciphertextJson,
-            maxBackups
-          );
+        if (!win.electronAPI?.system?.saveAutoBackup) return;
+        const prepared = encryptedBackupRef.current || (await buildPreparedBackup());
+        const maxBackups = getStoredAutoBackupLimit();
+        await win.electronAPI.system.saveAutoBackup(
+          prepared.filename,
+          prepared.ciphertextJson,
+          maxBackups
+        );
+      } catch {
+        // ignore backup errors on close
+      }
+    };
+
+    const winSys = (window as unknown as {
+      electronAPI?: {
+        system?: {
+          saveAutoBackup?: (name: string, data: string, maxBackups?: number) => Promise<unknown>;
+          onPrepareClose?: (cb: () => void) => () => void;
+          notifyCloseReady?: () => void;
+        };
+      };
+    }).electronAPI?.system;
+
+    const removeElectronCloseListener = winSys?.onPrepareClose
+      ? winSys.onPrepareClose(() => {
+          void flushElectronBackup().finally(() => {
+            winSys.notifyCloseReady?.();
+          });
+        })
+      : undefined;
+
+    const handleBeforeUnload = () => {
+      try {
+        if (localStorage.getItem(AUTO_BACKUP_CLOSE_KEY) === 'false') return;
+        const prepared = encryptedBackupRef.current;
+        if (!prepared) return;
+        const maxBackups = getStoredAutoBackupLimit();
+        if (winSys?.saveAutoBackup) {
+          void winSys.saveAutoBackup(prepared.filename, prepared.ciphertextJson, maxBackups);
         } else if (!Capacitor.isNativePlatform()) {
           void downloadFile(prepared.ciphertextJson, prepared.filename, 'application/octet-stream');
         }
@@ -231,32 +297,35 @@ export const AppLayout: React.FC = () => {
     if (Capacitor.isNativePlatform()) {
       CapApp.addListener('appStateChange', ({ isActive }) => {
         if (!isActive && localStorage.getItem(AUTO_BACKUP_CLOSE_KEY) !== 'false') {
-          try {
-            const prepared = encryptedBackupRef.current;
-            if (!prepared) return;
-            if (lastSavedAndroidBackupSigRef.current === prepared.stateSig) {
-              return;
-            }
-            const maxRetained = getStoredAutoBackupLimit();
-            void downloadFile(prepared.ciphertextJson, prepared.filename, 'application/octet-stream', {
-              replaceExisting: true,
-              prunePrefix: 'GrowLedger-AutoBackup-',
-              maxRetained,
-              notifyToast: false,
-            })
-              .then(() => {
-                lastSavedAndroidBackupSigRef.current = prepared.stateSig;
-                try {
-                  localStorage.setItem('growledger_last_auto_backup_name', prepared.filename);
-                  localStorage.setItem('growledger_last_auto_backup_at', new Date().toISOString());
-                } catch {
-                  // ignore storage errors
+          void (async () => {
+            try {
+              const prepared = encryptedBackupRef.current || (await buildPreparedBackup());
+              if (lastSavedAndroidBackupSigRef.current === prepared.stateSig) {
+                return;
+              }
+              const maxRetained = getStoredAutoBackupLimit();
+              await downloadFile(
+                prepared.ciphertextJson,
+                prepared.filename,
+                'application/octet-stream',
+                {
+                  replaceExisting: true,
+                  prunePrefix: 'GrowLedger-AutoBackup-',
+                  maxRetained,
+                  notifyToast: false,
                 }
-              })
-              .catch(() => {});
-          } catch {
-            // ignore
-          }
+              );
+              lastSavedAndroidBackupSigRef.current = prepared.stateSig;
+              try {
+                localStorage.setItem('growledger_last_auto_backup_name', prepared.filename);
+                localStorage.setItem('growledger_last_auto_backup_at', new Date().toISOString());
+              } catch {
+                // ignore storage errors
+              }
+            } catch {
+              // ignore
+            }
+          })();
         }
       })
         .then((handle) => {
@@ -269,6 +338,7 @@ export const AppLayout: React.FC = () => {
       cancelled = true;
       window.clearTimeout(timer);
       window.removeEventListener('beforeunload', handleBeforeUnload);
+      removeElectronCloseListener?.();
       if (capListener) {
         void capListener.remove();
       }
@@ -539,9 +609,9 @@ export const AppLayout: React.FC = () => {
             : 'pb-24 md:pb-8'
         }`}
       >
-        {/* Compact Demo Mode Strip */}
+        {/* Compact Demo Mode Strip (respects top safe-area inset) */}
         {isDemoMode && (
-          <div className="shrink-0 bg-pine-soft/70 border-b border-line px-3 sm:px-4 py-1.5 text-xs flex items-center justify-between gap-2">
+          <div className="shrink-0 bg-pine-soft/70 border-b border-line px-3 sm:px-4 pt-[calc(0.375rem+env(safe-area-inset-top,0px))] pb-1.5 text-xs flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 font-semibold text-pine-text truncate min-w-0">
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">Demo book · Try adding or editing entries</span>
@@ -571,6 +641,7 @@ export const AppLayout: React.FC = () => {
             onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             onOpenWelcome={() => setIsWelcomeOpen(true)}
             onOpenSearch={() => setIsSearchOpen(true)}
+            hasTopBanner={isDemoMode}
           />
         )}
 
@@ -769,6 +840,7 @@ export const AppLayout: React.FC = () => {
         notice={remoteNotices[0] || null}
         onDismiss={(id) => {
           dismissRemoteNotice(id);
+          markMilestoneNoticeShown(isDemoMode ? 'demo' : 'real_vault', id);
           setRemoteNotices((prev) => prev.filter((n) => n.id !== id));
         }}
       />

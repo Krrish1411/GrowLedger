@@ -245,21 +245,48 @@ export async function hashStringSHA256(text: string): Promise<string> {
   return bufferToHex(new Uint8Array(hashBuffer));
 }
 
+export interface PasswordRuleChecks {
+  minLength: boolean;
+  hasLower: boolean;
+  hasUpper: boolean;
+  hasNumber: boolean;
+  hasSymbol: boolean;
+  allMet: boolean;
+}
+
+export function getPasswordRuleChecks(password: string): PasswordRuleChecks {
+  const pw = password || '';
+  const minLength = pw.length >= 10;
+  const hasLower = /[a-z]/.test(pw);
+  const hasUpper = /[A-Z]/.test(pw);
+  const hasNumber = /[0-9]/.test(pw);
+  const hasSymbol = /[^A-Za-z0-9]/.test(pw);
+  return {
+    minLength,
+    hasLower,
+    hasUpper,
+    hasNumber,
+    hasSymbol,
+    allMet: minLength && hasLower && hasUpper && hasNumber && hasSymbol,
+  };
+}
+
 // Strict password policy: High-End Strong / Very Strong required (min 10 chars, uppercase, lowercase, number, symbol)
 export function isAcceptablePassword(password: string): { valid: boolean; reason?: string } {
-  if (!password || password.length < 10) {
+  const checks = getPasswordRuleChecks(password);
+  if (!checks.minLength) {
     return { valid: false, reason: 'Password must be at least 10 characters long.' };
   }
-  if (!/[a-z]/.test(password)) {
+  if (!checks.hasLower) {
     return { valid: false, reason: 'Must include at least one lowercase letter (a-z).' };
   }
-  if (!/[A-Z]/.test(password)) {
+  if (!checks.hasUpper) {
     return { valid: false, reason: 'Must include at least one uppercase letter (A-Z).' };
   }
-  if (!/[0-9]/.test(password)) {
+  if (!checks.hasNumber) {
     return { valid: false, reason: 'Must include at least one numeric digit (0-9).' };
   }
-  if (!/[^A-Za-z0-9]/.test(password)) {
+  if (!checks.hasSymbol) {
     return { valid: false, reason: 'Must include at least one special symbol (!@#$%^&*).' };
   }
   const evalResult = evaluatePasswordStrength(password);

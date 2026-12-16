@@ -5,11 +5,21 @@ import { Modal } from '../common/Modal';
 import { Input } from '../common/Input';
 import { useAuth } from '../../context/AuthContext';
 import { useVault } from '../../context/VaultContext';
-import { exportVaultEncrypted, importVaultEncrypted, importPlainSnapshot } from '../../services/backup';
-import { buildPostSaveToastOptions, saveAppFile } from '../../services/fileSaver';
+import {
+  exportVaultEncrypted,
+  importVaultEncrypted,
+  importPlainSnapshot,
+  inspectBackupPayload,
+  decryptBackupToVaultData,
+} from '../../services/backup';
+import { isAcceptablePassword } from '../../services/crypto';
+import { buildPostSaveToastOptions, openAppBackupFolder, saveAppFile } from '../../services/fileSaver';
 import { SimpleBackupButton } from '../household/SimpleBackupButton';
+import { PasswordRequirementsList } from '../security/PasswordRequirementsList';
+import { MergeVaultModal } from './MergeVaultModal';
 import { getStoredAutoBackupLimit, setStoredAutoBackupLimit } from '../../domain/accountLifecycle';
 import { isPackagedNativeApp } from '../../utils/runtime';
+import { isElectron, isNativeMobile } from '../../utils/native';
 import type { VaultData } from '../../types';
 import {
   Download,
@@ -24,6 +34,9 @@ import {
   KeyRound,
   Eye,
   EyeOff,
+  GitMerge,
+  PlusCircle,
+  FolderOpen,
 } from 'lucide-react';
 import { useToast } from '../../ui/Toast';
 
@@ -117,6 +130,13 @@ export const UniversalBackupCard: React.FC = () => {
   const [importSuccess, setImportSuccess] = useState('');
   const [pendingFileContent, setPendingFileContent] = useState<string | null>(null);
   const [isPendingEncrypted, setIsPendingEncrypted] = useState(false);
+  const [importStep, setImportStep] = useState<'decrypt_first' | 'choose_mode' | 'new_vault'>('choose_mode');
+  const [inspectedSourceName, setInspectedSourceName] = useState('Restored Vault');
+  const [newVaultNameInput, setNewVaultNameInput] = useState('');
+  const [newVaultPasswordless, setNewVaultPasswordless] = useState(false);
+  const [inspectedSourceData, setInspectedSourceData] = useState<VaultData | null>(null);
+  const [decryptedBackupSecret, setDecryptedBackupSecret] = useState('');
+  const [isMergeModalOpen, setIsMergeModalOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -160,16 +180,13 @@ export const UniversalBackupCard: React.FC = () => {
     e.preventDefault();
     setPasswordError('');
 
-    if (!exportPassword) {
-      setPasswordError('Please enter a password.');
+    const acceptability = isAcceptablePassword(exportPassword);
+    if (!acceptability.valid) {
+      setPasswordError(acceptability.reason || 'Password does not meet security requirements.');
       return;
     }
     if (exportPassword !== confirmExportPassword) {
       setPasswordError('Passwords do not match.');
-      return;
-    }
-    if (exportPassword.length < 8) {
-      setPasswordError('Password must be at least 8 characters.');
       return;
     }
 
@@ -205,7 +222,7 @@ export const UniversalBackupCard: React.FC = () => {
     }
   };
 
-  // 3. File Selected for Import (.khataghar / .json)
+  // 3. File Selected for Import (.growledger / .khataghar / .json)
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -213,34 +230,39 @@ export const UniversalBackupCard: React.FC = () => {
     setImportError('');
     setImportSuccess('');
     setImportPassword('');
+    setConfirmImportPassword('');
+    setShowImportPassword(false);
+    setNewVaultPasswordless(false);
+    setInspectedSourceData(null);
+    setDecryptedBackupSecret('');
 
     try {
       const text = await file.text();
       setPendingFileContent(text);
 
-      // Inspect if plain snapshot or encrypted
-      let parsed: any;
+      let inspected;
       try {
-        parsed = JSON.parse(text);
+        inspected = inspectBackupPayload(text, file.name);
       } catch {
-        setImportError('Invalid backup file: Not valid JSON/khataghar data.');
+        setImportError('Invalid backup file: Not valid JSON/GrowLedger data.');
+        setIsPendingEncrypted(true);
+        setImportStep('decrypt_first');
         setIsImportModalOpen(true);
         return;
       }
 
-      setImportPassword('');
-      setConfirmImportPassword('');
-      setShowImportPassword(false);
-      setImportError('');
-      setImportSuccess('');
+      setInspectedSourceName(inspected.suggestedName);
+      setNewVaultNameInput(inspected.suggestedName);
 
-      if ((parsed.format === 'khataghar-portable-snapshot' || parsed.format === 'growledger-portable-snapshot' || parsed.app === 'GrowLedger') && !parsed.isEncrypted && parsed.data) {
-        // Direct unencrypted snapshot
+      if (!inspected.isEncrypted) {
+        const dec = await decryptBackupToVaultData(text);
         setIsPendingEncrypted(false);
+        setInspectedSourceData(dec.data);
+        setImportStep(activeVault ? 'choose_mode' : 'new_vault');
         setIsImportModalOpen(true);
       } else {
-        // Password-encrypted file
         setIsPendingEncrypted(true);
+        setImportStep('decrypt_first');
         setIsImportModalOpen(true);
       }
     } catch (err: any) {
@@ -251,58 +273,80 @@ export const UniversalBackupCard: React.FC = () => {
     }
   };
 
-  // Execute Import
-  const handleExecuteImport = async () => {
+  // Decrypt encrypted backup in memory before choosing Merge vs New Vault
+  const handleDecryptBackupForChoice = async () => {
+    if (!pendingFileContent || !importPassword) return;
+    setIsImporting(true);
+    setImportError('');
+    try {
+      const dec = await decryptBackupToVaultData(pendingFileContent, importPassword);
+      setInspectedSourceData(dec.data);
+      setDecryptedBackupSecret(dec.effectiveSecret || importPassword);
+      const nameFromVault = dec.vaultMeta?.name?.trim() || inspectedSourceName;
+      setInspectedSourceName(nameFromVault);
+      setNewVaultNameInput(nameFromVault);
+      setImportPassword('');
+      setConfirmImportPassword('');
+      setImportStep(activeVault ? 'choose_mode' : 'new_vault');
+    } catch (err: any) {
+      setImportError(err?.message || 'Incorrect backup password or corrupted file.');
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+  // Create New Separate Vault from decrypted backup
+  const handleExecuteCreateNewVaultImport = async () => {
     if (!pendingFileContent) return;
     setIsImporting(true);
     setImportError('');
 
     try {
+      const chosenName = newVaultNameInput.trim() || inspectedSourceName || 'Restored Vault';
+
       if (!isPendingEncrypted) {
-        // Restore plain snapshot: requires a password to protect the imported vault on device
-        if (!importPassword) {
-          setImportError('Please enter a master password to protect this vault on your device.');
-          setIsImporting(false);
-          return;
-        }
-        if (importPassword.length < 6) {
-          setImportError('Master password must be at least 6 characters.');
-          setIsImporting(false);
-          return;
-        }
-        if (importPassword !== confirmImportPassword) {
-          setImportError('Master passwords do not match.');
-          setIsImporting(false);
-          return;
+        if (!newVaultPasswordless) {
+          const check = isAcceptablePassword(importPassword);
+          if (!check.valid) {
+            setImportError(check.reason || 'Master password does not meet security requirements.');
+            setIsImporting(false);
+            return;
+          }
+          if (importPassword !== confirmImportPassword) {
+            setImportError('Master passwords do not match.');
+            setIsImporting(false);
+            return;
+          }
         }
 
-        const imported = await importPlainSnapshot(pendingFileContent, importPassword);
-        setImportSuccess(`Successfully imported vault "${imported.vault.name}"!`);
+        const imported = await importPlainSnapshot(
+          pendingFileContent,
+          newVaultPasswordless ? '' : importPassword,
+          { newVaultName: chosenName, passwordless: newVaultPasswordless }
+        );
+        setImportSuccess(`Created vault "${imported.vault.name}"!`);
         await refreshVaultList();
         setTimeout(async () => {
           setIsImportModalOpen(false);
           setSessionCredentials(imported.vault, imported.key);
           await reloadVaultData();
-        }, 1200);
+        }, 900);
       } else {
-        // Restore password-protected backup
-        if (!importPassword) {
-          setImportError('Please enter the backup password.');
-          setIsImporting(false);
-          return;
-        }
-
-        const imported = await importVaultEncrypted(pendingFileContent, importPassword);
-        setImportSuccess(`Successfully decrypted and imported vault "${imported.vault.name}"!`);
+        const imported = await importVaultEncrypted(
+          pendingFileContent,
+          decryptedBackupSecret || importPassword,
+          { newVaultName: chosenName, passwordless: newVaultPasswordless }
+        );
+        setImportSuccess(`Created vault "${imported.vault.name}"!`);
         await refreshVaultList();
         setTimeout(async () => {
           setIsImportModalOpen(false);
           setSessionCredentials(imported.vault, imported.key);
           await reloadVaultData();
-        }, 1200);
+        }, 900);
       }
     } catch (err: any) {
-      setImportError('Import failed: ' + (err?.message || 'Incorrect password or corrupted backup'));
+      setImportError('Import failed: ' + (err?.message || 'Could not create vault from backup'));
     } finally {
       setIsImporting(false);
     }
@@ -408,8 +452,45 @@ export const UniversalBackupCard: React.FC = () => {
                 </span>
               </div>
               <p className="text-sm text-muted break-words">
-                Desktop saves to <code className="font-mono font-bold text-ink">Documents/GrowLedger Backups</code> and Android saves to <code className="font-mono font-bold text-ink">Downloads/GrowLedger</code> automatically on exit as an <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file (unlocks with your Master Password).
+                {isElectron ? (
+                  <>
+                    Saves automatically to <code className="font-mono font-bold text-ink break-all">Documents/GrowLedger Backups</code> when closing the desktop window as an <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file.
+                  </>
+                ) : isNativeMobile ? (
+                  <>
+                    Saves automatically to <code className="font-mono font-bold text-ink break-all">Downloads/GrowLedger</code> when leaving or closing the app as an <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file.
+                  </>
+                ) : (
+                  <>
+                    Browser tab mode cannot silently write to disk folders on close — use <b className="text-ink">One-Tap Backup</b> or <b className="text-ink">Password-Protect</b> above to save an encrypted copy.
+                  </>
+                )}
               </p>
+              {(isElectron || isNativeMobile) && (
+                <div className="pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      const res = await openAppBackupFolder();
+                      if (!res.opened) {
+                        toast({
+                          message:
+                            res.message ||
+                            (isElectron
+                              ? 'Open Documents → GrowLedger Backups'
+                              : 'Open your Files app → Downloads → GrowLedger'),
+                        });
+                      }
+                    }}
+                    className="gap-1.5"
+                  >
+                    <FolderOpen className="w-3.5 h-3.5 text-pine-text shrink-0" />
+                    <span>Open Backup Folder</span>
+                  </Button>
+                </div>
+              )}
             </div>
             <label className="relative inline-flex items-center cursor-pointer shrink-0 self-start sm:self-center">
               <input
@@ -531,7 +612,7 @@ export const UniversalBackupCard: React.FC = () => {
               <Input
                 type={showExportPassword ? 'text' : 'password'}
                 label="Backup Password"
-                placeholder="Choose a strong backup passphrase"
+                placeholder="Min 10 chars (A-Z, a-z, 0-9, symbol)"
                 value={exportPassword}
                 onChange={(e) => setExportPassword(e.target.value)}
                 required
@@ -546,6 +627,11 @@ export const UniversalBackupCard: React.FC = () => {
               </button>
             </div>
 
+            <PasswordRequirementsList
+              password={exportPassword}
+              confirmPassword={confirmExportPassword}
+            />
+
             <div>
               <Input
                 type={showExportPassword ? 'text' : 'password'}
@@ -555,19 +641,6 @@ export const UniversalBackupCard: React.FC = () => {
                 onChange={(e) => setConfirmExportPassword(e.target.value)}
                 required
               />
-              {confirmExportPassword && (
-                <div className="mt-1 text-xs flex items-center gap-1">
-                  {exportPassword === confirmExportPassword ? (
-                    <span className="text-pine-600 flex items-center gap-1 font-semibold">
-                      <CheckCircle2 className="w-3 h-3" /> Passwords match
-                    </span>
-                  ) : (
-                    <span className="text-flare-600 font-semibold">
-                      Passwords do not match
-                    </span>
-                  )}
-                </div>
-              )}
             </div>
           </div>
 
@@ -611,23 +684,31 @@ export const UniversalBackupCard: React.FC = () => {
             setImportSuccess('');
           }
         }}
-        title={isPendingEncrypted ? "Restore Encrypted Backup (.khataghar)" : "Restore Portable Snapshot"}
+        title={
+          importStep === 'decrypt_first'
+            ? 'Unlock Encrypted Backup'
+            : importStep === 'choose_mode'
+            ? `Import "${inspectedSourceName}"`
+            : `Create New Vault from "${inspectedSourceName}"`
+        }
         description={
-          isPendingEncrypted
-            ? "Enter your backup passphrase to decrypt and restore your vault"
-            : "Set a master password to encrypt and secure your restored vault on this device"
+          importStep === 'decrypt_first'
+            ? 'Enter the backup password to inspect and choose whether to merge or create a new vault.'
+            : importStep === 'choose_mode'
+            ? 'Merge entries into your currently open vault or create a separate vault.'
+            : 'Choose a name and optional password for the new vault.'
         }
         maxWidth="md"
       >
         <div className="space-y-4">
-          {isPendingEncrypted ? (
+          {importStep === 'decrypt_first' && (
             <div className="space-y-3">
               <div className="p-3 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 text-xs text-pine-800 dark:text-pine-300 flex items-start gap-2">
                 <Lock className="w-4 h-4 text-pine-600 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <div className="font-bold">Password-Protected Backup Detected</div>
                   <p className="text-ink/80 leading-relaxed">
-                    This file was encrypted during export. Enter the original passphrase used to create this backup.
+                    Enter the passphrase used when exporting this file. After unlocking, you can merge it into "{activeVault?.name}" without creating a new password.
                   </p>
                 </div>
               </div>
@@ -635,7 +716,7 @@ export const UniversalBackupCard: React.FC = () => {
               <div className="relative">
                 <Input
                   type={showImportPassword ? 'text' : 'password'}
-                  label="Backup Passphrase"
+                  label="Backup Decryption Password"
                   placeholder="Enter backup password…"
                   value={importPassword}
                   onChange={(e) => setImportPassword(e.target.value)}
@@ -646,67 +727,123 @@ export const UniversalBackupCard: React.FC = () => {
                   type="button"
                   onClick={() => setShowImportPassword(!showImportPassword)}
                   className="absolute right-3 top-8 text-muted hover:text-ink cursor-pointer"
-                  title={showImportPassword ? "Hide password" : "Show password"}
+                  title={showImportPassword ? 'Hide password' : 'Show password'}
                 >
                   {showImportPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
-          ) : (
+          )}
+
+          {importStep === 'choose_mode' && inspectedSourceData && activeVault && (
             <div className="space-y-3">
-              <div className="p-3 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 text-xs text-pine-800 dark:text-pine-300 flex items-start gap-2">
-                <ShieldCheck className="w-4 h-4 text-pine-600 shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <div className="font-bold">Unencrypted Snapshot Detected</div>
-                  <p className="text-ink/80 leading-relaxed">
-                    GrowLedger strictly encrypts all financial data at rest with AES-256. Choose a master password to encrypt and protect this restored vault on this device.
-                  </p>
+              <div className="p-3 rounded-xl bg-moss/60 border border-line text-xs text-ink flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold">{inspectedSourceName}</span>
+                <span className="text-muted">
+                  {(inspectedSourceData.accounts || []).length} Accounts •{' '}
+                  {(inspectedSourceData.transactions || []).length} Entries
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsImportModalOpen(false);
+                  setIsMergeModalOpen(true);
+                }}
+                className="w-full text-left p-4 rounded-2xl border-2 border-pine/40 bg-pine-soft/40 hover:bg-pine-soft/70 transition-colors cursor-pointer space-y-1"
+              >
+                <div className="flex items-center gap-2 font-bold text-sm text-ink">
+                  <GitMerge className="w-4 h-4 text-pine-text shrink-0" />
+                  <span>Merge into current vault ("{activeVault.name}")</span>
                 </div>
-              </div>
+                <p className="text-xs text-muted leading-relaxed">
+                  No password needed. Match accounts &amp; categories interactively, skip duplicates, and add new entries into this vault.
+                </p>
+              </button>
 
-              <div className="relative">
-                <Input
-                  type={showImportPassword ? 'text' : 'password'}
-                  label="Set Vault Master Password"
-                  placeholder="Choose master password (min 6 characters)"
-                  value={importPassword}
-                  onChange={(e) => setImportPassword(e.target.value)}
-                  autoFocus
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowImportPassword(!showImportPassword)}
-                  className="absolute right-3 top-8 text-muted hover:text-ink cursor-pointer"
-                  title={showImportPassword ? "Hide password" : "Show password"}
-                >
-                  {showImportPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setImportStep('new_vault')}
+                className="w-full text-left p-4 rounded-2xl border border-line bg-card hover:border-pine/50 transition-colors cursor-pointer space-y-1"
+              >
+                <div className="flex items-center gap-2 font-bold text-sm text-ink">
+                  <PlusCircle className="w-4 h-4 text-pine-text shrink-0" />
+                  <span>Create a separate new vault</span>
+                </div>
+                <p className="text-xs text-muted leading-relaxed">
+                  Keep this backup in its own separate book named "{newVaultNameInput || inspectedSourceName}" (with password or passwordless).
+                </p>
+              </button>
+            </div>
+          )}
 
-              <div>
-                <Input
-                  type={showImportPassword ? 'text' : 'password'}
-                  label="Confirm Master Password"
-                  placeholder="Re-enter master password"
-                  value={confirmImportPassword}
-                  onChange={(e) => setConfirmImportPassword(e.target.value)}
-                  required
+          {importStep === 'new_vault' && (
+            <div className="space-y-3">
+              <Input
+                type="text"
+                label="New Vault Name"
+                placeholder="e.g. Family Ledger"
+                value={newVaultNameInput}
+                onChange={(e) => setNewVaultNameInput(e.target.value)}
+                required
+              />
+
+              <label className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={newVaultPasswordless}
+                  onChange={(e) => setNewVaultPasswordless(e.target.checked)}
+                  className="w-4 h-4 mt-0.5 shrink-0 accent-amber-600 cursor-pointer"
                 />
-                {confirmImportPassword && (
-                  <div className="mt-1 text-xs flex items-center gap-1">
-                    {importPassword === confirmImportPassword ? (
-                      <span className="text-pine-600 flex items-center gap-1 font-semibold">
-                        <CheckCircle2 className="w-3 h-3" /> Passwords match
-                      </span>
-                    ) : (
-                      <span className="text-flare-600 font-semibold">
-                        Passwords do not match
-                      </span>
-                    )}
+                <span className="text-xs text-ink leading-snug">
+                  <strong className="block">Skip password (Passwordless)</strong>
+                  <span className="text-muted">Opens immediately on this device without asking for a password.</span>
+                </span>
+              </label>
+
+              {!isPendingEncrypted && !newVaultPasswordless && (
+                <>
+                  <div className="relative">
+                    <Input
+                      type={showImportPassword ? 'text' : 'password'}
+                      label="Set Vault Master Password"
+                      placeholder="Min 10 chars (A-Z, a-z, 0-9, symbol)"
+                      value={importPassword}
+                      onChange={(e) => setImportPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowImportPassword(!showImportPassword)}
+                      className="absolute right-3 top-8 text-muted hover:text-ink cursor-pointer"
+                      title={showImportPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showImportPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
-                )}
-              </div>
+
+                  <PasswordRequirementsList
+                    password={importPassword}
+                    confirmPassword={confirmImportPassword}
+                  />
+
+                  <Input
+                    type={showImportPassword ? 'text' : 'password'}
+                    label="Confirm Master Password"
+                    placeholder="Re-enter master password"
+                    value={confirmImportPassword}
+                    onChange={(e) => setConfirmImportPassword(e.target.value)}
+                    required
+                  />
+                </>
+              )}
+
+              {isPendingEncrypted && !newVaultPasswordless && (
+                <div className="p-3 rounded-xl bg-moss/50 border border-line text-xs text-muted">
+                  This new vault will use the backup file's password so you can unlock it with the same passphrase.
+                </div>
+              )}
             </div>
           )}
 
@@ -724,6 +861,19 @@ export const UniversalBackupCard: React.FC = () => {
           )}
 
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
+            {importStep === 'new_vault' && activeVault && (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setImportError('');
+                  setImportStep('choose_mode');
+                }}
+                disabled={isImporting}
+                className="mr-auto"
+              >
+                Back
+              </Button>
+            )}
             <Button
               variant="ghost"
               onClick={() => {
@@ -736,22 +886,49 @@ export const UniversalBackupCard: React.FC = () => {
             >
               Cancel
             </Button>
-            <Button
-              variant="primary"
-              onClick={handleExecuteImport}
-              isLoading={isImporting}
-              disabled={
-                isPendingEncrypted
-                  ? !importPassword
-                  : !importPassword || importPassword !== confirmImportPassword || importPassword.length < 6
-              }
-            >
-              <Upload className="w-3.5 h-3.5 mr-1.5" />
-              <span>Restore & Open Vault</span>
-            </Button>
+            {importStep === 'decrypt_first' && (
+              <Button
+                variant="primary"
+                onClick={handleDecryptBackupForChoice}
+                isLoading={isImporting}
+                disabled={!importPassword}
+              >
+                <Lock className="w-3.5 h-3.5 mr-1.5" />
+                <span>Decrypt &amp; Inspect</span>
+              </Button>
+            )}
+            {importStep === 'new_vault' && (
+              <Button
+                variant="primary"
+                onClick={handleExecuteCreateNewVaultImport}
+                isLoading={isImporting}
+                disabled={
+                  !newVaultNameInput.trim() ||
+                  (!isPendingEncrypted &&
+                    !newVaultPasswordless &&
+                    (!importPassword || importPassword !== confirmImportPassword))
+                }
+              >
+                <Upload className="w-3.5 h-3.5 mr-1.5" />
+                <span>Create &amp; Open Vault</span>
+              </Button>
+            )}
           </div>
         </div>
       </Modal>
+
+      {isMergeModalOpen && inspectedSourceData && (
+        <MergeVaultModal
+          isOpen={isMergeModalOpen}
+          onClose={() => setIsMergeModalOpen(false)}
+          sourceName={inspectedSourceName}
+          sourceData={inspectedSourceData}
+          onMerged={() => {
+            setPendingFileContent(null);
+            setInspectedSourceData(null);
+          }}
+        />
+      )}
     </div>
   );
 };
