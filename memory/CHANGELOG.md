@@ -1,7 +1,7 @@
 # Memory Changelog — GrowLedger
 
-## 2026-12-16 — Daily GitHub Actions Workflow Run Cleanup
-- Added `.github/workflows/cleanup-runs.yml` running daily at `0 3 * * *` UTC (8:30 AM IST) plus manual `workflow_dispatch` to automatically keep only the latest `10` runs per workflow (`Mattraks/delete-workflow-runs@v2`).
+## 2026-12-16 — Daily GitHub Actions Workflow Run & Artifact Cleanup (Repo-Wide Cap)
+- Updated `.github/workflows/cleanup-runs.yml` (`0 3 * * *` UTC / 8:30 AM IST + `workflow_dispatch`) to use `actions/github-script@v7` and enforce a **global repository-wide cap** of at most `10` workflow runs and `10` artifacts total (instead of 10 per workflow), deleting older runs across all workflows, previous cleanup runs, and any excess/expired artifacts.
 - Left all existing workflows (`ci.yml`, `android-build.yml`, `desktop-build.yml`, `release.yml`, `dependency-review.yml`) and app source files completely untouched.
 
 ## 2026-12-16 — v2.3.0 Master Upgrade: Notifications, 1-Tap Privacy + Hardware Biometrics, High-Contrast Accent Engine, Plans Calendar + EMI Radar & Group Trip Split Simplifier
