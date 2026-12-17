@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.3.0] - 2026-12-17 — Biometric Unlock, Plans Calendar + EMI Radar, Group Trips Split Simplifier & High-Contrast Engine
+
+### Added & Improved
+- **Hardware Android Biometrics & 1-Tap Privacy Shield:** Hardware-bound KeyStore `CryptoObject` fingerprint/biometric unlock (`GrowLedgerBiometricPlugin.java`, `nativeBiometric.ts`, `LockScreen.tsx`), 1-tap Privacy toggle in Simple Mode (`SimpleHomeView.tsx`), and `startInPrivacyMode` preference (`PrivacyContext.tsx`, `SettingsView.tsx`).
+- **Notifications & Multi-Reminder Engine:** Android runtime permission checks, multi-offset + custom-time bill reminders (`Same Day`, `1/3/7 Days Before`), and multiple custom recurring reminders (`Daily` / `Weekdays` / `Weekends`).
+- **Plans Calendar & Subscription/EMI Radar:** Monthly `List | Calendar` toggle (`PlansCalendarView.tsx`), Monthly Recurring Burn & Due Next 7 Days metrics, and `"↑ +X% hike"` price hike alerts (`PlansView.tsx`).
+- **Group Trip / Roommate Split Simplifier:** `Udhar & IOUs | Groups & Trips` workspace (`GroupTripsTab.tsx`, `splitSimplifier.ts`) with Equal/Custom splits and 1-click **"Settle & Record in Ledger"** account sync.
+- **High-Contrast Accent Engine:** 6 accent presets + Hue/Saturation sliders + `>= 6.5:1` High-Contrast readability mode (`AccentColorModal.tsx`, `themeColor.ts`).
+- **Update Modal UI & Security/Ledger Hardening:** Polished Calm Money `UpdateModal.tsx`, `computeAccountLedgerDeltas` single source of truth, Android R8 minification & IME keyboard insets, and zero ESLint warnings.
+
+---
+
 ## [2.2.1] - 2026-12-16 — Deep Vault Merge, Passwordless Restore, Notch/Toast Fixes, Close Auto-Backup & Auto-Update Fix
 
 ### Added & Improved

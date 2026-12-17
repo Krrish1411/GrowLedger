@@ -57,7 +57,16 @@ jobs:
 
             ---
 
-            ### 🆕 What's New in v2.2.1
+            ### 🆕 What's New in v2.3.0
+            - **🔐 Hardware Android Biometrics & 1-Tap Privacy Shield:** Hardware-bound KeyStore `CryptoObject` fingerprint/biometric unlock, 1-tap Privacy toggle in Simple Mode, and `Start in Privacy Mode` setting.
+            - **📅 Plans Calendar & Subscription/EMI Radar:** Monthly `List | Calendar` view, Recurring Burn & Due Next 7 Days cards, `"↑ +X% hike"` price alerts, and multi-offset + custom-time bill & recurring reminders.
+            - **🤝 Group Trip / Roommate Split Simplifier:** Split bills equally or custom among friends and settle up with 1-click ledger recording inside **People → Groups & Trips**.
+            - **🎨 High-Contrast Accent Engine & Calm Money Update UI:** 6 accent presets, Hue/Saturation sliders, `>= 6.5:1` High-Contrast mode, and refreshed Update Available modal.
+            - **🛡️ Ledger, Android & Build Hardening:** Double-entry settlement/friend-paid accuracy fixes, Android R8 minification + notch/keyboard safe-area, Electron close auto-backup flush, and automatic update popups.
+
+            ---
+
+            ### 📦 Earlier in v2.2.1
             - **Deep Vault Merge & Interactive Account Matching:** Import backups into your open vault without creating a duplicate password — manually match or auto-match Accounts & Categories, skip exact/likely duplicates, and preview live balance changes before committing.
             - **Passwordless Restore & Unified Password Checklist:** Restore encrypted backups or portable snapshots as Passwordless when desired, and see live `10+ chars, A-Z, a-z, 0-9, symbol` requirements across Onboarding, Restore, and Settings.
             - **Delete Vault Password Check & Accurate Empty Audits:** Password-protected vaults require Master Password verification to delete; brand-new empty vaults show clean empty states in Retrospective Audit and Financial Health Score instead of false warnings.

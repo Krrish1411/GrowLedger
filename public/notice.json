@@ -9,7 +9,7 @@
   "bullets": [
     "1. Open Settings → Backup and save a .growledger backup file.",
     "2. Uninstall your older GrowLedger Android app.",
-    "3. Install the new v2.2.1 APK from GitHub Releases and restore your backup."
+    "3. Install the new v2.3.0 APK from GitHub Releases and restore your backup."
   ],
   "ctaLabel": "Open GitHub Releases",
   "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest",
@@ -25,21 +25,21 @@
       "bullets": [
         "1. Open Settings → Backup and save a .growledger backup file.",
         "2. Uninstall your older GrowLedger Android app.",
-        "3. Install the new v2.2.1 APK from GitHub Releases and restore your backup."
+        "3. Install the new v2.3.0 APK from GitHub Releases and restore your backup."
       ],
       "ctaLabel": "Open GitHub Releases",
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest"
     },
     {
-      "id": "v2.2.1-feedback-welcome",
+      "id": "v2.3.0-feedback-welcome",
       "enabled": true,
       "type": "info",
       "platforms": ["all"],
-      "title": "Hey! Actually Using GrowLedger?",
-      "message": "If you're actually using GrowLedger (and not just peeking at it 👀), drop a quick hi and tell me how it's going — it genuinely makes my day!",
+      "title": "GrowLedger v2.3.0 Is Here — Tell Us How It Feels!",
+      "message": "v2.3.0 brings Android Biometric Unlock, Plans Calendar + EMI Radar, Group Trip Split Simplifier, High-Contrast Themes, and Multi-Reminders!",
       "bullets": [
-        "v2.2.1 brings Deep Vault Merge (with Account & Category matching), Passwordless Restore, Android notch/toast fixes, and reliable Desktop close auto-backups.",
-        "Found a bug or have a feature idea? Message me on GitHub Issues or Instagram — or reopen this notice anytime from Settings → Developer Notice."
+        "Actually using GrowLedger daily? Drop a quick hi on GitHub Issues or Instagram (@krrish_1411) — your feedback shapes every release.",
+        "You can reopen this notice anytime from Settings → General → Developer Notice."
       ],
       "ctaLabel": "Open GitHub Issues",
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/issues",

@@ -132,21 +132,21 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
     >
       <div className="space-y-4">
         {/* Header Ribbon */}
-        <div className="p-4 rounded-2xl bg-pine-500/10 border border-pine-500/25 flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-pine-500/20 text-pine-400 shrink-0">
-            <Sparkles className="w-5 h-5 text-amber-400" />
+        <div className="p-4 rounded-2xl bg-pine-soft/70 border border-pine/25 flex items-start gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-pine text-white grid place-items-center shrink-0 shadow-sm">
+            <Sparkles className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-display font-bold text-sm text-ink">
+              <span className="font-display font-extrabold text-base text-ink">
                 GrowLedger {data.tagName}
               </span>
-              <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
-                {data.isPrerelease ? 'Beta Preview' : 'Official Release'}
+              <span className="text-[11px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-pine-soft text-pine-text border border-pine/30">
+                {data.isPrerelease ? 'Beta Preview' : 'New Release'}
               </span>
             </div>
-            <p className="text-sm text-muted mt-0.5">
-              Released {data.releaseDate} • Currently running <span className="font-mono text-ink font-semibold">v{APP_VERSION}</span>
+            <p className="text-xs text-muted mt-1">
+              Released {data.releaseDate} • Upgrading <span className="font-mono text-ink font-semibold">v{APP_VERSION}</span> → <span className="font-mono text-pine-text font-bold">{data.tagName}</span>
             </p>
           </div>
         </div>
@@ -165,10 +165,10 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
         )}
 
         {/* Changelog Card */}
-        <div className="p-4 rounded-2xl bg-card border border-line space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-pine-600">
-            <CheckCircle2 className="w-4 h-4 text-pine-600" />
-            <span>What's New in {data.tagName}:</span>
+        <div className="p-4 rounded-2xl bg-moss/40 border border-line space-y-2.5">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-pine-text">
+            <CheckCircle2 className="w-4 h-4 text-pine-text shrink-0" />
+            <span>What's New in {data.tagName}</span>
           </div>
           <ul className="space-y-1.5 text-xs text-ink/80 pl-1">
             {data.changelog.map((bullet, idx) => (

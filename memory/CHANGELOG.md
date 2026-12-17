@@ -1,5 +1,9 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-17 — Release v2.3.0 & UpdateModal Calm Money UI Polish
+- Polished `src/components/common/UpdateModal.tsx` header ribbon (`bg-pine-soft/70`, `v{APP_VERSION} → {data.tagName}` pill) and changelog card to match GrowLedger's Calm Money UI.
+- Bumped version targets to `2.3.0` (`package.json`, `src/types/updater.ts`, `android/app/build.gradle` `versionCode 11`, `public/version.json`, `public/notice.json`, `CHANGELOG.md`, `.github/workflows/release.yml`, `.github/workflows/android-build.yml`) and tagged `v2.3.0`.
+
 ## 2026-12-16 — Daily GitHub Actions Workflow Run & Artifact Cleanup (Repo-Wide Cap)
 - Updated `.github/workflows/cleanup-runs.yml` (`0 3 * * *` UTC / 8:30 AM IST + `workflow_dispatch`) to use `actions/github-script@v7` and enforce a **global repository-wide cap** of at most `10` workflow runs and `10` artifacts total (instead of 10 per workflow), deleting older runs across all workflows, previous cleanup runs, and any excess/expired artifacts.
 - Left all existing workflows (`ci.yml`, `android-build.yml`, `desktop-build.yml`, `release.yml`, `dependency-review.yml`) and app source files completely untouched.
