@@ -240,7 +240,7 @@ export const PeopleEntryModal: React.FC<PeopleEntryModalProps> = ({
         description="Record informal money lent to, borrowed from, or held for family, friends, or help"
         maxWidth="md"
       >
-        <form onSubmit={handleSubmit} className="flex flex-col max-h-[80vh]">
+        <form onSubmit={handleSubmit} className="flex flex-col max-h-[80dvh]">
           <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-4 no-scrollbar">
           {error && (
             <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs rounded-xl">

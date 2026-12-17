@@ -25,7 +25,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Production build
         run: npm run build
@@ -36,10 +36,15 @@ jobs:
           zip -r ../growledger-${{ github.ref_name }}.zip .
           cd ..
 
+      - name: Generate SHA-256 Checksums
+        run: sha256sum growledger-${{ github.ref_name }}.zip > SHA256SUMS.txt
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: growledger-${{ github.ref_name }}.zip
+          files: |
+            growledger-${{ github.ref_name }}.zip
+            SHA256SUMS.txt
           prerelease: false
           body: |
             # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.

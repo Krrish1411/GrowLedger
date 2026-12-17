@@ -1,8 +1,8 @@
 /**
  * Electron Main Process Native SQLite Engine
  * Implements high-performance SQLite 3 via Node.js built-in `node:sqlite` (DatabaseSync)
- * with graceful fallback to better-sqlite3 or sqlite3.
- * Configured with WAL mode, B-tree indexes, and atomic VACUUM INTO snapshots.
+ * with graceful fallback to better-sqlite3 or JSON persistence.
+ * Configured with WAL mode, B-tree indexes, and parameterized structured commands only.
  */
 
 const fs = require('fs');
@@ -11,6 +11,8 @@ const path = require('path');
 let db = null;
 let dbPath = '';
 let journalMode = 'WAL';
+
+const ALLOWED_TABLES = new Set(['vaults_meta', 'records', 'app_settings']);
 
 function initDatabase(userDataPath) {
   if (db) return { success: true, path: dbPath, journalMode };
@@ -102,43 +104,169 @@ function createSchema() {
   }
 }
 
-function execSql(sql, params = []) {
+function assertDbReady() {
   if (!db) throw new Error('Database not initialized');
-  if (db.prepare) {
-    const stmt = db.prepare(sql);
-    return stmt.run ? stmt.run(...params) : stmt.run(params);
-  }
-  return db.exec(sql);
 }
 
-function querySql(sql, params = []) {
-  if (!db) throw new Error('Database not initialized');
-  if (db.prepare) {
-    const stmt = db.prepare(sql);
-    return stmt.all ? stmt.all(...params) : stmt.all(params);
-  }
-  return [];
+// --- Allowlisted Structured Vault Operations ---
+
+function listVaults() {
+  assertDbReady();
+  return db
+    .prepare('SELECT * FROM vaults_meta ORDER BY is_primary DESC, created_at ASC')
+    .all();
 }
 
-function getSql(sql, params = []) {
-  if (!db) throw new Error('Database not initialized');
-  if (db.prepare) {
-    const stmt = db.prepare(sql);
-    return stmt.get ? stmt.get(...params) : stmt.get(params);
+function getVault(id) {
+  assertDbReady();
+  return db.prepare('SELECT * FROM vaults_meta WHERE id = ?').get(id);
+}
+
+function putVault(row) {
+  assertDbReady();
+  const stmt = db.prepare(
+    `INSERT OR REPLACE INTO vaults_meta (
+      id, name, salt, verifier, currency, number_format, fy_start_month,
+      is_primary, auto_lock_minutes, exchange_rates_json, meta_json, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  return stmt.run(
+    row.id,
+    row.name,
+    row.salt,
+    row.verifier,
+    row.currency,
+    row.number_format,
+    row.fy_start_month,
+    row.is_primary,
+    row.auto_lock_minutes,
+    row.exchange_rates_json,
+    row.meta_json ?? null,
+    row.created_at,
+    row.updated_at || new Date().toISOString()
+  );
+}
+
+function deleteVault(id) {
+  assertDbReady();
+  return db.prepare('DELETE FROM vaults_meta WHERE id = ?').run(id);
+}
+
+// --- Allowlisted Structured Record Operations ---
+
+function listRecords(vaultId, type) {
+  assertDbReady();
+  if (type) {
+    return db
+      .prepare('SELECT * FROM records WHERE vault_id = ? AND type = ? ORDER BY updated_at ASC')
+      .all(vaultId, type);
   }
-  return undefined;
+  return db
+    .prepare('SELECT * FROM records WHERE vault_id = ? ORDER BY updated_at ASC')
+    .all(vaultId);
+}
+
+function getRecord(id) {
+  assertDbReady();
+  return db.prepare('SELECT * FROM records WHERE id = ?').get(id);
+}
+
+function countRecords() {
+  assertDbReady();
+  const row = db.prepare('SELECT COUNT(*) as cnt FROM records').get();
+  return row ? Number(row.cnt || 0) : 0;
+}
+
+function putRecord(row) {
+  assertDbReady();
+  return db
+    .prepare(
+      `INSERT OR REPLACE INTO records (
+        id, vault_id, type, encrypted_data, iv, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      row.id,
+      row.vault_id,
+      row.type,
+      row.encrypted_data,
+      row.iv,
+      row.updated_at || new Date().toISOString()
+    );
+}
+
+function deleteRecord(id) {
+  assertDbReady();
+  return db.prepare('DELETE FROM records WHERE id = ?').run(id);
+}
+
+function bulkDeleteRecords(ids) {
+  assertDbReady();
+  if (!Array.isArray(ids) || ids.length === 0) return { changes: 0 };
+  const stmt = db.prepare('DELETE FROM records WHERE id = ?');
+  let changes = 0;
+  for (const id of ids) {
+    const res = stmt.run(id);
+    if (res && typeof res.changes === 'number') changes += res.changes;
+  }
+  return { changes };
+}
+
+function clearRecords() {
+  assertDbReady();
+  return db.prepare('DELETE FROM records').run();
+}
+
+function deleteRecordsByVault(vaultId) {
+  assertDbReady();
+  return db.prepare('DELETE FROM records WHERE vault_id = ?').run(vaultId);
+}
+
+// --- Allowlisted Structured App Config Operations ---
+
+function getConfig(key) {
+  assertDbReady();
+  return db.prepare('SELECT * FROM app_settings WHERE key = ?').get(key);
+}
+
+function putConfig(key, valueJson, updatedAt) {
+  assertDbReady();
+  return db
+    .prepare('INSERT OR REPLACE INTO app_settings (key, value_json, updated_at) VALUES (?, ?, ?)')
+    .run(key, valueJson, updatedAt || new Date().toISOString());
+}
+
+function deleteConfig(key) {
+  assertDbReady();
+  return db.prepare('DELETE FROM app_settings WHERE key = ?').run(key);
 }
 
 function batchSave(table, rows) {
-  if (!db || !rows || rows.length === 0) return;
+  if (!ALLOWED_TABLES.has(table)) {
+    throw new Error(`Disallowed table in batchSave: ${String(table)}`);
+  }
+  if (!db || !Array.isArray(rows) || rows.length === 0) return;
 
   if (table === 'records') {
-    const sql = `INSERT OR REPLACE INTO records (id, vault_id, type, encrypted_data, iv, updated_at) VALUES (?, ?, ?, ?, ?, ?)`;
-    if (db.prepare) {
-      const stmt = db.prepare(sql);
-      for (const r of rows) {
-        stmt.run(r.id, r.vault_id, r.type, r.encrypted_data, r.iv, r.updated_at);
-      }
+    const stmt = db.prepare(
+      'INSERT OR REPLACE INTO records (id, vault_id, type, encrypted_data, iv, updated_at) VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    for (const r of rows) {
+      stmt.run(r.id, r.vault_id, r.type, r.encrypted_data, r.iv, r.updated_at);
+    }
+    return;
+  }
+
+  if (table === 'vaults_meta') {
+    for (const r of rows) {
+      putVault(r);
+    }
+    return;
+  }
+
+  if (table === 'app_settings') {
+    for (const r of rows) {
+      putConfig(r.key, r.value_json, r.updated_at);
     }
   }
 }
@@ -227,7 +355,7 @@ function createInMemorySqliteFallback(filePath) {
   }
 
   return {
-    exec: (sql) => {},
+    exec: () => {},
     prepare: (sql) => {
       const lower = sql.toLowerCase().trim();
       return {
@@ -278,18 +406,15 @@ function createInMemorySqliteFallback(filePath) {
             persist();
             return { changes: 1 };
           }
-          if (lower.startsWith('delete from records where id in')) {
-            let count = 0;
-            for (const id of params) {
-              if (storage.records.delete(id)) count++;
-            }
-            persist();
-            return { changes: count };
-          }
-          if (lower.startsWith('delete from records where id = ?')) {
-            storage.records.delete(params[0]);
+          if (lower.startsWith('delete from app_settings where key = ?')) {
+            storage.app_settings.delete(params[0]);
             persist();
             return { changes: 1 };
+          }
+          if (lower.startsWith('delete from records where id = ?')) {
+            const existed = storage.records.delete(params[0]);
+            persist();
+            return { changes: existed ? 1 : 0 };
           }
           if (lower.startsWith('delete from records where vault_id = ?')) {
             let count = 0;
@@ -312,6 +437,11 @@ function createInMemorySqliteFallback(filePath) {
         all: (...params) => {
           if (lower.includes('from vaults_meta')) {
             return Array.from(storage.vaults_meta.values());
+          }
+          if (lower.includes('from records where vault_id = ? and type = ?')) {
+            return Array.from(storage.records.values()).filter(
+              (r) => r.vault_id === params[0] && r.type === params[1]
+            );
           }
           if (lower.includes('from records where vault_id = ?')) {
             return Array.from(storage.records.values()).filter((r) => r.vault_id === params[0]);
@@ -343,9 +473,21 @@ function createInMemorySqliteFallback(filePath) {
 
 module.exports = {
   initDatabase,
-  execSql,
-  querySql,
-  getSql,
+  listVaults,
+  getVault,
+  putVault,
+  deleteVault,
+  listRecords,
+  getRecord,
+  countRecords,
+  putRecord,
+  deleteRecord,
+  bulkDeleteRecords,
+  clearRecords,
+  deleteRecordsByVault,
+  getConfig,
+  putConfig,
+  deleteConfig,
   batchSave,
   vacuumDatabase,
   exportBackup,

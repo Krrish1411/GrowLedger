@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
@@ -431,7 +431,7 @@ export const TransactionsView: React.FC = () => {
   }, [highlightedId, filteredEntries, visibleCount]);
 
   // 4. Delete & Edit Handlers
-  const handleDeleteEntry = async (entry: UnifiedLedgerEntry) => {
+  const handleDeleteEntry = useCallback(async (entry: UnifiedLedgerEntry) => {
     if (entry.source === 'transaction' && entry.rawTransaction) {
       const savedTx = entry.rawTransaction;
       await deleteTransaction(entry.originalId);
@@ -471,9 +471,20 @@ export const TransactionsView: React.FC = () => {
         toast({ message: 'Settlement deleted' });
       }
     }
-  };
+  }, [
+    deleteTransaction,
+    selectedEntryId,
+    toast,
+    addTransaction,
+    confirmSheet,
+    baseCurrency,
+    numberFormat,
+    isPrivacyMode,
+    deletePeopleEntry,
+    deleteSettlement,
+  ]);
 
-  const handleEditEntry = (entry: UnifiedLedgerEntry) => {
+  const handleEditEntry = useCallback((entry: UnifiedLedgerEntry) => {
     if (entry.source === 'transaction' && entry.rawTransaction) {
       setTxToEdit(entry.rawTransaction);
     } else if (entry.source === 'people' && entry.rawPeopleEntry) {
@@ -484,7 +495,7 @@ export const TransactionsView: React.FC = () => {
         settlement: entry.rawSettlement,
       });
     }
-  };
+  }, []);
 
   // Keyboard navigation & quick actions for selected row
   useEffect(() => {
@@ -527,7 +538,7 @@ export const TransactionsView: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedEntryId, filteredEntries]);
+  }, [selectedEntryId, filteredEntries, handleDeleteEntry, handleEditEntry]);
 
   const toggleSplitExpand = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();

@@ -56,10 +56,12 @@ function createWindow() {
     event.preventDefault();
 
     let finished = false;
+    let timeoutId;
     const finishClose = () => {
       if (finished) return;
       finished = true;
       isQuittingAfterBackup = true;
+      clearTimeout(timeoutId);
       ipcMain.removeListener('app-close-ready', onCloseReady);
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.destroy();
@@ -68,8 +70,7 @@ function createWindow() {
     const onCloseReady = () => finishClose();
 
     ipcMain.once('app-close-ready', onCloseReady);
-    const timeoutId = setTimeout(finishClose, 2500);
-    ipcMain.once('app-close-ready', () => clearTimeout(timeoutId));
+    timeoutId = setTimeout(finishClose, 2500);
 
     try {
       mainWindow.webContents.send('app-prepare-close');
@@ -124,23 +125,67 @@ function registerIpcHandlers() {
     return db.initDatabase(userDataPath);
   });
 
-  ipcMain.handle('db-exec', async (event, sql, params) => {
-    return db.execSql(sql, params);
+  ipcMain.handle('db-list-vaults', async () => {
+    return db.listVaults();
   });
 
-  ipcMain.handle('db-query', async (event, sql, params) => {
-    return db.querySql(sql, params);
+  ipcMain.handle('db-get-vault', async (_event, id) => {
+    return db.getVault(id);
   });
 
-  ipcMain.handle('db-get', async (event, sql, params) => {
-    return db.getSql(sql, params);
+  ipcMain.handle('db-put-vault', async (_event, row) => {
+    return db.putVault(row);
   });
 
-  ipcMain.handle('db-run', async (event, sql, params) => {
-    return db.execSql(sql, params);
+  ipcMain.handle('db-delete-vault', async (_event, id) => {
+    return db.deleteVault(id);
   });
 
-  ipcMain.handle('db-batch-save', async (event, table, rows) => {
+  ipcMain.handle('db-list-records', async (_event, vaultId, type) => {
+    return db.listRecords(vaultId, type);
+  });
+
+  ipcMain.handle('db-get-record', async (_event, id) => {
+    return db.getRecord(id);
+  });
+
+  ipcMain.handle('db-count-records', async () => {
+    return db.countRecords();
+  });
+
+  ipcMain.handle('db-put-record', async (_event, row) => {
+    return db.putRecord(row);
+  });
+
+  ipcMain.handle('db-delete-record', async (_event, id) => {
+    return db.deleteRecord(id);
+  });
+
+  ipcMain.handle('db-bulk-delete-records', async (_event, ids) => {
+    return db.bulkDeleteRecords(ids);
+  });
+
+  ipcMain.handle('db-clear-records', async () => {
+    return db.clearRecords();
+  });
+
+  ipcMain.handle('db-delete-records-by-vault', async (_event, vaultId) => {
+    return db.deleteRecordsByVault(vaultId);
+  });
+
+  ipcMain.handle('db-get-config', async (_event, key) => {
+    return db.getConfig(key);
+  });
+
+  ipcMain.handle('db-put-config', async (_event, key, valueJson, updatedAt) => {
+    return db.putConfig(key, valueJson, updatedAt);
+  });
+
+  ipcMain.handle('db-delete-config', async (_event, key) => {
+    return db.deleteConfig(key);
+  });
+
+  ipcMain.handle('db-batch-save', async (_event, table, rows) => {
     return db.batchSave(table, rows);
   });
 

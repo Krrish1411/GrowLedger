@@ -486,7 +486,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
     if (renamingDocId && renameInputRef.current) {
       renameInputRef.current.focus();
       // Select base name without extension
-      const name = renameValue;
+      const name = renameInputRef.current.value;
       const dotIndex = name.lastIndexOf('.');
       if (dotIndex > 0) {
         renameInputRef.current.setSelectionRange(0, dotIndex);
@@ -512,12 +512,12 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
   };
 
   // Start inline rename for a doc
-  const handleStartRename = (doc: DocumentRecord, e?: React.MouseEvent) => {
+  const handleStartRename = useCallback((doc: DocumentRecord, e?: React.MouseEvent) => {
     e?.stopPropagation();
     setRenamingDocId(doc.id);
     setRenameValue(doc.name);
     setContextMenu(null);
-  };
+  }, []);
 
   // Primary selected folder object for inspector panel
   const primarySelectedFolder = useMemo(() => {
@@ -722,23 +722,23 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
   // ─────────────────────────────────────────────────────────────────
   // EXPLORER CLIPBOARD OPERATIONS (Copy, Cut, Paste for docs & folders)
   // ─────────────────────────────────────────────────────────────────
-  const handleCopySelected = (specificDocIds?: string[], specificFolderIds?: string[]) => {
+  const handleCopySelected = useCallback((specificDocIds?: string[], specificFolderIds?: string[]) => {
     const dIds = specificDocIds || Array.from(selectedDocIds);
     const fIds = specificFolderIds || Array.from(selectedFolderIds);
     if (dIds.length === 0 && fIds.length === 0) return;
     setClipboard({ action: 'copy', docIds: dIds, folderIds: fIds });
     setContextMenu(null);
-  };
+  }, [selectedDocIds, selectedFolderIds]);
 
-  const handleCutSelected = (specificDocIds?: string[], specificFolderIds?: string[]) => {
+  const handleCutSelected = useCallback((specificDocIds?: string[], specificFolderIds?: string[]) => {
     const dIds = specificDocIds || Array.from(selectedDocIds);
     const fIds = specificFolderIds || Array.from(selectedFolderIds);
     if (dIds.length === 0 && fIds.length === 0) return;
     setClipboard({ action: 'cut', docIds: dIds, folderIds: fIds });
     setContextMenu(null);
-  };
+  }, [selectedDocIds, selectedFolderIds]);
 
-  const handlePaste = async (targetFolderId?: string) => {
+  const handlePaste = useCallback(async (targetFolderId?: string) => {
     if (!clipboard || (clipboard.docIds.length === 0 && clipboard.folderIds.length === 0)) return;
     const destination = targetFolderId || (activeFolderId !== 'all' ? activeFolderId : 'unfiled');
 
@@ -813,7 +813,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
     } finally {
       setContextMenu(null);
     }
-  };
+  }, [clipboard, activeFolderId, updateDocument, documents, loadDocumentDataUrl, addDocument, folders, addDocumentFolder]);
 
   // Download a single document to local disk
   const handleDownloadDoc = async (doc: DocumentRecord, e?: React.MouseEvent) => {
@@ -1136,7 +1136,17 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedDocIds, selectedFolderIds, clipboard, activeFolderId, primarySelectedDoc, selectedFolderObj, documents]);
+  }, [
+    selectedDocIds,
+    selectedFolderIds,
+    clipboard,
+    primarySelectedDoc,
+    selectedFolderObj,
+    handleCopySelected,
+    handleCutSelected,
+    handlePaste,
+    handleStartRename,
+  ]);
 
   // Close context menu & popovers on outside click
   useEffect(() => {

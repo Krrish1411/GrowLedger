@@ -59,24 +59,29 @@ export const UniversalBackupCard: React.FC = () => {
     folders,
     householdPrefs,
     reloadVaultData,
+    getAllDocPayloads,
   } = useVault();
 
-  const getDecryptedVaultData = (): VaultData => ({
-    accounts,
-    transactions,
-    categories,
-    peopleLedger,
-    budgets,
-    goals,
-    assets,
-    liabilities,
-    documents,
-    documentFolders,
-    plannedExpenses,
-    notes,
-    folders,
-    householdPrefs,
-  });
+  const getDecryptedVaultData = async (): Promise<VaultData> => {
+    const docPayloads = await getAllDocPayloads();
+    return {
+      accounts,
+      transactions,
+      categories,
+      peopleLedger,
+      budgets,
+      goals,
+      assets,
+      liabilities,
+      documents,
+      documentFolders,
+      plannedExpenses,
+      notes,
+      folders,
+      householdPrefs,
+      docPayloads,
+    };
+  };
 
   const [autoBackupOnClose, setAutoBackupOnClose] = useState<boolean>(() => {
     try {
@@ -145,7 +150,7 @@ export const UniversalBackupCard: React.FC = () => {
     if (!activeVault) return;
     setIsExportingPlain(true);
     try {
-      const data = getDecryptedVaultData();
+      const data = await getDecryptedVaultData();
       const payload = {
         app: 'GrowLedger',
         format: 'khataghar-portable-snapshot',
@@ -194,7 +199,7 @@ export const UniversalBackupCard: React.FC = () => {
     setIsExportingProtected(true);
 
     try {
-      const data = getDecryptedVaultData();
+      const data = await getDecryptedVaultData();
       const encryptedBackupJson = await exportVaultEncrypted(
         activeVault,
         data,

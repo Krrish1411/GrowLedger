@@ -1,12 +1,15 @@
-import React, { Suspense, useState, useEffect, useMemo, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation, useOutlet } from 'react-router-dom';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
 import { PageSkeleton } from '../../ui/Skeleton';
 import { PrivacyAuthModal } from '../security/PrivacyAuthModal';
-import { QuickAddModal } from '../transactions/QuickAddModal';
 import { WelcomeModal } from '../common/WelcomeModal';
+
+const QuickAddModal = lazy(() =>
+  import('../transactions/QuickAddModal').then((m) => ({ default: m.QuickAddModal }))
+);
 import { OnboardingModal } from '../security/OnboardingModal';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
@@ -58,6 +61,7 @@ export const AppLayout: React.FC = () => {
     notes,
     folders,
     householdPrefs,
+    getAllDocPayloads,
   } = useVault();
   const { togglePrivacy } = usePrivacy();
   const { isSimple } = useLens();
@@ -101,7 +105,7 @@ export const AppLayout: React.FC = () => {
   }, [isSimple, location.pathname, navigate]);
 
   const isFitScreenView = location.pathname === '/notes' || location.pathname === '/documents';
-  const isDemoMode = Boolean(activeVault?.isDemo || activeVault?.name.toLowerCase().includes('demo'));
+  const isDemoMode = Boolean(activeVault?.isDemo);
 
   // Reset vertical scroll cleanly when switching routes on standard scrollable views
   useEffect(() => {
@@ -118,21 +122,23 @@ export const AppLayout: React.FC = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isWelcomeOpen, setIsWelcomeOpen] = useState(false);
 
+  const activeVaultId = activeVault?.id;
+
   // Show 3-step quick tour once per newly created (non-demo) vault
   useEffect(() => {
-    if (!activeVault || isDemoMode) {
+    if (!activeVaultId || isDemoMode) {
       setIsWelcomeOpen(false);
       return;
     }
     try {
-      const seenKey = `growledger_welcome_seen_${activeVault.id}`;
+      const seenKey = `growledger_welcome_seen_${activeVaultId}`;
       if (!localStorage.getItem(seenKey)) {
         setIsWelcomeOpen(true);
       }
     } catch {
       // ignore
     }
-  }, [activeVault?.id, isDemoMode]);
+  }, [activeVaultId, isDemoMode]);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [autoUpdateData, setAutoUpdateData] = useState<AppVersionInfo | null>(null);
@@ -159,7 +165,7 @@ export const AppLayout: React.FC = () => {
 
   // Ensure Developer Notice shows cleanly on first Demo open AND first Real Vault creation
   useEffect(() => {
-    if (!activeVault) return;
+    if (!activeVaultId) return;
     const context = isDemoMode ? 'demo' : 'real_vault';
     fetchMilestoneRemoteNotices(context, APP_VERSION)
       .then((notices) => {
@@ -171,7 +177,7 @@ export const AppLayout: React.FC = () => {
         });
       })
       .catch(() => {});
-  }, [activeVault?.id, isDemoMode]);
+  }, [activeVaultId, isDemoMode]);
 
   const encryptedBackupRef = useRef<{ filename: string; ciphertextJson: string; stateSig: string } | null>(null);
   const lastSavedAndroidBackupSigRef = useRef<string | null>(null);
@@ -197,6 +203,7 @@ export const AppLayout: React.FC = () => {
       const dateStr = formatDateISO(new Date());
       const safeVaultName = (activeVault.name || 'GrowLedger').replace(/[^a-zA-Z0-9_-]/g, '_');
       const filename = `GrowLedger-AutoBackup-${safeVaultName}-${dateStr}.growledger`;
+      const docPayloads = await getAllDocPayloads();
       const snapshotPayload = {
         accounts,
         transactions,
@@ -212,8 +219,9 @@ export const AppLayout: React.FC = () => {
         notes,
         folders,
         householdPrefs,
+        docPayloads,
       };
-      const stateSig = `${activeVault.id}|${dateStr}|${JSON.stringify(snapshotPayload).length}|${accounts.map((a) => a.balance).join(',')}|${transactions.length}|${transactions[0]?.updatedAt || ''}|${transactions[transactions.length - 1]?.updatedAt || ''}|${peopleLedger.length}|${documents.length}|${notes.length}`;
+      const stateSig = `${activeVault.id}|${dateStr}|${JSON.stringify(snapshotPayload).length}|${accounts.map((a) => a.balance).join(',')}|${transactions.length}|${transactions[0]?.updatedAt || ''}|${transactions[transactions.length - 1]?.updatedAt || ''}|${peopleLedger.length}|${documents.length}|${docPayloads.length}|${notes.length}`;
 
       if (encryptedBackupRef.current && encryptedBackupRef.current.stateSig === stateSig) {
         return encryptedBackupRef.current;
@@ -361,6 +369,7 @@ export const AppLayout: React.FC = () => {
     notes,
     folders,
     householdPrefs,
+    getAllDocPayloads,
   ]);
 
   const effectiveShortcuts = useMemo(
@@ -722,11 +731,13 @@ export const AppLayout: React.FC = () => {
 
       {/* Quick Add Modal */}
       {isQuickAddOpen && (
-        <QuickAddModal
-          isOpen={isQuickAddOpen}
-          onClose={() => setIsQuickAddOpen(false)}
-          initialType={quickAddType}
-        />
+        <Suspense fallback={null}>
+          <QuickAddModal
+            isOpen={isQuickAddOpen}
+            onClose={() => setIsQuickAddOpen(false)}
+            initialType={quickAddType}
+          />
+        </Suspense>
       )}
 
       {/* Global Keyboard Shortcuts Cheat Sheet Modal */}

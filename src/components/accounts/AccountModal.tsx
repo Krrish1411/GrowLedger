@@ -5,7 +5,8 @@ import { Select } from '../common/Select';
 import { Button } from '../common/Button';
 import { useVault } from '../../context/VaultContext';
 import { formatCurrency } from '../../utils/formatters';
-import { isTxAfterBaseline, formatDateISO } from '../../utils/dates';
+import { formatDateISO } from '../../utils/dates';
+import { computeAccountLedgerDeltas } from '../../domain/ledger';
 import type { Account, AccountType, AccountTag, CurrencyCode } from '../../types';
 import { Landmark, Wallet, ShieldCheck, StickyNote, Paperclip, Building2 } from 'lucide-react';
 import { AttachmentField, type AttachmentItem } from '../documents/AttachmentField';
@@ -80,29 +81,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   // Calculate activity since baseline date
   const ledgerActivity = useMemo(() => {
     if (!accountToEdit) return 0;
-    let net = 0;
-    transactions.forEach((tx) => {
-      if (isTxAfterBaseline(tx.date, balanceAsOfDate)) {
-        const amt = Math.abs(Number(tx.amount)) || 0;
-        if (tx.accountId === accountToEdit.id && tx.type === 'expense') net -= amt;
-        if (tx.accountId === accountToEdit.id && tx.type === 'income') net += amt;
-        if (tx.accountId === accountToEdit.id && tx.type === 'transfer') net -= amt;
-        if (tx.toAccountId === accountToEdit.id && tx.type === 'transfer') net += amt;
-      }
+    const deltas = computeAccountLedgerDeltas({
+      accounts: [accountToEdit],
+      transactions,
+      peopleLedger,
+      baselineOverrides: { [accountToEdit.id]: balanceAsOfDate },
     });
-    peopleLedger.forEach((entry) => {
-      if (entry.accountId === accountToEdit.id && isTxAfterBaseline(entry.date, balanceAsOfDate)) {
-        const delta = entry.type === 'lent' ? -entry.amount : entry.amount;
-        net += delta;
-      }
-      (entry.settlements || []).forEach((s) => {
-        if (s.accountId === accountToEdit.id && isTxAfterBaseline(s.date, balanceAsOfDate)) {
-          const sDelta = entry.type === 'lent' ? s.amount : -s.amount;
-          net += sDelta;
-        }
-      });
-    });
-    return Math.round((net + Number.EPSILON) * 100) / 100;
+    return deltas[accountToEdit.id] || 0;
   }, [accountToEdit, transactions, peopleLedger, balanceAsOfDate]);
 
   const handleSubmit = async (e: React.FormEvent) => {

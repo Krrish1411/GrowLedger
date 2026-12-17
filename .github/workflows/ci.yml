@@ -35,10 +35,13 @@ jobs:
         run: npx tsc -b --noEmit
 
       - name: ESLint check
-        run: npx eslint src --max-warnings 60
+        run: npx eslint src --max-warnings 0
 
       - name: Run Vitest domain & unit tests
         run: npx vitest run
+
+      - name: Run Node-environment domain tests
+        run: npm run test:node
 
       - name: Security audit (high+)
         run: npm audit --audit-level=high

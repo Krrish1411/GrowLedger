@@ -45,4 +45,5 @@ release/
 # Android signing secrets (never commit keystores or local credentials)
 *.keystore
 *.jks
+keystore.properties
 android/keystore.properties

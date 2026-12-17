@@ -1409,12 +1409,12 @@ export const NotesView: React.FC = () => {
           maxWidth="lg"
         >
           <div className="space-y-3">
-            <div className="max-h-[70vh] overflow-auto rounded-xl border border-line flex items-center justify-center bg-black/5 dark:bg-black/30 p-2">
+            <div className="max-h-[70dvh] overflow-auto rounded-xl border border-line flex items-center justify-center bg-black/5 dark:bg-black/30 p-2">
               {viewingAttachment.type === 'video' ? (
                 <video
                   src={viewingAttachment.dataUrl}
                   controls
-                  className="max-h-[65vh] max-w-full rounded-lg"
+                  className="max-h-[65dvh] max-w-full rounded-lg"
                 />
               ) : viewingAttachment.type === 'audio' ? (
                 <div className="p-4 w-full flex flex-col items-center gap-3">
@@ -1431,7 +1431,7 @@ export const NotesView: React.FC = () => {
                 <img
                   src={viewingAttachment.dataUrl}
                   alt={viewingAttachment.name}
-                  className="max-h-[65vh] object-contain rounded-lg"
+                  className="max-h-[65dvh] object-contain rounded-lg"
                 />
               )}
             </div>

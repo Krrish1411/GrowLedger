@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';
-import { applyAddTransaction, applyDeleteTransaction, applyAddSettlementWithTx, type LedgerState } from '../ledger';
+import { applyAddTransaction, applyDeleteTransaction, applyAddSettlementWithTx, computeAccountLedgerDeltas, type LedgerState } from '../ledger';
 import { createVault, saveEncryptedRecord, unlockVault } from '../../services/storage';
 import type { Account, Transaction, SavingsGoal, Asset, Liability } from '../../types';
 
@@ -109,6 +109,37 @@ describe('pure ledger engine', () => {
     expect(res.nextState.transactions).toHaveLength(1);
     expect(res.nextState.transactions[0].subType).toBe('people_settlement');
     expect(res.nextState.transactions[0].linkedPeopleEntryId).toBe('p-1');
+  });
+
+  it('computes 1x delta for linked people_settlement and 0 delta for friend-paid expenses in reconciliation', () => {
+    const withSettlement = applyAddSettlementWithTx(
+      baseState,
+      'p-1',
+      { date: '2026-12-11', amount: 2000, accountId: 'acc-1', note: 'UPI return' },
+      idGen
+    ).nextState;
+
+    const friendPaidTx: Transaction = {
+      id: 'tx-friend-paid',
+      vaultId: 'v1',
+      date: '2026-12-12',
+      amount: 1500,
+      type: 'expense',
+      currency: 'INR',
+      accountId: 'acc-1',
+      paidByContactName: 'Rahul',
+      paidByContactId: 'p-1',
+      updatedAt: '2026-12-12',
+    };
+
+    const deltas = computeAccountLedgerDeltas({
+      accounts: withSettlement.accounts,
+      transactions: [...withSettlement.transactions, friendPaidTx],
+      peopleLedger: withSettlement.peopleLedger,
+    });
+
+    // p-1 had no initial accountId; settlement +2000 counts 1x (not 2x +4000) and friendPaid counts 0
+    expect(deltas['acc-1']).toBe(2000);
   });
 });
 

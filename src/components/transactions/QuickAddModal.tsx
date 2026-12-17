@@ -538,8 +538,9 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
         }));
 
         // 1. Record ONLY your own share as an operating expense (debits myShare from account)
+        let createdGroupTxId: string | undefined;
         if (myShare > 0) {
-          await addTransaction({
+          const createdGroupTx = await addTransaction({
             date,
             amount: myShare,
             type: 'expense',
@@ -554,6 +555,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
               splits: others,
             },
           });
+          createdGroupTxId = createdGroupTx.id;
         }
 
         // 2. Record each friend's share as a lent receivable (debits each member.amount from account;
@@ -566,6 +568,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
             currency: activeVault?.currency || 'INR',
             date,
             accountId,
+            linkedTxId: createdGroupTxId,
             notes: `Group split share for ${note.trim() || 'Group Bill'} (Total Bill: ₹${numAmount})`,
           });
         }
@@ -578,7 +581,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
       if (entryMode === 'expense' && isPaidByContact) {
         const payerName = paidByContactName.trim();
         // 1. Record expense transaction without bank debit
-        await addTransaction({
+        const paidByTx = await addTransaction({
           date,
           amount: numAmount,
           type: 'expense',
@@ -597,6 +600,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           amount: numAmount,
           currency: activeVault?.currency || 'INR',
           date,
+          linkedTxId: paidByTx.id,
           notes: `Directly paid for my expense (${categories.find((c) => c.id === categoryId)?.name || 'Expense'}): ${note.trim() || ''}`.trim(),
         });
         rememberLastAccount(accountId);
@@ -838,7 +842,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col max-h-[78vh]">
+      <form onSubmit={handleSubmit} className="flex flex-col max-h-[78dvh]">
         <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-4 no-scrollbar">
         {error && (
           <div className="p-3 rounded-xl bg-flare-100/70 dark:bg-flare-950/40 border border-flare-500/30 text-flare-700 dark:text-flare-300 text-xs font-semibold">

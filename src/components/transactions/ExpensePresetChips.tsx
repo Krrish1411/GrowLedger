@@ -204,7 +204,7 @@ export const ExpensePresetChips: React.FC<ExpensePresetChipsProps> = ({
               </div>
             )}
 
-            <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-1 custom-scrollbar">
+            <div className="space-y-2 max-h-[50dvh] overflow-y-auto pr-1 custom-scrollbar">
               {draftPresets.map((item, idx) => (
                 <div
                   key={idx}

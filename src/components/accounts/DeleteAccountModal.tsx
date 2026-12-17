@@ -61,7 +61,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
     setSelectedTargetId(otherAccounts[0]?.id || '');
     setNewName('');
     setNewType('bank');
-  }, [account?.id]);
+  }, [account?.id, otherAccounts]);
 
   if (!account) return null;
 

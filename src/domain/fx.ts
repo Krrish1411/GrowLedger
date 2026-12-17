@@ -1,5 +1,7 @@
 export function round2(num: number): number {
-  return Math.round((num + Number.EPSILON) * 100) / 100;
+  if (!Number.isFinite(num)) return 0;
+  const sign = num < 0 ? -1 : 1;
+  return (sign * Math.round(Math.abs(num) * 100 + 1e-9)) / 100;
 }
 
 /**

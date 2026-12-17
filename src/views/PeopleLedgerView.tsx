@@ -36,6 +36,18 @@ import {
   X,
 } from 'lucide-react';
 
+const getSettledAmount = (entry: PeopleLedgerEntry) =>
+  (entry.settlements || []).reduce((sum, s) => sum + s.amount, 0);
+
+const getRemainingDue = (entry: PeopleLedgerEntry) => {
+  if (entry.status === 'closed') return 0;
+  return Math.max(0, entry.amount - getSettledAmount(entry));
+};
+
+const isEntryActive = (entry: PeopleLedgerEntry) => {
+  return entry.status !== 'closed' && getRemainingDue(entry) > 0;
+};
+
 export const PeopleLedgerView: React.FC = () => {
   const { peopleLedger, activeVault, deletePeopleEntry } = useVault();
   const { isPrivacyMode } = usePrivacy();
@@ -94,19 +106,6 @@ export const PeopleLedgerView: React.FC = () => {
 
   const baseCurrency = activeVault?.currency || 'INR';
   const numberFormat = activeVault?.numberFormat || 'indian';
-
-  const getSettledAmount = (entry: PeopleLedgerEntry) =>
-    (entry.settlements || []).reduce((sum, s) => sum + s.amount, 0);
-
-  const getRemainingDue = (entry: PeopleLedgerEntry) => {
-    if (entry.status === 'closed') return 0;
-    return Math.max(0, entry.amount - getSettledAmount(entry));
-  };
-
-  // Helper to determine if an entry is active (has remaining balance and not closed)
-  const isEntryActive = (entry: PeopleLedgerEntry) => {
-    return entry.status !== 'closed' && getRemainingDue(entry) > 0;
-  };
 
   // Active counts for tab badges
   const activeLentCount = useMemo(() => peopleLedger.filter((e) => e.type === 'lent' && isEntryActive(e)).length, [peopleLedger]);

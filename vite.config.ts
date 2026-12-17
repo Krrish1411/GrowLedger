@@ -68,6 +68,15 @@ export default defineConfig({
       workbox: {
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest,woff2}'],
+        globIgnores: [
+          '**/*exceljs*',
+          '**/*jspdf*',
+          '**/*html2canvas*',
+          '**/*purify.es*',
+          '**/*index.es*',
+          '**/assets/aistudio/**',
+          '**/*-{cyrillic,cyrillic-ext,greek,vietnamese,symbols2}-*',
+        ],
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
@@ -77,6 +86,15 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => url.pathname.endsWith('version.json'),
             handler: 'NetworkOnly',
+          },
+          {
+            urlPattern: ({ url }) =>
+              /\/assets\/.*(exceljs|jspdf|html2canvas|purify\.es|index\.es).*\.js$/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'lazy-export-chunks',
+              expiration: { maxEntries: 15 },
+            },
           },
           {
             urlPattern: ({ request }) => request.mode === 'navigate',

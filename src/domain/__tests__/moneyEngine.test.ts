@@ -260,4 +260,51 @@ describe('computeMoneySummary', () => {
     });
     expect(summary.availableToSpend).toBe(5500);
   });
+
+  it('ignores friend-paid expenses when rolling back historical net worth trajectory', () => {
+    const bankOnly: Account[] = [
+      {
+        id: 'b1',
+        vaultId: 'v1',
+        name: 'Bank',
+        type: 'bank',
+        currency: 'INR',
+        balance: 50000,
+        isVisibleOnDashboard: true,
+        tag: 'personal',
+        updatedAt: '2026-12-01',
+      },
+    ];
+    const txs: Transaction[] = [
+      {
+        id: 'tx-friend',
+        vaultId: 'v1',
+        date: '2026-12-05',
+        amount: 12000,
+        type: 'expense',
+        currency: 'INR',
+        accountId: 'b1',
+        paidByContactName: 'Rahul',
+        paidByContactId: 'p-rahul',
+        updatedAt: '2026-12-05',
+      },
+    ];
+    const summary = computeMoneySummary({
+      accounts: bankOnly,
+      transactions: txs,
+      peopleLedger: [],
+      budgets: [],
+      assets: [],
+      liabilities: [],
+      goals: [],
+      plannedExpenses: [],
+      baseCurrency: 'INR',
+      asOfDate: BASE_DATE,
+    });
+
+    const novPoint = summary.series.find((s) => s.key === '2026-11');
+    const decPoint = summary.series.find((s) => s.key === '2026-12');
+    expect(novPoint?.netWorth).toBe(50000);
+    expect(decPoint?.netWorth).toBe(50000);
+  });
 });

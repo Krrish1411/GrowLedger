@@ -8,6 +8,7 @@ import type {
   SettlementRecord,
 } from '../types';
 import { round2 } from './fx';
+import { isTxAfterBaseline } from '../utils/dates';
 
 export interface LedgerState {
   accounts: Account[];
@@ -456,3 +457,76 @@ export function applyAddSettlementWithTx(
     deletedTransactionIds: [],
   };
 }
+
+/**
+ * Computes net post-baseline balance deltas per account across transactions
+ * and peopleLedger entries/settlements without double-counting linked settlements
+ * or friend-paid expenses.
+ */
+export function computeAccountLedgerDeltas(params: {
+  accounts: Account[];
+  transactions: Transaction[];
+  peopleLedger: PeopleLedgerEntry[];
+  baselineOverrides?: Record<string, string | undefined>;
+}): Record<string, number> {
+  const { accounts, transactions, peopleLedger, baselineOverrides } = params;
+  const calculatedDeltas: Record<string, number> = {};
+  const linkedSettlementIds = new Set<string>();
+
+  const getBaseline = (acc: Account) =>
+    baselineOverrides && Object.prototype.hasOwnProperty.call(baselineOverrides, acc.id)
+      ? baselineOverrides[acc.id]
+      : acc.balanceAsOfDate;
+
+  transactions.forEach((tx) => {
+    if (tx.linkedSettlementId) linkedSettlementIds.add(tx.linkedSettlementId);
+    const amt = round2(Math.abs(Number(tx.amount))) || 0;
+    const sourceAcc = accounts.find((a) => a.id === tx.accountId);
+
+    if (sourceAcc && isTxAfterBaseline(tx.date, getBaseline(sourceAcc))) {
+      if (tx.type === 'expense') {
+        if (!tx.paidByContactName && !tx.paidByContactId) {
+          calculatedDeltas[tx.accountId] = (calculatedDeltas[tx.accountId] || 0) - amt;
+        }
+      } else if (tx.type === 'income') {
+        calculatedDeltas[tx.accountId] = (calculatedDeltas[tx.accountId] || 0) + amt;
+      } else if (tx.type === 'transfer') {
+        calculatedDeltas[tx.accountId] = (calculatedDeltas[tx.accountId] || 0) - amt;
+      }
+    }
+
+    if (tx.type === 'transfer' && tx.toAccountId) {
+      const destAcc = accounts.find((a) => a.id === tx.toAccountId);
+      if (destAcc && isTxAfterBaseline(tx.date, getBaseline(destAcc))) {
+        calculatedDeltas[tx.toAccountId] = (calculatedDeltas[tx.toAccountId] || 0) + amt;
+      }
+    }
+  });
+
+  peopleLedger.forEach((entry) => {
+    if (entry.accountId) {
+      const acc = accounts.find((a) => a.id === entry.accountId);
+      if (acc && isTxAfterBaseline(entry.date, getBaseline(acc))) {
+        const delta = entry.type === 'lent' ? -entry.amount : entry.amount;
+        calculatedDeltas[entry.accountId] = (calculatedDeltas[entry.accountId] || 0) + delta;
+      }
+    }
+    (entry.settlements || []).forEach((s) => {
+      if (s.id && linkedSettlementIds.has(s.id)) return;
+      if (s.accountId) {
+        const acc = accounts.find((a) => a.id === s.accountId);
+        if (acc && isTxAfterBaseline(s.date, getBaseline(acc))) {
+          const sDelta = entry.type === 'lent' ? s.amount : -s.amount;
+          calculatedDeltas[s.accountId] = (calculatedDeltas[s.accountId] || 0) + sDelta;
+        }
+      }
+    });
+  });
+
+  for (const accId of Object.keys(calculatedDeltas)) {
+    calculatedDeltas[accId] = round2(calculatedDeltas[accId]);
+  }
+
+  return calculatedDeltas;
+}
+

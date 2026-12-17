@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
@@ -263,8 +263,21 @@ export const ReportsView: React.FC = () => {
         liabilities,
         startDate: selectedRange.start,
         endDate: selectedRange.end,
+        baseCurrency: activeVault?.currency,
+        fxRates: activeVault?.exchangeRates,
       }),
-    [accounts, transactions, categories, peopleLedger, budgets, assets, liabilities, selectedRange]
+    [
+      accounts,
+      transactions,
+      categories,
+      peopleLedger,
+      budgets,
+      assets,
+      liabilities,
+      selectedRange,
+      activeVault?.currency,
+      activeVault?.exchangeRates,
+    ]
   );
 
   // Category Breakdown Data (Operating expenses only, split-aware)
@@ -429,10 +442,10 @@ export const ReportsView: React.FC = () => {
     }
 
     return months;
-  }, [transactions]);
+  }, [transactions, categories]);
 
   // Health indicator helper for ratio cards
-  const getRatioMeta = (key: string) => {
+  const getRatioMeta = useCallback((key: string) => {
     switch (key) {
       case 'savingsRate':
         if (ratios.savingsRate >= 30) return { tone: 'pine' as const, label: 'Optimal' };
@@ -494,7 +507,7 @@ export const ReportsView: React.FC = () => {
       default:
         return { tone: 'gray' as const, label: 'Velocity' };
     }
-  };
+  }, [ratios, currentSummary.netWorth]);
 
   // Cashflow Forecast & Net Burn Radar Calculations
   const cashflowStats = useMemo(() => {
@@ -710,7 +723,7 @@ export const ReportsView: React.FC = () => {
       prescriptions,
       topLeak: sortedCats[0],
     };
-  }, [retroPeriod, transactions, categories, assets, liabilities, currentSummary, baseCurrency, numberFormat, isPrivacyMode, cashflowStats]);
+  }, [retroPeriod, transactions, categories, assets, liabilities, baseCurrency, numberFormat, isPrivacyMode, cashflowStats]);
 
   // Ratios formatted for PDF export
   const computedRatiosArray = useMemo(() => {
@@ -724,7 +737,7 @@ export const ReportsView: React.FC = () => {
       { name: '7. Liquidity Ratio', value: ratios.liquidityRatio === -1 ? 'Debt-Free' : `${ratios.liquidityRatio.toFixed(1)}x`, status: getRatioMeta('liquidityRatio').label, benchmark: '≥ 2.0x' },
       { name: '8. Asset Coverage', value: ratios.assetToDebtRatio === -1 ? 'Debt-Free (∞)' : `${ratios.assetToDebtRatio.toFixed(1)}x`, status: getRatioMeta('assetCoverage').label, benchmark: '≥ 3.0x' },
     ];
-  }, [ratios]);
+  }, [ratios, getRatioMeta]);
 
   return (
     <div className="space-y-7 w-full max-w-[1600px] mx-auto px-1 sm:px-2 pb-16 anim-fade">

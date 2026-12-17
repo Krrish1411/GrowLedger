@@ -3,7 +3,8 @@ import type { VaultMeta, EncryptedRecord } from '../types';
 
 /**
  * Native SQLite 3 Database Adapter for Desktop Electron
- * Communicates over secure IPC with node:sqlite / SQLite3 in the Electron main process.
+ * Communicates over allowlisted, parameterized structured IPC commands
+ * with node:sqlite / SQLite3 in the Electron main process.
  * Stores data in `<userData>/khataghar.sqlite` with WAL mode and B-Tree indexing.
  */
 export class SqliteElectronAdapter implements IDatabase {
@@ -26,47 +27,36 @@ export class SqliteElectronAdapter implements IDatabase {
         isMerged: vault.isMerged,
         mergedSourceVaultIds: vault.mergedSourceVaultIds,
       };
-      await this.api.dbRun(
-        `INSERT OR REPLACE INTO vaults_meta (
-          id, name, salt, verifier, currency, number_format, fy_start_month,
-          is_primary, auto_lock_minutes, exchange_rates_json, meta_json, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          vault.id,
-          vault.name,
-          vault.salt,
-          vault.verifier,
-          vault.currency || 'INR',
-          vault.numberFormat || 'indian',
-          vault.fyStartMonth ?? 4,
-          vault.isPrimary ? 1 : 0,
-          vault.autoLockMinutes ?? 5,
-          JSON.stringify(vault.exchangeRates || {}),
-          JSON.stringify(extraMeta),
-          vault.createdAt,
-          new Date().toISOString(),
-        ]
-      );
+      await this.api.dbPutVault({
+        id: vault.id,
+        name: vault.name,
+        salt: vault.salt,
+        verifier: vault.verifier,
+        currency: vault.currency || 'INR',
+        number_format: vault.numberFormat || 'indian',
+        fy_start_month: vault.fyStartMonth ?? 4,
+        is_primary: vault.isPrimary ? 1 : 0,
+        auto_lock_minutes: vault.autoLockMinutes ?? 5,
+        exchange_rates_json: JSON.stringify(vault.exchangeRates || {}),
+        meta_json: JSON.stringify(extraMeta),
+        created_at: vault.createdAt,
+        updated_at: new Date().toISOString(),
+      });
     },
 
     get: async (id: string): Promise<VaultMeta | undefined> => {
-      const row = await this.api.dbGet<any>(
-        'SELECT * FROM vaults_meta WHERE id = ?',
-        [id]
-      );
+      const row = await this.api.dbGetVault(id);
       if (!row) return undefined;
       return this.mapVaultRow(row);
     },
 
     toArray: async (): Promise<VaultMeta[]> => {
-      const rows = await this.api.dbQuery<any>(
-        'SELECT * FROM vaults_meta ORDER BY is_primary DESC, created_at ASC'
-      );
+      const rows = await this.api.dbListVaults();
       return rows.map((r) => this.mapVaultRow(r));
     },
 
     delete: async (id: string): Promise<void> => {
-      await this.api.dbRun('DELETE FROM vaults_meta WHERE id = ?', [id]);
+      await this.api.dbDeleteVault(id);
     },
 
     update: async (id: string, changes: Partial<VaultMeta>): Promise<void> => {
@@ -79,19 +69,14 @@ export class SqliteElectronAdapter implements IDatabase {
 
   records = {
     put: async (record: EncryptedRecord): Promise<void> => {
-      await this.api.dbRun(
-        `INSERT OR REPLACE INTO records (
-          id, vault_id, type, encrypted_data, iv, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?)`,
-        [
-          record.id,
-          record.vaultId,
-          record.type,
-          record.ciphertext,
-          record.iv,
-          record.updatedAt || new Date().toISOString(),
-        ]
-      );
+      await this.api.dbPutRecord({
+        id: record.id,
+        vault_id: record.vaultId,
+        type: record.type,
+        encrypted_data: record.ciphertext,
+        iv: record.iv,
+        updated_at: record.updatedAt || new Date().toISOString(),
+      });
     },
 
     bulkPut: async (records: EncryptedRecord[]): Promise<void> => {
@@ -104,14 +89,11 @@ export class SqliteElectronAdapter implements IDatabase {
         iv: r.iv,
         updated_at: r.updatedAt || new Date().toISOString(),
       }));
-      await this.api.dbBatchSave('records', rows);
+      await this.api.dbBulkPutRecords(rows);
     },
 
     get: async (id: string): Promise<EncryptedRecord | undefined> => {
-      const row = await this.api.dbGet<any>(
-        'SELECT * FROM records WHERE id = ?',
-        [id]
-      );
+      const row = await this.api.dbGetRecord(id);
       if (!row) return undefined;
       return {
         id: row.id,
@@ -124,26 +106,22 @@ export class SqliteElectronAdapter implements IDatabase {
     },
 
     delete: async (id: string): Promise<void> => {
-      await this.api.dbRun('DELETE FROM records WHERE id = ?', [id]);
+      await this.api.dbDeleteRecord(id);
     },
 
     bulkDelete: async (ids: string[]): Promise<void> => {
       if (!ids || ids.length === 0) return;
-      const placeholders = ids.map(() => '?').join(',');
-      await this.api.dbRun(`DELETE FROM records WHERE id IN (${placeholders})`, ids);
+      await this.api.dbBulkDeleteRecords(ids);
     },
 
     clear: async (): Promise<void> => {
-      await this.api.dbRun('DELETE FROM records');
+      await this.api.dbClearRecords();
     },
 
-    where: (field: 'vaultId') => ({
+    where: (_field: 'vaultId') => ({
       equals: (vaultId: string) => ({
         toArray: async (): Promise<EncryptedRecord[]> => {
-          const rows = await this.api.dbQuery<any>(
-            'SELECT * FROM records WHERE vault_id = ? ORDER BY updated_at ASC',
-            [vaultId]
-          );
+          const rows = await this.api.dbListRecords(vaultId);
           return rows.map((row) => ({
             id: row.id,
             vaultId: row.vault_id,
@@ -154,7 +132,7 @@ export class SqliteElectronAdapter implements IDatabase {
           }));
         },
         delete: async (): Promise<number> => {
-          const res = await this.api.dbRun('DELETE FROM records WHERE vault_id = ?', [vaultId]);
+          const res = await this.api.dbDeleteRecordsByVault(vaultId);
           return res ? (res.changes || 0) : 0;
         },
       }),
@@ -163,10 +141,7 @@ export class SqliteElectronAdapter implements IDatabase {
 
   appConfig = {
     get: async (key: string): Promise<AppConfigRecord | undefined> => {
-      const row = await this.api.dbGet<any>(
-        'SELECT * FROM app_settings WHERE key = ?',
-        [key]
-      );
+      const row = await this.api.dbGetConfig(key);
       if (!row) return undefined;
       return {
         key: row.key,
@@ -175,18 +150,19 @@ export class SqliteElectronAdapter implements IDatabase {
     },
 
     put: async (record: AppConfigRecord): Promise<void> => {
-      await this.api.dbRun(
-        'INSERT OR REPLACE INTO app_settings (key, value_json, updated_at) VALUES (?, ?, ?)',
-        [record.key, JSON.stringify(record.value), new Date().toISOString()]
+      await this.api.dbPutConfig(
+        record.key,
+        JSON.stringify(record.value),
+        new Date().toISOString()
       );
     },
 
     delete: async (key: string): Promise<void> => {
-      await this.api.dbRun('DELETE FROM app_settings WHERE key = ?', [key]);
+      await this.api.dbDeleteConfig(key);
     },
   };
 
-  async transaction<T>(mode: 'rw' | 'r', ...tablesAndFn: any[]): Promise<T> {
+  async transaction<T>(_mode: 'rw' | 'r', ...tablesAndFn: any[]): Promise<T> {
     const fn = tablesAndFn[tablesAndFn.length - 1];
     if (typeof fn === 'function') {
       return await fn();
@@ -205,14 +181,14 @@ export class SqliteElectronAdapter implements IDatabase {
   async getStats(): Promise<DatabaseStats> {
     const info = await this.api.getDbInfo();
     const vaultCount = (await this.vaults.toArray()).length;
-    const recordCountRow = await this.api.dbGet<any>('SELECT COUNT(*) as cnt FROM records');
+    const recordCount = await this.api.dbCountRecords();
 
     return {
       engine: 'sqlite-native',
       filePath: info.path,
       fileSizeBytes: info.sizeBytes,
       vaultCount,
-      recordCount: recordCountRow?.cnt || 0,
+      recordCount: recordCount || 0,
       journalMode: info.journalMode || 'WAL',
     };
   }

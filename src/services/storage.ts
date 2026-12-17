@@ -400,12 +400,13 @@ export async function saveEncryptedRecord<T extends { id: string; vaultId: strin
   await db.records.put(record);
 }
 
-// Bulk save items encrypted to Dexie
+// Bulk save items encrypted to Dexie atomically
 export async function bulkSaveEncryptedRecords<T extends { id: string; vaultId: string; updatedAt?: string }>(
   type: EncryptedRecord['type'],
   items: T[],
   key: CryptoKey
 ): Promise<void> {
+  if (!items || items.length === 0) return;
   const records: EncryptedRecord[] = [];
   for (const item of items) {
     const enc = await encryptData(item, key);
@@ -418,7 +419,9 @@ export async function bulkSaveEncryptedRecords<T extends { id: string; vaultId: 
       updatedAt: item.updatedAt || new Date().toISOString(),
     });
   }
-  await db.records.bulkPut(records);
+  await db.transaction('rw', db.vaults, db.records, async () => {
+    await db.records.bulkPut(records);
+  });
 }
 
 // Delete item from Dexie

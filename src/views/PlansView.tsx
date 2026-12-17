@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useConfirm } from '../context/DialogContext';
@@ -59,11 +59,11 @@ export const PlansView: React.FC = () => {
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
 
   // Compute days difference
-  const getDaysDiff = (targetDate: string) => {
+  const getDaysDiff = useCallback((targetDate: string) => {
     const t = new Date(targetDate + 'T00:00:00').getTime();
     const now = new Date(todayStr + 'T00:00:00').getTime();
     return Math.round((t - now) / (1000 * 60 * 60 * 24));
-  };
+  }, [todayStr]);
 
   const activePlans = useMemo(() => {
     return plannedExpenses
@@ -77,11 +77,11 @@ export const PlansView: React.FC = () => {
       const diff = getDaysDiff(p.dueDate);
       return diff >= 0 && diff <= 30;
     });
-  }, [activePlans]);
+  }, [activePlans, getDaysDiff]);
 
   const overduePlans = useMemo(() => {
     return activePlans.filter((p) => getDaysDiff(p.dueDate) < 0 && p.status === 'pending');
-  }, [activePlans]);
+  }, [activePlans, getDaysDiff]);
 
   const totalNext30Days = useMemo(() => {
     return next30DaysPlans.reduce((sum, p) => sum + p.amount, 0);

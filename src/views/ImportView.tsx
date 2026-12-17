@@ -1301,7 +1301,7 @@ export const ImportView: React.FC = () => {
                 ))}
               </datalist>
 
-              <div className="overflow-x-auto max-h-[60vh] custom-scrollbar">
+              <div className="overflow-x-auto max-h-[60dvh] custom-scrollbar">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-moss/70 border-b border-line text-muted font-bold uppercase tracking-wider text-xs sticky top-0 z-10 backdrop-blur-sm">

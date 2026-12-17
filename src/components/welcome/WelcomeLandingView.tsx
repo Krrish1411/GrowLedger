@@ -244,7 +244,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
     try {
       const legacyDemoPassword = 'DemoPassword123!@';
 
-      const existingDemo = allVaults.find((v) => v.isDemo || v.name.toLowerCase().includes('demo'));
+      const existingDemo = allVaults.find((v) => Boolean(v.isDemo));
       if (existingDemo) {
         const secret = existingDemo.passwordless ? PASSWORDLESS_SECRET : legacyDemoPassword;
         const key = await deriveKey(secret, existingDemo.salt, existingDemo.iterations);
@@ -526,7 +526,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
       size: '88 MB',
       href: releaseInfo?.downloads?.windows || latestReleasesUrl,
       badge: 'Production Ready',
-      note: 'Instant offline installer with native Chromium sandbox',
+      note: 'Instant offline desktop installer with local encrypted storage',
       action: 'download',
     },
     {

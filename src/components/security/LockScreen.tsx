@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Modal } from '../common/Modal';
 import { OnboardingModal } from './OnboardingModal';
 import { PasswordRequirementsList } from './PasswordRequirementsList';
-import { WelcomeLandingView } from '../welcome/WelcomeLandingView';
 import { importVaultEncrypted, importPlainSnapshot, inspectBackupPayload } from '../../services/backup';
 import { PASSWORDLESS_SECRET, isAcceptablePassword } from '../../services/crypto';
 import { Lock, Unlock, Shield, Plus, Upload, KeyRound, CheckCircle2, Sparkles, Eye, EyeOff } from 'lucide-react';
+
+const WelcomeLandingView = lazy(() =>
+  import('../welcome/WelcomeLandingView').then((m) => ({ default: m.WelcomeLandingView }))
+);
 
 export const LockScreen: React.FC = () => {
   const { allVaults, activeVault, unlockVaultWithPassword, setActiveVaultMeta, refreshVaultList } = useAuth();
@@ -136,10 +139,18 @@ export const LockScreen: React.FC = () => {
 
   if (showWelcomeLanding || allVaults.length === 0) {
     return (
-      <WelcomeLandingView
-        canGoBackToLock={allVaults.length > 0}
-        onBackToLock={() => setShowWelcomeLanding(false)}
-      />
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-ground flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-pine-600 border-t-transparent rounded-full animate-spin" />
+          </div>
+        }
+      >
+        <WelcomeLandingView
+          canGoBackToLock={allVaults.length > 0}
+          onBackToLock={() => setShowWelcomeLanding(false)}
+        />
+      </Suspense>
     );
   }
 

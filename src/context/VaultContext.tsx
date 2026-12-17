@@ -29,6 +29,8 @@ import type { VaultMergePlan } from '../domain/vaultMerge';
 import { useAuth } from './AuthContext';
 import { FEATURES } from '../config/features';
 import { syncDerivedDues, buildDuePayTransaction, advanceDueDate } from '../domain/dues';
+import { computeAccountLedgerDeltas } from '../domain/ledger';
+import { round2 } from '../domain/fx';
 import { db } from '../db';
 import {
   saveEncryptedRecord,
@@ -179,6 +181,7 @@ interface VaultContextType {
   // Document Operations
   documentFolders: DocumentFolder[];
   loadDocumentDataUrl: (docId: string) => Promise<string>;
+  getAllDocPayloads: () => Promise<NonNullable<VaultData['docPayloads']>>;
   addDocument: (
     doc: Omit<DocumentRecord, 'id' | 'vaultId' | 'createdAt' | 'updatedAt'>,
     fileDataUrl?: string,
@@ -408,7 +411,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           if (snapshot && snapshot.accounts && snapshot.accounts.length > 0) {
             setAccounts(snapshot.accounts);
             setTransactions(snapshot.transactions || []);
-            setCategories(snapshot.categories && snapshot.categories.length > 0 ? snapshot.categories : categories);
+            setCategories((prev) =>
+              snapshot.categories && snapshot.categories.length > 0 ? snapshot.categories : prev
+            );
             setPeopleLedger([]);
             setBudgets([]);
             setGoals([]);
@@ -981,55 +986,13 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     scheduleBroadcast();
   };
 
-  // Financial arithmetic precision helper (avoids floating-point errors like 0.1 + 0.2 = 0.30000000000000004)
-  const round2 = (num: number): number => Math.round((num + Number.EPSILON) * 100) / 100;
-
   // Compute double-entry ledger deltas across transactions and people ledger
   const computeLedgerDeltas = useCallback((): Record<string, number> => {
-    const calculatedDeltas: Record<string, number> = {};
-
-    transactionsRef.current.forEach((tx) => {
-      const amt = round2(Math.abs(Number(tx.amount))) || 0;
-      const sourceAcc = accountsRef.current.find((a) => a.id === tx.accountId);
-
-      if (sourceAcc && isTxAfterBaseline(tx.date, sourceAcc.balanceAsOfDate)) {
-        if (tx.type === 'expense') {
-          calculatedDeltas[tx.accountId] = (calculatedDeltas[tx.accountId] || 0) - amt;
-        } else if (tx.type === 'income') {
-          calculatedDeltas[tx.accountId] = (calculatedDeltas[tx.accountId] || 0) + amt;
-        } else if (tx.type === 'transfer') {
-          calculatedDeltas[tx.accountId] = (calculatedDeltas[tx.accountId] || 0) - amt;
-        }
-      }
-
-      if (tx.type === 'transfer' && tx.toAccountId) {
-        const destAcc = accountsRef.current.find((a) => a.id === tx.toAccountId);
-        if (destAcc && isTxAfterBaseline(tx.date, destAcc.balanceAsOfDate)) {
-          calculatedDeltas[tx.toAccountId] = (calculatedDeltas[tx.toAccountId] || 0) + amt;
-        }
-      }
+    return computeAccountLedgerDeltas({
+      accounts: accountsRef.current,
+      transactions: transactionsRef.current,
+      peopleLedger: peopleLedgerRef.current,
     });
-
-    peopleLedgerRef.current.forEach((entry) => {
-      if (entry.accountId) {
-        const acc = accountsRef.current.find((a) => a.id === entry.accountId);
-        if (acc && isTxAfterBaseline(entry.date, acc.balanceAsOfDate)) {
-          const delta = entry.type === 'lent' ? -entry.amount : entry.amount;
-          calculatedDeltas[entry.accountId] = (calculatedDeltas[entry.accountId] || 0) + delta;
-        }
-      }
-      (entry.settlements || []).forEach((s) => {
-        if (s.accountId) {
-          const acc = accountsRef.current.find((a) => a.id === s.accountId);
-          if (acc && isTxAfterBaseline(s.date, acc.balanceAsOfDate)) {
-            const sDelta = entry.type === 'lent' ? s.amount : -s.amount;
-            calculatedDeltas[s.accountId] = (calculatedDeltas[s.accountId] || 0) + sDelta;
-          }
-        }
-      });
-    });
-
-    return calculatedDeltas;
   }, []);
 
   // Compute live discrepancy diff preview for all accounts without mutating database
@@ -1413,9 +1376,10 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
       }
 
-      // 3. Apply net non-zero balance changes to accounts
+      // 3. Apply net non-zero balance changes to accounts (collected and persisted atomically)
       const changedIds = Object.keys(balanceDeltas).filter((accId) => Math.abs(balanceDeltas[accId]) > 0.0001);
       if (changedIds.length > 0) {
+        const accountsToPersist: Account[] = [];
         accountsRef.current = accountsRef.current.map((acc) => {
           if (balanceDeltas[acc.id]) {
             const updatedAcc = {
@@ -1423,12 +1387,15 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               balance: round2(acc.balance + balanceDeltas[acc.id]),
               updatedAt: new Date().toISOString(),
             };
-            saveEncryptedRecord('account', updatedAcc, sessionKey);
+            accountsToPersist.push(updatedAcc);
             return updatedAcc;
           }
           return acc;
         });
         setAccounts(accountsRef.current);
+        if (accountsToPersist.length > 0) {
+          await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
+        }
       }
 
       // 4. Synchronize linked Asset if changed or updated
@@ -1632,6 +1599,87 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           await saveEncryptedRecord('liability', updatedLiab, sessionKey);
         }
       }
+      // 6. Synchronize split-linked Assets and Liabilities (revert old splits, then apply updated splits)
+      if (oldTx.splits && oldTx.splits.length > 0) {
+        for (const sp of oldTx.splits) {
+          if (sp.linkedAssetId && sp.amount > 0) {
+            const targetAsset = assetsRef.current.find((a) => a.id === sp.linkedAssetId);
+            if (targetAsset) {
+              const updatedTranches = (targetAsset.tranches || []).filter(
+                (t) => t.transactionId !== oldTx.id
+              );
+              const updatedAsset: Asset = {
+                ...targetAsset,
+                tranches: updatedTranches,
+                currentValue: Math.max(0, round2(targetAsset.currentValue - sp.amount)),
+                purchasePrice: Math.max(0, round2((targetAsset.purchasePrice || 0) - sp.amount)),
+                updatedAt: new Date().toISOString(),
+              };
+              assetsRef.current = assetsRef.current.map((a) => (a.id === updatedAsset.id ? updatedAsset : a));
+              setAssets(assetsRef.current);
+              await saveEncryptedRecord('asset', updatedAsset, sessionKey);
+            }
+          }
+          if (sp.linkedLiabilityId && sp.amount > 0) {
+            const targetLiab = liabilitiesRef.current.find((l) => l.id === sp.linkedLiabilityId);
+            if (targetLiab) {
+              const updatedLiab: Liability = {
+                ...targetLiab,
+                outstandingBalance: round2(targetLiab.outstandingBalance + sp.amount),
+                updatedAt: new Date().toISOString(),
+              };
+              liabilitiesRef.current = liabilitiesRef.current.map((l) =>
+                l.id === updatedLiab.id ? updatedLiab : l
+              );
+              setLiabilities(liabilitiesRef.current);
+              await saveEncryptedRecord('liability', updatedLiab, sessionKey);
+            }
+          }
+        }
+      }
+
+      if (updated.splits && updated.splits.length > 0) {
+        for (const sp of updated.splits) {
+          if (sp.linkedAssetId && sp.amount > 0) {
+            const targetAsset = assetsRef.current.find((a) => a.id === sp.linkedAssetId);
+            if (targetAsset) {
+              const newTranche: AssetTranche = {
+                id: generateUUID(),
+                date: updated.date,
+                amount: sp.amount,
+                transactionId: updated.id,
+                note: sp.note || updated.note || 'Split Allocation',
+              };
+              const updatedTranches = [...(targetAsset.tranches || []), newTranche];
+              const updatedAsset: Asset = {
+                ...targetAsset,
+                tranches: updatedTranches,
+                currentValue: round2(targetAsset.currentValue + sp.amount),
+                purchasePrice: round2((targetAsset.purchasePrice || 0) + sp.amount),
+                updatedAt: new Date().toISOString(),
+              };
+              assetsRef.current = assetsRef.current.map((a) => (a.id === updatedAsset.id ? updatedAsset : a));
+              setAssets(assetsRef.current);
+              await saveEncryptedRecord('asset', updatedAsset, sessionKey);
+            }
+          }
+          if (sp.linkedLiabilityId && sp.amount > 0) {
+            const targetLiab = liabilitiesRef.current.find((l) => l.id === sp.linkedLiabilityId);
+            if (targetLiab) {
+              const updatedLiab: Liability = {
+                ...targetLiab,
+                outstandingBalance: Math.max(0, round2(targetLiab.outstandingBalance - sp.amount)),
+                updatedAt: new Date().toISOString(),
+              };
+              liabilitiesRef.current = liabilitiesRef.current.map((l) =>
+                l.id === updatedLiab.id ? updatedLiab : l
+              );
+              setLiabilities(liabilitiesRef.current);
+              await saveEncryptedRecord('liability', updatedLiab, sessionKey);
+            }
+          }
+        }
+      }
     }
 
     transactionsRef.current = transactionsRef.current
@@ -1668,8 +1716,51 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
       }
 
-      const changedAccIds = Object.keys(balanceDeltas);
+      // Cascade-revert all People Ledger entries created by this transaction (e.g. group split / paid-by-contact)
+      const linkedPeopleEntries = peopleLedgerRef.current.filter((p) => p.linkedTxId === id);
+      if (linkedPeopleEntries.length > 0) {
+        const linkedPeopleIds = new Set(linkedPeopleEntries.map((p) => p.id));
+        for (const p of linkedPeopleEntries) {
+          if (p.accountId) {
+            const pAcc = accountsRef.current.find((a) => a.id === p.accountId);
+            if (pAcc && isTxAfterBaseline(p.date, pAcc.balanceAsOfDate)) {
+              const revDelta = p.type === 'lent' ? p.amount : -p.amount;
+              balanceDeltas[p.accountId] = (balanceDeltas[p.accountId] || 0) + revDelta;
+            }
+          }
+          (p.settlements || []).forEach((s) => {
+            if (s.accountId) {
+              const sAcc = accountsRef.current.find((a) => a.id === s.accountId);
+              if (sAcc && isTxAfterBaseline(s.date, sAcc.balanceAsOfDate)) {
+                const sRevDelta = p.type === 'lent' ? -s.amount : s.amount;
+                balanceDeltas[s.accountId] = (balanceDeltas[s.accountId] || 0) + sRevDelta;
+              }
+            }
+          });
+        }
+
+        // Clean up any settlement transactions tied to those people entries before deleting entries
+        const orphanedSettlementTxs = transactionsRef.current.filter(
+          (t) => t.id !== id && t.linkedPeopleEntryId && linkedPeopleIds.has(t.linkedPeopleEntryId)
+        );
+        if (orphanedSettlementTxs.length > 0) {
+          const orphanIds = new Set(orphanedSettlementTxs.map((t) => t.id));
+          transactionsRef.current = transactionsRef.current.filter((t) => !orphanIds.has(t.id));
+          for (const orphanId of orphanIds) {
+            await deleteRecord(orphanId);
+          }
+        }
+
+        peopleLedgerRef.current = peopleLedgerRef.current.filter((p) => !linkedPeopleIds.has(p.id));
+        setPeopleLedger(peopleLedgerRef.current);
+        for (const pId of linkedPeopleIds) {
+          await deleteRecord(pId);
+        }
+      }
+
+      const changedAccIds = Object.keys(balanceDeltas).filter((accId) => Math.abs(balanceDeltas[accId]) > 0.0001);
       if (changedAccIds.length > 0) {
+        const accountsToPersist: Account[] = [];
         accountsRef.current = accountsRef.current.map((acc) => {
           if (balanceDeltas[acc.id]) {
             const updated = {
@@ -1677,12 +1768,15 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               balance: round2(acc.balance + balanceDeltas[acc.id]),
               updatedAt: new Date().toISOString(),
             };
-            saveEncryptedRecord('account', updated, sessionKey);
+            accountsToPersist.push(updated);
             return updated;
           }
           return acc;
         });
         setAccounts(accountsRef.current);
+        if (accountsToPersist.length > 0) {
+          await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
+        }
       }
 
       // If linked to an Asset, remove the tranche and adjust valuation/units
@@ -1848,8 +1942,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     });
 
-    const changedAccIds = Object.keys(balanceDeltas);
+    const changedAccIds = Object.keys(balanceDeltas).filter((accId) => Math.abs(balanceDeltas[accId]) > 0.0001);
     if (changedAccIds.length > 0) {
+      const accountsToPersist: Account[] = [];
       accountsRef.current = accountsRef.current.map((acc) => {
         if (balanceDeltas[acc.id]) {
           const updated = {
@@ -1857,12 +1952,15 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             balance: round2(acc.balance + balanceDeltas[acc.id]),
             updatedAt: new Date().toISOString(),
           };
-          saveEncryptedRecord('account', updated, sessionKey);
+          accountsToPersist.push(updated);
           return updated;
         }
         return acc;
       });
       setAccounts(accountsRef.current);
+      if (accountsToPersist.length > 0) {
+        await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
+      }
     }
 
     await bulkSaveEncryptedRecords('transaction', newTxs, sessionKey);
@@ -2029,8 +2127,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     // Apply combined account balance reversions
-    const changedAccIds = Object.keys(balanceDeltas);
+    const changedAccIds = Object.keys(balanceDeltas).filter((accId) => Math.abs(balanceDeltas[accId]) > 0.0001);
     if (changedAccIds.length > 0) {
+      const accountsToPersist: Account[] = [];
       accountsRef.current = accountsRef.current.map((acc) => {
         if (balanceDeltas[acc.id]) {
           const updated = {
@@ -2038,12 +2137,15 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             balance: round2(acc.balance + balanceDeltas[acc.id]),
             updatedAt: new Date().toISOString(),
           };
-          saveEncryptedRecord('account', updated, sessionKey);
+          accountsToPersist.push(updated);
           return updated;
         }
         return acc;
       });
       setAccounts(accountsRef.current);
+      if (accountsToPersist.length > 0) {
+        await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
+      }
     }
 
     // Delete batch transactions
@@ -2474,6 +2576,42 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     peopleLedgerRef.current = peopleLedgerRef.current.map((p) => (p.id === entryId ? updatedTarget : p));
     setPeopleLedger(peopleLedgerRef.current);
     await saveEncryptedRecord('people', updatedTarget, sessionKey);
+
+    // 4. Sync linked people_settlement transaction (without calling updateTransaction which would double-apply account deltas)
+    const linkedTx = transactionsRef.current.find(
+      (t) =>
+        t.linkedSettlementId === settlementId ||
+        (t.subType === 'people_settlement' &&
+          t.linkedPeopleEntryId === entryId &&
+          t.date === oldSettlement.date &&
+          Math.abs(t.amount - oldSettlement.amount) < 0.01 &&
+          (!oldSettlement.accountId || t.accountId === oldSettlement.accountId))
+    );
+    if (linkedTx) {
+      if (updates.accountId) {
+        const targetAcc = accountsRef.current.find((a) => a.id === updates.accountId);
+        const updatedTx: Transaction = {
+          ...linkedTx,
+          amount: validAmount,
+          date: updates.date,
+          accountId: updates.accountId,
+          currency: targetAcc?.currency || linkedTx.currency,
+          note: updates.note?.trim()
+            ? `Settlement: ${target.contactName} (${updates.note.trim()})`
+            : `Settlement: ${target.contactName}`,
+          updatedAt: new Date().toISOString(),
+        };
+        transactionsRef.current = transactionsRef.current
+          .map((t) => (t.id === updatedTx.id ? updatedTx : t))
+          .sort((a, b) => b.date.localeCompare(a.date));
+        setTransactions(transactionsRef.current);
+        await saveEncryptedRecord('transaction', updatedTx, sessionKey);
+      } else {
+        transactionsRef.current = transactionsRef.current.filter((t) => t.id !== linkedTx.id);
+        setTransactions(transactionsRef.current);
+        await deleteRecord(linkedTx.id);
+      }
+    }
   };
 
   const deleteSettlement = async (entryId: string, settlementId: string): Promise<void> => {
@@ -2505,7 +2643,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setPeopleLedger(peopleLedgerRef.current);
     await saveEncryptedRecord('people', updatedEntry, sessionKey);
 
-    // Reverse account balance if settlement had an account linked
+    // Reverse account balance ONCE if settlement had an account linked
     if (settlementToDelete.accountId) {
       const acc = accountsRef.current.find((a) => a.id === settlementToDelete.accountId);
       if (acc && isTxAfterBaseline(settlementToDelete.date, acc.balanceAsOfDate)) {
@@ -2514,6 +2652,25 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         accountsRef.current = accountsRef.current.map((a) => (a.id === updatedAcc.id ? updatedAcc : a));
         setAccounts(accountsRef.current);
         await saveEncryptedRecord('account', updatedAcc, sessionKey);
+      }
+    }
+
+    // Remove linked people_settlement transaction(s) directly (account balance already reversed above)
+    const linkedTxs = transactionsRef.current.filter(
+      (t) =>
+        t.linkedSettlementId === settlementId ||
+        (t.subType === 'people_settlement' &&
+          t.linkedPeopleEntryId === entryId &&
+          t.date === settlementToDelete.date &&
+          Math.abs(t.amount - settlementToDelete.amount) < 0.01 &&
+          (!settlementToDelete.accountId || t.accountId === settlementToDelete.accountId))
+    );
+    if (linkedTxs.length > 0) {
+      const linkedTxIds = new Set(linkedTxs.map((t) => t.id));
+      transactionsRef.current = transactionsRef.current.filter((t) => !linkedTxIds.has(t.id));
+      setTransactions(transactionsRef.current);
+      for (const txId of linkedTxIds) {
+        await deleteRecord(txId);
       }
     }
   };
@@ -2545,9 +2702,10 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
       });
 
-      // Apply deltas to accounts
+      // Apply deltas to accounts atomically
       const changedIds = Object.keys(balanceDeltas).filter((aId) => Math.abs(balanceDeltas[aId]) > 0.0001);
       if (changedIds.length > 0) {
+        const accountsToPersist: Account[] = [];
         accountsRef.current = accountsRef.current.map((acc) => {
           if (balanceDeltas[acc.id]) {
             const updatedAcc = {
@@ -2555,12 +2713,28 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               balance: round2(acc.balance + balanceDeltas[acc.id]),
               updatedAt: new Date().toISOString(),
             };
-            saveEncryptedRecord('account', updatedAcc, sessionKey);
+            accountsToPersist.push(updatedAcc);
             return updatedAcc;
           }
           return acc;
         });
         setAccounts(accountsRef.current);
+        if (accountsToPersist.length > 0) {
+          await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
+        }
+      }
+    }
+
+    // Delete any linked people_settlement transactions directly (balance already reversed once above)
+    const linkedSettlementTxs = transactionsRef.current.filter(
+      (t) => t.linkedPeopleEntryId === id && (t.subType === 'people_settlement' || Boolean(t.linkedSettlementId))
+    );
+    if (linkedSettlementTxs.length > 0) {
+      const linkedIds = new Set(linkedSettlementTxs.map((t) => t.id));
+      transactionsRef.current = transactionsRef.current.filter((t) => !linkedIds.has(t.id));
+      setTransactions(transactionsRef.current);
+      for (const txId of linkedIds) {
+        await deleteRecord(txId);
       }
     }
 
@@ -3076,6 +3250,22 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return '';
   };
 
+  const getAllDocPayloads = useCallback(async (): Promise<NonNullable<VaultData['docPayloads']>> => {
+    if (!activeVault || !sessionKey) return [];
+    const allRows = await db.records.where('vaultId').equals(activeVault.id).toArray();
+    const payloadRows = allRows.filter((row) => (row.type as any) === 'doc_payload');
+    const decryptedPayloads: NonNullable<VaultData['docPayloads']> = [];
+    for (const row of payloadRows) {
+      try {
+        const payload = await decryptData<DocumentPayload>(row.iv, row.ciphertext, sessionKey);
+        decryptedPayloads.push(payload);
+      } catch (err) {
+        console.warn(`Failed to decrypt doc_payload ${row.id}:`, err);
+      }
+    }
+    return decryptedPayloads;
+  }, [activeVault, sessionKey]);
+
   const addDocument = async (
     data: Omit<DocumentRecord, 'id' | 'vaultId' | 'createdAt' | 'updatedAt'>,
     fileDataUrl?: string,
@@ -3526,6 +3716,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         deleteLiability,
         documentFolders,
         loadDocumentDataUrl,
+        getAllDocPayloads,
         addDocument,
         updateDocument,
         deleteDocument,

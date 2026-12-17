@@ -17,6 +17,15 @@ import { pdfSafeText } from '../utils/pdfText';
 import { formatReadableDate } from '../utils/dates';
 import { downloadFile } from './backup';
 import { saveAppFile, type SaveFileResult } from './fileSaver';
+import { convertToBase, round2 } from '../domain/fx';
+
+export function sanitizeSpreadsheetCell(value: unknown): string {
+  const str = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return `'${str}`;
+  }
+  return str;
+}
 
 export function getPdfCurrencySymbol(currency: string): string {
   if (currency === 'INR') return 'Rs. ';
@@ -227,17 +236,17 @@ export async function exportTransactionsToExcel(
     }
 
     return {
-      Date: item.date,
-      Flow: flow,
-      Type: (item.type || '').toUpperCase(),
-      Category: item.categoryId ? catMap.get(item.categoryId) || 'Uncategorized' : 'Transfer/General',
-      Account: item.accountId ? accMap.get(item.accountId) || 'General' : '-',
+      Date: sanitizeSpreadsheetCell(item.date),
+      Flow: sanitizeSpreadsheetCell(flow),
+      Type: sanitizeSpreadsheetCell((item.type || '').toUpperCase()),
+      Category: sanitizeSpreadsheetCell(item.categoryId ? catMap.get(item.categoryId) || 'Uncategorized' : 'Transfer/General'),
+      Account: sanitizeSpreadsheetCell(item.accountId ? accMap.get(item.accountId) || 'General' : '-'),
       Amount: Number(item.amount || 0),
-      Currency: item.currency || vault.currency,
-      'Description / Note': item.note || (item as any).title || '',
-      'Entity / Contact': (item as any).contactName || '',
-      Tags: Array.isArray(item.tags) ? item.tags.join(', ') : '',
-      'Split Details': splitsSummary,
+      Currency: sanitizeSpreadsheetCell(item.currency || vault.currency),
+      'Description / Note': sanitizeSpreadsheetCell(item.note || (item as any).title || ''),
+      'Entity / Contact': sanitizeSpreadsheetCell((item as any).contactName || ''),
+      Tags: sanitizeSpreadsheetCell(Array.isArray(item.tags) ? item.tags.join(', ') : ''),
+      'Split Details': sanitizeSpreadsheetCell(splitsSummary),
     };
   });
 
@@ -276,13 +285,13 @@ export async function exportTransactionsToExcel(
       const parentAmt = rawTx.amount || 1;
       rawTx.splits.forEach((s) => {
         splitRows.push({
-          'Parent Date': rawTx.date,
-          'Parent Description': rawTx.note || 'Split Transaction',
-          'Parent Account': accMap.get(rawTx.accountId) || 'Account',
-          'Split Category': catMap.get(s.categoryId || '') || 'Uncategorized',
-          'Split Note': s.note || '',
+          'Parent Date': sanitizeSpreadsheetCell(rawTx.date),
+          'Parent Description': sanitizeSpreadsheetCell(rawTx.note || 'Split Transaction'),
+          'Parent Account': sanitizeSpreadsheetCell(accMap.get(rawTx.accountId) || 'Account'),
+          'Split Category': sanitizeSpreadsheetCell(catMap.get(s.categoryId || '') || 'Uncategorized'),
+          'Split Note': sanitizeSpreadsheetCell(s.note || ''),
           'Split Amount': s.amount,
-          '% of Parent': `${((s.amount / parentAmt) * 100).toFixed(1)}%`,
+          '% of Parent': sanitizeSpreadsheetCell(`${((s.amount / parentAmt) * 100).toFixed(1)}%`),
         });
       });
     }
@@ -312,10 +321,10 @@ export async function exportTransactionsToExcel(
   });
 
   const summarySheetData = [
-    { Metric: 'Vault Entity', Value: vault.name },
-    { Metric: 'Primary Currency', Value: vault.currency },
-    { Metric: 'Number Format', Value: vault.numberFormat },
-    { Metric: 'Export Timestamp', Value: new Date().toISOString() },
+    { Metric: 'Vault Entity', Value: sanitizeSpreadsheetCell(vault.name) },
+    { Metric: 'Primary Currency', Value: sanitizeSpreadsheetCell(vault.currency) },
+    { Metric: 'Number Format', Value: sanitizeSpreadsheetCell(vault.numberFormat) },
+    { Metric: 'Export Timestamp', Value: sanitizeSpreadsheetCell(new Date().toISOString()) },
     { Metric: 'Filtered Entries Count', Value: entries.length },
     { Metric: 'Total Filtered Inflows', Value: totalInflows },
     { Metric: 'Total Filtered Outflows', Value: totalOutflows },
@@ -707,85 +716,121 @@ export async function exportComprehensiveDossierPDF(data: ComprehensiveReportDat
     doc.text('As of current reporting period • Double-entry reconciled assets, debts & net worth', 14, currentY + 4.5);
     currentY += 8;
 
-    // Build Structured Balance Sheet Schedules
-    // Assets: Liquid Accounts + Physical Assets + Receivables (People Lent)
+    // Build Structured Balance Sheet Schedules (FX-normalized & debt-separated matching moneyEngine.ts)
+    const fxRates = vault.exchangeRates || {};
+    const toBase = (amt: number, cur?: string) =>
+      convertToBase(amt, cur || vault.currency, vault.currency, fxRates);
+
     let totalLiquidAssets = 0;
+    let totalDebtLiabilities = 0;
     const assetRows: any[][] = [];
+    const liabilityRows: any[][] = [];
 
     accounts.forEach((a) => {
-      totalLiquidAssets += a.balance;
-      assetRows.push([
-        'Liquid Asset',
-        a.name,
-        `Account: ${a.type.toUpperCase()}`,
-        `${currencySymbol}${formatRawNumber(a.balance, vault.numberFormat)}`,
-      ]);
+      const converted = toBase(a.balance, a.currency);
+      if (a.type === 'credit_card') {
+        if (a.balance < 0) {
+          const payable = Math.abs(converted);
+          totalDebtLiabilities += payable;
+          liabilityRows.push([
+            'Credit Card Payable',
+            a.name,
+            'Revolving Credit Card',
+            `${currencySymbol}${formatRawNumber(round2(payable), vault.numberFormat)}`,
+          ]);
+        } else if (a.balance > 0) {
+          totalLiquidAssets += converted;
+          assetRows.push([
+            'Credit Card Credit Balance',
+            a.name,
+            `Account: ${a.type.toUpperCase()}`,
+            `${currencySymbol}${formatRawNumber(round2(converted), vault.numberFormat)}`,
+          ]);
+        }
+      } else if (a.balance >= 0) {
+        totalLiquidAssets += converted;
+        assetRows.push([
+          'Liquid Asset',
+          a.name,
+          `Account: ${a.type.toUpperCase()}`,
+          `${currencySymbol}${formatRawNumber(round2(converted), vault.numberFormat)}`,
+        ]);
+      } else {
+        const overdraft = Math.abs(converted);
+        totalDebtLiabilities += overdraft;
+        liabilityRows.push([
+          'Overdraft',
+          a.name,
+          `Overdrawn ${a.type.toUpperCase()}`,
+          `${currencySymbol}${formatRawNumber(round2(overdraft), vault.numberFormat)}`,
+        ]);
+      }
     });
 
     let totalPhysicalAssets = 0;
     assets.forEach((ast) => {
-      totalPhysicalAssets += ast.currentValue;
+      const converted = toBase(ast.currentValue || 0, ast.currency);
+      totalPhysicalAssets += converted;
       assetRows.push([
         'Capital Asset',
         ast.name,
         ast.type.replace('_', ' ').toUpperCase(),
-        `${currencySymbol}${formatRawNumber(ast.currentValue, vault.numberFormat)}`,
+        `${currencySymbol}${formatRawNumber(round2(converted), vault.numberFormat)}`,
       ]);
     });
 
-    // Custodial Receivables (Lent to People)
+    // Custodial Receivables (Lent to People, active/open only matching moneyEngine.ts)
     let totalReceivables = 0;
-    peopleLedger
+    const activePeople = peopleLedger.filter((p) => p.status !== 'closed');
+    activePeople
       .filter((p) => p.type === 'lent')
       .forEach((p) => {
         const settled = (p.settlements || []).reduce((sum, s) => sum + s.amount, 0);
-        const rem = Math.max(0, p.amount - settled);
+        const rem = toBase(Math.max(0, p.amount - settled), p.currency);
         if (rem > 0) {
           totalReceivables += rem;
           assetRows.push([
             'Receivable',
             `Lent to ${p.contactName}`,
             'Short-Term Receivable',
-            `${currencySymbol}${formatRawNumber(rem, vault.numberFormat)}`,
+            `${currencySymbol}${formatRawNumber(round2(rem), vault.numberFormat)}`,
           ]);
         }
       });
 
-    const calculatedTotalAssets = totalLiquidAssets + totalPhysicalAssets + totalReceivables;
+    const calculatedTotalAssets = round2(totalLiquidAssets + totalPhysicalAssets + totalReceivables);
 
     // Liabilities: Loans + Debts + Payables (People Borrowed / Custodial Escrow)
-    let totalDebtLiabilities = 0;
-    const liabilityRows: any[][] = [];
-
     liabilities.forEach((l) => {
-      totalDebtLiabilities += l.outstandingBalance;
+      const converted = toBase(l.outstandingBalance || 0, l.currency);
+      totalDebtLiabilities += converted;
       liabilityRows.push([
         'Institutional Debt',
         l.name,
         l.interestRate ? `${l.interestRate}% p.a.` : 'Fixed Debt',
-        `${currencySymbol}${formatRawNumber(l.outstandingBalance, vault.numberFormat)}`,
+        `${currencySymbol}${formatRawNumber(round2(converted), vault.numberFormat)}`,
       ]);
     });
 
     let totalPayables = 0;
-    peopleLedger
+    activePeople
       .filter((p) => p.type === 'borrowed' || p.type === 'holding')
       .forEach((p) => {
         const settled = (p.settlements || []).reduce((sum, s) => sum + s.amount, 0);
-        const rem = Math.max(0, p.amount - settled);
+        const rem = toBase(Math.max(0, p.amount - settled), p.currency);
         if (rem > 0) {
           totalPayables += rem;
           liabilityRows.push([
             p.type === 'holding' ? 'Escrow / Trust' : 'Payable',
             `${p.type === 'holding' ? 'Holding for' : 'Borrowed from'} ${p.contactName}`,
             'Short-Term Commitment',
-            `${currencySymbol}${formatRawNumber(rem, vault.numberFormat)}`,
+            `${currencySymbol}${formatRawNumber(round2(rem), vault.numberFormat)}`,
           ]);
         }
       });
 
-    const calculatedTotalLiabilities = totalDebtLiabilities + totalPayables;
-    const calculatedNetWorth = calculatedTotalAssets - calculatedTotalLiabilities;
+    const calculatedTotalLiabilities = round2(totalDebtLiabilities + totalPayables);
+    const calculatedNetWorth = round2(calculatedTotalAssets - calculatedTotalLiabilities);
 
     // Merged Balance Sheet Table
     const balanceSheetBody: any[][] = [

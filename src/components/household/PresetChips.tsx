@@ -319,7 +319,7 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
               </div>
             )}
 
-            <div className="space-y-2 max-h-[55vh] overflow-y-auto pr-1 custom-scrollbar">
+            <div className="space-y-2 max-h-[55dvh] overflow-y-auto pr-1 custom-scrollbar">
               {draftPresets.map((item, idx) => (
                 <div
                   key={idx}

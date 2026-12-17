@@ -305,6 +305,245 @@ export async function decryptBackupToVaultData(
   };
 }
 
+/**
+ * Remaps every record ID and foreign key reference to fresh UUIDs scoped to `newVaultId`
+ * so restoring a backup never collides with Dexie's global `id` primary key of live vaults.
+ */
+export function remapVaultDataIds(data: VaultData, newVaultId: string): VaultData {
+  const idMap = new Map<string, string>();
+
+  const registerId = (oldId?: string): string => {
+    if (!oldId) return generateUUID();
+    let mapped = idMap.get(oldId);
+    if (!mapped) {
+      mapped = generateUUID();
+      idMap.set(oldId, mapped);
+    }
+    return mapped;
+  };
+
+  const mapRef = (oldId?: string): string | undefined => {
+    if (!oldId) return undefined;
+    return idMap.get(oldId) ?? oldId;
+  };
+
+  // 1. Register primary IDs for all entities first so forward/cross-references resolve cleanly
+  (data.categories || []).forEach((c) => registerId(c.id));
+  (data.accounts || []).forEach((a) => registerId(a.id));
+  (data.assets || []).forEach((a) => {
+    registerId(a.id);
+    (a.tranches || []).forEach((tr) => registerId(tr.id));
+    (a.valuationHistory || []).forEach((vh) => registerId(vh.id));
+  });
+  (data.liabilities || []).forEach((l) => registerId(l.id));
+  (data.peopleLedger || []).forEach((p) => {
+    registerId(p.id);
+    (p.settlements || []).forEach((s) => registerId(s.id));
+  });
+  (data.transactions || []).forEach((t) => {
+    registerId(t.id);
+    if (t.trancheId) registerId(t.trancheId);
+    (t.splits || []).forEach((sp) => registerId(sp.id));
+  });
+  (data.budgets || []).forEach((b) => registerId(b.id));
+  (data.goals || []).forEach((g) => registerId(g.id));
+  (data.documentFolders || []).forEach((df) => registerId(df.id));
+  (data.documents || []).forEach((d) => registerId(d.id));
+  (data.plannedExpenses || []).forEach((pl) => registerId(pl.id));
+  (data.folders || []).forEach((f) => registerId(f.id));
+  (data.notes || []).forEach((n) => {
+    registerId(n.id);
+    (n.attachments || []).forEach((att) => registerId(att.id));
+  });
+  if (data.householdPrefs) {
+    registerId(data.householdPrefs.id);
+  }
+
+  // 2. Build deep-cloned remapped collections
+  const accounts = (data.accounts || []).map((a) => ({
+    ...a,
+    id: registerId(a.id),
+    vaultId: newVaultId,
+    documentIds: a.documentIds?.map((docId) => mapRef(docId) || docId),
+  }));
+
+  const categories = (data.categories || []).map((c) => ({
+    ...c,
+    id: registerId(c.id),
+    vaultId: newVaultId,
+    parentId: mapRef(c.parentId),
+  }));
+
+  const assets = (data.assets || []).map((a) => ({
+    ...a,
+    id: registerId(a.id),
+    vaultId: newVaultId,
+    documentIds: a.documentIds?.map((docId) => mapRef(docId) || docId),
+    tranches: a.tranches?.map((tr) => ({
+      ...tr,
+      id: registerId(tr.id),
+      transactionId: mapRef(tr.transactionId),
+    })),
+    valuationHistory: (a.valuationHistory || []).map((vh) => ({
+      ...vh,
+      id: registerId(vh.id),
+    })),
+  }));
+
+  const liabilities = (data.liabilities || []).map((l) => ({
+    ...l,
+    id: registerId(l.id),
+    vaultId: newVaultId,
+    documentIds: l.documentIds?.map((docId) => mapRef(docId) || docId),
+  }));
+
+  const peopleLedger = (data.peopleLedger || []).map((p) => ({
+    ...p,
+    id: registerId(p.id),
+    vaultId: newVaultId,
+    accountId: mapRef(p.accountId),
+    linkedAssetId: mapRef(p.linkedAssetId),
+    linkedTxId: mapRef(p.linkedTxId),
+    documentIds: p.documentIds?.map((docId) => mapRef(docId) || docId),
+    settlements: (p.settlements || []).map((s) => ({
+      ...s,
+      id: registerId(s.id),
+      accountId: mapRef(s.accountId),
+    })),
+  }));
+
+  const transactions = (data.transactions || []).map((t) => ({
+    ...t,
+    id: registerId(t.id),
+    vaultId: newVaultId,
+    accountId: mapRef(t.accountId) || t.accountId,
+    toAccountId: mapRef(t.toAccountId),
+    categoryId: mapRef(t.categoryId),
+    subcategoryId: mapRef(t.subcategoryId),
+    linkedAssetId: mapRef(t.linkedAssetId),
+    linkedLiabilityId: mapRef(t.linkedLiabilityId),
+    linkedPeopleEntryId: mapRef(t.linkedPeopleEntryId),
+    linkedSettlementId: mapRef(t.linkedSettlementId),
+    paidByContactId: mapRef(t.paidByContactId),
+    trancheId: mapRef(t.trancheId),
+    documentIds: t.documentIds?.map((docId) => mapRef(docId) || docId),
+    splits: t.splits?.map((sp) => ({
+      ...sp,
+      id: registerId(sp.id),
+      categoryId: mapRef(sp.categoryId),
+      linkedAssetId: mapRef(sp.linkedAssetId),
+      linkedLiabilityId: mapRef(sp.linkedLiabilityId),
+    })),
+  }));
+
+  const budgets = (data.budgets || []).map((b) => ({
+    ...b,
+    id: registerId(b.id),
+    vaultId: newVaultId,
+    categoryId: mapRef(b.categoryId) || b.categoryId,
+  }));
+
+  const goals = (data.goals || []).map((g) => ({
+    ...g,
+    id: registerId(g.id),
+    vaultId: newVaultId,
+    linkedAccountId: mapRef(g.linkedAccountId),
+    documentIds: g.documentIds?.map((docId) => mapRef(docId) || docId),
+  }));
+
+  const documentFolders = (data.documentFolders || []).map((df) => ({
+    ...df,
+    id: registerId(df.id),
+    vaultId: newVaultId,
+  }));
+
+  const documents = (data.documents || []).map((d) => ({
+    ...d,
+    id: registerId(d.id),
+    vaultId: newVaultId,
+    folderId: mapRef(d.folderId),
+    linkedId: mapRef(d.linkedId),
+    links: d.links?.map((lk) => ({
+      ...lk,
+      entityId: mapRef(lk.entityId) || lk.entityId,
+    })),
+  }));
+
+  const plannedExpenses = (data.plannedExpenses || []).map((pl) => ({
+    ...pl,
+    id: registerId(pl.id),
+    vaultId: newVaultId,
+    accountId: pl.accountId ? mapRef(pl.accountId) || null : pl.accountId,
+    categoryId: pl.categoryId ? mapRef(pl.categoryId) || null : pl.categoryId,
+    linkedLiabilityId: mapRef(pl.linkedLiabilityId),
+    linkedAssetId: mapRef(pl.linkedAssetId),
+    linkedDocumentId: mapRef(pl.linkedDocumentId),
+    linkedPeopleEntryId: mapRef(pl.linkedPeopleEntryId),
+    linkedGoalId: mapRef(pl.linkedGoalId),
+  }));
+
+  const folders = (data.folders || []).map((f) => ({
+    ...f,
+    id: registerId(f.id),
+    vaultId: newVaultId,
+  }));
+
+  const notes = (data.notes || []).map((n) => ({
+    ...n,
+    id: registerId(n.id),
+    vaultId: newVaultId,
+    folderId: mapRef(n.folderId) || n.folderId,
+    attachments: n.attachments?.map((att) => ({
+      ...att,
+      id: registerId(att.id),
+    })),
+  }));
+
+  const householdPrefs = data.householdPrefs
+    ? {
+        ...data.householdPrefs,
+        id: registerId(data.householdPrefs.id),
+        vaultId: newVaultId,
+      }
+    : undefined;
+
+  const docPayloads = (data.docPayloads || []).map((dp) => {
+    if (dp.id.startsWith('payload_')) {
+      const oldDocId = dp.id.slice('payload_'.length);
+      const newDocId = idMap.get(oldDocId);
+      return {
+        ...dp,
+        id: newDocId ? `payload_${newDocId}` : `payload_${generateUUID()}`,
+        vaultId: newVaultId,
+      };
+    }
+    const newDocId = idMap.get(dp.id);
+    return {
+      ...dp,
+      id: newDocId || generateUUID(),
+      vaultId: newVaultId,
+    };
+  });
+
+  return {
+    accounts,
+    transactions,
+    categories,
+    peopleLedger,
+    budgets,
+    goals,
+    assets,
+    liabilities,
+    documents,
+    documentFolders,
+    plannedExpenses,
+    notes,
+    folders,
+    householdPrefs,
+    docPayloads,
+  };
+}
+
 // Restore Vault from Encrypted JSON
 export async function importVaultEncrypted(
   backupJsonString: string,
@@ -333,28 +572,27 @@ export async function importVaultEncrypted(
   restoredVault.verifier = await generateVerifier(newVaultKey);
   restoredVault.iterations = DEFAULT_PBKDF2_ITERATIONS;
 
-  // Save to IndexedDB
-  await db.vaults.put(restoredVault);
-
+  const remappedData = remapVaultDataIds(parsed.data, restoredVault.id);
   const encryptedRecords: Array<{ id: string; vaultId: string; type: any; iv: string; ciphertext: string; updatedAt: string }> = [];
 
   const types: Array<{ type: any; items: any[] }> = [
-    { type: 'account', items: parsed.data.accounts || [] },
-    { type: 'transaction', items: parsed.data.transactions || [] },
-    { type: 'category', items: parsed.data.categories || [] },
-    { type: 'people', items: parsed.data.peopleLedger || [] },
-    { type: 'budget', items: parsed.data.budgets || [] },
-    { type: 'goal', items: parsed.data.goals || [] },
-    { type: 'asset', items: parsed.data.assets || [] },
-    { type: 'liability', items: parsed.data.liabilities || [] },
-    { type: 'document', items: parsed.data.documents || [] },
-    { type: 'doc_folder', items: parsed.data.documentFolders || [] },
-    { type: 'plan', items: parsed.data.plannedExpenses || [] },
-    { type: 'note', items: (parsed.data as any).notes || [] },
-    { type: 'folder', items: (parsed.data as any).folders || [] },
+    { type: 'account', items: remappedData.accounts || [] },
+    { type: 'transaction', items: remappedData.transactions || [] },
+    { type: 'category', items: remappedData.categories || [] },
+    { type: 'people', items: remappedData.peopleLedger || [] },
+    { type: 'budget', items: remappedData.budgets || [] },
+    { type: 'goal', items: remappedData.goals || [] },
+    { type: 'asset', items: remappedData.assets || [] },
+    { type: 'liability', items: remappedData.liabilities || [] },
+    { type: 'document', items: remappedData.documents || [] },
+    { type: 'doc_payload', items: remappedData.docPayloads || [] },
+    { type: 'doc_folder', items: remappedData.documentFolders || [] },
+    { type: 'plan', items: remappedData.plannedExpenses || [] },
+    { type: 'note', items: remappedData.notes || [] },
+    { type: 'folder', items: remappedData.folders || [] },
     {
       type: 'household_prefs',
-      items: parsed.data.householdPrefs ? [parsed.data.householdPrefs] : [],
+      items: remappedData.householdPrefs ? [remappedData.householdPrefs] : [],
     },
   ];
 
@@ -373,11 +611,16 @@ export async function importVaultEncrypted(
     }
   }
 
-  await db.records.bulkPut(encryptedRecords);
+  await db.transaction('rw', db.vaults, db.records, async () => {
+    await db.vaults.put(restoredVault);
+    if (encryptedRecords.length > 0) {
+      await db.records.bulkPut(encryptedRecords);
+    }
+  });
 
   return {
     vault: restoredVault,
-    data: parsed.data,
+    data: remappedData,
     key: newVaultKey,
   };
 }
@@ -447,27 +690,27 @@ export async function importPlainSnapshot(
     iterations: DEFAULT_PBKDF2_ITERATIONS,
   };
 
-  await db.vaults.put(restoredVault);
-
+  const remappedData = remapVaultDataIds(data, restoredVault.id);
   const encryptedRecords: Array<{ id: string; vaultId: string; type: any; iv: string; ciphertext: string; updatedAt: string }> = [];
 
   const types: Array<{ type: any; items: any[] }> = [
-    { type: 'account', items: data.accounts || [] },
-    { type: 'transaction', items: data.transactions || [] },
-    { type: 'category', items: data.categories || [] },
-    { type: 'people', items: data.peopleLedger || [] },
-    { type: 'budget', items: data.budgets || [] },
-    { type: 'goal', items: data.goals || [] },
-    { type: 'asset', items: data.assets || [] },
-    { type: 'liability', items: data.liabilities || [] },
-    { type: 'document', items: data.documents || [] },
-    { type: 'doc_folder', items: data.documentFolders || [] },
-    { type: 'plan', items: data.plannedExpenses || [] },
-    { type: 'note', items: (data as any).notes || [] },
-    { type: 'folder', items: (data as any).folders || [] },
+    { type: 'account', items: remappedData.accounts || [] },
+    { type: 'transaction', items: remappedData.transactions || [] },
+    { type: 'category', items: remappedData.categories || [] },
+    { type: 'people', items: remappedData.peopleLedger || [] },
+    { type: 'budget', items: remappedData.budgets || [] },
+    { type: 'goal', items: remappedData.goals || [] },
+    { type: 'asset', items: remappedData.assets || [] },
+    { type: 'liability', items: remappedData.liabilities || [] },
+    { type: 'document', items: remappedData.documents || [] },
+    { type: 'doc_payload', items: remappedData.docPayloads || [] },
+    { type: 'doc_folder', items: remappedData.documentFolders || [] },
+    { type: 'plan', items: remappedData.plannedExpenses || [] },
+    { type: 'note', items: remappedData.notes || [] },
+    { type: 'folder', items: remappedData.folders || [] },
     {
       type: 'household_prefs',
-      items: data.householdPrefs ? [data.householdPrefs] : [],
+      items: remappedData.householdPrefs ? [remappedData.householdPrefs] : [],
     },
   ];
 
@@ -486,11 +729,16 @@ export async function importPlainSnapshot(
     }
   }
 
-  await db.records.bulkPut(encryptedRecords);
+  await db.transaction('rw', db.vaults, db.records, async () => {
+    await db.vaults.put(restoredVault);
+    if (encryptedRecords.length > 0) {
+      await db.records.bulkPut(encryptedRecords);
+    }
+  });
 
   return {
     vault: restoredVault,
-    data,
+    data: remappedData,
     key: newVaultKey,
   };
 }

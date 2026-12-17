@@ -10,6 +10,7 @@ import type {
   HealthScoreBreakdown,
 } from '../types';
 import { isOperatingIncomeTx, isOperatingExpenseTx } from '../domain/moneyEngine';
+import { convertToBase } from '../domain/fx';
 import { formatDateISO } from '../utils/dates';
 
 export interface RatioCalculatorParams {
@@ -22,10 +23,25 @@ export interface RatioCalculatorParams {
   liabilities: Liability[];
   startDate?: string;
   endDate?: string;
+  baseCurrency?: string;
+  fxRates?: Record<string, number>;
 }
 
 export function computeFinancialRatios(params: RatioCalculatorParams): FinancialRatios {
-  const { accounts, transactions, categories, peopleLedger, liabilities, assets, startDate, endDate } = params;
+  const {
+    accounts,
+    transactions,
+    categories,
+    peopleLedger,
+    liabilities,
+    assets,
+    startDate,
+    endDate,
+    baseCurrency = 'INR',
+    fxRates = {},
+  } = params;
+
+  const toBase = (val: number, cur?: string) => convertToBase(val, cur || baseCurrency, baseCurrency, fxRates);
 
   // Filter transactions within selected period (if provided)
   const periodTxs = transactions.filter((tx) => {
@@ -66,38 +82,41 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
       tx.subType === 'debt_payment' ||
       (Boolean(tx.linkedLiabilityId) && tx.type === 'expense');
 
+    const txAmt = toBase(tx.amount, tx.currency);
+
     if (tx.type === 'income') {
       if (isAssetSale) {
-        assetRedemptions += tx.amount;
+        assetRedemptions += txAmt;
         if (tx.realizedGain !== undefined) {
-          realizedCapitalGains += tx.realizedGain;
+          realizedCapitalGains += toBase(tx.realizedGain, tx.currency);
         }
       } else if (isOperatingIncomeTx(tx)) {
         // Pure operational income (Salary, Business, Freelance, Dividends, etc.)
-        operatingIncome += tx.amount;
+        operatingIncome += txAmt;
       }
     } else if (tx.type === 'expense') {
       if (isInvestment) {
-        investedCapital += tx.amount;
+        investedCapital += txAmt;
       } else if (isOperatingExpenseTx(tx, categoryMap)) {
         // Pure operational expense (split-aware for Essential vs Discretionary)
-        operatingExpense += tx.amount;
+        operatingExpense += txAmt;
         if (tx.isRecurring) {
-          recurringExpense += tx.amount;
+          recurringExpense += txAmt;
         }
 
         if (tx.splits && tx.splits.length > 0) {
           tx.splits.forEach((s) => {
+            const sAmt = toBase(s.amount, tx.currency);
             const sCat = s.categoryId ? categoryMap.get(s.categoryId) : undefined;
-            if (sCat?.isEssential) essentialExpense += s.amount;
-            else discretionaryExpense += s.amount;
+            if (sCat?.isEssential) essentialExpense += sAmt;
+            else discretionaryExpense += sAmt;
           });
         } else {
           const cat = tx.categoryId ? categoryMap.get(tx.categoryId) : undefined;
           if (cat?.isEssential) {
-            essentialExpense += tx.amount;
+            essentialExpense += txAmt;
           } else {
-            discretionaryExpense += tx.amount;
+            discretionaryExpense += txAmt;
           }
         }
       }
@@ -141,16 +160,16 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
   // Liquid assets (bank accounts + cash + liquid wallets) & Credit Card Revolving Debt
   const liquidAccountsBalance = accounts
     .filter((a) => ['bank', 'cash', 'wallet', 'upi'].includes(a.type))
-    .reduce((sum, a) => sum + a.balance, 0);
+    .reduce((sum, a) => sum + toBase(a.balance, a.currency), 0);
 
   const creditCardAccountDebt = accounts
     .filter((a) => a.type === 'credit_card' && a.balance < 0)
-    .reduce((sum, a) => sum + Math.abs(a.balance), 0);
+    .reduce((sum, a) => sum + Math.abs(toBase(a.balance, a.currency)), 0);
 
   // Liabilities & Debt Servicing (normalized to 30-day monthly income velocity)
   const totalDebtValue =
-    liabilities.reduce((sum, l) => sum + l.outstandingBalance, 0) + creditCardAccountDebt;
-  const totalMonthlyEMI = liabilities.reduce((sum, l) => sum + (l.emiAmount || 0), 0);
+    liabilities.reduce((sum, l) => sum + toBase(l.outstandingBalance, l.currency), 0) + creditCardAccountDebt;
+  const totalMonthlyEMI = liabilities.reduce((sum, l) => sum + toBase(l.emiAmount || 0, l.currency), 0);
   const monthlyDebtObligation = totalMonthlyEMI + creditCardAccountDebt * 0.05;
 
   // Net Burn Rate: Total monthly outlays minus monthly income
@@ -178,7 +197,7 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
   const shortTermDebt =
     liabilities
       .filter((l) => l.type === 'credit_card')
-      .reduce((sum, l) => sum + l.outstandingBalance, 0) +
+      .reduce((sum, l) => sum + toBase(l.outstandingBalance, l.currency), 0) +
     creditCardAccountDebt +
     totalMonthlyEMI * 3;
 
@@ -192,7 +211,7 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
   peopleLedger.forEach((entry) => {
     if (entry.status === 'closed') return;
     const settledAmount = (entry.settlements || []).reduce((s, r) => s + r.amount, 0);
-    const outstanding = Math.max(0, entry.amount - settledAmount);
+    const outstanding = toBase(Math.max(0, entry.amount - settledAmount), entry.currency);
     if (entry.type === 'lent') totalLent += outstanding;
     else if (entry.type === 'borrowed') totalBorrowed += outstanding;
     else if (entry.type === 'holding') totalHolding += outstanding;
@@ -204,7 +223,7 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
 
   // Asset-to-debt ratio (-1 indicates Debt-Free / Infinite coverage)
   const totalAssetsValue =
-    assets.reduce((sum, a) => sum + a.currentValue, 0) + liquidAccountsBalance;
+    assets.reduce((sum, a) => sum + toBase(a.currentValue, a.currency), 0) + liquidAccountsBalance;
   const assetToDebtRatio = totalDebtValue === 0 ? -1 : (totalAssetsValue / totalDebtValue);
 
   return {
@@ -231,7 +250,8 @@ export function computeFinancialRatios(params: RatioCalculatorParams): Financial
 // Compute composite Financial Health Score (0 - 100)
 export function computeHealthScore(params: RatioCalculatorParams): HealthScoreBreakdown {
   const ratios = computeFinancialRatios(params);
-  const { budgets, transactions } = params;
+  const { budgets, transactions, baseCurrency = 'INR', fxRates = {} } = params;
+  const toBase = (val: number, cur?: string) => convertToBase(val, cur || baseCurrency, baseCurrency, fxRates);
 
   const strengths: string[] = [];
   const improvements: string[] = [];
@@ -349,10 +369,10 @@ export function computeHealthScore(params: RatioCalculatorParams): HealthScoreBr
         if (t.type !== 'expense' || t.date < budgetStart || t.date > budgetEnd) continue;
         if (t.splits && t.splits.length > 0) {
           for (const s of t.splits) {
-            if (s.categoryId === b.categoryId) spent += s.amount;
+            if (s.categoryId === b.categoryId) spent += toBase(s.amount, t.currency);
           }
         } else if (t.categoryId === b.categoryId) {
-          spent += t.amount;
+          spent += toBase(t.amount, t.currency);
         }
       }
       if (b.amount > 0 && spent > b.amount) {
@@ -383,9 +403,13 @@ export function computeHealthScore(params: RatioCalculatorParams): HealthScoreBr
   }
 
   // 5. Net Worth & Balance Position Score (Weight: 10%)
-  const totalAssets = params.assets.reduce((sum, a) => sum + a.currentValue, 0) +
-    params.accounts.reduce((sum, a) => sum + a.balance, 0);
-  const totalLiabilities = params.liabilities.reduce((sum, l) => sum + l.outstandingBalance, 0);
+  const totalAssets =
+    params.assets.reduce((sum, a) => sum + toBase(a.currentValue, a.currency), 0) +
+    params.accounts.reduce((sum, a) => sum + toBase(a.balance, a.currency), 0);
+  const totalLiabilities = params.liabilities.reduce(
+    (sum, l) => sum + toBase(l.outstandingBalance, l.currency),
+    0
+  );
   const netWorth = totalAssets - totalLiabilities + ratios.peopleNetPosition;
 
   let nwScore = 0;
@@ -435,11 +459,11 @@ export function computeHealthScore(params: RatioCalculatorParams): HealthScoreBr
 
   const totalSpend = periodTxs
     .filter((t) => isOperatingExpenseTx(t, categoryMap))
-    .reduce((sum, t) => sum + t.amount, 0);
+    .reduce((sum, t) => sum + toBase(t.amount, t.currency), 0);
 
   const totalIncome = periodTxs
     .filter((t) => isOperatingIncomeTx(t))
-    .reduce((sum, t) => sum + t.amount, 0);
+    .reduce((sum, t) => sum + toBase(t.amount, t.currency), 0);
 
   if (totalIncome > 0) {
     const rawSavings = Math.max(0, totalIncome - totalSpend);

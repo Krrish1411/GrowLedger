@@ -68,6 +68,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
     notes,
     folders,
     householdPrefs,
+    getAllDocPayloads,
   } = useVault();
   const { toast } = useToast();
 
@@ -82,6 +83,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
     if (!activeVault || !sessionKey || isExporting) return;
     setIsExporting(true);
     try {
+      const docPayloads = await getAllDocPayloads();
       const vaultData: VaultData = {
         accounts,
         transactions,
@@ -97,6 +99,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
         notes,
         folders,
         householdPrefs,
+        docPayloads,
       };
       const encryptedJson = await exportVaultEncryptedWithKey(
         activeVault,

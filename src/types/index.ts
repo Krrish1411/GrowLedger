@@ -168,6 +168,7 @@ export interface PeopleLedgerEntry {
   // Custodial Asset Holding Location Tracking
   heldInType?: 'account' | 'asset' | 'unallocated';
   linkedAssetId?: string; // Asset where held funds are invested/parked (e.g. Liquid MF, Gold, FD)
+  linkedTxId?: string; // Optional source transaction ID for group/friend-paid IOU cascades
   documentIds?: string[];
   updatedAt: string;
 }
@@ -482,6 +483,14 @@ export interface VaultData {
   notes?: VaultNote[];
   folders?: NoteFolder[];
   householdPrefs?: HouseholdPrefsRecord;
+  docPayloads?: Array<{
+    id: string;
+    vaultId?: string;
+    dataUrl?: string;
+    base64?: string;
+    mimeType?: string;
+    updatedAt?: string;
+  }>;
 }
 
 export interface FinancialRatios {

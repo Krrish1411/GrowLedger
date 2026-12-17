@@ -2,8 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { useVault } from '../context/VaultContext';
 import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
-import { computeHealthScore } from '../services/ratios';
-import { formatCurrency, formatCompactCurrency } from '../utils/formatters';
+import { computeFinancialRatios, computeHealthScore } from '../services/ratios';
+import { isOperatingExpenseTx } from '../domain/moneyEngine';
+import { convertToBase, round2 } from '../domain/fx';
+import { formatCurrency } from '../utils/formatters';
 import {
   Activity,
   CheckCircle2,
@@ -24,11 +26,26 @@ export const HealthScoreView: React.FC = () => {
     useVault();
 
   const baseCurrency = activeVault?.currency || 'INR';
+  const fxRates = activeVault?.exchangeRates;
   const numberFormat = activeVault?.numberFormat || 'indian';
 
   const [simReduceSpend, setSimReduceSpend] = useState<number>(5000);
   const [simDebtPrepay, setSimDebtPrepay] = useState<number>(25000);
   const [simBufferBoost, setSimBufferBoost] = useState<number>(1);
+
+  const baselineRatios = useMemo(() => {
+    return computeFinancialRatios({
+      accounts,
+      transactions,
+      categories,
+      peopleLedger,
+      budgets,
+      assets,
+      liabilities,
+      baseCurrency,
+      fxRates,
+    });
+  }, [accounts, transactions, categories, peopleLedger, budgets, assets, liabilities, baseCurrency, fxRates]);
 
   const health = useMemo(() => {
     return computeHealthScore({
@@ -39,15 +56,125 @@ export const HealthScoreView: React.FC = () => {
       budgets,
       assets,
       liabilities,
+      baseCurrency,
+      fxRates,
     });
-  }, [accounts, transactions, categories, peopleLedger, budgets, assets, liabilities]);
+  }, [accounts, transactions, categories, peopleLedger, budgets, assets, liabilities, baseCurrency, fxRates]);
 
-  const projectedScore = useMemo(() => {
-    const boostFromSpend = (simReduceSpend / 5000) * 3.5;
-    const boostFromDebt = (simDebtPrepay / 25000) * 3.5;
-    const boostFromBuffer = simBufferBoost * 5;
-    return Math.min(100, Math.round(health.score + boostFromSpend + boostFromDebt + boostFromBuffer));
-  }, [health.score, simReduceSpend, simDebtPrepay, simBufferBoost]);
+  const projectedHealth = useMemo(() => {
+    // 1. Scale down operating expenses proportionally by simReduceSpend * monthsInPeriod
+    const catMap = new Map(categories.map((c) => [c.id, c]));
+    let daysInPeriod = 30;
+    const dates = transactions.map((t) => (t.date || '').split('T')[0]).filter(Boolean).sort();
+    if (dates.length > 0) {
+      const s = new Date(dates[0] + 'T00:00:00');
+      const e = new Date(dates[dates.length - 1] + 'T00:00:00');
+      daysInPeriod = Math.max(30, Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)) + 1);
+    }
+    const totalReductionInBase = simReduceSpend * (daysInPeriod / 30);
+    const totalOperatingOpBase = transactions
+      .filter((t) => isOperatingExpenseTx(t, catMap))
+      .reduce((sum, t) => sum + convertToBase(t.amount, t.currency || baseCurrency, baseCurrency, fxRates), 0);
+    const expenseScale =
+      totalOperatingOpBase > 0 && simReduceSpend > 0
+        ? Math.max(0, 1 - totalReductionInBase / totalOperatingOpBase)
+        : 1;
+
+    const simTransactions =
+      expenseScale === 1
+        ? transactions
+        : transactions.map((tx) => {
+            if (!isOperatingExpenseTx(tx, catMap)) return tx;
+            return {
+              ...tx,
+              amount: round2(tx.amount * expenseScale),
+              splits: tx.splits?.map((s) => ({ ...s, amount: round2(s.amount * expenseScale) })),
+            };
+          });
+
+    // 2. Apply debt prepayment across loans first, then negative credit cards
+    let remainingPrepayBase = simDebtPrepay;
+    const simLiabilities = liabilities.map((l) => {
+      if (remainingPrepayBase <= 0 || l.outstandingBalance <= 0) return l;
+      const cur = l.currency || baseCurrency;
+      const outBase = convertToBase(l.outstandingBalance, cur, baseCurrency, fxRates);
+      const rate = l.outstandingBalance > 0 && outBase > 0 ? outBase / l.outstandingBalance : 1;
+      const payBase = Math.min(outBase, remainingPrepayBase);
+      remainingPrepayBase = round2(remainingPrepayBase - payBase);
+      const nextOut = round2(Math.max(0, l.outstandingBalance - payBase / rate));
+      const ratio = l.outstandingBalance > 0 ? nextOut / l.outstandingBalance : 0;
+      return {
+        ...l,
+        outstandingBalance: nextOut,
+        emiAmount: nextOut === 0 ? 0 : round2((l.emiAmount || 0) * ratio),
+      };
+    });
+
+    // 3. Apply remaining prepayment to credit card debt + add liquid buffer boost
+    const simMonthlyBurn =
+      baselineRatios.burnRateMonthly > 0
+        ? Math.max(0, baselineRatios.burnRateMonthly - simReduceSpend)
+        : 0;
+    const bufferAdditionBase = round2(simBufferBoost * simMonthlyBurn);
+
+    const simAccounts = accounts.map((acc) => {
+      if (acc.type === 'credit_card' && acc.balance < 0 && remainingPrepayBase > 0) {
+        const cur = acc.currency || baseCurrency;
+        const debtBase = Math.abs(convertToBase(acc.balance, cur, baseCurrency, fxRates));
+        const rate = debtBase > 0 ? debtBase / Math.abs(acc.balance) : 1;
+        const payBase = Math.min(debtBase, remainingPrepayBase);
+        remainingPrepayBase = round2(remainingPrepayBase - payBase);
+        return {
+          ...acc,
+          balance: round2(acc.balance + payBase / rate),
+        };
+      }
+      return acc;
+    });
+
+    if (bufferAdditionBase > 0) {
+      simAccounts.push({
+        id: '__sim_buffer__',
+        vaultId: activeVault?.id || 'sim',
+        name: 'Simulated Buffer',
+        type: 'cash',
+        currency: baseCurrency,
+        balance: bufferAdditionBase,
+        isVisibleOnDashboard: false,
+        tag: 'personal',
+        updatedAt: new Date().toISOString(),
+      });
+    }
+
+    return computeHealthScore({
+      accounts: simAccounts,
+      transactions: simTransactions,
+      categories,
+      peopleLedger,
+      budgets,
+      assets,
+      liabilities: simLiabilities,
+      baseCurrency,
+      fxRates,
+    });
+  }, [
+    accounts,
+    activeVault?.id,
+    assets,
+    baseCurrency,
+    baselineRatios.burnRateMonthly,
+    budgets,
+    categories,
+    fxRates,
+    liabilities,
+    peopleLedger,
+    simBufferBoost,
+    simDebtPrepay,
+    simReduceSpend,
+    transactions,
+  ]);
+
+  const projectedScore = projectedHealth.score;
 
   const ratingColor =
     health.score >= 80
@@ -370,7 +497,7 @@ export const HealthScoreView: React.FC = () => {
                 <span>₹30k/mo</span>
               </div>
               <span className="text-xs text-muted block pt-1">
-                Boosts Savings Rate score by ~{Math.round((simReduceSpend / 5000) * 3.5)} pts
+                Projected Savings Rate: {projectedHealth.savingsRateScore.value.toFixed(1)}% ({projectedHealth.savingsRateScore.score}/30 pts)
               </span>
             </div>
 
@@ -397,7 +524,7 @@ export const HealthScoreView: React.FC = () => {
                 <span>₹2 Lakh</span>
               </div>
               <span className="text-xs text-muted block pt-1">
-                Shrinks DTI debt drag by ~{Math.round((simDebtPrepay / 25000) * 3.5)} pts
+                Projected DTI: {projectedHealth.debtToIncomeScore.value.toFixed(1)}% ({projectedHealth.debtToIncomeScore.score}/25 pts)
               </span>
             </div>
 
@@ -424,7 +551,7 @@ export const HealthScoreView: React.FC = () => {
                 <span>+6 mos</span>
               </div>
               <span className="text-xs text-muted block pt-1">
-                Fortifies Emergency Runway score by ~{simBufferBoost * 5} pts
+                Projected Runway: {projectedHealth.emergencyFundScore.value >= 999 ? '6+ mos' : `${projectedHealth.emergencyFundScore.value.toFixed(1)} mos`} ({projectedHealth.emergencyFundScore.score}/20 pts)
               </span>
             </div>
           </div>

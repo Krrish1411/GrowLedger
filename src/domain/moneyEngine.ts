@@ -363,7 +363,11 @@ export function computeMoneySummary(input: MoneyEngineInput): DerivedFinancials 
         if (t.date > endISO) {
           if (t.accountId === a.id) {
             if (t.type === 'income') accBal -= t.amount;
-            else if (t.type === 'expense' || t.type === 'transfer') accBal += t.amount;
+            else if (t.type === 'transfer') {
+              accBal += t.amount;
+            } else if (t.type === 'expense' && !t.paidByContactName && !t.paidByContactId) {
+              accBal += t.amount;
+            }
           }
           if (t.toAccountId === a.id && t.type === 'transfer') {
             accBal -= t.amount;

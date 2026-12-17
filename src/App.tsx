@@ -1,4 +1,4 @@
-import React, { lazy } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -9,10 +9,13 @@ import { VaultProvider } from './context/VaultContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { LockScreen } from './components/security/LockScreen';
 import { UnlockWaitBanner } from './components/security/UnlockWaitBanner';
-import { WelcomeLandingView } from './components/welcome/WelcomeLandingView';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { ToastProvider } from './ui/Toast';
 import { ConfirmSheetProvider } from './ui/ConfirmSheet';
+
+const WelcomeLandingView = lazy(() =>
+  import('./components/welcome/WelcomeLandingView').then((m) => ({ default: m.WelcomeLandingView }))
+);
 
 // Eager Home view for instant unlock; lazy-load all secondary views
 import { DashboardView } from './views/DashboardView';
@@ -67,11 +70,19 @@ const AuthenticatedApp: React.FC = () => {
 
   if (isWelcomePreviewOpen) {
     return (
-      <WelcomeLandingView
-        canGoBackToLock
-        isUnlockedSession
-        onBackToLock={closeWelcomePage}
-      />
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-bg flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-pine border-t-transparent rounded-full animate-spin" />
+          </div>
+        }
+      >
+        <WelcomeLandingView
+          canGoBackToLock
+          isUnlockedSession
+          onBackToLock={closeWelcomePage}
+        />
+      </Suspense>
     );
   }
 

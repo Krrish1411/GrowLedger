@@ -4,6 +4,7 @@ import { syncDerivedDues } from '../dues';
 import { applyDeleteTransaction } from '../ledger';
 import { computeFinancialRatios, computeHealthScore } from '../../services/ratios';
 import { computeFinancialInsights } from '../../services/insights';
+import { sanitizeSpreadsheetCell } from '../../services/export';
 import type {
   Account,
   Asset,
@@ -511,5 +512,15 @@ describe('Audit fixes — Financial Ratios, Health Score & Insights', () => {
     });
 
     expect(insights.some((i) => i.title.includes('Already Paid Bill'))).toBe(false);
+  });
+
+  it('neutralizes spreadsheet formula injection prefixes cleanly', () => {
+    expect(sanitizeSpreadsheetCell('=SUM(A1:A2)')).toBe("'=SUM(A1:A2)");
+    expect(sanitizeSpreadsheetCell('+1+1')).toBe("'+1+1");
+    expect(sanitizeSpreadsheetCell('-100')).toBe("'-100");
+    expect(sanitizeSpreadsheetCell('@cmd')).toBe("'@cmd");
+    expect(sanitizeSpreadsheetCell('\tcmd')).toBe("'\tcmd");
+    expect(sanitizeSpreadsheetCell('\rcmd')).toBe("'\rcmd");
+    expect(sanitizeSpreadsheetCell('Groceries & Milk')).toBe('Groceries & Milk');
   });
 });
