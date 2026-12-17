@@ -47,3 +47,6 @@ release/
 *.jks
 keystore.properties
 android/keystore.properties
+
+# AI Studio prompt attachments
+public/assets/aistudio/
