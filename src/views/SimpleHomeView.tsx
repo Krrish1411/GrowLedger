@@ -18,14 +18,24 @@ import { SimpleBackupButton } from '../components/household/SimpleBackupButton';
 import { QuickAddModal, type TransactionEntryMode } from '../components/transactions/QuickAddModal';
 import { tSimple, type SimpleLang } from '../i18n/simple';
 import { getEffectiveSimpleLang } from '../domain/householdPrefs';
-import { ArrowDownLeft, ArrowUpRight, Calculator, PlusCircle, Banknote, Lock, Sparkles } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Calculator,
+  PlusCircle,
+  Banknote,
+  Lock,
+  Sparkles,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 
 export const SimpleHomeView: React.FC = () => {
   const { activeVault, accounts, transactions, addAccount, householdPrefs, updateHouseholdPrefs } =
     useVault();
   const { lockVault, openWelcomePage } = useAuth();
   const { setLens } = useLens();
-  const { isPrivacyMode } = usePrivacy();
+  const { isPrivacyMode, togglePrivacy } = usePrivacy();
   const { toast } = useToast();
 
   const lang = getEffectiveSimpleLang(householdPrefs);
@@ -54,33 +64,49 @@ export const SimpleHomeView: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-md min-h-[calc(100dvh-2.5rem)] flex flex-col justify-between gap-6 py-4 text-lg">
       <div className="space-y-5">
-        {/* Language Chooser (English / हिन्दी / ગુજરાતી) — Simple Mode only */}
-        <div
-          className="grid grid-cols-3 gap-2"
-          role="group"
-          aria-label="Simple mode language"
-        >
-          {(
-            [
-              { code: 'en', label: 'English' },
-              { code: 'hi', label: 'हिन्दी' },
-              { code: 'gu', label: 'ગુજરાતી' },
-            ] as const
-          ).map((opt) => (
-            <button
-              key={opt.code}
-              type="button"
-              onClick={() => handleChangeLang(opt.code)}
-              aria-pressed={lang === opt.code}
-              className={`min-h-[48px] px-2 rounded-2xl border text-base font-bold transition-colors cursor-pointer ${
-                lang === opt.code
-                  ? 'bg-pine text-white border-pine shadow-btn'
-                  : 'bg-card border-line text-muted hover:text-ink'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+        {/* Top Bar: Language Chooser + 1-Tap Privacy Toggle */}
+        <div className="flex items-center gap-2">
+          <div
+            className="grid grid-cols-3 gap-2 flex-1 min-w-0"
+            role="group"
+            aria-label="Simple mode language"
+          >
+            {(
+              [
+                { code: 'en', label: 'English' },
+                { code: 'hi', label: 'हिन्दी' },
+                { code: 'gu', label: 'ગુજરાતી' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                onClick={() => handleChangeLang(opt.code)}
+                aria-pressed={lang === opt.code}
+                className={`min-h-[48px] px-2 rounded-2xl border text-base font-bold transition-colors cursor-pointer truncate ${
+                  lang === opt.code
+                    ? 'bg-pine text-white border-pine shadow-btn'
+                    : 'bg-card border-line text-muted hover:text-ink'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={togglePrivacy}
+            title={isPrivacyMode ? 'Show numbers' : 'Hide numbers (Privacy mode)'}
+            aria-label="Toggle Privacy Mask"
+            className={`shrink-0 min-w-[40px] min-h-[40px] h-12 w-12 rounded-2xl border flex items-center justify-center transition-all cursor-pointer ${
+              isPrivacyMode
+                ? 'bg-mari-soft border-mari text-mari-text'
+                : 'bg-card border-line text-muted hover:text-ink hover:border-pine'
+            }`}
+          >
+            {isPrivacyMode ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+          </button>
         </div>
 
         {/* Gentle 2+ day cash-count nudge */}

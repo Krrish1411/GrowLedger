@@ -10,6 +10,7 @@ import { PeopleEntryModal } from '../components/people/PeopleEntryModal';
 import { SettleModal } from '../components/people/SettleModal';
 import { ContactModal } from '../components/people/ContactModal';
 import { ContactDetailModal } from '../components/people/ContactDetailModal';
+import { GroupTripsTab } from '../components/people/GroupTripsTab';
 import { formatCurrency, formatPercent } from '../utils/formatters';
 import { formatReadableDate } from '../utils/dates';
 import type { PeopleLedgerEntry, PeopleEntryType } from '../types';
@@ -49,10 +50,11 @@ const isEntryActive = (entry: PeopleLedgerEntry) => {
 };
 
 export const PeopleLedgerView: React.FC = () => {
-  const { peopleLedger, activeVault, deletePeopleEntry } = useVault();
+  const { peopleLedger, splitGroups, activeVault, deletePeopleEntry } = useVault();
   const { isPrivacyMode } = usePrivacy();
   const confirm = useConfirm();
 
+  const [sectionMode, setSectionMode] = useState<'ious' | 'groups'>('ious');
   const [activeTab, setActiveTab] = useState<'lent' | 'borrowed' | 'holding' | 'contacts'>('lent');
   const [statusFilter, setStatusFilter] = useState<'active' | 'settled'>('active');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>(() => {
@@ -365,33 +367,67 @@ export const PeopleLedgerView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button
-            onClick={() => {
-              setContactToEdit(null);
-              setIsContactModalOpen(true);
-            }}
-            className="px-3.5 py-2 rounded-xl bg-card hover:bg-moss text-ink border border-line text-xs font-bold shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all"
-          >
-            <UserPlus className="w-3.5 h-3.5 text-pine-600" />
-            <span>Add Contact</span>
-          </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {sectionMode === 'ious' && (
+            <>
+              <button
+                onClick={() => {
+                  setContactToEdit(null);
+                  setIsContactModalOpen(true);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-card hover:bg-moss text-ink border border-line text-xs font-bold shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all"
+              >
+                <UserPlus className="w-3.5 h-3.5 text-pine-600" />
+                <span>Add Contact</span>
+              </button>
 
-          <button
-            onClick={() => {
-              setEntryToEdit(undefined);
-              setInitialContactName('');
-              setInitialEntryType('lent');
-              setIsEntryModalOpen(true);
-            }}
-            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>New Entry</span>
-          </button>
+              <button
+                onClick={() => {
+                  setEntryToEdit(undefined);
+                  setInitialContactName('');
+                  setInitialEntryType('lent');
+                  setIsEntryModalOpen(true);
+                }}
+                className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>New Entry</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
+      {/* Primary Workspace Switch: Udhar & IOUs | Groups & Trips */}
+      <div className="inline-flex items-center gap-1 p-1 bg-moss/80 rounded-xl border border-line">
+        <button
+          type="button"
+          onClick={() => setSectionMode('ious')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            sectionMode === 'ious'
+              ? 'bg-card text-ink shadow-xs border border-line'
+              : 'text-muted hover:text-ink'
+          }`}
+        >
+          Udhar & IOUs ({peopleLedger.filter(isEntryActive).length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setSectionMode('groups')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            sectionMode === 'groups'
+              ? 'bg-card text-ink shadow-xs border border-line'
+              : 'text-muted hover:text-ink'
+          }`}
+        >
+          Groups & Trips ({splitGroups.length})
+        </button>
+      </div>
+
+      {sectionMode === 'groups' ? (
+        <GroupTripsTab />
+      ) : (
+        <>
       {/* Statement Import Cleanup Banner */}
       {statementEntries.length > 0 && (
         <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
@@ -1741,6 +1777,8 @@ export const PeopleLedgerView: React.FC = () => {
             </div>
           )}
         </div>
+      )}
+        </>
       )}
 
       {/* Entry Modal */}

@@ -221,6 +221,8 @@ export interface PlannedExpense {
   notes?: string;
   reminderEnabled?: boolean;
   reminderDaysBefore?: number; // 0 = on due date, 1 = 1 day before, 2 = 2 days before, etc.
+  reminderOffsets?: number[]; // e.g. [3, 1, 0] for 3 days before, 1 day before, and due day
+  reminderTime?: string; // "HH:mm", default "09:00"
   kind?: DueKind;
   autoCreated?: boolean;
   linkedLiabilityId?: string;
@@ -228,6 +230,51 @@ export interface PlannedExpense {
   linkedDocumentId?: string;
   linkedPeopleEntryId?: string;
   linkedGoalId?: string;
+  updatedAt: string;
+}
+
+export interface CustomReminder {
+  id: string;
+  title: string;
+  time: string; // "HH:mm"
+  days: 'daily' | 'weekdays' | 'weekends';
+  enabled: boolean;
+}
+
+export interface GroupSplitShare {
+  participant: string;
+  amount: number;
+}
+
+export interface GroupSplitExpense {
+  id: string;
+  description: string;
+  totalAmount: number;
+  paidBy: string;
+  date: string; // YYYY-MM-DD
+  splitMode: 'equal' | 'custom';
+  shares: GroupSplitShare[];
+}
+
+export interface GroupSettlementRecord {
+  id: string;
+  from: string;
+  to: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
+  accountId?: string;
+  linkedTxId?: string;
+}
+
+export interface SplitGroup {
+  id: string;
+  vaultId: string;
+  name: string;
+  currency: CurrencyCode;
+  participants: string[];
+  expenses: GroupSplitExpense[];
+  settlements?: GroupSettlementRecord[];
+  createdAt: string;
   updatedAt: string;
 }
 
@@ -434,7 +481,8 @@ export type RecordType =
   | 'plan'
   | 'note'
   | 'folder'
-  | 'household_prefs';
+  | 'household_prefs'
+  | 'split_group';
 
 export interface HouseholdPresetItem {
   label: string;
@@ -480,6 +528,7 @@ export interface VaultData {
   documents: DocumentRecord[];
   documentFolders?: DocumentFolder[];
   plannedExpenses?: PlannedExpense[];
+  splitGroups?: SplitGroup[];
   notes?: VaultNote[];
   folders?: NoteFolder[];
   householdPrefs?: HouseholdPrefsRecord;

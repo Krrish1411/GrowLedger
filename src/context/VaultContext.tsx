@@ -22,6 +22,7 @@ import type {
   NoteFolder,
   VaultData,
   HouseholdPrefsRecord,
+  SplitGroup,
   EncryptedRecord,
   RecordType,
 } from '../types';
@@ -60,6 +61,7 @@ import { isTxAfterBaseline, formatDateISO, parseSafeDate } from '../utils/dates'
 import { generateStarterCategories } from '../utils/categories';
 import { suggestCategoryIcon } from '../components/common/IconRenderer';
 import { checkAndNotifyUpcomingReminders } from '../utils/nativeNotification';
+import { CURRENCY_SYMBOLS } from '../utils/formatters';
 
 interface VaultContextType {
   // Active Vault Meta
@@ -81,6 +83,7 @@ interface VaultContextType {
   liabilities: Liability[];
   documents: DocumentRecord[];
   plannedExpenses: PlannedExpense[];
+  splitGroups: SplitGroup[];
   notes: VaultNote[];
   folders: NoteFolder[];
   householdPrefs?: HouseholdPrefsRecord;
@@ -216,6 +219,13 @@ interface VaultContextType {
   addFolder: (folder: Omit<NoteFolder, 'id' | 'vaultId' | 'updatedAt'>) => Promise<NoteFolder>;
   deleteFolder: (id: string) => Promise<void>;
 
+  // Group Split Operations
+  addSplitGroup: (
+    group: Omit<SplitGroup, 'id' | 'vaultId' | 'createdAt' | 'updatedAt'>
+  ) => Promise<SplitGroup>;
+  updateSplitGroup: (group: SplitGroup) => Promise<void>;
+  deleteSplitGroup: (id: string) => Promise<void>;
+
   // Vault Settings Operations
   updateVaultSettings: (updatedSettings: Partial<VaultMeta>) => Promise<void>;
   updateHouseholdPrefs: (patch: HouseholdPrefsPatch) => Promise<HouseholdPrefsRecord>;
@@ -241,6 +251,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [liabilities, setLiabilities] = useState<Liability[]>([]);
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const [plannedExpenses, setPlannedExpenses] = useState<PlannedExpense[]>([]);
+  const [splitGroups, setSplitGroups] = useState<SplitGroup[]>([]);
   const [notes, setNotes] = useState<VaultNote[]>([]);
   const [folders, setFolders] = useState<NoteFolder[]>([]);
   const [householdPrefs, setHouseholdPrefs] = useState<HouseholdPrefsRecord | undefined>(undefined);
@@ -271,6 +282,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   documentFoldersRef.current = documentFolders;
   const plannedExpensesRef = useRef<PlannedExpense[]>(plannedExpenses);
   plannedExpensesRef.current = plannedExpenses;
+  const splitGroupsRef = useRef<SplitGroup[]>(splitGroups);
+  splitGroupsRef.current = splitGroups;
   const notesRef = useRef<VaultNote[]>(notes);
   notesRef.current = notes;
   const foldersRef = useRef<NoteFolder[]>(folders);
@@ -382,6 +395,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setLiabilities([]);
       setDocuments([]);
       setPlannedExpenses([]);
+      setSplitGroups([]);
       return;
     }
 
@@ -421,6 +435,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             setLiabilities([]);
             setDocuments([]);
             setPlannedExpenses([]);
+            setSplitGroups([]);
             setIsDecrypting(false);
             return;
           }
@@ -476,6 +491,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setLiabilities([]);
       setDocuments([]);
       setPlannedExpenses([]);
+      setSplitGroups([]);
       setIsDecrypting(false);
       return;
     }
@@ -505,6 +521,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const docs: DocumentRecord[] = [];
       const docFldrs: DocumentFolder[] = [];
       const plans: PlannedExpense[] = [];
+      const sGroups: SplitGroup[] = [];
       const nts: VaultNote[] = [];
       const fldrs: NoteFolder[] = [];
       let loadedHouseholdPrefs: HouseholdPrefsRecord | undefined;
@@ -562,6 +579,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                   row.ciphertext,
                   sessionKey
                 );
+                break;
+              case 'split_group':
+                sGroups.push(await decryptData<SplitGroup>(row.iv, row.ciphertext, sessionKey));
                 break;
             }
           } catch (err) {
@@ -780,7 +800,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       plannedExpensesRef.current = syncedPlans;
       setPlannedExpenses(syncedPlans);
-      checkAndNotifyUpcomingReminders(syncedPlans, gls).catch(() => {});
+      const currencySymbol = CURRENCY_SYMBOLS[activeVault.currency || 'INR'] || activeVault.currency || '₹';
+      checkAndNotifyUpcomingReminders(syncedPlans, gls, currencySymbol).catch(() => {});
 
       const loadedNotes = nts;
       let loadedFolders = fldrs;
@@ -799,6 +820,10 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       foldersRef.current = loadedFolders;
       setNotes(loadedNotes);
       setFolders(loadedFolders);
+
+      sGroups.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      splitGroupsRef.current = sGroups;
+      setSplitGroups(sGroups);
 
       if (!loadedHouseholdPrefs) {
         const migratedPrefs = buildMigratedHouseholdPrefs(activeVault.id);
@@ -3550,6 +3575,47 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     await deleteRecord(id);
   };
 
+  // Group Split Operations
+  const addSplitGroup = async (
+    group: Omit<SplitGroup, 'id' | 'vaultId' | 'createdAt' | 'updatedAt'>
+  ): Promise<SplitGroup> => {
+    if (!activeVault || !sessionKey) throw new Error('Vault is locked');
+    const nowIso = new Date().toISOString();
+    const created: SplitGroup = {
+      ...group,
+      id: generateUUID(),
+      vaultId: activeVault.id,
+      settlements: group.settlements || [],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    splitGroupsRef.current = [created, ...splitGroupsRef.current];
+    setSplitGroups(splitGroupsRef.current);
+    await saveEncryptedRecord('split_group', created, sessionKey);
+    scheduleBroadcast();
+    return created;
+  };
+
+  const updateSplitGroup = async (group: SplitGroup): Promise<void> => {
+    if (!activeVault || !sessionKey) throw new Error('Vault is locked');
+    const updated: SplitGroup = {
+      ...group,
+      vaultId: activeVault.id,
+      updatedAt: new Date().toISOString(),
+    };
+    splitGroupsRef.current = splitGroupsRef.current.map((g) => (g.id === updated.id ? updated : g));
+    setSplitGroups(splitGroupsRef.current);
+    await saveEncryptedRecord('split_group', updated, sessionKey);
+    scheduleBroadcast();
+  };
+
+  const deleteSplitGroup = async (id: string): Promise<void> => {
+    splitGroupsRef.current = splitGroupsRef.current.filter((g) => g.id !== id);
+    setSplitGroups(splitGroupsRef.current);
+    await deleteRecord(id);
+    scheduleBroadcast();
+  };
+
   // Vault Settings Operations
   const updateHouseholdPrefs = async (
     patch: HouseholdPrefsPatch
@@ -3617,6 +3683,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       { type: 'plan', items: plan.newPlannedExpenses },
       { type: 'folder', items: plan.newNoteFolders },
       { type: 'note', items: plan.newNotes },
+      { type: 'split_group', items: plan.newSplitGroups || [] },
       {
         type: 'household_prefs',
         items: plan.updatedHouseholdPrefs ? [plan.updatedHouseholdPrefs] : [],
@@ -3665,6 +3732,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         liabilities,
         documents,
         plannedExpenses,
+        splitGroups,
         notes,
         folders,
         householdPrefs,
@@ -3730,6 +3798,9 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         deleteNote,
         addFolder,
         deleteFolder,
+        addSplitGroup,
+        updateSplitGroup,
+        deleteSplitGroup,
         updateVaultSettings,
         updateHouseholdPrefs,
         needsMigrationRecovery,

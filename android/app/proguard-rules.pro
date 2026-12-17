@@ -26,4 +26,5 @@
     @com.getcapacitor.annotation.PluginMethod <methods>;
 }
 -keep class com.khataghar.app.GrowLedgerFilesPlugin { *; }
+-keep class com.khataghar.app.GrowLedgerBiometricPlugin { *; }
 -keep class com.khataghar.app.MainActivity { *; }

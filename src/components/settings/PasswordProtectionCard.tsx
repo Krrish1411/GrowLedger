@@ -14,6 +14,7 @@ import {
   PASSWORDLESS_SECRET,
 } from '../../services/crypto';
 import { autoMigrateVaultTo600k, changeVaultPassword } from '../../services/storage';
+import { removeVaultBiometricSecret } from '../../utils/nativeBiometric';
 
 export const PasswordProtectionCard: React.FC = () => {
   const { activeVault, sessionKey, isDecoyMode, setSessionCredentials, refreshVaultList } = useAuth();
@@ -82,6 +83,7 @@ export const PasswordProtectionCard: React.FC = () => {
         ...(nextVaultMeta.decoyConfig ? { decoyConfig: nextVaultMeta.decoyConfig } : {}),
       });
       await refreshVaultList();
+      await removeVaultBiometricSecret(activeVault.id);
       setCurrentPassword('');
       setShowRemoveForm(false);
       toast({ message: 'Password removed' });

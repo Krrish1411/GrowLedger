@@ -21,6 +21,7 @@ import type {
   NoteFolder,
   DocumentFolder,
   HouseholdPrefsRecord,
+  SplitGroup,
 } from '../types';
 import {
   generateSalt,
@@ -169,6 +170,7 @@ export async function createVault(params: CreateVaultParams): Promise<{
     liabilities: [],
     documents: [],
     plannedExpenses: [],
+    splitGroups: [],
   };
 
   return {
@@ -288,6 +290,7 @@ export async function unlockVault(
     documents: [],
     documentFolders: [],
     plannedExpenses: [],
+    splitGroups: [],
     notes: [],
     folders: [],
   };
@@ -368,6 +371,11 @@ export async function unlockVault(
           case 'household_prefs': {
             const item = await decryptData<HouseholdPrefsRecord>(row.iv, row.ciphertext, key);
             data.householdPrefs = item;
+            break;
+          }
+          case 'split_group': {
+            const item = await decryptData<SplitGroup>(row.iv, row.ciphertext, key);
+            data.splitGroups!.push(item);
             break;
           }
         }

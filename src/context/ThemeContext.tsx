@@ -25,6 +25,7 @@ export type Theme = ThemePalette | 'dark' | 'light' | 'system';
 const PALETTE_STORAGE_KEY = 'khata_ghar_palette';
 const MODE_STORAGE_KEY = 'khata_ghar_mode';
 const CUSTOM_ACCENT_STORAGE_KEY = 'growledger_custom_accent_hex';
+const HIGH_CONTRAST_STORAGE_KEY = 'growledger_high_contrast_mode';
 
 const CUSTOM_CSS_VAR_KEYS = [
   '--pine',
@@ -44,10 +45,12 @@ interface ThemeContextType {
   palette: CuratedPalette;
   mode: ColorMode;
   customAccentHex: string;
+  highContrast: boolean;
   setTheme: (theme: Theme) => void;
   setPalette: (palette: CuratedPalette) => void;
   setMode: (mode: ColorMode) => void;
   setCustomAccentHex: (hex: string) => void;
+  setHighContrast: (enabled: boolean) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -86,6 +89,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     sanitizeHexColor(localStorage.getItem(CUSTOM_ACCENT_STORAGE_KEY), DEFAULT_CUSTOM_ACCENT)
   );
 
+  const [highContrast, setHighContrastState] = useState<boolean>(
+    () => localStorage.getItem(HIGH_CONTRAST_STORAGE_KEY) === 'true'
+  );
+
   const [effectiveTheme, setEffectiveTheme] = useState<'dark' | 'light'>('light');
 
   useEffect(() => {
@@ -101,6 +108,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setEffectiveTheme(resolvedMode);
       root.setAttribute('data-mode', resolvedMode);
       root.setAttribute('data-theme', resolvedDark ? 'night' : palette);
+      root.setAttribute('data-high-contrast', highContrast ? 'true' : 'false');
 
       if (palette === 'pine') {
         root.removeAttribute('data-ui');
@@ -109,7 +117,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
 
       if (palette === 'custom') {
-        const tokens = generateThemeTokens(customAccentHex, resolvedMode);
+        const tokens = generateThemeTokens(customAccentHex, resolvedMode, highContrast);
         root.style.setProperty('--pine', tokens.pine);
         root.style.setProperty('--pine-strong', tokens.pineStrong);
         root.style.setProperty('--pine-soft', tokens.pineSoft);
@@ -131,7 +139,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         root.classList.remove('dark');
         const meta =
           palette === 'custom'
-            ? generateThemeTokens(customAccentHex, 'light').heroA
+            ? generateThemeTokens(customAccentHex, 'light', highContrast).heroA
             : palette === 'neel'
             ? '#4338CA'
             : palette === 'gulal'
@@ -148,7 +156,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       mq.addEventListener('change', apply);
       return () => mq.removeEventListener('change', apply);
     }
-  }, [palette, mode, customAccentHex]);
+  }, [palette, mode, customAccentHex, highContrast]);
 
   const setPalette = (next: CuratedPalette) => {
     setPaletteState(next);
@@ -170,6 +178,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  const setHighContrast = (enabled: boolean) => {
+    setHighContrastState(enabled);
+    localStorage.setItem(HIGH_CONTRAST_STORAGE_KEY, String(enabled));
+  };
+
   const setTheme = (newTheme: Theme) => {
     localStorage.setItem('khata_ghar_theme', newTheme);
     const mapped = mapLegacyTheme(newTheme);
@@ -188,10 +201,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         palette,
         mode,
         customAccentHex,
+        highContrast,
         setTheme,
         setPalette,
         setMode,
         setCustomAccentHex,
+        setHighContrast,
       }}
     >
       {children}

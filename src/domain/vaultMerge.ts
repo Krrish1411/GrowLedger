@@ -15,6 +15,7 @@ import type {
   PlannedExpense,
   SavingsGoal,
   SettlementRecord,
+  SplitGroup,
   Transaction,
   VaultData,
   VaultNote,
@@ -83,6 +84,7 @@ export interface VaultMergePlan {
   newBudgets: Budget[];
   newGoals: SavingsGoal[];
   newPlannedExpenses: PlannedExpense[];
+  newSplitGroups: SplitGroup[];
   newNoteFolders: NoteFolder[];
   newNotes: VaultNote[];
   updatedHouseholdPrefs?: HouseholdPrefsRecord;
@@ -279,6 +281,7 @@ export function buildVaultMergePlan(params: {
   const targetPeopleById = new Map(targetPeople.map((p) => [p.id, p]));
   const targetGoalIds = new Set(targetGoals.map((g) => g.id));
   const targetPlanIds = new Set(targetPlans.map((p) => p.id));
+  const targetSplitGroupIds = new Set((targetData.splitGroups || []).map((g) => g.id));
   const targetNoteIds = new Set(targetNotes.map((n) => n.id));
   const targetDocIds = new Set(targetDocs.map((d) => d.id));
 
@@ -831,6 +834,21 @@ export function buildVaultMergePlan(params: {
         }
       : undefined;
 
+  const newSplitGroups: SplitGroup[] = [];
+  for (const srcGroup of sourceData.splitGroups || []) {
+    if (targetSplitGroupIds.has(srcGroup.id)) continue;
+    newSplitGroups.push({
+      ...srcGroup,
+      vaultId: targetVaultId,
+      settlements: (srcGroup.settlements || []).map((st) => ({
+        ...st,
+        accountId: st.accountId ? accountIdMap.get(st.accountId) || st.accountId : undefined,
+        linkedTxId: st.linkedTxId ? txIdMap.get(st.linkedTxId) || st.linkedTxId : undefined,
+      })),
+      updatedAt: now,
+    });
+  }
+
   return {
     newAccounts,
     updatedAccounts,
@@ -847,6 +865,7 @@ export function buildVaultMergePlan(params: {
     newBudgets,
     newGoals,
     newPlannedExpenses,
+    newSplitGroups,
     newNoteFolders,
     newNotes,
     updatedHouseholdPrefs,

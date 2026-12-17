@@ -1,22 +1,36 @@
 /**
- * Universal Native Notification Service for KhataGHAR
+ * Universal Native Notification Service for GrowLedger
  * Supports:
  * - Desktop Electron native OS notifications via IPC
  * - Mobile/Web Notification API (PWA / Browser)
  * - Scheduled notifications via @capacitor/local-notifications (Android/iOS)
  * - Android Notification Channels with high importance and vibration
- * - Permission requests and graceful in-app fallback
+ * - Multi-offset bill reminders, custom recurring reminders, and master mute guard
  */
 
-import { LocalNotifications } from '@capacitor/local-notifications';
+import { LocalNotifications, Weekday } from '@capacitor/local-notifications';
 import { isNativeMobile } from './native';
-import type { PlannedExpense, SavingsGoal } from '../types';
+import type { CustomReminder, PlannedExpense, SavingsGoal } from '../types';
 
 interface NotificationOptions {
   title: string;
   body: string;
   icon?: string;
   tag?: string;
+}
+
+const PLAN_OFFSET_CANDIDATES = [0, 1, 2, 3, 5, 7, 14] as const;
+
+/**
+ * Checks whether global notifications are enabled in localStorage.
+ * Migrates from legacy `khataghar_notifications_enabled` seamlessly.
+ */
+export function areNotificationsEnabled(): boolean {
+  if (typeof localStorage === 'undefined') return true;
+  const val =
+    localStorage.getItem('growledger_notifications_enabled') ??
+    localStorage.getItem('khataghar_notifications_enabled');
+  return val !== 'false';
 }
 
 /**
@@ -29,6 +43,24 @@ export function hashStringToInt(str: string): number {
     hash |= 0;
   }
   return Math.abs(hash) % 2147483647 || 1;
+}
+
+function parseReminderHourMinute(timeStr?: string, fallbackHour = 9, fallbackMinute = 0): { hour: number; minute: number } {
+  if (!timeStr || !/^\d{1,2}:\d{2}$/.test(timeStr.trim())) {
+    return { hour: fallbackHour, minute: fallbackMinute };
+  }
+  const [hStr, mStr] = timeStr.trim().split(':');
+  const hour = Math.min(23, Math.max(0, Number(hStr)));
+  const minute = Math.min(59, Math.max(0, Number(mStr)));
+  return {
+    hour: Number.isFinite(hour) ? hour : fallbackHour,
+    minute: Number.isFinite(minute) ? minute : fallbackMinute,
+  };
+}
+
+function formatNotifAmount(amount: number, currencySymbol: string): string {
+  const sym = currencySymbol.endsWith(' ') ? currencySymbol : currencySymbol;
+  return `${sym}${amount.toLocaleString('en-IN')}`;
 }
 
 let channelInitialized = false;
@@ -104,6 +136,7 @@ export async function requestNotificationPermission(): Promise<boolean> {
  */
 export async function sendNativeNotification(options: NotificationOptions): Promise<boolean> {
   if (typeof window === 'undefined') return false;
+  if (!areNotificationsEnabled()) return false;
 
   const { title, body, icon = '/favicon.svg', tag } = options;
 
@@ -172,16 +205,29 @@ export async function sendNativeNotification(options: NotificationOptions): Prom
 }
 
 /**
- * Schedule a native OS notification for a planned expense / bill.
- * Fires at 9:00 AM on the target day (on due date or N days before).
+ * Schedule native OS notifications for a planned expense / bill across one or more day offsets.
+ * Uses `plan.reminderTime` (default "09:00") and the vault's real currency symbol.
  */
 export async function schedulePlanNotification(
   plan: PlannedExpense,
-  reminderDaysBefore: number = 0
+  offsetsOrLegacyDays: number | number[] = 0,
+  currencySymbol: string = '₹'
 ): Promise<boolean> {
+  if (!areNotificationsEnabled()) return false;
   if (!isNativeMobile) return false;
 
   try {
+    await cancelPlanNotification(plan.id);
+
+    const rawOffsets = Array.isArray(offsetsOrLegacyDays)
+      ? offsetsOrLegacyDays
+      : [offsetsOrLegacyDays];
+    const offsets = Array.from(
+      new Set(rawOffsets.filter((d) => Number.isFinite(d) && d >= 0).map((d) => Math.round(d)))
+    ).sort((a, b) => b - a);
+
+    if (offsets.length === 0) return false;
+
     await initNotificationChannels();
     const hasPerm = await requestNotificationPermission();
     if (!hasPerm) return false;
@@ -189,40 +235,55 @@ export async function schedulePlanNotification(
     const [y, m, d] = plan.dueDate.split('-').map(Number);
     if (!y || !m || !d) return false;
 
-    const targetDate = new Date(y, m - 1, d, 9, 0, 0);
-    if (reminderDaysBefore > 0) {
-      targetDate.setDate(targetDate.getDate() - reminderDaysBefore);
-    }
-
+    const { hour, minute } = parseReminderHourMinute(plan.reminderTime, 9, 0);
     const now = new Date();
-    // If target timestamp is in the past
-    if (targetDate.getTime() <= now.getTime()) {
-      const todayStr = now.toISOString().split('T')[0];
-      if (plan.dueDate === todayStr) {
-        targetDate.setTime(now.getTime() + 5000); // 5s from now for same-day addition
-      } else {
-        return false;
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+      now.getDate()
+    ).padStart(2, '0')}`;
+    const formattedAmt = formatNotifAmount(plan.amount, currencySymbol);
+
+    const notifications = offsets.flatMap((offsetDays) => {
+      const targetDate = new Date(y, m - 1, d, hour, minute, 0);
+      if (offsetDays > 0) {
+        targetDate.setDate(targetDate.getDate() - offsetDays);
       }
-    }
 
-    const notifId = hashStringToInt(plan.id);
-    await LocalNotifications.cancel({ notifications: [{ id: notifId }] }).catch(() => {});
+      if (targetDate.getTime() <= now.getTime()) {
+        const targetDateStr = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(
+          2,
+          '0'
+        )}-${String(targetDate.getDate()).padStart(2, '0')}`;
+        if (targetDateStr === todayStr) {
+          targetDate.setTime(now.getTime() + 5000);
+        } else {
+          return [];
+        }
+      }
 
-    await LocalNotifications.schedule({
-      notifications: [
+      const notifId = hashStringToInt(`${plan.id}_d${offsetDays}`);
+      const duePhrase =
+        offsetDays === 0
+          ? 'today'
+          : offsetDays === 1
+          ? 'in 1 day'
+          : `in ${offsetDays} days`;
+
+      return [
         {
           id: notifId,
           title: `Upcoming Payment: ${plan.name}`,
-          body: `₹${plan.amount.toLocaleString('en-IN')} is due ${
-            reminderDaysBefore > 0 ? `in ${reminderDaysBefore} day(s)` : 'today'
-          } (${plan.dueDate})`,
+          body: `${formattedAmt} is due ${duePhrase} (${plan.dueDate})`,
           channelId: 'reminders',
-          schedule: { at: targetDate },
+          schedule: { at: targetDate, allowWhileIdle: true },
           smallIcon: 'ic_launcher_foreground',
-          extra: { planId: plan.id },
+          extra: { planId: plan.id, offsetDays },
         },
-      ],
+      ];
     });
+
+    if (notifications.length === 0) return false;
+
+    await LocalNotifications.schedule({ notifications });
     return true;
   } catch (err) {
     console.warn('[Notification] Failed to schedule plan notification:', err);
@@ -231,13 +292,101 @@ export async function schedulePlanNotification(
 }
 
 /**
- * Cancel a scheduled notification for a planned expense when paid, deleted, or cancelled.
+ * Cancel all scheduled notifications (legacy + multi-offset IDs) for a planned expense.
  */
 export async function cancelPlanNotification(planId: string): Promise<void> {
   if (!isNativeMobile) return;
   try {
-    const notifId = hashStringToInt(planId);
-    await LocalNotifications.cancel({ notifications: [{ id: notifId }] });
+    const ids = [
+      hashStringToInt(planId),
+      ...PLAN_OFFSET_CANDIDATES.map((d) => hashStringToInt(`${planId}_d${d}`)),
+    ];
+    await LocalNotifications.cancel({
+      notifications: Array.from(new Set(ids)).map((id) => ({ id })),
+    });
+  } catch {}
+}
+
+/**
+ * Schedule a custom recurring reminder (daily / weekdays / weekends) on native mobile.
+ */
+export async function scheduleCustomReminder(
+  vaultId: string,
+  reminder: CustomReminder
+): Promise<{ scheduled: boolean; permissionDenied: boolean }> {
+  if (!areNotificationsEnabled() || !reminder.enabled) {
+    await cancelCustomReminder(vaultId, reminder.id);
+    return { scheduled: false, permissionDenied: false };
+  }
+
+  const hasPerm = await requestNotificationPermission();
+  if (!hasPerm) {
+    return { scheduled: false, permissionDenied: true };
+  }
+  if (!isNativeMobile) {
+    return { scheduled: false, permissionDenied: false };
+  }
+
+  try {
+    await cancelCustomReminder(vaultId, reminder.id);
+    await initNotificationChannels();
+    const { hour, minute } = parseReminderHourMinute(reminder.time, 9, 0);
+
+    const notifications =
+      reminder.days === 'daily'
+        ? [
+            {
+              id: hashStringToInt(`custom_rem_${vaultId}_${reminder.id}`),
+              title: reminder.title,
+              body: 'GrowLedger scheduled reminder',
+              channelId: 'reminders',
+              schedule: { on: { hour, minute }, allowWhileIdle: true },
+              smallIcon: 'ic_launcher_foreground',
+              extra: { type: 'custom_reminder', vaultId, reminderId: reminder.id },
+            },
+          ]
+        : (reminder.days === 'weekdays'
+            ? [
+                Weekday.Monday,
+                Weekday.Tuesday,
+                Weekday.Wednesday,
+                Weekday.Thursday,
+                Weekday.Friday,
+              ]
+            : [Weekday.Sunday, Weekday.Saturday]
+          ).map((weekday) => ({
+            id: hashStringToInt(`custom_rem_${vaultId}_${reminder.id}_w${weekday}`),
+            title: reminder.title,
+            body: 'GrowLedger scheduled reminder',
+            channelId: 'reminders',
+            schedule: { on: { weekday, hour, minute }, allowWhileIdle: true },
+            smallIcon: 'ic_launcher_foreground',
+            extra: { type: 'custom_reminder', vaultId, reminderId: reminder.id },
+          }));
+
+    await LocalNotifications.schedule({ notifications });
+    return { scheduled: true, permissionDenied: false };
+  } catch (err) {
+    console.warn('[Notification] Failed to schedule custom reminder:', err);
+    return { scheduled: false, permissionDenied: false };
+  }
+}
+
+/**
+ * Cancel all scheduled Capacitor IDs for a custom recurring reminder.
+ */
+export async function cancelCustomReminder(vaultId: string, reminderId: string): Promise<void> {
+  if (!isNativeMobile) return;
+  try {
+    const ids = [
+      hashStringToInt(`custom_rem_${vaultId}_${reminderId}`),
+      ...[1, 2, 3, 4, 5, 6, 7].map((w) =>
+        hashStringToInt(`custom_rem_${vaultId}_${reminderId}_w${w}`)
+      ),
+    ];
+    await LocalNotifications.cancel({
+      notifications: ids.map((id) => ({ id })),
+    });
   } catch {}
 }
 
@@ -249,6 +398,9 @@ export async function scheduleDailyHouseholdReminder(
   hour: number,
   minute: number
 ): Promise<{ scheduled: boolean; permissionDenied: boolean }> {
+  if (!areNotificationsEnabled()) {
+    return { scheduled: false, permissionDenied: false };
+  }
   const hasPerm = await requestNotificationPermission();
   if (!hasPerm) {
     return { scheduled: false, permissionDenied: true };
@@ -300,9 +452,11 @@ export async function cancelDailyHouseholdReminder(vaultId: string): Promise<voi
  */
 export async function checkAndNotifyUpcomingReminders(
   plannedExpenses: PlannedExpense[],
-  goals: SavingsGoal[] = []
+  goals: SavingsGoal[] = [],
+  currencySymbol: string = '₹'
 ): Promise<void> {
   if (typeof window === 'undefined') return;
+  if (!areNotificationsEnabled()) return;
 
   const todayStr = new Date().toISOString().split('T')[0];
   const sessionKey = `khataghar_reminders_checked_${todayStr}`;
@@ -325,7 +479,7 @@ export async function checkAndNotifyUpcomingReminders(
     const dueText = diffDays === 0 ? 'today' : diffDays === 1 ? 'tomorrow' : 'in 2 days';
     await sendNativeNotification({
       title: `Upcoming Payment Due (${dueText})`,
-      body: `${plan.name} of ₹${plan.amount.toLocaleString('en-IN')} is due ${dueText}.`,
+      body: `${plan.name} of ${formatNotifAmount(plan.amount, currencySymbol)} is due ${dueText}.`,
       tag: `bill-${plan.id}`,
     });
   }
@@ -341,7 +495,10 @@ export async function checkAndNotifyUpcomingReminders(
   for (const goal of approachingGoals) {
     await sendNativeNotification({
       title: `Savings Goal Target Approaching`,
-      body: `${goal.name}: ₹${goal.currentAmount.toLocaleString('en-IN')} of ₹${goal.targetAmount.toLocaleString('en-IN')} accumulated. Target date: ${goal.targetDate}.`,
+      body: `${goal.name}: ${formatNotifAmount(goal.currentAmount, currencySymbol)} of ${formatNotifAmount(
+        goal.targetAmount,
+        currencySymbol
+      )} accumulated. Target date: ${goal.targetDate}.`,
       tag: `goal-${goal.id}`,
     });
   }

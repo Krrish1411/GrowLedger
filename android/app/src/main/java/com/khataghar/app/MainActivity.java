@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GrowLedgerFilesPlugin.class);
+        registerPlugin(GrowLedgerBiometricPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Enforce safe-area padding on Android 15/16 edge-to-edge so camera notch, status bar,

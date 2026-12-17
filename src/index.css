@@ -156,6 +156,18 @@
     --pine-text: #F29AC9;
   }
 
+  /* High-Contrast Readability Mode */
+  html[data-high-contrast="true"] {
+    --muted: #17251D;
+    --line: #9EA690;
+  }
+
+  html[data-high-contrast="true"][data-mode="dark"],
+  html.dark[data-high-contrast="true"] {
+    --muted: #E9F2EC;
+    --line: #4C6B5C;
+  }
+
   html {
     overflow-x: clip;
   }

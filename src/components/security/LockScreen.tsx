@@ -7,7 +7,8 @@ import { OnboardingModal } from './OnboardingModal';
 import { PasswordRequirementsList } from './PasswordRequirementsList';
 import { importVaultEncrypted, importPlainSnapshot, inspectBackupPayload } from '../../services/backup';
 import { PASSWORDLESS_SECRET, isAcceptablePassword } from '../../services/crypto';
-import { Lock, Unlock, Shield, Plus, Upload, KeyRound, CheckCircle2, Sparkles, Eye, EyeOff } from 'lucide-react';
+import { hasVaultBiometricSecret, getVaultBiometricSecret } from '../../utils/nativeBiometric';
+import { Lock, Unlock, Shield, Plus, Upload, KeyRound, CheckCircle2, Sparkles, Eye, EyeOff, Fingerprint } from 'lucide-react';
 
 const WelcomeLandingView = lazy(() =>
   import('../welcome/WelcomeLandingView').then((m) => ({ default: m.WelcomeLandingView }))
@@ -34,9 +35,49 @@ export const LockScreen: React.FC = () => {
   const [restorePasswordless, setRestorePasswordless] = useState(false);
   const [restoreError, setRestoreError] = useState('');
   const [isRestoring, setIsRestoring] = useState(false);
+  const [hasBioSecret, setHasBioSecret] = useState(false);
+  const [isBioUnlocking, setIsBioUnlocking] = useState(false);
 
   const selectedVault = activeVault || allVaults[0];
   const isSelectedPasswordless = Boolean(selectedVault?.passwordless);
+
+  React.useEffect(() => {
+    let mounted = true;
+    const vaultId = selectedVault?.id;
+    if (!vaultId || isSelectedPasswordless) {
+      setHasBioSecret(false);
+      return;
+    }
+    void hasVaultBiometricSecret(vaultId).then((has) => {
+      if (mounted) setHasBioSecret(has);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [selectedVault?.id, isSelectedPasswordless]);
+
+  const handleBiometricUnlock = async () => {
+    if (!selectedVault || isSelectedPasswordless) return;
+    setIsBioUnlocking(true);
+    setError('');
+    try {
+      const bioRes = await getVaultBiometricSecret(selectedVault.id);
+      if (!bioRes.secret) {
+        if (bioRes.error) setError(bioRes.error);
+        return;
+      }
+      const success = await unlockVaultWithPassword(selectedVault.id, bioRes.secret);
+      if (!success) {
+        setError('Stored biometric key did not match vault password. Unlock with your password and re-enable biometrics in Settings.');
+        setShake(true);
+        setTimeout(() => setShake(false), 500);
+      }
+    } catch {
+      setError('Biometric unlock failed. Please enter your master password.');
+    } finally {
+      setIsBioUnlocking(false);
+    }
+  };
 
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -265,10 +306,26 @@ export const LockScreen: React.FC = () => {
               size="lg"
               className="w-full py-3.5 sm:py-4 text-base sm:text-[17px] font-bold shadow-md shadow-pine-900/20"
               isLoading={isUnlocking}
+              disabled={isBioUnlocking}
             >
               <Unlock className="w-[18px] h-[18px] mr-2" />
               <span>Unlock Vault</span>
             </Button>
+
+            {hasBioSecret && !isSelectedPasswordless && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => void handleBiometricUnlock()}
+                isLoading={isBioUnlocking}
+                disabled={isUnlocking}
+                className="w-full py-3 sm:py-3.5 text-sm sm:text-base font-bold border-pine/40 text-pine-text hover:bg-pine-soft/40"
+              >
+                <Fingerprint className="w-5 h-5 mr-2 shrink-0" />
+                <span>Unlock with Biometrics</span>
+              </Button>
+            )}
           </form>
 
           {/* Secondary Options */}

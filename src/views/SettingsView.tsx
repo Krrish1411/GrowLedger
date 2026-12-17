@@ -3,7 +3,9 @@ import { useAuth } from '../context/AuthContext';
 import { useVault } from '../context/VaultContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLens, type InterfaceLens } from '../context/LensContext';
+import { usePrivacy } from '../context/PrivacyContext';
 import { useConfirm } from '../context/DialogContext';
+import { useToast } from '../ui/Toast';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 import { Select } from '../components/common/Select';
@@ -53,6 +55,7 @@ import {
   ArrowLeftRight,
   Palette,
   ArrowRight,
+  Fingerprint,
 } from 'lucide-react';
 import { IconRenderer, suggestCategoryIcon } from '../components/common/IconRenderer';
 import { CategoryModal } from '../components/categories/CategoryModal';
@@ -65,12 +68,15 @@ import { UpdateSettingsCard } from '../components/settings/UpdateSettingsCard';
 import { SupportCoffeeModal } from '../components/common/SupportCoffeeModal';
 import { ReconciliationDiffModal } from '../components/accounts/ReconciliationDiffModal';
 import { SecurityPrivacyView } from '../views/SecurityPrivacyView';
+import { AccentColorModal } from '../components/settings/AccentColorModal';
 import { isTouchOrMobileViewport } from '../utils/runtime';
 import {
-  CUSTOM_ACCENT_SWATCHES,
-  generateThemeTokens,
-  sanitizeHexColor,
-} from '../utils/themeColor';
+  isBiometricAvailable,
+  hasVaultBiometricSecret,
+  saveVaultBiometricSecret,
+  removeVaultBiometricSecret,
+} from '../utils/nativeBiometric';
+import { generateThemeTokens } from '../utils/themeColor';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -102,11 +108,41 @@ export const SettingsView: React.FC = () => {
     loadDemoData,
     reconcileAccounts,
   } = useVault();
-  const { palette, setPalette, mode, setMode, customAccentHex, setCustomAccentHex, effectiveTheme } = useTheme();
+  const { palette, setPalette, mode, setMode, customAccentHex, highContrast, effectiveTheme } = useTheme();
   const { lens, setLens } = useLens();
+  const { startInPrivacyMode, setStartInPrivacyMode } = usePrivacy();
   const confirm = useConfirm();
+  const { toast } = useToast();
   const isTouchMobile = isTouchOrMobileViewport();
   const [isSecurityArchOpen, setIsSecurityArchOpen] = useState(false);
+  const [isAccentModalOpen, setIsAccentModalOpen] = useState(false);
+
+  // Android Biometric Lock state
+  const [bioAvailable, setBioAvailable] = useState(false);
+  const [bioEnabled, setBioEnabled] = useState(false);
+  const [showBioEnableForm, setShowBioEnableForm] = useState(false);
+  const [bioPasswordInput, setBioPasswordInput] = useState('');
+  const [bioError, setBioError] = useState('');
+  const [isBioWorking, setIsBioWorking] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const checkBio = async () => {
+      const available = await isBiometricAvailable();
+      if (!active) return;
+      setBioAvailable(available);
+      if (available && activeVault?.id && !activeVault.passwordless) {
+        const has = await hasVaultBiometricSecret(activeVault.id);
+        if (active) setBioEnabled(has);
+      } else {
+        setBioEnabled(false);
+      }
+    };
+    void checkBio();
+    return () => {
+      active = false;
+    };
+  }, [activeVault?.id, activeVault?.passwordless]);
 
   const [vaultNameInput, setVaultNameInput] = useState(activeVault?.name || '');
   const [vaultNameSuccess, setVaultNameSuccess] = useState('');
@@ -266,6 +302,13 @@ export const SettingsView: React.FC = () => {
       const { updatedVault, newKey } = await changeVaultPassword(activeVault, sessionKey, newPassword);
       setSessionCredentials(updatedVault, newKey);
       await refreshVaultList();
+      if (bioEnabled) {
+        const bioRes = await saveVaultBiometricSecret(activeVault.id, newPassword);
+        if (!bioRes.saved) {
+          await removeVaultBiometricSecret(activeVault.id);
+          setBioEnabled(false);
+        }
+      }
       setPasswordChangeSuccess('Password changed successfully! Re-encryption complete. Locking vault to enforce re-authentication…');
       setNewPassword('');
       setConfirmNewPassword('');
@@ -703,7 +746,12 @@ export const SettingsView: React.FC = () => {
                     <button
                       key={p.id}
                       type="button"
-                      onClick={() => setPalette(p.id as any)}
+                      onClick={() => {
+                        setPalette(p.id as any);
+                        if (p.id === 'custom') {
+                          setIsAccentModalOpen(true);
+                        }
+                      }}
                       className={`p-2.5 rounded-btn border text-left flex items-center gap-2 transition-all cursor-pointer ${
                         palette === p.id
                           ? 'border-pine bg-pine-soft text-pine-text ring-2 ring-pine/30 font-bold'
@@ -721,62 +769,38 @@ export const SettingsView: React.FC = () => {
                     </button>
                   ))}
                 </div>
+
+                {(() => {
+                  const activeTokens = generateThemeTokens(customAccentHex, effectiveTheme, highContrast);
+                  return (
+                    <div className="mt-3 pt-3 border-t border-line/70 flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="w-4 h-4 rounded-full border border-line shrink-0"
+                          style={{ backgroundColor: customAccentHex }}
+                        />
+                        <span className="text-xs font-semibold text-muted truncate">
+                          {palette === 'custom'
+                            ? `Active Accent ${customAccentHex} • Contrast ${activeTokens.accentContrastOnSurface}:1`
+                            : 'Tune custom hex colors & WCAG readability'}
+                          {highContrast ? ' • High Contrast ON' : ''}
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsAccentModalOpen(true)}
+                        className="gap-1.5 shrink-0"
+                      >
+                        <Palette className="w-3.5 h-3.5 text-pine-text" />
+                        <span>Customize Accent &amp; Contrast</span>
+                      </Button>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
-
-            {palette === 'custom' && (() => {
-              const tokens = generateThemeTokens(customAccentHex, effectiveTheme);
-              return (
-                <div className="pt-3 border-t border-line space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-ink">Pick Any Accent Color (Auto-Contrast WCAG AA)</span>
-                    <span className="text-[11px] font-mono text-muted">
-                      Text {tokens.accentContrastOnSurface}:1 • Button {tokens.buttonTextContrast}:1
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {CUSTOM_ACCENT_SWATCHES.map((hex) => (
-                      <button
-                        key={hex}
-                        type="button"
-                        onClick={() => setCustomAccentHex(hex)}
-                        title={hex}
-                        aria-label={`Select accent ${hex}`}
-                        className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
-                          customAccentHex.toUpperCase() === hex.toUpperCase()
-                            ? 'border-ink scale-110 ring-2 ring-pine/30'
-                            : 'border-white/40 hover:scale-105'
-                        }`}
-                        style={{ backgroundColor: hex }}
-                      />
-                    ))}
-                    <label className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl border border-line bg-card2 text-xs font-mono text-ink cursor-pointer">
-                      <input
-                        type="color"
-                        value={customAccentHex}
-                        onChange={(e) => setCustomAccentHex(e.target.value)}
-                        aria-label="Custom accent color picker"
-                        className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer p-0"
-                      />
-                      <input
-                        type="text"
-                        value={customAccentHex}
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          if (/^#?[0-9a-fA-F]{6}$/.test(v)) {
-                            setCustomAccentHex(sanitizeHexColor(v, customAccentHex));
-                          }
-                        }}
-                        onBlur={(e) => setCustomAccentHex(sanitizeHexColor(e.target.value, customAccentHex))}
-                        maxLength={7}
-                        aria-label="Custom accent hex code"
-                        className="w-16 bg-transparent font-mono text-xs font-bold text-ink focus:outline-none uppercase"
-                      />
-                    </label>
-                  </div>
-                </div>
-              );
-            })()}
           </div>
 
           {/* Number System */}
@@ -1456,7 +1480,159 @@ export const SettingsView: React.FC = () => {
             </Button>
           </div>
 
+          {/* Auto-hide balances on launch (Privacy Shield default) */}
+          <div className="rounded-2xl border border-line bg-card p-5 flex items-center justify-between gap-4 shadow-sm lift">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-mari-soft border border-line grid place-items-center text-mari-text shrink-0">
+                <EyeOff className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-display font-bold text-sm text-ink">
+                  Auto-hide balances on app launch
+                </h3>
+                <p className="text-xs text-muted mt-0.5">
+                  Start every session with numbers masked in Privacy Mode until you tap the eye button to reveal them.
+                </p>
+              </div>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+              <input
+                type="checkbox"
+                checked={startInPrivacyMode}
+                onChange={(e) => setStartInPrivacyMode(e.target.checked)}
+                aria-label="Auto-hide balances on app launch"
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-moss peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine-600 border border-line"></div>
+            </label>
+          </div>
+
           <PasswordProtectionCard />
+
+          {/* Native Android Biometric Lock (Fingerprint / Face) */}
+          {bioAvailable && activeVault && !activeVault.passwordless && !activeVault.isDemo && (
+            <div className="space-y-3">
+              <h3 className="font-display font-bold text-xs uppercase tracking-wider text-muted px-1 flex items-center gap-2">
+                <Fingerprint className="w-4 h-4 text-pine-600" />
+                <span>Biometric Unlock (Fingerprint / Face)</span>
+              </h3>
+
+              <div className="rounded-2xl border border-line bg-card w-full p-5 sm:p-6 space-y-4 shadow-sm lift">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-ink">
+                      {bioEnabled ? 'Biometric Unlock Enabled' : 'Unlock Vault with Biometrics'}
+                    </div>
+                    <p className="text-xs text-muted mt-0.5 leading-relaxed">
+                      Encrypts your vault key with Android Hardware KeyStore. Requires fingerprint, face, or device PIN on lock screen.
+                    </p>
+                  </div>
+
+                  {bioEnabled ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      isLoading={isBioWorking}
+                      onClick={async () => {
+                        setIsBioWorking(true);
+                        try {
+                          await removeVaultBiometricSecret(activeVault.id);
+                          setBioEnabled(false);
+                          toast({ message: 'Biometric unlock disabled for this vault.' });
+                        } finally {
+                          setIsBioWorking(false);
+                        }
+                      }}
+                      className="self-start sm:self-center shrink-0"
+                    >
+                      Disable Biometrics
+                    </Button>
+                  ) : (
+                    !showBioEnableForm && (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={() => {
+                          setBioError('');
+                          setBioPasswordInput('');
+                          setShowBioEnableForm(true);
+                        }}
+                        className="self-start sm:self-center shrink-0 gap-1.5"
+                      >
+                        <Fingerprint className="w-4 h-4" />
+                        <span>Enable Biometric Unlock</span>
+                      </Button>
+                    )
+                  )}
+                </div>
+
+                {showBioEnableForm && !bioEnabled && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!bioPasswordInput || !activeVault) return;
+                      setIsBioWorking(true);
+                      setBioError('');
+                      try {
+                        const check = await autoMigrateVaultTo600k(activeVault, bioPasswordInput);
+                        if (!check.isValid) {
+                          setBioError('Incorrect master password for this vault.');
+                          return;
+                        }
+                        const res = await saveVaultBiometricSecret(activeVault.id, bioPasswordInput);
+                        if (!res.saved) {
+                          setBioError(res.error || 'Biometric enrollment cancelled.');
+                          return;
+                        }
+                        setBioEnabled(true);
+                        setShowBioEnableForm(false);
+                        setBioPasswordInput('');
+                        toast({ message: 'Biometric Unlock enabled on this device!' });
+                      } catch {
+                        setBioError('Failed to verify password or save biometric key.');
+                      } finally {
+                        setIsBioWorking(false);
+                      }
+                    }}
+                    className="space-y-3 pt-3 border-t border-line"
+                  >
+                    {bioError && (
+                      <div className="p-2.5 rounded-xl bg-flare-100/70 border border-flare-500/30 text-flare-700 text-xs font-semibold">
+                        {bioError}
+                      </div>
+                    )}
+                    <Input
+                      type="password"
+                      label="Verify Master Password Once"
+                      placeholder="Enter current master password…"
+                      value={bioPasswordInput}
+                      onChange={(e) => setBioPasswordInput(e.target.value)}
+                      required
+                    />
+                    <div className="flex items-center gap-2">
+                      <Button type="submit" variant="primary" size="sm" isLoading={isBioWorking}>
+                        Verify &amp; Enroll Biometrics
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setShowBioEnableForm(false);
+                          setBioPasswordInput('');
+                          setBioError('');
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Master Password Re-Encryption */}
           <div className="space-y-3">
@@ -1985,6 +2161,12 @@ export const SettingsView: React.FC = () => {
           </div>
         </Modal>
       )}
+      {/* Accent Color & Readability Engine Modal */}
+      <AccentColorModal
+        isOpen={isAccentModalOpen}
+        onClose={() => setIsAccentModalOpen(false)}
+      />
+
       {/* Security Architecture Pop-up Modal */}
       {isSecurityArchOpen && (
         <Modal

@@ -1,7 +1,7 @@
 /**
- * Custom Accent Color & WCAG AA Auto-Contrast Token Engine
+ * Custom Accent Color & WCAG AA/AAA Auto-Contrast Token Engine
  * Sanitizes arbitrary hex colors and derives Light + Dark CSS variables
- * maintaining >= 4.5:1 text contrast.
+ * maintaining >= 4.5:1 (or >= 6.5:1 in High-Contrast mode) text contrast.
  */
 
 export interface RGB {
@@ -29,6 +29,21 @@ export interface GeneratedAccentTokens {
   accentContrastOnSurface: number;
   buttonTextContrast: number;
 }
+
+export interface AccentPreset {
+  id: string;
+  name: string;
+  hex: string;
+}
+
+export const ACCENT_PRESETS: AccentPreset[] = [
+  { id: 'pine', name: 'Botanical Pine', hex: '#0E7C5B' },
+  { id: 'cyan', name: 'Luma Cyan', hex: '#0EA5E9' },
+  { id: 'violet', name: 'Proton Violet', hex: '#7C3AED' },
+  { id: 'indigo', name: 'Linear Indigo', hex: '#4F46E5' },
+  { id: 'amber', name: 'Amber Gold', hex: '#D97706' },
+  { id: 'rose', name: 'Crimson Rose', hex: '#E11D48' },
+];
 
 export const DEFAULT_CUSTOM_ACCENT = '#0F766E';
 
@@ -127,7 +142,13 @@ export function hslToRgb({ h, s, l }: HSL): RGB {
   };
 }
 
-export function hslToHex(hsl: HSL): string {
+export function hslToHex(hsl: HSL): string;
+export function hslToHex(h: number, s: number, l: number): string;
+export function hslToHex(hslOrH: HSL | number, s?: number, l?: number): string {
+  const hsl: HSL =
+    typeof hslOrH === 'number'
+      ? { h: hslOrH, s: s ?? 50, l: l ?? 50 }
+      : hslOrH;
   return rgbToHex(hslToRgb(hsl));
 }
 
@@ -150,21 +171,31 @@ export function contrastRatio(hexA: string, hexB: string): number {
 }
 
 /**
- * Adjusts lightness of `hsl` until contrast against `bgHex` reaches at least `minRatio` (default 4.5).
+ * Adjusts lightness of `hsl` until contrast against `bgHex` (and optional button text) reaches `minRatio`.
  */
-function tuneLightnessForContrast(hsl: HSL, bgHex: string, direction: 'darker' | 'lighter', minRatio = 4.6): string {
+function tuneLightnessForContrast(
+  hsl: HSL,
+  bgHex: string,
+  direction: 'darker' | 'lighter',
+  minRatio = 4.6,
+  ensureButtonTextMinRatio = 0
+): string {
   let candidate = { ...hsl };
   let hex = hslToHex(candidate);
-  for (let i = 0; i < 40; i += 1) {
-    if (contrastRatio(hex, bgHex) >= minRatio) {
+  for (let i = 0; i < 50; i += 1) {
+    const surfaceOk = contrastRatio(hex, bgHex) >= minRatio;
+    const btnOk =
+      ensureButtonTextMinRatio <= 0 ||
+      contrastRatio(pickReadableTextOnBg(hex), hex) >= ensureButtonTextMinRatio;
+    if (surfaceOk && btnOk) {
       return hex;
     }
     if (direction === 'darker') {
-      if (candidate.l <= 6) break;
-      candidate = { ...candidate, l: Math.max(6, candidate.l - 3) };
+      if (candidate.l <= 4) break;
+      candidate = { ...candidate, l: Math.max(4, candidate.l - 2) };
     } else {
-      if (candidate.l >= 94) break;
-      candidate = { ...candidate, l: Math.min(94, candidate.l + 3) };
+      if (candidate.l >= 96) break;
+      candidate = { ...candidate, l: Math.min(96, candidate.l + 2) };
     }
     hex = hslToHex(candidate);
   }
@@ -177,27 +208,33 @@ export function pickReadableTextOnBg(bgHex: string): '#FFFFFF' | '#0F172A' {
   return whiteRatio >= darkRatio ? '#FFFFFF' : '#0F172A';
 }
 
-export function generateThemeTokens(rawHex: string, mode: 'light' | 'dark'): GeneratedAccentTokens {
+export function generateThemeTokens(
+  rawHex: string,
+  mode: 'light' | 'dark',
+  highContrast: boolean = false
+): GeneratedAccentTokens {
   const accentHex = sanitizeHexColor(rawHex);
   const baseHsl = rgbToHsl(hexToRgb(accentHex));
+  const targetSurfaceMin = highContrast ? 6.6 : 4.55;
+  const targetTextMin = highContrast ? 6.6 : 5.2;
+  const targetButtonMin = highContrast ? 6.6 : 4.55;
 
   if (mode === 'light') {
     const surfaceBg = '#FFFFFF';
-    // Keep accent saturated enough to feel vibrant while preserving readable button & link contrast
     const primaryHsl: HSL = {
       h: baseHsl.h,
       s: Math.max(30, Math.min(88, baseHsl.s)),
-      l: Math.max(22, Math.min(48, baseHsl.l)),
+      l: Math.max(20, Math.min(48, baseHsl.l)),
     };
-    const pine = tuneLightnessForContrast(primaryHsl, surfaceBg, 'darker', 4.55);
+    const pine = tuneLightnessForContrast(primaryHsl, surfaceBg, 'darker', targetSurfaceMin, targetButtonMin);
     const pineHsl = rgbToHsl(hexToRgb(pine));
-    const pineStrong = hslToHex({ h: pineHsl.h, s: pineHsl.s, l: Math.max(14, pineHsl.l - 9) });
+    const pineStrong = hslToHex({ h: pineHsl.h, s: pineHsl.s, l: Math.max(12, pineHsl.l - 9) });
     const pineSoft = hslToHex({ h: pineHsl.h, s: Math.max(24, Math.min(60, pineHsl.s)), l: 94 });
-    const pineText = tuneLightnessForContrast(pineHsl, surfaceBg, 'darker', 5.2);
+    const pineText = tuneLightnessForContrast(pineHsl, surfaceBg, 'darker', targetTextMin);
     const onAccentText = pickReadableTextOnBg(pine);
 
-    const heroA = hslToHex({ h: pineHsl.h, s: Math.min(65, pineHsl.s), l: Math.max(16, pineHsl.l - 12) });
-    const heroB = hslToHex({ h: (pineHsl.h + 12) % 360, s: Math.min(68, pineHsl.s + 6), l: Math.max(22, pineHsl.l - 4) });
+    const heroA = hslToHex({ h: pineHsl.h, s: Math.min(65, pineHsl.s), l: Math.max(14, pineHsl.l - 12) });
+    const heroB = hslToHex({ h: (pineHsl.h + 12) % 360, s: Math.min(68, pineHsl.s + 6), l: Math.max(20, pineHsl.l - 4) });
     const heroC = hslToHex({ h: (pineHsl.h + 24) % 360, s: Math.min(62, pineHsl.s), l: Math.min(44, pineHsl.l + 8) });
 
     return {
@@ -222,12 +259,18 @@ export function generateThemeTokens(rawHex: string, mode: 'light' | 'dark'): Gen
     s: Math.max(38, Math.min(86, baseHsl.s)),
     l: Math.max(54, Math.min(72, baseHsl.l < 52 ? 62 : baseHsl.l)),
   };
-  const pine = tuneLightnessForContrast(darkAccentHsl, darkSurfaceBg, 'lighter', 4.6);
+  const pine = tuneLightnessForContrast(
+    darkAccentHsl,
+    darkSurfaceBg,
+    'lighter',
+    highContrast ? 6.6 : 4.6,
+    targetButtonMin
+  );
   const pineHsl = rgbToHsl(hexToRgb(pine));
-  const pineStrong = hslToHex({ h: pineHsl.h, s: pineHsl.s, l: Math.min(82, pineHsl.l + 10) });
+  const pineStrong = hslToHex({ h: pineHsl.h, s: pineHsl.s, l: Math.min(86, pineHsl.l + 10) });
   const { r, g, b } = hexToRgb(pine);
   const pineSoft = `rgba(${r}, ${g}, ${b}, 0.16)`;
-  const pineText = tuneLightnessForContrast(pineHsl, darkSurfaceBg, 'lighter', 5.2);
+  const pineText = tuneLightnessForContrast(pineHsl, darkSurfaceBg, 'lighter', targetTextMin);
   const onAccentText = pickReadableTextOnBg(pine);
 
   const heroA = hslToHex({ h: pineHsl.h, s: Math.min(60, pineHsl.s), l: 11 });

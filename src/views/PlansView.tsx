@@ -6,7 +6,7 @@ import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { Modal } from '../components/common/Modal';
-import { formatCurrency, formatCompactCurrency } from '../utils/formatters';
+import { formatCurrency, formatCompactCurrency, CURRENCY_SYMBOLS } from '../utils/formatters';
 import type { PlannedExpense } from '../types';
 import {
   CalendarClock,
@@ -14,35 +14,33 @@ import {
   Check,
   AlertCircle,
   Clock,
-  Repeat,
-  Trash2,
-  Edit2,
-  CreditCard,
-  CheckCircle2,
   Calendar,
+  List,
+  TrendingUp,
   Bell,
 } from 'lucide-react';
 import { AccountModal } from '../components/accounts/AccountModal';
-// TODO(phase-I): I5 bills calendar with 3-day-early reminders for bijli/gas/school fees
 import { CategoryModal } from '../components/categories/CategoryModal';
+import { PlansCalendarView } from '../components/plans/PlansCalendarView';
 import { schedulePlanNotification, cancelPlanNotification } from '../utils/nativeNotification';
 
 export const PlansView: React.FC = () => {
   const {
     plannedExpenses,
+    transactions,
     accounts,
     categories,
     activeVault,
-    addPlannedExpense,
-    updatePlannedExpense,
     deletePlannedExpense,
     markPlanPaid,
   } = useVault();
   const { isPrivacyMode } = usePrivacy();
   const confirm = useConfirm();
 
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
   const [planToEdit, setPlanToEdit] = useState<PlannedExpense | null>(null);
+  const [initialDueDate, setInitialDueDate] = useState<string | null>(null);
 
   const [payingPlan, setPayingPlan] = useState<PlannedExpense | null>(null);
   const [payAccountId, setPayAccountId] = useState('');
@@ -93,6 +91,55 @@ export const PlansView: React.FC = () => {
       .filter((p) => p.dueDate.startsWith(currentMonthPrefix))
       .reduce((sum, p) => sum + p.amount, 0);
   }, [activePlans, currentMonthPrefix]);
+
+  // Subscription & EMI Radar metrics
+  const monthlyRecurringBurn = useMemo(() => {
+    return activePlans.reduce((sum, p) => {
+      if (p.recurrence === 'monthly') return sum + p.amount;
+      if (p.recurrence === 'yearly') return sum + p.amount / 12;
+      return sum;
+    }, 0);
+  }, [activePlans]);
+
+  const dueNext7Days = useMemo(() => {
+    const items = activePlans.filter((p) => {
+      if (p.status !== 'pending') return false;
+      const diff = getDaysDiff(p.dueDate);
+      return diff >= 0 && diff <= 7;
+    });
+    return {
+      count: items.length,
+      total: items.reduce((sum, p) => sum + p.amount, 0),
+    };
+  }, [activePlans, getDaysDiff]);
+
+  const priceHikeMap = useMemo(() => {
+    const map = new Map<string, { pct: number; previousAmount: number }>();
+    const expenseTxs = transactions
+      .filter((t) => t.type === 'expense')
+      .slice()
+      .sort((a, b) => (b.date + (b.updatedAt || '')).localeCompare(a.date + (a.updatedAt || '')));
+
+    for (const plan of activePlans) {
+      if (plan.recurrence === 'once') continue;
+      const lowerName = plan.name.trim().toLowerCase();
+      if (!lowerName) continue;
+      const matched = expenseTxs.find((t) => {
+        if (plan.linkedLiabilityId && t.linkedLiabilityId === plan.linkedLiabilityId) return true;
+        if (plan.linkedAssetId && t.linkedAssetId === plan.linkedAssetId) return true;
+        const noteLower = (t.note || '').trim().toLowerCase();
+        if (!noteLower) return false;
+        return noteLower === `paid: ${lowerName}` || noteLower.includes(lowerName);
+      });
+      if (matched && matched.amount > 0 && plan.amount > matched.amount) {
+        const pct = Math.round(((plan.amount - matched.amount) / matched.amount) * 100);
+        if (pct >= 1) {
+          map.set(plan.id, { pct, previousAmount: matched.amount });
+        }
+      }
+    }
+    return map;
+  }, [activePlans, transactions]);
 
   // Group by month
   const monthlyGroups = useMemo(() => {
@@ -175,16 +222,46 @@ export const PlansView: React.FC = () => {
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            setPlanToEdit(null);
-            setIsPlanModalOpen(true);
-          }}
-          className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all self-start sm:self-auto"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Plan a Bill</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div className="inline-flex p-1 rounded-xl bg-moss/80 border border-line">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+                viewMode === 'list'
+                  ? 'bg-card text-ink shadow-xs border border-line'
+                  : 'text-muted hover:text-ink'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>List</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('calendar')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
+                viewMode === 'calendar'
+                  ? 'bg-card text-ink shadow-xs border border-line'
+                  : 'text-muted hover:text-ink'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Calendar</span>
+            </button>
+          </div>
+
+          <button
+            onClick={() => {
+              setPlanToEdit(null);
+              setInitialDueDate(null);
+              setIsPlanModalOpen(true);
+            }}
+            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Plan a Bill</span>
+          </button>
+        </div>
       </div>
 
       {/* Hero Weave Summary Banner (PaisaBook Signature) */}
@@ -219,8 +296,76 @@ export const PlansView: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Timeline List */}
-      {activePlans.length === 0 ? (
+      {/* Subscription & EMI Radar Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="rounded-2xl border border-line bg-card px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+              Monthly Recurring Burn
+            </div>
+            <div className="font-display font-extrabold text-base sm:text-lg num text-ink mt-0.5">
+              {formatCurrency(Math.round(monthlyRecurringBurn), baseCurrency, numberFormat, isPrivacyMode)}
+            </div>
+          </div>
+          <span className="text-[11px] font-semibold text-muted shrink-0">EMIs + SIPs</span>
+        </div>
+
+        <div className="rounded-2xl border border-line bg-card px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+              Due Next 7 Days
+            </div>
+            <div className="font-display font-extrabold text-base sm:text-lg num text-ink mt-0.5">
+              {formatCurrency(dueNext7Days.total, baseCurrency, numberFormat, isPrivacyMode)}
+            </div>
+          </div>
+          <Badge tone={dueNext7Days.count > 0 ? 'mari' : 'gray'}>
+            {dueNext7Days.count} {dueNext7Days.count === 1 ? 'bill' : 'bills'}
+          </Badge>
+        </div>
+
+        <div className="rounded-2xl border border-line bg-card px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+              Price Hike Alerts
+            </div>
+            <div className="font-display font-extrabold text-base sm:text-lg num text-ink mt-0.5">
+              {priceHikeMap.size} {priceHikeMap.size === 1 ? 'plan' : 'plans'}
+            </div>
+          </div>
+          {priceHikeMap.size > 0 ? (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-bold shrink-0">
+              <TrendingUp className="w-3.5 h-3.5" />
+              Increased
+            </span>
+          ) : (
+            <span className="text-[11px] font-semibold text-muted shrink-0">Stable</span>
+          )}
+        </div>
+      </div>
+
+      {/* Calendar or Timeline List */}
+      {viewMode === 'calendar' ? (
+        <PlansCalendarView
+          plans={activePlans}
+          todayStr={todayStr}
+          baseCurrency={baseCurrency}
+          numberFormat={numberFormat}
+          isPrivacyMode={isPrivacyMode}
+          priceHikeMap={priceHikeMap}
+          onMarkPaid={handleStartPay}
+          onEditPlan={(plan) => {
+            setPlanToEdit(plan);
+            setInitialDueDate(null);
+            setIsPlanModalOpen(true);
+          }}
+          onAddBillOnDate={(dateStr) => {
+            setPlanToEdit(null);
+            setInitialDueDate(dateStr);
+            setIsPlanModalOpen(true);
+          }}
+        />
+      ) : activePlans.length === 0 ? (
         <Card className="p-8 text-center space-y-3 lift">
           <div className="w-12 h-12 rounded-2xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center mx-auto text-pine-600">
             <CalendarClock className="w-6 h-6" />
@@ -234,6 +379,7 @@ export const PlansView: React.FC = () => {
           <button
             onClick={() => {
               setPlanToEdit(null);
+              setInitialDueDate(null);
               setIsPlanModalOpen(true);
             }}
             className="px-4 py-2 rounded-xl bg-pine-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
@@ -311,6 +457,15 @@ export const PlansView: React.FC = () => {
                               <Badge tone="gray">{plan.recurrence}</Badge>
                             )}
                             {cat && <Badge tone="pine">{cat.name}</Badge>}
+                            {priceHikeMap.has(plan.id) && (
+                              <span
+                                title={`Previously paid ${formatCurrency(priceHikeMap.get(plan.id)!.previousAmount, baseCurrency, numberFormat, isPrivacyMode)}`}
+                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-bold"
+                              >
+                                <TrendingUp className="w-3 h-3" />
+                                ↑ +{priceHikeMap.get(plan.id)!.pct}% hike
+                              </span>
+                            )}
                             {plan.status === 'paid' && (
                               <Badge tone="pine" icon={<Check className="w-3 h-3" />}>
                                 Paid
@@ -391,8 +546,12 @@ export const PlansView: React.FC = () => {
       {/* PLAN MODAL (Add / Edit) */}
       <PlanModal
         isOpen={isPlanModalOpen}
-        onClose={() => setIsPlanModalOpen(false)}
+        onClose={() => {
+          setIsPlanModalOpen(false);
+          setInitialDueDate(null);
+        }}
         plan={planToEdit}
+        initialDueDate={initialDueDate}
       />
 
       {/* PAY PLAN MODAL */}
@@ -527,10 +686,18 @@ interface PlanModalProps {
   isOpen: boolean;
   onClose: () => void;
   plan: PlannedExpense | null;
+  initialDueDate?: string | null;
 }
 
-const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan }) => {
-  const { categories, addPlannedExpense, updatePlannedExpense } = useVault();
+const REMINDER_OFFSET_OPTIONS = [
+  { days: 0, label: 'Same Day' },
+  { days: 1, label: '1 Day Before' },
+  { days: 3, label: '3 Days Before' },
+  { days: 7, label: '7 Days Before' },
+] as const;
+
+const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDueDate }) => {
+  const { categories, activeVault, addPlannedExpense, updatePlannedExpense } = useVault();
 
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
@@ -540,7 +707,8 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan }) => {
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [notes, setNotes] = useState('');
   const [reminderEnabled, setReminderEnabled] = useState(true);
-  const [reminderDaysBefore, setReminderDaysBefore] = useState(0);
+  const [reminderOffsets, setReminderOffsets] = useState<number[]>([0]);
+  const [reminderTime, setReminderTime] = useState('09:00');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -554,23 +722,39 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan }) => {
       setCategoryId(plan.categoryId || '');
       setNotes(plan.notes || '');
       setReminderEnabled(plan.reminderEnabled !== false);
-      setReminderDaysBefore(plan.reminderDaysBefore ?? 0);
+      const initialOffsets =
+        plan.reminderOffsets && plan.reminderOffsets.length > 0
+          ? plan.reminderOffsets
+          : [plan.reminderDaysBefore ?? 0];
+      setReminderOffsets(initialOffsets);
+      setReminderTime(plan.reminderTime || '09:00');
     } else {
       setName('');
       setAmount('');
       const defaultDate = new Date();
       defaultDate.setDate(defaultDate.getDate() + 7);
-      setDueDate(defaultDate.toISOString().split('T')[0]);
+      setDueDate(initialDueDate || defaultDate.toISOString().split('T')[0]);
       setRecurrence('monthly');
       setCategoryId('');
       setNotes('');
       setReminderEnabled(true);
-      setReminderDaysBefore(0);
+      setReminderOffsets([1, 0]);
+      setReminderTime('09:00');
     }
     setError('');
-  }, [isOpen, plan]);
+  }, [isOpen, plan, initialDueDate]);
 
   if (!isOpen) return null;
+
+  const toggleOffset = (days: number) => {
+    setReminderOffsets((prev) => {
+      if (prev.includes(days)) {
+        const remaining = prev.filter((d) => d !== days);
+        return remaining.length > 0 ? remaining : [days];
+      }
+      return [...prev, days].sort((a, b) => b - a);
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -591,6 +775,16 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan }) => {
     setIsSubmitting(true);
     setError('');
 
+    const normalizedOffsets = reminderEnabled
+      ? reminderOffsets.length > 0
+        ? reminderOffsets
+        : [0]
+      : [0];
+    const primaryDaysBefore = normalizedOffsets[0] ?? 0;
+    const normalizedTime = reminderTime || '09:00';
+    const currencySymbol =
+      CURRENCY_SYMBOLS[activeVault?.currency || 'INR'] || activeVault?.currency || '₹';
+
     try {
       let savedPlan: PlannedExpense;
       if (plan) {
@@ -602,7 +796,9 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan }) => {
           categoryId: categoryId || null,
           notes: notes.trim() || undefined,
           reminderEnabled,
-          reminderDaysBefore: reminderEnabled ? reminderDaysBefore : 0,
+          reminderDaysBefore: reminderEnabled ? primaryDaysBefore : 0,
+          reminderOffsets: reminderEnabled ? normalizedOffsets : [],
+          reminderTime: normalizedTime,
         };
         await updatePlannedExpense(plan.id, updates);
         savedPlan = { ...plan, ...updates } as PlannedExpense;
@@ -615,13 +811,15 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan }) => {
           categoryId: categoryId || null,
           notes: notes.trim() || undefined,
           reminderEnabled,
-          reminderDaysBefore: reminderEnabled ? reminderDaysBefore : 0,
+          reminderDaysBefore: reminderEnabled ? primaryDaysBefore : 0,
+          reminderOffsets: reminderEnabled ? normalizedOffsets : [],
+          reminderTime: normalizedTime,
           status: 'pending',
         });
       }
 
       if (reminderEnabled) {
-        schedulePlanNotification(savedPlan, reminderDaysBefore).catch(() => {});
+        schedulePlanNotification(savedPlan, normalizedOffsets, currencySymbol).catch(() => {});
       } else {
         cancelPlanNotification(savedPlan.id).catch(() => {});
       }
@@ -787,19 +985,39 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan }) => {
           </div>
 
           {reminderEnabled && (
-            <div className="pt-2 border-t border-line/60 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-muted">Remind me:</span>
-              <select
-                value={reminderDaysBefore}
-                onChange={(e) => setReminderDaysBefore(Number(e.target.value))}
-                className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-bold text-ink outline-none focus:border-pine-500 cursor-pointer shadow-xs"
-              >
-                <option value={0}>On due date (9:00 AM)</option>
-                <option value={1}>1 day before (9:00 AM)</option>
-                <option value={2}>2 days before (9:00 AM)</option>
-                <option value={3}>3 days before (9:00 AM)</option>
-                <option value={7}>1 week before (9:00 AM)</option>
-              </select>
+            <div className="pt-2.5 border-t border-line/60 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-muted">Remind me on:</span>
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-muted" />
+                  <input
+                    type="time"
+                    value={reminderTime}
+                    onChange={(e) => setReminderTime(e.target.value || '09:00')}
+                    aria-label="Bill reminder time"
+                    className="rounded-lg border border-line bg-card px-2 py-1 text-xs font-mono font-bold text-ink outline-none focus:border-pine-500"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {REMINDER_OFFSET_OPTIONS.map((opt) => {
+                  const active = reminderOffsets.includes(opt.days);
+                  return (
+                    <button
+                      key={opt.days}
+                      type="button"
+                      onClick={() => toggleOffset(opt.days)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                        active
+                          ? 'border-pine bg-pine-soft text-pine-text ring-1 ring-pine/30'
+                          : 'border-line bg-card text-muted hover:text-ink'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

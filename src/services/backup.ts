@@ -350,6 +350,7 @@ export function remapVaultDataIds(data: VaultData, newVaultId: string): VaultDat
   (data.documentFolders || []).forEach((df) => registerId(df.id));
   (data.documents || []).forEach((d) => registerId(d.id));
   (data.plannedExpenses || []).forEach((pl) => registerId(pl.id));
+  (data.splitGroups || []).forEach((sg) => registerId(sg.id));
   (data.folders || []).forEach((f) => registerId(f.id));
   (data.notes || []).forEach((n) => {
     registerId(n.id);
@@ -507,6 +508,23 @@ export function remapVaultDataIds(data: VaultData, newVaultId: string): VaultDat
       }
     : undefined;
 
+  const splitGroups = (data.splitGroups || []).map((sg) => ({
+    ...sg,
+    id: registerId(sg.id),
+    vaultId: newVaultId,
+    expenses: (sg.expenses || []).map((exp) => ({
+      ...exp,
+      id: registerId(exp.id),
+      shares: (exp.shares || []).map((s) => ({ ...s })),
+    })),
+    settlements: (sg.settlements || []).map((st) => ({
+      ...st,
+      id: registerId(st.id),
+      accountId: mapRef(st.accountId),
+      linkedTxId: mapRef(st.linkedTxId),
+    })),
+  }));
+
   const docPayloads = (data.docPayloads || []).map((dp) => {
     if (dp.id.startsWith('payload_')) {
       const oldDocId = dp.id.slice('payload_'.length);
@@ -537,6 +555,7 @@ export function remapVaultDataIds(data: VaultData, newVaultId: string): VaultDat
     documents,
     documentFolders,
     plannedExpenses,
+    splitGroups,
     notes,
     folders,
     householdPrefs,
@@ -588,6 +607,7 @@ export async function importVaultEncrypted(
     { type: 'doc_payload', items: remappedData.docPayloads || [] },
     { type: 'doc_folder', items: remappedData.documentFolders || [] },
     { type: 'plan', items: remappedData.plannedExpenses || [] },
+    { type: 'split_group', items: remappedData.splitGroups || [] },
     { type: 'note', items: remappedData.notes || [] },
     { type: 'folder', items: remappedData.folders || [] },
     {
@@ -706,6 +726,7 @@ export async function importPlainSnapshot(
     { type: 'doc_payload', items: remappedData.docPayloads || [] },
     { type: 'doc_folder', items: remappedData.documentFolders || [] },
     { type: 'plan', items: remappedData.plannedExpenses || [] },
+    { type: 'split_group', items: remappedData.splitGroups || [] },
     { type: 'note', items: remappedData.notes || [] },
     { type: 'folder', items: remappedData.folders || [] },
     {

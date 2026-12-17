@@ -1,0 +1,75 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+interface GrowLedgerBiometricPlugin {
+  isAvailable(): Promise<{ available: boolean }>;
+  saveVaultSecret(options: { vaultId: string; secret: string }): Promise<{ saved: boolean }>;
+  getVaultSecret(options: { vaultId: string }): Promise<{ secret: string }>;
+  removeVaultSecret(options: { vaultId: string }): Promise<{ removed: boolean }>;
+  hasVaultSecret(options: { vaultId: string }): Promise<{ hasSecret: boolean }>;
+}
+
+const GrowLedgerBiometric = registerPlugin<GrowLedgerBiometricPlugin>('GrowLedgerBiometric');
+
+export async function isBiometricAvailable(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  try {
+    const res = await GrowLedgerBiometric.isAvailable();
+    return Boolean(res?.available);
+  } catch {
+    return false;
+  }
+}
+
+export async function hasVaultBiometricSecret(vaultId: string): Promise<boolean> {
+  if (!Capacitor.isNativePlatform() || !vaultId) return false;
+  try {
+    const res = await GrowLedgerBiometric.hasVaultSecret({ vaultId });
+    return Boolean(res?.hasSecret);
+  } catch {
+    return false;
+  }
+}
+
+export async function saveVaultBiometricSecret(
+  vaultId: string,
+  secret: string
+): Promise<{ saved: boolean; error?: string }> {
+  if (!Capacitor.isNativePlatform() || !vaultId || !secret) {
+    return { saved: false, error: 'Biometrics are only available on the native mobile app.' };
+  }
+  try {
+    const res = await GrowLedgerBiometric.saveVaultSecret({ vaultId, secret });
+    return { saved: Boolean(res?.saved) };
+  } catch (err: unknown) {
+    return {
+      saved: false,
+      error: err instanceof Error ? err.message : 'Biometric authentication cancelled or failed.',
+    };
+  }
+}
+
+export async function getVaultBiometricSecret(
+  vaultId: string
+): Promise<{ secret: string | null; error?: string }> {
+  if (!Capacitor.isNativePlatform() || !vaultId) {
+    return { secret: null, error: 'Biometrics unavailable.' };
+  }
+  try {
+    const res = await GrowLedgerBiometric.getVaultSecret({ vaultId });
+    return { secret: res?.secret || null };
+  } catch (err: unknown) {
+    return {
+      secret: null,
+      error: err instanceof Error ? err.message : 'Biometric authentication cancelled or failed.',
+    };
+  }
+}
+
+export async function removeVaultBiometricSecret(vaultId: string): Promise<void> {
+  if (!Capacitor.isNativePlatform() || !vaultId) return;
+  try {
+    await GrowLedgerBiometric.removeVaultSecret({ vaultId });
+  } catch {
+    // ignore cleanup failures
+  }
+}

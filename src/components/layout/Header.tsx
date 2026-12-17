@@ -274,7 +274,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={togglePrivacy}
             title={isPrivacyMode ? 'Show numbers' : 'Hide numbers (Privacy mode)'}
-            className={`p-2 rounded-btn border transition-all cursor-pointer ${
+            className={`shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-btn border transition-all cursor-pointer ${
               isPrivacyMode
                 ? 'bg-mari-soft border-mari text-mari-text'
                 : 'bg-card border-line text-muted hover:text-ink hover:border-pine'
