@@ -10,8 +10,8 @@ import { createVault } from '../../services/storage';
 import { isAcceptablePassword } from '../../services/crypto';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../ui/Toast';
-import { isBiometricAvailable, saveVaultBiometricSecret } from '../../utils/nativeBiometric';
-import { Shield, KeyRound, Sparkles, Fingerprint } from 'lucide-react';
+import { isBiometricAvailable, saveVaultBiometricSecret, verifyNativeBiometric } from '../../utils/nativeBiometric';
+import { Shield, KeyRound, Sparkles, Fingerprint, CheckCircle2 } from 'lucide-react';
 import type { CurrencyCode, NumberFormatType } from '../../types';
 
 interface OnboardingModalProps {
@@ -37,6 +37,29 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [skipPassword, setSkipPassword] = useState(false);
   const [bioAvailable, setBioAvailable] = useState(false);
   const [enableBiometric, setEnableBiometric] = useState(false);
+  const [isVerifyingBio, setIsVerifyingBio] = useState(false);
+  const [bioStatusNote, setBioStatusNote] = useState('');
+
+  const handleToggleBiometric = async (checked: boolean) => {
+    setBioStatusNote('');
+    if (!checked) {
+      setEnableBiometric(false);
+      return;
+    }
+    setIsVerifyingBio(true);
+    try {
+      const res = await verifyNativeBiometric();
+      if (res.verified) {
+        setEnableBiometric(true);
+        setBioStatusNote('Fingerprint / Face verified on this device.');
+      } else {
+        setEnableBiometric(false);
+        setBioStatusNote(res.error || 'Biometric verification cancelled.');
+      }
+    } finally {
+      setIsVerifyingBio(false);
+    }
+  };
   const [error, setError] = useState('');
   const [isCreating, setIsCreating] = useState(false);
 
@@ -83,9 +106,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         isPrimary: isInitialSetup,
       });
 
-      await refreshVaultList();
-      setSessionCredentials(vault, key);
-
       if (bioAvailable && !skipPassword && enableBiometric) {
         try {
           const bioRes = await saveVaultBiometricSecret(vault.id, password);
@@ -101,6 +121,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         }
       }
 
+      await refreshVaultList();
+      setSessionCredentials(vault, key);
       onClose();
     } catch (err: any) {
       setError(err?.message || 'Failed to create vault');
@@ -204,17 +226,35 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   id="onboarding-enable-biometric"
                   type="checkbox"
                   checked={enableBiometric}
-                  onChange={(e) => setEnableBiometric(e.target.checked)}
+                  disabled={isVerifyingBio || isCreating}
+                  onChange={(e) => void handleToggleBiometric(e.target.checked)}
                   className="w-5 h-5 mt-0.5 shrink-0 accent-pine-600 cursor-pointer"
                 />
-                <div className="space-y-0.5 min-w-0">
-                  <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                    <Fingerprint className="w-4 h-4 text-pine-600 shrink-0" />
-                    <span>Enable Fingerprint / Face Unlock</span>
+                <div className="space-y-0.5 min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2 text-sm font-semibold text-ink">
+                    <span className="flex items-center gap-1.5">
+                      <Fingerprint className="w-4 h-4 text-pine-600 shrink-0" />
+                      <span>
+                        {isVerifyingBio
+                          ? 'Verifying with device biometrics…'
+                          : 'Enable Fingerprint / Face Unlock'}
+                      </span>
+                    </span>
+                    {enableBiometric && !isVerifyingBio && (
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-pine-text shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-pine-600" />
+                        <span>Verified</span>
+                      </span>
+                    )}
                   </span>
                   <span className="block text-xs text-muted leading-snug">
                     Unlock this vault quickly with Android Hardware Biometrics (BIOMETRIC_STRONG). You can toggle this anytime in Settings → Security.
                   </span>
+                  {bioStatusNote && (
+                    <span className="block text-xs font-semibold text-pine-text mt-1">
+                      {bioStatusNote}
+                    </span>
+                  )}
                 </div>
               </label>
             )}

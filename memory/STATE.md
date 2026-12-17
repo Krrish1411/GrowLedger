@@ -1,7 +1,7 @@
 # Project State — GrowLedger
 
 **Last Updated:** 2026-12-17
-**Version:** `2.3.3` | **Branch:** `main` | **Release Tag:** `v2.3.3`
+**Version:** `2.3.4` | **Branch:** `main` | **Release Tag:** `v2.3.4`
 
 ## Current Status (Done)
 - Rebranded to **GrowLedger v2.0.0** (*Count it. Grow it.*) with Calm Money UI, Simple/Essentials/Pro lenses, `Ctrl+K` command palette, auto-backup on close, and 3-step onboarding tour.

@@ -1,5 +1,9 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-17 — v2.3.4 Capacitor 8 Double-IME Keyboard Fix & Native Biometric Onboarding Verification
+- Removed duplicate `ViewCompat.setOnApplyWindowInsetsListener` from `MainActivity.java` and configured `plugins.SystemBars.insetsHandling: 'css'` in `capacitor.config.ts` so Capacitor 8's built-in `SystemBars` handles `systemBars`/`ime` once without a dark-grey gap above Gboard.
+- Added `authenticateOnly` in `GrowLedgerBiometricPlugin.java` + `verifyNativeBiometric()` in `nativeBiometric.ts` and wired instant native biometric verification + pre-unmount `saveVaultBiometricSecret()` ordering in `OnboardingModal.tsx`; bumped to `v2.3.4` (`versionCode 15`).
+
 ## 2026-12-17 — v2.3.3 Android Double-Keyboard Fix & Calm Money Live Motion
 - Fixed Android double-keyboard resize (`AndroidManifest.xml` `adjustNothing` + `MainActivity.java` single `WindowInsetsCompat.Type.ime()` source of truth + `.gl-modal-desc` collapse under `max-height: 500px` in `Modal.tsx` & `index.css`).
 - Added Calm Money live motion system (`index.css`), `Tabs.tsx` sliding pill indicator (`ResizeObserver`), `HoldToConfirmButton.tsx` (`SettingsSecurityTab.tsx` vault delete & `ConfirmModal.tsx`), `Button.tsx` `isConfirmed` pulse, `Header.tsx` icon crossfade + `StyledSelect.tsx` origin menu, `.gl-toggle-track` squash, and `DashboardView.tsx` / `WelcomeLandingView.tsx` / `SettingsView.tsx` hero/skeleton handoff; bumped to `v2.3.3` (`versionCode 14`).

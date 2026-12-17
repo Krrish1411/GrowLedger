@@ -2,6 +2,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 
 interface GrowLedgerBiometricPlugin {
   isAvailable(): Promise<{ available: boolean }>;
+  authenticateOnly(): Promise<{ verified: boolean }>;
   saveVaultSecret(options: { vaultId: string; secret: string }): Promise<{ saved: boolean }>;
   getVaultSecret(options: { vaultId: string }): Promise<{ secret: string }>;
   removeVaultSecret(options: { vaultId: string }): Promise<{ removed: boolean }>;
@@ -17,6 +18,21 @@ export async function isBiometricAvailable(): Promise<boolean> {
     return Boolean(res?.available);
   } catch {
     return false;
+  }
+}
+
+export async function verifyNativeBiometric(): Promise<{ verified: boolean; error?: string }> {
+  if (!Capacitor.isNativePlatform()) {
+    return { verified: false, error: 'Biometrics are only available on the native mobile app.' };
+  }
+  try {
+    const res = await GrowLedgerBiometric.authenticateOnly();
+    return { verified: Boolean(res?.verified) };
+  } catch (err: unknown) {
+    return {
+      verified: false,
+      error: err instanceof Error ? err.message : 'Biometric verification cancelled or failed.',
+    };
   }
 }
 

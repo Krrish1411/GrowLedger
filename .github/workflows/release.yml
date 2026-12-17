@@ -50,6 +50,13 @@ jobs:
             # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.
 
             ### 🆕 What's New in ${{ github.ref_name }}
+            - **⌨️ Fixed Android Keyboard Blank Gap (All Modals):** Removed duplicate inset padding conflicting with Capacitor 8 `SystemBars` so every modal and form sits flush directly above the keyboard.
+            - **🔐 Instant Native Biometric Verification on Vault Creation:** Selecting Fingerprint / Face Unlock during vault setup now triggers Android's native OS biometric prompt immediately and seals the key reliably before opening the vault.
+            - **✨ Calm Money Live UI Motion & Hold-to-Confirm:** Includes interruptible Tab Pill Glide, Crossfade Icons with blur, Origin-Aware menus, Toggle Squash, Skeleton Handoff, Living Hero gradient, and 1.2s Hold-to-Confirm for destructive vault deletion.
+
+            ---
+
+            ### 📦 Earlier in v2.3.2
             - **🌙 Dark Theme Input & Contrast Fix:** Fixed unreadable white-on-white Rename Vault and form inputs in Dark Mode, plus restored Android File Manager buttons and tabs across all themes.
             - **⌨️ Smooth Android Keyboard & Modal Scrolling:** Fixed the blank screen and clipped modal bug when opening the soft keyboard during vault creation and entry forms.
             - **📐 Clean Android Top Spacing:** Eliminated double status-bar padding on the Welcome page and app headers on Android edge-to-edge displays.

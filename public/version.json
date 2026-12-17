@@ -1,26 +1,24 @@
 {
-  "version": "2.3.3",
-  "tagName": "v2.3.3",
+  "version": "2.3.4",
+  "tagName": "v2.3.4",
   "releaseDate": "2026-12-17",
   "minRequiredVersion": "1.0.0",
   "requiresReinstall": true,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.3",
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.4",
   "changelog": [
-    "🌙 Dark Theme Input & Contrast Fix: Fixed unreadable white-on-white Rename Vault and form inputs in Dark Mode, plus restored Android File Manager buttons and tabs across all themes.",
-    "⌨️ Smooth Android Keyboard & Modal Scrolling: Fixed the blank screen and clipped modal bug when opening the soft keyboard during vault creation and entry forms.",
-    "📐 Clean Android Top Spacing: Eliminated double status-bar padding on the Welcome page and app headers on Android edge-to-edge displays.",
-    "🔐 Biometric Setup During Vault Creation: Enable Fingerprint / Face Unlock right while creating a new vault, plus manage it anytime in Settings → Security.",
-    "✨ Refreshed Release Notes & Updater: Update popup now always shows the latest release highlights cleanly formatted without raw Markdown or outdated notices."
+    "Fixed Android Keyboard Blank Gap (All Modals): Removed duplicate inset padding conflicting with Capacitor 8 SystemBars so every modal and form sits flush directly above the keyboard.",
+    "Instant Native Biometric Verification on Vault Creation: Selecting Fingerprint / Face Unlock during vault setup triggers Android's native OS biometric prompt immediately and seals the key reliably before opening the vault.",
+    "Calm Money Live UI Motion & Hold-to-Confirm: Includes interruptible Tab Pill Glide, Crossfade Icons with blur, Origin-Aware menus, Toggle Squash, Skeleton Handoff, Living Hero gradient, and 1.2s Hold-to-Confirm for destructive vault deletion."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Windows-Setup-2.3.3.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Windows-Portable-2.3.3.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Linux-2.3.3-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Linux-2.3.3-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Linux-2.3.3-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-macOS-2.3.3-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-macOS-2.3.3-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Android-v2.3.3.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/growledger-v2.3.3.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Windows-Setup-2.3.4.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Windows-Portable-2.3.4.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Linux-2.3.4-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Linux-2.3.4-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Linux-2.3.4-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-macOS-2.3.4-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-macOS-2.3.4-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Android-v2.3.4.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/growledger-v2.3.4.zip"
   }
 }

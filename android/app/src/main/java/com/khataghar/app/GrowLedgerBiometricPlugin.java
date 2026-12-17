@@ -98,6 +98,81 @@ public class GrowLedgerBiometricPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void authenticateOnly(PluginCall call) {
+        final FragmentActivity activity = getActivity();
+        if (activity == null) {
+            call.reject("Activity unavailable for biometric verification.");
+            return;
+        }
+
+        synchronized (authLock) {
+            if (pendingAuthCall != null) {
+                call.reject("Another biometric prompt is already in progress.");
+                return;
+            }
+            pendingAuthCall = call;
+        }
+
+        activity.runOnUiThread(() -> {
+            final AtomicBoolean completed = new AtomicBoolean(false);
+            Executor executor = ContextCompat.getMainExecutor(activity);
+
+            BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Verify Biometrics")
+                .setSubtitle("Confirm your fingerprint or face to enable Biometric Unlock")
+                .setNegativeButtonText("Cancel")
+                .setAllowedAuthenticators(AUTHENTICATORS)
+                .build();
+
+            BiometricPrompt prompt = new BiometricPrompt(activity, executor, new BiometricPrompt.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                    if (!completed.compareAndSet(false, true)) return;
+                    clearActivePrompt(completed);
+                    PluginCall activeCall = takePendingCall();
+                    if (activeCall != null) {
+                        JSObject res = new JSObject();
+                        res.put("verified", true);
+                        activeCall.resolve(res);
+                    }
+                }
+
+                @Override
+                public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                    if (!completed.compareAndSet(false, true)) return;
+                    clearActivePrompt(completed);
+                    PluginCall activeCall = takePendingCall();
+                    if (activeCall != null) {
+                        activeCall.reject(errString.toString());
+                    }
+                }
+
+                @Override
+                public void onAuthenticationFailed() {
+                    // Android allows retries on the same prompt
+                }
+            });
+
+            synchronized (authLock) {
+                activePrompt = prompt;
+                activeCompleted = completed;
+            }
+
+            try {
+                prompt.authenticate(promptInfo);
+            } catch (Exception ex) {
+                if (completed.compareAndSet(false, true)) {
+                    clearActivePrompt(completed);
+                    PluginCall activeCall = takePendingCall();
+                    if (activeCall != null) {
+                        activeCall.reject("Could not launch biometric prompt: " + ex.getMessage());
+                    }
+                }
+            }
+        });
+    }
+
+    @PluginMethod
     public void hasVaultSecret(PluginCall call) {
         String key = buildPrefKey(call.getString("vaultId"));
         Context context = getContext();
