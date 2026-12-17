@@ -1,26 +1,26 @@
 {
-  "version": "2.3.1",
-  "tagName": "v2.3.1",
+  "version": "2.3.2",
+  "tagName": "v2.3.2",
   "releaseDate": "2026-12-17",
   "minRequiredVersion": "1.0.0",
   "requiresReinstall": true,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.1",
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.2",
   "changelog": [
-    "Hardware Android Biometrics & 1-Tap Privacy Shield: Hardware-backed fingerprint/biometric unlock (KeyStore CryptoObject), 1-tap Privacy toggle in Simple Mode, and Start in Privacy Mode preference.",
-    "Plans Calendar & Subscription/EMI Radar: Monthly List/Calendar view toggle, Recurring Burn & Due Next 7 Days metrics, price hike alerts, and multi-offset + custom-time bill & recurring reminders.",
-    "Group Trip / Roommate Split Simplifier: Split expenses equally or custom among friends and settle up with 1-click ledger recording inside People → Groups & Trips.",
-    "High-Contrast Accent Engine & Deep Vault Merge: 6 accent presets + >= 6.5:1 High-Contrast readability mode, interactive Account & Category matching on backup merge, and Passwordless Restore.",
-    "Ledger, Security & Platform Hardening: Double-entry settlement/friend-paid accuracy fixes, Android R8 minification + notch/keyboard safe-area, Electron close auto-backup flush, and automatic update popups."
+    "🌙 Dark Theme Input & Contrast Fix: Fixed unreadable white-on-white Rename Vault and form inputs in Dark Mode, plus restored Android File Manager buttons and tabs across all themes.",
+    "⌨️ Smooth Android Keyboard & Modal Scrolling: Fixed the blank screen and clipped modal bug when opening the soft keyboard during vault creation and entry forms.",
+    "📐 Clean Android Top Spacing: Eliminated double status-bar padding on the Welcome page and app headers on Android edge-to-edge displays.",
+    "🔐 Biometric Setup During Vault Creation: Enable Fingerprint / Face Unlock right while creating a new vault, plus manage it anytime in Settings → Security.",
+    "✨ Refreshed Release Notes & Updater: Update popup now always shows the latest release highlights cleanly formatted without raw Markdown or outdated notices."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.1/GrowLedger-Windows-Setup-2.3.1.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.1/GrowLedger-Windows-Portable-2.3.1.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.1/GrowLedger-Linux-2.3.1-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.1/GrowLedger-Linux-2.3.1-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.1/GrowLedger-Linux-2.3.1-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.1/GrowLedger-macOS-2.3.1-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.1/GrowLedger-macOS-2.3.1-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.1/GrowLedger-Android-v2.3.1.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.1/growledger-v2.3.1.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Windows-Setup-2.3.2.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Windows-Portable-2.3.2.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Linux-2.3.2-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Linux-2.3.2-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Linux-2.3.2-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-macOS-2.3.2-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-macOS-2.3.2-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Android-v2.3.2.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/growledger-v2.3.2.zip"
   }
 }

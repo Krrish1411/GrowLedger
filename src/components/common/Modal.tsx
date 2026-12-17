@@ -140,7 +140,7 @@ export const Modal: React.FC<ModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? 'modal-title' : undefined}
-      className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain modal-contain"
+      className="fixed inset-0 z-[100] flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 overflow-hidden modal-contain"
     >
       {/* Backdrop */}
       <div
@@ -149,84 +149,90 @@ export const Modal: React.FC<ModalProps> = ({
         aria-hidden="true"
       />
 
-      <div className="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4 text-center">
+      <div
+        ref={modalContainerRef}
+        style={
+          swipeToClose && dragY !== 0
+            ? {
+                transform: `translateY(${dragY}px)`,
+                transition:
+                  !isDragging && !prefersReducedMotion
+                    ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)'
+                    : 'none',
+              }
+            : undefined
+        }
+        className={cn(
+          'relative z-10 w-full flex flex-col text-left overflow-hidden',
+          'max-h-[96%] sm:max-h-[90%]',
+          'rounded-t-3xl sm:rounded-2xl',
+          'bg-card border border-line shadow-card',
+          'p-4 sm:p-6',
+          maxWidthClasses[maxWidth]
+        )}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Header */}
         <div
-          ref={modalContainerRef}
-          style={
-            swipeToClose
-              ? {
-                  transform: dragY !== 0 ? `translateY(${dragY}px)` : undefined,
-                  transition:
-                    !isDragging && !prefersReducedMotion
-                      ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)'
-                      : 'none',
-                }
-              : undefined
-          }
+          onPointerDown={handleHeaderPointerDown}
+          onPointerMove={handleHeaderPointerMove}
+          onPointerUp={(e) => finishHeaderDrag(e, false)}
+          onPointerCancel={(e) => finishHeaderDrag(e, true)}
           className={cn(
-            'relative w-full transform overflow-hidden max-h-[92dvh] flex flex-col text-left',
-            // On mobile: full-width bottom sheet with rounded top corners
-            'rounded-t-3xl sm:rounded-2xl',
-            // PaisaBook card surface
-            'bg-card',
-            'border border-line',
-            'shadow-card',
-            // Padding
-            'p-5 sm:p-6',
-            // Slide-up animation on mobile, zoom-in on desktop
-            'animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 sm:fade-in sm:zoom-in-95 duration-200',
-            maxWidthClasses[maxWidth]
+            'shrink-0 pb-3 mb-3 sm:pb-4 sm:mb-4 border-b border-line',
+            swipeToClose && 'touch-none sm:touch-auto select-none sm:select-auto'
           )}
-          onClick={(e) => e.stopPropagation()}
         >
-          {/* Modal Header */}
-          <div
-            onPointerDown={handleHeaderPointerDown}
-            onPointerMove={handleHeaderPointerMove}
-            onPointerUp={(e) => finishHeaderDrag(e, false)}
-            onPointerCancel={(e) => finishHeaderDrag(e, true)}
-            className={cn(
-              'shrink-0 pb-4 mb-4 border-b border-line',
-              swipeToClose && 'touch-none sm:touch-auto select-none sm:select-auto'
-            )}
-          >
-            {swipeToClose && (
-              <div
-                className="sm:hidden w-10 h-1 rounded-full bg-line mx-auto -mt-1.5 mb-3"
-                aria-hidden="true"
-              />
-            )}
-            <div className="flex items-start justify-between">
-              <div className="pr-4">
-                {title && (
-                  <h3
-                    id="modal-title"
-                    className="text-base font-bold font-display text-ink tracking-tight"
-                  >
-                    {title}
-                  </h3>
-                )}
-                {description && (
-                  <p className="text-sm text-muted mt-1 leading-relaxed">
-                    {description}
-                  </p>
-                )}
-              </div>
-              <button
-                ref={closeButtonRef}
-                onClick={onClose}
-                aria-label="Close dialog"
-                className="flex-shrink-0 p-1.5 rounded-xl text-muted hover:text-ink hover:bg-moss transition-colors cursor-pointer -mt-0.5 -mr-0.5"
-              >
-                <X className="w-4 h-4" />
-              </button>
+          {swipeToClose && (
+            <div
+              className="sm:hidden w-10 h-1 rounded-full bg-line mx-auto -mt-1.5 mb-3"
+              aria-hidden="true"
+            />
+          )}
+          <div className="flex items-start justify-between">
+            <div className="pr-4">
+              {title && (
+                <h3
+                  id="modal-title"
+                  className="text-base font-bold font-display text-ink tracking-tight"
+                >
+                  {title}
+                </h3>
+              )}
+              {description && (
+                <p className="text-xs sm:text-sm text-muted mt-1 leading-snug">
+                  {description}
+                </p>
+              )}
             </div>
+            <button
+              ref={closeButtonRef}
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="flex-shrink-0 p-1.5 rounded-xl text-muted hover:text-ink hover:bg-moss transition-colors cursor-pointer -mt-0.5 -mr-0.5"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
+        </div>
 
-          {/* Modal Body */}
-          <div className="overflow-y-auto overscroll-contain min-h-0 flex-1 -mx-1 px-1">
-            {children}
-          </div>
+        {/* Modal Body */}
+        <div
+          className="overflow-y-auto overscroll-contain min-h-0 flex-1 -mx-1 px-1 pb-2"
+          onFocus={(e) => {
+            const target = e.target as HTMLElement;
+            if (
+              target &&
+              (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') &&
+              typeof target.scrollIntoView === 'function'
+            ) {
+              window.setTimeout(() => {
+                target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+              }, 180);
+            }
+          }}
+        >
+          {children}
         </div>
       </div>
     </div>,

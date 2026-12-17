@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { isAutoUpdateEnabled, isNewerVersion, setAutoUpdateEnabled } from '../../services/updater';
+import { isAutoUpdateEnabled, isNewerVersion, parseChangelog, setAutoUpdateEnabled } from '../../services/updater';
 
 describe('isNewerVersion', () => {
   it('detects newer patch/minor/major versions', () => {
@@ -34,5 +34,26 @@ describe('isAutoUpdateEnabled', () => {
     expect(isAutoUpdateEnabled()).toBe(false);
     setAutoUpdateEnabled(true);
     expect(isAutoUpdateEnabled()).toBe(true);
+  });
+});
+
+describe('parseChangelog', () => {
+  it('extracts only What\'s New bullets and stops at horizontal divider or Earlier section', () => {
+    const body = [
+      '# 🏛️ GrowLedger v2.3.2',
+      '- Legacy top note that should be ignored',
+      '---',
+      '### 🆕 What\'s New in v2.3.2',
+      '- **Dark Theme Fix:** Fixed inputs.',
+      '- **Keyboard Fix:** Fixed modal scroll.',
+      '---',
+      '### 📦 Earlier in v2.3.0',
+      '- Old feature bullet',
+    ].join('\n');
+
+    expect(parseChangelog(body)).toEqual([
+      '**Dark Theme Fix:** Fixed inputs.',
+      '**Keyboard Fix:** Fixed modal scroll.',
+    ]);
   });
 });

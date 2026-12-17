@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.3.2] - 2026-12-17 — Android Dark Mode, Safe-Area, Keyboard Modals, Release Notes & Biometric Onboarding Fixes
+
+### Fixed & Improved
+- **Dark Theme Inputs & Legacy Surface/Brand Tokens (`Input.tsx`, `tailwind.config.js`):** Switched `<Input />` to Calm Money semantic tokens (`bg-card2`, `text-ink`, `border-line`, `focus:border-pine`) fixing unreadable white-on-white inputs in Dark Mode, and mapped `navy` and `brand` color aliases in `tailwind.config.js` so Android File Manager FAB/buttons, folder modal, Drive widget, and active tabs render cleanly across all themes.
+- **Android Top Safe-Area & Welcome Spacing (`MainActivity.java`, `WelcomeLandingView.tsx`):** Consumed `WindowInsetsCompat.CONSUMED` on Android's native root view to eliminate duplicate status-bar padding inside WebView and tightened Welcome hero mobile top padding.
+- **Android Soft-Keyboard Modal Clipping (`AndroidManifest.xml`, `Modal.tsx`, 7 Modals):** Added `android:windowSoftInputMode="adjustResize"`, refactored `Modal.tsx` to single-scroll percentage height (`max-h-[96%] sm:max-h-[90%]`) without idle CSS `transform` or nested `dvh` caps, added auto `scrollIntoView` on input focus, and removed redundant nested `max-h-[*dvh]` wrappers across `QuickAddModal`, `AssetModal`, `GoalModal`, `LiabilityModal`, `PeopleEntryModal`, `AccentColorModal`, and `WelcomeLandingView` Restore.
+- **Release Notes & Update Modal (`release.yml`, `updater.ts`, `UpdateModal.tsx`, `public/version.json`):** Placed `What's New` at the top of release notes, updated `parseChangelog()` to extract only current highlights before historical dividers, formatted bold titles cleanly without raw Markdown, and restricted the pre-v2.1.0 Android reinstall banner to versions `< 2.1.0`.
+- **Biometric Onboarding & Delete Cleanup (`OnboardingModal.tsx`, `SettingsView.tsx`):** Added an optional Fingerprint / Face Unlock opt-in during password-protected vault creation, surfaced Biometric Unlock guidance on passwordless vaults in Settings, and cleared Android biometric secrets when deleting a vault.
+
+---
+
 ## [2.3.0] - 2026-12-17 — Biometric Unlock, Plans Calendar + EMI Radar, Group Trips Split Simplifier & High-Contrast Engine
 
 ### Added & Improved

@@ -183,9 +183,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
                         to={item.path}
                         end={item.path === '/'}
                         onClick={onCloseMobile}
+                        onPointerEnter={
+                          item.path === '/settings'
+                            ? () => void import('../../views/SettingsView')
+                            : undefined
+                        }
+                        onFocus={
+                          item.path === '/settings'
+                            ? () => void import('../../views/SettingsView')
+                            : undefined
+                        }
+                        onTouchStart={
+                          item.path === '/settings'
+                            ? () => void import('../../views/SettingsView')
+                            : undefined
+                        }
                         className={({ isActive }) =>
                           cn(
-                            'flex items-center gap-3 px-3 py-2.5 rounded-btn text-[13.5px] transition-all duration-1 group',
+                            'flex items-center gap-3 px-3 py-2.5 rounded-btn text-[13.5px] transition-colors duration-150 group',
                             isActive
                               ? 'bg-pine-soft text-pine-text font-bold'
                               : 'text-muted font-medium hover:text-ink hover:bg-card2'

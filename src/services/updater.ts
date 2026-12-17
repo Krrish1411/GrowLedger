@@ -170,19 +170,28 @@ async function safeFetchJson<T>(url: string, timeoutMs: number = 8000): Promise<
 
 /**
  * Parse changelog bullet points from GitHub release markdown body.
+ * Targets the top "What's New" section when present and stops before historical sections.
  */
-function parseChangelog(body?: string): string[] {
+export function parseChangelog(body?: string): string[] {
   if (!body) return ['Performance improvements and cross-platform reliability updates.'];
   const lines = body.split('\n');
+  const whatsNewIndex = lines.findIndex((line) => /^#{2,4}\s+.*what'?s new/i.test(line.trim()));
+  const startIndex = whatsNewIndex >= 0 ? whatsNewIndex + 1 : 0;
+
   const bullets: string[] = [];
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-      bullets.push(trimmed.substring(2).trim());
-    } else if (trimmed.startsWith('• ')) {
+  for (let i = startIndex; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed === '---' || /^-{3,}$/.test(trimmed)) {
+      if (whatsNewIndex >= 0 || bullets.length > 0) break;
+      continue;
+    }
+    if (/^#{2,4}\s+.*(?:earlier in|highlights from)/i.test(trimmed)) {
+      break;
+    }
+    if (trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.startsWith('• ')) {
       bullets.push(trimmed.substring(2).trim());
     }
-    if (bullets.length >= 5) break;
+    if (bullets.length >= 6) break;
   }
   return bullets.length > 0
     ? bullets

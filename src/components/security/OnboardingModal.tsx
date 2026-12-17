@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
@@ -9,7 +9,9 @@ import { PasswordRequirementsList } from './PasswordRequirementsList';
 import { createVault } from '../../services/storage';
 import { isAcceptablePassword } from '../../services/crypto';
 import { useAuth } from '../../context/AuthContext';
-import { Shield, KeyRound, Sparkles } from 'lucide-react';
+import { useToast } from '../../ui/Toast';
+import { isBiometricAvailable, saveVaultBiometricSecret } from '../../utils/nativeBiometric';
+import { Shield, KeyRound, Sparkles, Fingerprint } from 'lucide-react';
 import type { CurrencyCode, NumberFormatType } from '../../types';
 
 interface OnboardingModalProps {
@@ -24,6 +26,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   isInitialSetup = true,
 }) => {
   const { setSessionCredentials, refreshVaultList } = useAuth();
+  const { toast } = useToast();
 
   const [vaultName, setVaultName] = useState(isInitialSetup ? 'My Vault' : '');
   const [password, setPassword] = useState('');
@@ -32,8 +35,21 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [numberFormat, setNumberFormat] = useState<NumberFormatType>('indian');
   const [fyStartMonth, setFyStartMonth] = useState<number>(4); // April Indian FY
   const [skipPassword, setSkipPassword] = useState(false);
+  const [bioAvailable, setBioAvailable] = useState(false);
+  const [enableBiometric, setEnableBiometric] = useState(false);
   const [error, setError] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    void isBiometricAvailable().then((avail) => {
+      if (active) setBioAvailable(avail);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,6 +85,22 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
       await refreshVaultList();
       setSessionCredentials(vault, key);
+
+      if (bioAvailable && !skipPassword && enableBiometric) {
+        try {
+          const bioRes = await saveVaultBiometricSecret(vault.id, password);
+          if (!bioRes.saved) {
+            toast({
+              message: 'Vault created! Biometric setup was skipped — you can enable it anytime in Settings → Security.',
+            });
+          }
+        } catch {
+          toast({
+            message: 'Vault created! You can enable Biometric Unlock anytime in Settings → Security.',
+          });
+        }
+      }
+
       onClose();
     } catch (err: any) {
       setError(err?.message || 'Failed to create vault');
@@ -120,7 +152,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             id="onboarding-skip-password"
             type="checkbox"
             checked={skipPassword}
-            onChange={(e) => setSkipPassword(e.target.checked)}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setSkipPassword(checked);
+              if (checked) setEnableBiometric(false);
+            }}
             className="w-6 h-6 mt-0.5 shrink-0 accent-amber-600 cursor-pointer"
           />
           <label htmlFor="onboarding-skip-password" className="cursor-pointer space-y-0.5">
@@ -158,6 +194,30 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               required
               leftIcon={<KeyRound className="w-4 h-4" />}
             />
+
+            {bioAvailable && (
+              <label
+                htmlFor="onboarding-enable-biometric"
+                className="min-h-[48px] flex items-start gap-3 p-3 rounded-xl border border-pine/30 bg-pine-soft/50 cursor-pointer"
+              >
+                <input
+                  id="onboarding-enable-biometric"
+                  type="checkbox"
+                  checked={enableBiometric}
+                  onChange={(e) => setEnableBiometric(e.target.checked)}
+                  className="w-5 h-5 mt-0.5 shrink-0 accent-pine-600 cursor-pointer"
+                />
+                <div className="space-y-0.5 min-w-0">
+                  <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                    <Fingerprint className="w-4 h-4 text-pine-600 shrink-0" />
+                    <span>Enable Fingerprint / Face Unlock</span>
+                  </span>
+                  <span className="block text-xs text-muted leading-snug">
+                    Unlock this vault quickly with Android Hardware Biometrics (BIOMETRIC_STRONG). You can toggle this anytime in Settings → Security.
+                  </span>
+                </div>
+              </label>
+            )}
           </>
         )}
 

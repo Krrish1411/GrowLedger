@@ -842,7 +842,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col max-h-[78dvh]">
+      <form onSubmit={handleSubmit} className="flex flex-col">
         <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-4 no-scrollbar">
         {error && (
           <div className="p-3 rounded-xl bg-flare-100/70 dark:bg-flare-950/40 border border-flare-500/30 text-flare-700 dark:text-flare-300 text-xs font-semibold">

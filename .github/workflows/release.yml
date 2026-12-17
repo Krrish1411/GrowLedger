@@ -49,20 +49,23 @@ jobs:
           body: |
             # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.
 
-            <!-- [REINSTALL_REQUIRED] -->
-            - ⚠️ **Android Users on v2.0.0 or Earlier (Old Key Upgrade):** First open **Settings → Backup** and save a `.growledger` backup file, uninstall the older APK, install `GrowLedger-Android-${{ github.ref_name }}.apk`, and restore your backup. *(Users already on `v2.1.0+` can update directly without uninstalling.)*
-            - 🧮 **12-Digit Desk Calculator & Tools:** Full `M+ / M- / MR / MC`, `GT`, `MU`, unlimited `CHECK ▲/▼` & `CORRECT` history, keyboard shortcuts, and 1-tap copy on LCD & tape rows.
-            - ⚡ **Zero-Reload Navigation, Fixed Sidebar & Crore Scaling:** Eliminated page flicker, fixed long-page sidebar jitter, added cross-view highlight deep-linking, and prevented overflow for ₹100+ Crore balances across `360px`–`1440px`.
-            - 🎨 **Visual Reports, Custom Themes, Demo/Passwordless Switching & Native Android Saves:** 5-tab Reports Hub with Ratio tiles, WCAG AA custom accent picker, `Downloads/GrowLedger` native saver + Share Sheet + `5–30` auto-backup pruning, 1-click Demo/passwordless Lock & Unlock, direct Welcome Page shortcuts, and fixed Linux download links.
+            ### 🆕 What's New in ${{ github.ref_name }}
+            - **🌙 Dark Theme Input & Contrast Fix:** Fixed unreadable white-on-white Rename Vault and form inputs in Dark Mode, plus restored Android File Manager buttons and tabs across all themes.
+            - **⌨️ Smooth Android Keyboard & Modal Scrolling:** Fixed the blank screen and clipped modal bug when opening the soft keyboard during vault creation and entry forms.
+            - **📐 Clean Android Top Spacing:** Eliminated double status-bar padding on the Welcome page and app headers on Android edge-to-edge displays.
+            - **🔐 Biometric Setup During Vault Creation:** Enable Fingerprint / Face Unlock right while creating a new vault, plus manage it anytime in Settings → Security.
+            - **✨ Refreshed Release Notes & Updater:** Update popup now always shows the latest release highlights cleanly formatted without raw Markdown or outdated notices.
 
             ---
 
-            ### 🆕 What's New in v2.3.0
+            <!-- [REINSTALL_REQUIRED] -->
+            ### 📦 Earlier in v2.3.0
             - **🔐 Hardware Android Biometrics & 1-Tap Privacy Shield:** Hardware-bound KeyStore `CryptoObject` fingerprint/biometric unlock, 1-tap Privacy toggle in Simple Mode, and `Start in Privacy Mode` setting.
             - **📅 Plans Calendar & Subscription/EMI Radar:** Monthly `List | Calendar` view, Recurring Burn & Due Next 7 Days cards, `"↑ +X% hike"` price alerts, and multi-offset + custom-time bill & recurring reminders.
             - **🤝 Group Trip / Roommate Split Simplifier:** Split bills equally or custom among friends and settle up with 1-click ledger recording inside **People → Groups & Trips**.
             - **🎨 High-Contrast Accent Engine & Calm Money Update UI:** 6 accent presets, Hue/Saturation sliders, `>= 6.5:1` High-Contrast mode, and refreshed Update Available modal.
             - **🛡️ Ledger, Android & Build Hardening:** Double-entry settlement/friend-paid accuracy fixes, Android R8 minification + notch/keyboard safe-area, Electron close auto-backup flush, and automatic update popups.
+            - ⚠️ **Android Users on v2.0.0 or Earlier (Old Key Upgrade):** First open **Settings → Backup** and save a `.growledger` backup file, uninstall the older APK, install `GrowLedger-Android-${{ github.ref_name }}.apk`, and restore your backup. *(Users already on `v2.1.0+` can update directly without uninstalling.)*
 
             ---
 

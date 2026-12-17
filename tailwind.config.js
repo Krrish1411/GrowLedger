@@ -86,6 +86,28 @@ export default {
           900: '#123953',
           950: '#0a2131',
         },
+
+        // Legacy dark surface aliases mapped to Calm Money semantic tokens
+        navy: {
+          700: 'var(--line)',
+          750: 'var(--card-2)',
+          800: 'var(--card-2)',
+          900: 'var(--bg)',
+        },
+
+        // Legacy brand accent aliases mapped to active primary accent tokens
+        brand: {
+          DEFAULT: 'var(--pine)',
+          50: '#eef7f1',
+          100: 'var(--pine-soft)',
+          200: '#b3dcc6',
+          300: '#86c5a5',
+          400: 'var(--pine-text)',
+          500: 'var(--pine)',
+          600: 'var(--pine)',
+          700: 'var(--pine-strong)',
+          950: 'var(--pine-soft)',
+        },
       },
       fontFamily: {
         display: ['"Bricolage Grotesque Variable"', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],

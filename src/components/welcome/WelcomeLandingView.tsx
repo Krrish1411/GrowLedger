@@ -821,10 +821,10 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
       </header>
 
       {/* Main Content Container */}
-      <main className="relative z-10 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-5 sm:py-12 space-y-10 sm:space-y-20">
+      <main className="relative z-10 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-10 space-y-10 sm:space-y-20">
         
         {/* HERO SECTION: Live Typing + Assembling Cards */}
-        <section className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center pt-1 sm:pt-2">
+        <section className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center pt-0 sm:pt-2">
 
           {/* Left Column: Authoritative Message & Psychological Hooks */}
           <AssembleBlock direction="left" className="lg:col-span-6 space-y-4 sm:space-y-5 text-left">
@@ -2080,7 +2080,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
           }}
         >
           <div
-            className="relative w-full max-w-md rounded-3xl bg-card border border-line shadow-2xl p-6 space-y-4"
+            className="relative w-full max-w-md max-h-[94%] overflow-y-auto rounded-3xl bg-card border border-line shadow-2xl p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

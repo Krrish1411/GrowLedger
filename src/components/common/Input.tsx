@@ -22,7 +22,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
+            className="block text-xs font-semibold text-ink"
           >
             {label}
           </label>
@@ -30,7 +30,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">
               {leftIcon}
             </div>
           )}
@@ -39,27 +39,15 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              // Base
               'block w-full rounded-xl text-sm font-medium',
-              // Colors
-              'bg-white dark:bg-navy-800',
-              'text-slate-900 dark:text-slate-100',
-              'placeholder-slate-400 dark:placeholder-slate-500',
-              // Border
-              'border border-slate-200 dark:border-white/[0.08]',
-              // Focus
-              'focus:border-amber-500/70 focus:ring-2 focus:ring-amber-500/25',
-              // Shadow
-              'shadow-xs',
-              // Padding
-              'py-2.5',
+              'bg-card2 text-ink placeholder:text-muted/75',
+              'border border-line',
+              'focus:border-pine focus:ring-2 focus:ring-pine/25 focus:outline-none',
+              'shadow-xs py-2.5',
               leftIcon ? 'pl-10' : 'pl-3.5',
               rightIcon ? 'pr-10' : 'pr-3.5',
-              // Transitions
               'transition-[border-color,box-shadow] duration-120',
-              // Error state
-              error && 'border-rose-400 dark:border-rose-500/70 focus:border-rose-500 focus:ring-rose-500/25',
-              // Tabular
+              error && 'border-flare focus:border-flare focus:ring-flare/25',
               tabularNums && 'font-mono tracking-tight',
               className
             )}
@@ -67,19 +55,19 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           />
 
           {rightIcon && (
-            <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+            <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-muted">
               {rightIcon}
             </div>
           )}
         </div>
 
         {error && (
-          <p className="text-xs text-rose-500 dark:text-rose-400 font-medium" role="alert" aria-live="polite">
+          <p className="text-xs text-flare-text font-medium" role="alert" aria-live="polite">
             {error}
           </p>
         )}
         {helperText && !error && (
-          <p className="text-xs text-slate-500 dark:text-slate-400">{helperText}</p>
+          <p className="text-xs text-muted">{helperText}</p>
         )}
       </div>
     );

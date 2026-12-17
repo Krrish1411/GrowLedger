@@ -29,6 +29,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useVault } from '../../context/VaultContext';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { useLens } from '../../context/LensContext';
+import { useTheme } from '../../context/ThemeContext';
 import { Sparkles, ArrowRight, Keyboard, Heart, X as CloseIcon, Plus, Search } from 'lucide-react';
 import { getEffectiveShortcuts, APP_SHORTCUTS, formatKeyDisplay } from '../../services/shortcuts';
 import type { TransactionEntryMode } from '../transactions/QuickAddModal';
@@ -66,37 +67,64 @@ export const AppLayout: React.FC = () => {
   } = useVault();
   const { togglePrivacy } = usePrivacy();
   const { isSimple } = useLens();
+  const { effectiveTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const currentOutlet = useOutlet();
   const isTouchMobile = isTouchOrMobileViewport();
 
-  // Preload lazy route chunks during idle time after unlock so Sidebar navigation never pauses
+  // Stagger lazy route chunk preloads during idle time so Sidebar navigation feels instant without blocking main thread
   useEffect(() => {
-    const preload = () => {
-      void import('../../views/AccountsView');
+    let cancelled = false;
+    const timers: number[] = [];
+    const ricIds: number[] = [];
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const scheduleStep = (delayMs: number, loader: () => void) => {
+      const t = window.setTimeout(() => {
+        if (cancelled) return;
+        if (typeof win.requestIdleCallback === 'function') {
+          ricIds.push(
+            win.requestIdleCallback(() => {
+              if (!cancelled) loader();
+            })
+          );
+        } else {
+          loader();
+        }
+      }, delayMs);
+      timers.push(t);
+    };
+
+    scheduleStep(120, () => {
+      void import('../../views/SettingsView');
       void import('../../views/TransactionsView');
+      void import('../../views/AccountsView');
       void import('../../views/PeopleLedgerView');
+    });
+    scheduleStep(550, () => {
       void import('../../views/BudgetsGoalsView');
       void import('../../views/PlansView');
-      void import('../../views/AssetsLiabilitiesView');
       void import('../../views/ReportsView');
+      void import('../../views/AssetsLiabilitiesView');
+    });
+    scheduleStep(1100, () => {
       void import('../../views/CalculatorsView');
-      void import('../../views/SettingsView');
       void import('../../views/HealthScoreView');
       void import('../../views/NotesView');
       void import('../../views/ImportView');
       void import('../../views/DocumentsView');
       void import('../../views/FamilyOverviewView');
+    });
+
+    return () => {
+      cancelled = true;
+      timers.forEach((t) => window.clearTimeout(t));
+      ricIds.forEach((id) => win.cancelIdleCallback?.(id));
     };
-    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void }).requestIdleCallback;
-    const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
-    if (typeof ric === 'function') {
-      const id = ric(preload);
-      return () => cic?.(id);
-    }
-    const timer = window.setTimeout(preload, 350);
-    return () => window.clearTimeout(timer);
   }, []);
   // Simple Mode hides sidebar/header/bottom nav and lives strictly at '/' (SimpleHomeView)
   useEffect(() => {
@@ -473,11 +501,10 @@ export const AppLayout: React.FC = () => {
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
-  // Sync Android Status Bar with theme
+  // Sync Android Status Bar with theme (only when theme changes, not on every route navigation)
   useEffect(() => {
-    const isDark = document.documentElement.classList.contains('dark');
-    configureStatusBar(isDark);
-  }, [location.pathname]);
+    void configureStatusBar(effectiveTheme === 'dark');
+  }, [effectiveTheme]);
 
   // Android Hardware Back Button listener
   useEffect(() => {

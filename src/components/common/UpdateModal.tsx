@@ -3,13 +3,40 @@ import { Sparkles, Download, RefreshCw, ExternalLink, CheckCircle2, ShieldCheck,
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { AppVersionInfo, AppDistribution, APP_VERSION } from '../../types';
-import { detectDistribution } from '../../services/updater';
+import { detectDistribution, isNewerVersion } from '../../services/updater';
 import { openExternalLink } from '../../utils/native';
 
 interface UpdateModalProps {
   open: boolean;
   onClose: () => void;
   data: AppVersionInfo | null;
+}
+
+function renderChangelogBullet(raw: string): React.ReactNode {
+  const cleaned = raw.replace(/`/g, '').trim();
+  const boldMatch = cleaned.match(/^\*\*(.+?)\*\*\s*(.*)$/);
+  if (boldMatch) {
+    const title = boldMatch[1].replace(/[:—–-]\s*$/, '').trim();
+    const description = boldMatch[2].replace(/^[:—–-]\s*/, '').trim();
+    return (
+      <div className="leading-relaxed">
+        <span className="font-bold text-ink">{title}</span>
+        {description && <span className="text-muted"> — {description}</span>}
+      </div>
+    );
+  }
+  const colonMatch = cleaned.match(/^([^:]{3,65}):\s+(.+)$/);
+  if (colonMatch) {
+    const title = colonMatch[1].trim();
+    const description = colonMatch[2].trim();
+    return (
+      <div className="leading-relaxed">
+        <span className="font-bold text-ink">{title}</span>
+        <span className="text-muted"> — {description}</span>
+      </div>
+    );
+  }
+  return <div className="leading-relaxed text-ink/85">{cleaned.replace(/\*\*/g, '')}</div>;
 }
 
 export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data }) => {
@@ -151,8 +178,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
           </div>
         </div>
 
-        {/* Optional One-Time Reinstall Warning Banner */}
-        {data.requiresReinstall && (
+        {/* Optional One-Time Reinstall Warning Banner (Only for pre-v2.1.0 Android keys) */}
+        {data.requiresReinstall && dist === 'android' && isNewerVersion('2.1.0', APP_VERSION) && (
           <div className="p-4 rounded-2xl bg-mari-soft border border-mari/45 flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-mari-text shrink-0 mt-0.5" />
             <div className="space-y-1 text-xs text-ink">
@@ -165,16 +192,16 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
         )}
 
         {/* Changelog Card */}
-        <div className="p-4 rounded-2xl bg-moss/40 border border-line space-y-2.5">
+        <div className="p-4 rounded-2xl bg-card2/70 border border-line space-y-2.5">
           <div className="flex items-center gap-1.5 text-xs font-bold text-pine-text">
             <CheckCircle2 className="w-4 h-4 text-pine-text shrink-0" />
             <span>What's New in {data.tagName}</span>
           </div>
-          <ul className="space-y-1.5 text-xs text-ink/80 pl-1">
+          <ul className="space-y-2 text-xs pl-0.5">
             {data.changelog.map((bullet, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="text-pine-500 mt-1 shrink-0">•</span>
-                <span className="leading-relaxed">{bullet}</span>
+              <li key={idx} className="flex items-start gap-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-pine mt-1.5 shrink-0" aria-hidden="true" />
+                {renderChangelogBullet(bullet)}
               </li>
             ))}
           </ul>

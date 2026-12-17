@@ -167,7 +167,10 @@ export const NotificationSettingsCard: React.FC = () => {
   const [editTime, setEditTime] = useState('09:00');
   const [editDays, setEditDays] = useState<'daily' | 'weekdays' | 'weekends'>('daily');
 
+  const loadedVaultIdRef = React.useRef(vaultId);
   useEffect(() => {
+    if (loadedVaultIdRef.current === vaultId) return;
+    loadedVaultIdRef.current = vaultId;
     setCustomReminders(loadCustomReminders(vaultId));
     setIsAddingReminder(false);
     setEditingId(null);
@@ -185,7 +188,7 @@ export const NotificationSettingsCard: React.FC = () => {
     [vaultId]
   );
 
-  // Fix N-1: Check Capacitor LocalNotifications permission on native mobile
+  // Fix N-1: Check Capacitor LocalNotifications permission after initial paint so navigation stays instant
   useEffect(() => {
     let active = true;
     const syncPermission = async () => {
@@ -213,9 +216,12 @@ export const NotificationSettingsCard: React.FC = () => {
         }
       }
     };
-    void syncPermission();
+    const rafId = window.requestAnimationFrame(() => {
+      void syncPermission();
+    });
     return () => {
       active = false;
+      window.cancelAnimationFrame(rafId);
     };
   }, []);
 

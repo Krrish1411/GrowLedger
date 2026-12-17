@@ -90,7 +90,7 @@ export const AccentColorModal: React.FC<AccentColorModalProps> = ({ isOpen, onCl
       description="Pick any accent color. Our contrast engine automatically tunes text, button, and badge luminance so your vault stays crisp and legible."
       maxWidth="lg"
     >
-      <div className="space-y-4 max-h-[75dvh] overflow-y-auto pr-0.5">
+      <div className="space-y-4 pr-0.5">
         {/* Section 1: Quick Presets */}
         <div className="space-y-2">
           <div className="text-xs font-bold uppercase tracking-wider text-muted">

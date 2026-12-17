@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { RefreshCw, Download, ExternalLink, CheckCircle2, AlertCircle, Sparkles, ShieldCheck } from 'lucide-react';
 import { Button } from '../common/Button';
 import { APP_VERSION, APP_CHANNEL, AppDistribution, AppVersionInfo } from '../../types';
@@ -9,7 +9,10 @@ import {
   isAutoUpdateEnabled,
   setAutoUpdateEnabled,
 } from '../../services/updater';
-import { UpdateModal } from '../common/UpdateModal';
+
+const UpdateModal = lazy(() =>
+  import('../common/UpdateModal').then((m) => ({ default: m.UpdateModal }))
+);
 
 export const UpdateSettingsCard: React.FC = () => {
   const [dist, setDist] = useState<AppDistribution>('web');
@@ -26,7 +29,16 @@ export const UpdateSettingsCard: React.FC = () => {
   };
 
   useEffect(() => {
-    detectDistribution().then(setDist);
+    let active = true;
+    const rafId = window.requestAnimationFrame(() => {
+      detectDistribution().then((nextDist) => {
+        if (active) setDist(nextDist);
+      });
+    });
+    return () => {
+      active = false;
+      window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const handleCheckUpdates = async () => {
@@ -198,11 +210,13 @@ export const UpdateSettingsCard: React.FC = () => {
       </div>
 
       {isModalOpen && (
-        <UpdateModal
-          open={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          data={latestData}
-        />
+        <Suspense fallback={null}>
+          <UpdateModal
+            open={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+            data={latestData}
+          />
+        </Suspense>
       )}
     </>
   );
