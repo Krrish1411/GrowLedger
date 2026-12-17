@@ -274,7 +274,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
               { value: 'asset', label: 'Link to Asset / Investment' },
               { value: 'liability', label: 'Link to Loan / Liability' },
               { value: 'goal', label: 'Link to Savings Goal' },
-              { value: 'people', label: 'Link to Person / Khatabook' },
+              { value: 'people', label: 'Link to Person (People Ledger)' },
               { value: 'account', label: 'Link to Bank / Cash Account' },
             ]}
           />

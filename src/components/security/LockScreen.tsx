@@ -313,7 +313,7 @@ export const LockScreen: React.FC = () => {
           isOpen={isRestoreOpen}
           onClose={() => setIsRestoreOpen(false)}
           title="Restore Encrypted Backup"
-          description="Select a GrowLedger backup file (.growledger, .khataghar, or .json) and enter the password or 12-word recovery phrase used during export."
+          description="Select a GrowLedger backup file (.growledger or .json) and enter the password or 12-word recovery phrase used during export."
           maxWidth="md"
         >
           {restoreError && (
@@ -325,11 +325,11 @@ export const LockScreen: React.FC = () => {
           <form onSubmit={handleRestoreSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
-                Backup File (.growledger / .khataghar / .json)
+                Backup File (.growledger / .json)
               </label>
               <input
                 type="file"
-                accept=".growledger,.khataghar,.json,application/json"
+                accept=".growledger,.khataghar,.khata,.json,application/json"
                 onChange={handleFileChange}
                 required
                 className="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 dark:file:bg-navy-800 file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 cursor-pointer"

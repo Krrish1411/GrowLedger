@@ -51,7 +51,7 @@ public class GrowLedgerFilesPlugin extends Plugin {
             return;
         }
 
-        final String rawFilename = call.getString("filename", "GrowLedger_Backup.khataghar");
+        final String rawFilename = call.getString("filename", "GrowLedger_Backup.growledger");
         final String safeFilename = sanitizeFilename(rawFilename);
         final String safeSubfolder = sanitizeSubfolder(call.getString("subfolder", "GrowLedger"));
         final String rawMime = call.getString("mimeType", "application/octet-stream");
@@ -133,7 +133,7 @@ public class GrowLedgerFilesPlugin extends Plugin {
             return;
         }
 
-        final String filename = sanitizeFilename(call.getString("filename", "GrowLedger_Backup.khataghar"));
+        final String filename = sanitizeFilename(call.getString("filename", "GrowLedger_Backup.growledger"));
         final String rawMime = call.getString("mimeType", "application/octet-stream");
         final String safeMime = (rawMime == null || rawMime.trim().isEmpty())
             ? "application/octet-stream"
@@ -474,7 +474,7 @@ public class GrowLedgerFilesPlugin extends Plugin {
             name = name.substring(1);
         }
         name = name.trim();
-        return name.isEmpty() ? "GrowLedger_Backup.khataghar" : name;
+        return name.isEmpty() ? "GrowLedger_Backup.growledger" : name;
     }
 
     private static String sanitizeSubfolder(String raw) {

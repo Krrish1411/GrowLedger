@@ -526,8 +526,8 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
         const p = peopleLedger.find((pl) => pl.id === link.entityId);
         return {
           title: p ? `${p.contactName} • ₹${formatCurrency(p.amount)}` : link.entityName || 'Person',
-          subtitle: p ? (p.type === 'lent' ? 'You gave (You will get)' : 'You took (You owe)') : 'Khatabook Ledger',
-          typeLabel: 'Khatabook IOU',
+          subtitle: p ? (p.type === 'lent' ? 'You gave (You will get)' : 'You took (You owe)') : 'People Ledger',
+          typeLabel: 'People IOU',
           icon: Users,
           color: 'text-purple-700 dark:text-purple-300 bg-purple-500/10 border-purple-500/30',
           route: '/people',
@@ -1283,7 +1283,7 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
                     }`}
                   >
                     <Users className="w-4 h-4 text-purple-500" />
-                    <span className="text-xs truncate">Khatabook</span>
+                    <span className="text-xs truncate">People</span>
                   </button>
 
                   <button

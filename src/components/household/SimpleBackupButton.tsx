@@ -105,7 +105,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
       );
       const dateStr = new Date().toISOString().slice(0, 10);
       const safeName = (activeVault.name || 'GrowLedger').replace(/[^a-zA-Z0-9_-]/g, '_');
-      const filename = `GrowLedger_Backup_${safeName}_${dateStr}.khataghar`;
+      const filename = `GrowLedger_Backup_${safeName}_${dateStr}.growledger`;
 
       if (Capacitor.isNativePlatform()) {
         const result = await saveAppFile({

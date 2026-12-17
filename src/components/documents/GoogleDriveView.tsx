@@ -1828,7 +1828,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               >
                 <div className="flex items-center gap-2">
                   <Users className="w-3.5 h-3.5 text-purple-500" />
-                  <span>Khatabook</span>
+                  <span>People Ledger</span>
                 </div>
                 <span className="text-xs font-mono text-muted">
                   {documents.filter((d) => d.linkedType === 'people' || d.links?.some((l) => l.entityType === 'people')).length}
@@ -2115,7 +2115,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   >
                     <div className="flex items-center gap-2">
                       <Users className="w-3.5 h-3.5 text-purple-500" />
-                      <span>Khatabook</span>
+                      <span>People Ledger</span>
                     </div>
                     <span className="text-xs font-mono text-muted">
                       {documents.filter((d) => d.linkedType === 'people' || d.links?.some((l) => l.entityType === 'people')).length}

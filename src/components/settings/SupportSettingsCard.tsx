@@ -94,7 +94,7 @@ export const SupportSettingsCard: React.FC<SupportSettingsCardProps> = ({ onOpen
             <span>Open-Source Apps &amp; Encrypted Backups</span>
           </div>
           <p className="text-sm text-muted">
-            Your support funds cross-platform Android, Linux, Windows, and PWA releases plus zero-server AES-256 encrypted <code className="font-mono font-bold text-ink">.khataghar</code> portable backups — keeping 100% of your keys on your own devices.
+            Your support funds cross-platform Android, Linux, Windows, and PWA releases plus zero-server AES-256 encrypted <code className="font-mono font-bold text-ink">.growledger</code> portable backups — keeping 100% of your keys on your own devices.
           </p>
         </div>
       </div>

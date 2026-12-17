@@ -251,7 +251,7 @@ export async function decryptBackupToVaultData(
 
   const backupObj = JSON.parse(backupJsonString) as BackupFileStructure;
   if (backupObj.header?.app !== 'KhataGhar' && backupObj.header?.app !== 'GrowLedger') {
-    throw new Error('Invalid backup file: Not a GrowLedger / KhataGHAR backup.');
+    throw new Error('Invalid backup file: Not a valid GrowLedger backup.');
   }
 
   const { salt, iv } = backupObj.header;
