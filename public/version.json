@@ -1,10 +1,10 @@
 {
-  "version": "2.3.2",
-  "tagName": "v2.3.2",
+  "version": "2.3.3",
+  "tagName": "v2.3.3",
   "releaseDate": "2026-12-17",
   "minRequiredVersion": "1.0.0",
   "requiresReinstall": true,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.2",
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.3",
   "changelog": [
     "🌙 Dark Theme Input & Contrast Fix: Fixed unreadable white-on-white Rename Vault and form inputs in Dark Mode, plus restored Android File Manager buttons and tabs across all themes.",
     "⌨️ Smooth Android Keyboard & Modal Scrolling: Fixed the blank screen and clipped modal bug when opening the soft keyboard during vault creation and entry forms.",
@@ -13,14 +13,14 @@
     "✨ Refreshed Release Notes & Updater: Update popup now always shows the latest release highlights cleanly formatted without raw Markdown or outdated notices."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Windows-Setup-2.3.2.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Windows-Portable-2.3.2.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Linux-2.3.2-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Linux-2.3.2-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Linux-2.3.2-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-macOS-2.3.2-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-macOS-2.3.2-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/GrowLedger-Android-v2.3.2.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.2/growledger-v2.3.2.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Windows-Setup-2.3.3.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Windows-Portable-2.3.3.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Linux-2.3.3-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Linux-2.3.3-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Linux-2.3.3-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-macOS-2.3.3-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-macOS-2.3.3-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/GrowLedger-Android-v2.3.3.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.3/growledger-v2.3.3.zip"
   }
 }

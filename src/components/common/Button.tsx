@@ -1,16 +1,30 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline' | 'accent' | 'dark';
   size?: 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm' | 'touch';
   isLoading?: boolean;
+  isConfirmed?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', isLoading = false, children, disabled, ...props }, ref) => {
+  (
+    {
+      className,
+      variant = 'primary',
+      size = 'md',
+      isLoading = false,
+      isConfirmed = false,
+      children,
+      disabled,
+      ...props
+    },
+    ref
+  ) => {
     const baseStyles =
-      'inline-flex items-center justify-center max-w-full whitespace-normal text-center leading-snug font-semibold rounded-xl transition-all select-none cursor-pointer ' +
+      'inline-flex items-center justify-center max-w-full whitespace-normal text-center leading-snug font-semibold rounded-xl transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-out select-none cursor-pointer ' +
       'focus-visible:outline-none disabled:opacity-45 disabled:pointer-events-none ' +
       'active:scale-[0.97]';
 
@@ -46,7 +60,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || isLoading}
-        className={cn(baseStyles, variants[variant], sizes[size], className)}
+        className={cn(baseStyles, variants[variant], sizes[size], isConfirmed && 'gl-pulse-confirm', className)}
         {...props}
       >
         {isLoading && (
@@ -72,6 +86,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             />
           </svg>
         )}
+        {isConfirmed && !isLoading && <Check className="w-4 h-4 gl-icon-swap shrink-0" />}
         {children}
       </button>
     );

@@ -1,5 +1,9 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-17 — v2.3.3 Android Double-Keyboard Fix & Calm Money Live Motion
+- Fixed Android double-keyboard resize (`AndroidManifest.xml` `adjustNothing` + `MainActivity.java` single `WindowInsetsCompat.Type.ime()` source of truth + `.gl-modal-desc` collapse under `max-height: 500px` in `Modal.tsx` & `index.css`).
+- Added Calm Money live motion system (`index.css`), `Tabs.tsx` sliding pill indicator (`ResizeObserver`), `HoldToConfirmButton.tsx` (`SettingsSecurityTab.tsx` vault delete & `ConfirmModal.tsx`), `Button.tsx` `isConfirmed` pulse, `Header.tsx` icon crossfade + `StyledSelect.tsx` origin menu, `.gl-toggle-track` squash, and `DashboardView.tsx` / `WelcomeLandingView.tsx` / `SettingsView.tsx` hero/skeleton handoff; bumped to `v2.3.3` (`versionCode 14`).
+
 ## 2026-12-17 — Instant Settings Navigation, GitHub Pages CI Fix & Prompt Cleanup (Pre-Tag)
 - Split `SettingsView.tsx` (`280.12 kB` -> `124.96 kB` / `20.43 kB` gzip) and removed route-switch holds (`SettingsSecurityTab.tsx`, `SettingsStorageTab.tsx`, `SettingsCategoryCard.tsx`, `SettingsShortcutsCard.tsx`, lazy modals/tabs, staggered `AppLayout.tsx` preloads, theme-only `configureStatusBar`, warm `Sidebar.tsx` prefetch, lightweight `.gl-page-enter`).
 - Fixed GitHub Pages deploy race condition in `.github/workflows/ci.yml` by moving `configure-pages@v5` and `upload-pages-artifact@v4` into the `build` job (`main` push only) and keeping `deploy-pages` strictly for `deploy-pages@v4`, eliminating redundant `dist-*` artifacts.

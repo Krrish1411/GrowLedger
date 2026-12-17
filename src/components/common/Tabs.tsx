@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../../utils/cn';
 
 export interface TabItem {
@@ -16,19 +16,61 @@ export interface TabsProps {
 }
 
 export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+
+  const measurePill = useCallback(() => {
+    const activeEl = buttonRefs.current.get(activeTab);
+    if (!activeEl) {
+      setPillStyle({ left: 0, width: 0 });
+      return;
+    }
+    setPillStyle({
+      left: activeEl.offsetLeft,
+      width: activeEl.offsetWidth,
+    });
+  }, [activeTab]);
+
+  useLayoutEffect(() => {
+    measurePill();
+    const container = containerRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measurePill());
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, [measurePill, tabs]);
+
   return (
-    <div className={cn('flex space-x-1 p-1 bg-slate-100 dark:bg-navy-900 rounded-xl', className)}>
+    <div
+      ref={containerRef}
+      className={cn('relative inline-flex space-x-1 p-1 bg-slate-100 dark:bg-navy-900 rounded-xl', className)}
+    >
+      {pillStyle.width > 0 && (
+        <span
+          aria-hidden="true"
+          style={{
+            transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+            width: `${pillStyle.width}px`,
+          }}
+          className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-card shadow-sm border border-line/60 transition-[transform,width] duration-200 ease-out motion-reduce:transition-none"
+        />
+      )}
       {tabs.map((tab) => {
         const isActive = tab.id === activeTab;
         return (
           <button
             key={tab.id}
+            ref={(el) => {
+              if (el) buttonRefs.current.set(tab.id, el);
+              else buttonRefs.current.delete(tab.id);
+            }}
             onClick={() => onChange(tab.id)}
             className={cn(
-              'flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all select-none',
+              'relative z-10 flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 select-none cursor-pointer',
               isActive
-                ? 'bg-white dark:bg-navy-750 text-slate-900 dark:text-brand-400 shadow-sm font-semibold'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'text-ink dark:text-pine-text font-semibold'
+                : 'text-muted hover:text-ink'
             )}
           >
             {tab.icon}

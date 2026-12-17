@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal } from './Modal';
 import { Button } from './Button';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 import { Trash2, AlertTriangle, Info, CheckCircle2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
@@ -17,6 +18,7 @@ export interface ConfirmModalProps {
   itemPreview?: React.ReactNode;
   isLoading?: boolean;
   isAlert?: boolean;
+  requireHold?: boolean;
 }
 
 export const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -32,6 +34,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   itemPreview,
   isLoading = false,
   isAlert = false,
+  requireHold = false,
 }) => {
   const getIcon = () => {
     if (icon) return icon;
@@ -113,20 +116,29 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               {cancelText}
             </Button>
           )}
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={isLoading}
-            className={cn(
-              'px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none',
-              getConfirmButtonClasses()
-            )}
-          >
-            {isLoading && (
-              <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            )}
-            <span>{confirmText}</span>
-          </button>
+          {requireHold && variant === 'danger' ? (
+            <HoldToConfirmButton
+              onConfirm={handleConfirm}
+              isLoading={isLoading}
+              label={confirmText}
+              holdingLabel="Keep holding…"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={handleConfirm}
+              disabled={isLoading}
+              className={cn(
+                'px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none',
+                getConfirmButtonClasses()
+              )}
+            >
+              {isLoading && (
+                <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              )}
+              <span>{confirmText}</span>
+            </button>
+          )}
         </div>
       </div>
     </Modal>

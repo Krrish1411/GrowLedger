@@ -601,21 +601,25 @@ export const SettingsView: React.FC = () => {
       {/* TAB 2: Security & Camouflage */}
       {activeTab === 'security' && (
         <Suspense fallback={<TabLoadingFallback />}>
-          <SettingsSecurityTab />
+          <div className="gl-skeleton-handoff">
+            <SettingsSecurityTab />
+          </div>
         </Suspense>
       )}
 
       {/* TAB 3: Storage & SQLite */}
       {activeTab === 'storage' && (
         <Suspense fallback={<TabLoadingFallback />}>
-          <SettingsStorageTab />
+          <div className="gl-skeleton-handoff">
+            <SettingsStorageTab />
+          </div>
         </Suspense>
       )}
 
       {/* TAB 4: Backups & Restore */}
       {activeTab === 'backups' && (
         <Suspense fallback={<TabLoadingFallback />}>
-          <div className="space-y-6">
+          <div className="gl-skeleton-handoff space-y-6">
             <UniversalBackupCard />
           </div>
         </Suspense>

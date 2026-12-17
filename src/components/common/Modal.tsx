@@ -200,7 +200,7 @@ export const Modal: React.FC<ModalProps> = ({
                 </h3>
               )}
               {description && (
-                <p className="text-xs sm:text-sm text-muted mt-1 leading-snug">
+                <p className="gl-modal-desc text-xs sm:text-sm text-muted mt-1 leading-snug">
                   {description}
                 </p>
               )}

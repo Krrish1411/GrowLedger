@@ -849,7 +849,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             />
 
             {/* Sub-headline */}
-            <p className="text-sm sm:text-lg text-ink font-normal leading-relaxed max-w-xl">
+            <p className="gl-mask-rise text-sm sm:text-lg text-ink font-normal leading-relaxed max-w-xl">
               The personal finance ledger that tracks every rupee and grows your wealth — accounts, investments, loans and udhar, all in one place.{' '}
               <strong className="text-ink font-bold">
                 100% Free &amp; Open Source (MIT) — Encrypted on-device with zero subscriptions and zero telemetry.

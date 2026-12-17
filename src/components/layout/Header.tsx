@@ -131,7 +131,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => setVaultDropdownOpen(false)}
                   aria-hidden="true"
                 />
-                <div className="absolute left-0 mt-1.5 w-64 max-w-[calc(100vw-24px)] rounded-2xl bg-card border border-line shadow-card py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="origin-top-left gl-origin-menu absolute left-0 mt-1.5 w-64 max-w-[calc(100vw-24px)] rounded-2xl bg-card border border-line shadow-card py-1.5 z-50">
                   <div className="px-3 py-1 text-xs font-bold text-muted uppercase tracking-wider">
                     Enclaves & Vaults
                   </div>
@@ -281,7 +281,9 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
             aria-label="Toggle Privacy Mask"
           >
-            {isPrivacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            <span key={isPrivacyMode ? 'hidden' : 'visible'} className="gl-icon-swap">
+              {isPrivacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            </span>
           </button>
 
           {/* Calm Money v3: 3-Dot Palette Picker (Pine / Neel / Gulal) */}
@@ -313,7 +315,9 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Toggle dark mode"
             className="p-2 rounded-btn bg-card border border-line text-muted hover:text-ink hover:border-pine transition-colors cursor-pointer"
           >
-            {effectiveTheme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            <span key={effectiveTheme} className="gl-icon-swap">
+              {effectiveTheme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            </span>
           </button>
 
           {/* Welcome Guide / Info Tour */}

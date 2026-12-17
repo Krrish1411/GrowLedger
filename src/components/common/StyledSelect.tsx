@@ -129,7 +129,9 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
           <div
             ref={menuRef}
             style={menuStyle}
-            className="rounded-2xl border border-line bg-card shadow-2xl overflow-hidden flex flex-col anim-pop"
+            className={`rounded-2xl border border-line bg-card shadow-2xl overflow-hidden flex flex-col gl-origin-menu ${
+              menuStyle.bottom !== undefined ? 'origin-bottom' : 'origin-top'
+            }`}
           >
             {enableSearch && (
               <div className="p-2 border-b border-line bg-card2/60 shrink-0">

@@ -359,7 +359,7 @@ export const DashboardView: React.FC = () => {
       )}
 
       {/* 1. HERO WEAVE CARD (PaisaBook Exact Signature) */}
-      <section className="hero-weave hero-sheen relative overflow-hidden rounded-2xl text-pine-50 px-5 py-5 anim-fade-up shadow-lg shadow-pine-900/25">
+      <section className="hero-weave hero-sheen gl-ambient-gradient relative overflow-hidden rounded-2xl text-pine-50 px-5 py-5 anim-fade-up shadow-lg shadow-pine-900/25">
         <div className="rupee-watermark">₹</div>
         <div className="relative">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -378,7 +378,7 @@ export const DashboardView: React.FC = () => {
             </button>
           </div>
 
-          <div className="font-display font-extrabold num-hero num tracking-tight mt-1 text-white min-w-0">
+          <div className="gl-mask-rise font-display font-extrabold num-hero num tracking-tight mt-1 text-white min-w-0">
             <AnimatedNumber
               value={showLiquidCash ? d.liquidBalance : d.availableToSpend}
               currency={baseCurrency}

@@ -4,6 +4,7 @@ import { useVault } from '../../context/VaultContext';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { useToast } from '../../ui/Toast';
 import { Button } from '../common/Button';
+import { HoldToConfirmButton } from '../common/HoldToConfirmButton';
 import { Input } from '../common/Input';
 import { Modal } from '../common/Modal';
 import { PasswordStrengthMeter } from '../security/PasswordStrengthMeter';
@@ -389,7 +390,7 @@ export const SettingsSecurityTab: React.FC = () => {
               aria-label="Auto-hide balances on app launch"
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-moss peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine-600 border border-line"></div>
+            <div className="gl-toggle-track w-11 h-6 bg-moss peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine-600 border border-line"></div>
           </label>
         </div>
 
@@ -909,20 +910,19 @@ export const SettingsSecurityTab: React.FC = () => {
               >
                 Cancel
               </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={handleConfirmDeleteVault}
+              <HoldToConfirmButton
+                onConfirm={handleConfirmDeleteVault}
+                durationMs={1200}
+                isLoading={isDeletingVault}
                 disabled={
                   isDeletingVault ||
                   deleteConfirmName.trim() !== activeVault.name.trim() ||
                   (!activeVault.passwordless && !deleteConfirmPassword)
                 }
-                className="text-xs font-bold gap-1.5"
-              >
-                <Trash2 className="w-4 h-4" />
-                <span>{isDeletingVault ? 'Deleting...' : 'Permanently Delete Vault'}</span>
-              </Button>
+                label="Hold to Delete Vault"
+                holdingLabel="Keep holding to delete…"
+                icon={<Trash2 className="w-4 h-4" />}
+              />
             </div>
           </div>
         </Modal>

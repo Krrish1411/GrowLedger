@@ -502,6 +502,150 @@ html.gl-route-transition::view-transition-new(root) {
   }
 }
 
+/* ── Calm Money Live Motion System (v2.3.3) ── */
+:root {
+  --dur-exit: 110ms;
+  --dur-fast: 150ms;
+  --dur-med: 220ms;
+  --dur-reveal: 340ms;
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Hide verbose modal description when Android/mobile keyboard shrinks viewport height */
+@media (max-height: 500px) {
+  .gl-modal-desc {
+    display: none;
+  }
+}
+
+/* Origin-aware dropdown / popover entrance */
+@keyframes gl-origin-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.gl-origin-menu {
+  animation: gl-origin-in var(--dur-fast) var(--ease-snappy) both;
+}
+
+/* Crossfade icons with subtle blur (Privacy Eye / Theme Sun-Moon / Check) */
+@keyframes gl-icon-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.84) rotate(-8deg);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: blur(0);
+  }
+}
+.gl-icon-swap {
+  display: inline-flex;
+  animation: gl-icon-swap 160ms var(--ease-snappy) both;
+}
+
+/* Skeleton handoff: smooth opacity settle when lazy chunks / data load */
+@keyframes gl-skeleton-handoff {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gl-skeleton-handoff {
+  animation: gl-skeleton-handoff 180ms var(--ease-snappy) both;
+}
+
+/* Staggered card entrance (capped at first 6 cards: max 180ms delay) */
+@keyframes gl-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gl-stagger-item {
+  animation: gl-stagger-in 260ms var(--ease-snappy) both;
+  animation-delay: calc(min(var(--stagger-idx, 0), 5) * 32ms);
+}
+
+/* Editorial Mask-Rise reveal (Hero headlines & primary balance) */
+@keyframes gl-mask-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22%);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+.gl-mask-rise {
+  animation: gl-mask-rise var(--dur-reveal) var(--ease-snappy) both;
+}
+
+/* Pulse-to-confirm (single subtle confirmation ring on save/settle) */
+@keyframes gl-pulse-confirm {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pine) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--pine) 0%, transparent);
+  }
+}
+.gl-pulse-confirm {
+  animation: gl-pulse-confirm 380ms var(--ease-snappy) 1;
+}
+
+/* Living ambient gradient drift (ultra-slow, calm hero background) */
+@keyframes gl-ambient-gradient {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+.gl-ambient-gradient {
+  background-size: 180% 180%;
+  animation: gl-ambient-gradient 16s ease-in-out infinite;
+}
+
+/* Toggle Squash-and-Stretch feedback */
+.gl-toggle-track:active::after {
+  width: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-origin-menu,
+  .gl-icon-swap,
+  .gl-skeleton-handoff,
+  .gl-stagger-item,
+  .gl-mask-rise,
+  .gl-pulse-confirm,
+  .gl-ambient-gradient {
+    animation: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+}
+
 .pdf-capturing .truncate {
   overflow: visible;
   text-overflow: clip;
