@@ -99,74 +99,94 @@ public class GrowLedgerBiometricPlugin extends Plugin {
 
     @PluginMethod
     public void authenticateOnly(PluginCall call) {
-        final FragmentActivity activity = getActivity();
-        if (activity == null) {
-            call.reject("Activity unavailable for biometric verification.");
+        final Context context = getContext();
+        final Activity activity = getActivity();
+        if (context == null || !(activity instanceof FragmentActivity)) {
+            call.reject("Biometric prompt requires an active FragmentActivity");
             return;
         }
 
-        synchronized (authLock) {
-            if (pendingAuthCall != null) {
-                call.reject("Another biometric prompt is already in progress.");
-                return;
-            }
-            pendingAuthCall = call;
+        if (BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) != BiometricManager.BIOMETRIC_SUCCESS) {
+            call.reject("Strong biometric authentication is not available on this device");
+            return;
         }
 
-        activity.runOnUiThread(() -> {
-            final AtomicBoolean completed = new AtomicBoolean(false);
-            Executor executor = ContextCompat.getMainExecutor(activity);
+        final FragmentActivity fragmentActivity = (FragmentActivity) activity;
+        final AtomicBoolean completed = new AtomicBoolean(false);
 
-            BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
-                .setTitle("Verify Biometrics")
-                .setSubtitle("Confirm your fingerprint or face to enable Biometric Unlock")
-                .setNegativeButtonText("Cancel")
-                .setAllowedAuthenticators(AUTHENTICATORS)
-                .build();
-
-            BiometricPrompt prompt = new BiometricPrompt(activity, executor, new BiometricPrompt.AuthenticationCallback() {
-                @Override
-                public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
-                    if (!completed.compareAndSet(false, true)) return;
-                    clearActivePrompt(completed);
-                    PluginCall activeCall = takePendingCall();
-                    if (activeCall != null) {
-                        JSObject res = new JSObject();
-                        res.put("verified", true);
-                        activeCall.resolve(res);
-                    }
-                }
-
-                @Override
-                public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
-                    if (!completed.compareAndSet(false, true)) return;
-                    clearActivePrompt(completed);
-                    PluginCall activeCall = takePendingCall();
-                    if (activeCall != null) {
-                        activeCall.reject(errString.toString());
-                    }
-                }
-
-                @Override
-                public void onAuthenticationFailed() {
-                    // Android allows retries on the same prompt
-                }
-            });
-
+        fragmentActivity.runOnUiThread(() -> {
+            PluginCall prevCall = null;
+            BiometricPrompt prevPrompt = null;
             synchronized (authLock) {
-                activePrompt = prompt;
+                if (pendingAuthCall != null && activeCompleted != null && activeCompleted.compareAndSet(false, true)) {
+                    prevCall = pendingAuthCall;
+                    prevPrompt = activePrompt;
+                }
+                pendingAuthCall = call;
                 activeCompleted = completed;
+                activePrompt = null;
+            }
+            if (prevPrompt != null) {
+                try {
+                    prevPrompt.cancelAuthentication();
+                } catch (Exception ignored) {}
+            }
+            if (prevCall != null) {
+                prevCall.reject("Cancelled previous biometric prompt.");
             }
 
             try {
+                Executor executor = ContextCompat.getMainExecutor(context);
+                BiometricPrompt prompt = new BiometricPrompt(
+                    fragmentActivity,
+                    executor,
+                    new BiometricPrompt.AuthenticationCallback() {
+                        @Override
+                        public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                            super.onAuthenticationSucceeded(result);
+                            if (!completed.compareAndSet(false, true)) return;
+                            clearPendingAuth(call);
+                            JSObject res = new JSObject();
+                            res.put("verified", true);
+                            call.resolve(res);
+                        }
+
+                        @Override
+                        public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                            super.onAuthenticationError(errorCode, errString);
+                            if (!completed.compareAndSet(false, true)) return;
+                            clearPendingAuth(call);
+                            call.reject(errString.toString());
+                        }
+
+                        @Override
+                        public void onAuthenticationFailed() {
+                            super.onAuthenticationFailed();
+                            // Android allows retries on the same prompt
+                        }
+                    }
+                );
+
+                synchronized (authLock) {
+                    if (completed.get()) {
+                        clearPendingAuth(call);
+                        return;
+                    }
+                    activePrompt = prompt;
+                }
+
+                BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                    .setTitle("Verify Biometrics")
+                    .setSubtitle("Confirm your fingerprint or face to enable Biometric Unlock")
+                    .setNegativeButtonText("Cancel")
+                    .setAllowedAuthenticators(AUTHENTICATORS)
+                    .build();
+
                 prompt.authenticate(promptInfo);
             } catch (Exception ex) {
                 if (completed.compareAndSet(false, true)) {
-                    clearActivePrompt(completed);
-                    PluginCall activeCall = takePendingCall();
-                    if (activeCall != null) {
-                        activeCall.reject("Could not launch biometric prompt: " + ex.getMessage());
-                    }
+                    clearPendingAuth(call);
+                    call.reject("Could not launch biometric prompt: " + ex.getMessage(), ex);
                 }
             }
         });
