@@ -18,6 +18,10 @@ const config: CapacitorConfig = {
     SystemBars: {
       insetsHandling: 'css',
     },
+    LocalNotifications: {
+      smallIcon: 'ic_stat_growledger',
+      iconColor: '#0E4A2E',
+    },
   },
 };
 

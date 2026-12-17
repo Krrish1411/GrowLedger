@@ -552,19 +552,92 @@ export async function fetchPendingRemoteNotice(
   return pending[0] ?? null;
 }
 
+export function buildUpdateAvailableNotice(
+  remoteVersion: AppVersionInfo,
+  currentVersion: string,
+  dist: AppDistribution
+): RemoteNoticeInfo {
+  const directDownload =
+    dist === 'android'
+      ? remoteVersion.downloads?.android
+      : dist === 'windows-setup'
+      ? remoteVersion.downloads?.windows
+      : dist === 'windows-portable'
+      ? remoteVersion.downloads?.windowsPortable
+      : dist === 'linux-appimage'
+      ? remoteVersion.downloads?.linux
+      : dist === 'linux-deb'
+      ? remoteVersion.downloads?.linuxDeb
+      : dist === 'mac'
+      ? remoteVersion.downloads?.mac
+      : undefined;
+
+  const primaryUrl =
+    directDownload ||
+    remoteVersion.htmlUrl ||
+    'https://github.com/Krrish1411/GrowLedger/releases/latest';
+  const releaseUrl =
+    remoteVersion.htmlUrl || 'https://github.com/Krrish1411/GrowLedger/releases/latest';
+
+  return {
+    id: `update-available-v${remoteVersion.version}`,
+    enabled: true,
+    type: 'update',
+    platforms: ['all'],
+    title: `Update Available: GrowLedger v${remoteVersion.version}`,
+    message: `You are running v${currentVersion}. Update to v${remoteVersion.version} first to get the latest fixes and improvements:`,
+    bullets:
+      Array.isArray(remoteVersion.changelog) && remoteVersion.changelog.length > 0
+        ? remoteVersion.changelog.slice(0, 5)
+        : ['Includes the latest bug fixes, security updates, and performance improvements.'],
+    ctaLabel: `Download v${remoteVersion.version}`,
+    ctaUrl: primaryUrl,
+    links: [
+      {
+        id: 'download-update',
+        label: `Download v${remoteVersion.version}`,
+        url: primaryUrl,
+        kind: 'web',
+        variant: 'primary',
+      },
+      {
+        id: 'release-notes',
+        label: 'View Release Notes',
+        url: releaseUrl,
+        kind: 'github',
+        variant: 'outline',
+      },
+    ],
+  };
+}
+
 /**
  * Fetches all active remote developer notices for the current platform/version,
  * ignoring dismissed state and 6h throttle (used by Settings "Developer Notice" viewer).
+ * If a newer app version exists, surfaces an Update Available notice FIRST.
  */
 export async function fetchAllActiveRemoteNotices(
   currentVersion: string = APP_VERSION
 ): Promise<RemoteNoticeInfo[]> {
   try {
-    const payload = await safeFetchJson<unknown>(REMOTE_NOTICE_URL, 6000);
-    if (!payload) return [];
-    const dist = await detectDistribution();
-    const extracted = extractRemoteNotices(payload);
-    return filterAndSortPendingNotices(extracted, currentVersion, dist, []);
+    const [dist, payload, remoteVersion] = await Promise.all([
+      detectDistribution(),
+      safeFetchJson<unknown>(REMOTE_NOTICE_URL, 6000),
+      fetchRemoteVersionInfo().catch(() => null),
+    ]);
+
+    const activeRemoteNotices = payload
+      ? filterAndSortPendingNotices(extractRemoteNotices(payload), currentVersion, dist, [])
+      : [];
+
+    if (remoteVersion && isNewerVersion(remoteVersion.version, currentVersion)) {
+      return [
+        buildUpdateAvailableNotice(remoteVersion, currentVersion, dist),
+        ...activeRemoteNotices,
+      ];
+    }
+
+    return activeRemoteNotices;
   } catch {
     return [];
   }

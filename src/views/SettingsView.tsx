@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
+import { isNativeMobile, isElectron } from '../utils/native';
 import { useAuth } from '../context/AuthContext';
 import { useVault } from '../context/VaultContext';
 import { useTheme } from '../context/ThemeContext';
@@ -479,10 +480,18 @@ export const SettingsView: React.FC = () => {
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <span className="block text-sm font-bold text-ink">
-                      Lock on Tab Switch or Minimizing Browser
+                      {isNativeMobile
+                        ? 'Lock on App Switch or Closing App'
+                        : isElectron
+                        ? 'Lock on App Switch or Minimizing Window'
+                        : 'Lock on Tab Switch or Minimizing Browser'}
                     </span>
                     <span className="block text-sm text-muted mt-0.5">
-                      Instantly wipes session key from browser memory whenever you switch tabs or minimize the window.
+                      {isNativeMobile
+                        ? 'Instantly wipes the session key from memory whenever you switch apps or minimize GrowLedger.'
+                        : isElectron
+                        ? 'Instantly wipes the session key from memory whenever you switch apps or minimize the window.'
+                        : 'Instantly wipes session key from browser memory whenever you switch tabs or minimize the window.'}
                     </span>
                   </div>
                   <input

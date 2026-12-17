@@ -50,6 +50,15 @@ jobs:
             # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.
 
             ### 🆕 What's New in ${{ github.ref_name }}
+            - **🔐 Biometric-First Amount Reveal:** Revealing hidden balances now prompts Android `BIOMETRIC_STRONG` Fingerprint / Face Unlock first (zero device-PIN fallback) with Master Password fallback.
+            - **🔔 Instant Android Notifications & Official Icon:** Added the monochrome GrowLedger `ic_stat_growledger` status-bar icon and 0ms immediate delivery for test notifications.
+            - **📣 2-Way Smart Notice Board:** Automatically surfaces an Update Available notice first on older builds and the latest Developer Message when up to date.
+            - **📱 Platform-Aware Settings & App-Switch Auto-Lock:** Added native `appStateChange` auto-lock on Android (guarded during biometric prompts) and tailored Android/Desktop/Web Settings copy.
+            - **🏛️ Consistent `.growledger` Branding:** Updated Welcome and Backup labels/exports to `.growledger` while keeping legacy `.khataghar` backup imports supported.
+
+            ---
+
+            ### 📦 Earlier in v2.3.4
             - **⌨️ Fixed Android Keyboard Blank Gap (All Modals):** Removed duplicate inset padding conflicting with Capacitor 8 `SystemBars` so every modal and form sits flush directly above the keyboard.
             - **🔐 Instant Native Biometric Verification on Vault Creation:** Selecting Fingerprint / Face Unlock during vault setup now triggers Android's native OS biometric prompt immediately and seals the key reliably before opening the vault.
             - **✨ Calm Money Live UI Motion & Hold-to-Confirm:** Includes interruptible Tab Pill Glide, Crossfade Icons with blur, Origin-Aware menus, Toggle Squash, Skeleton Handoff, Living Hero gradient, and 1.2s Hold-to-Confirm for destructive vault deletion.

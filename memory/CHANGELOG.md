@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-17 — v2.3.5 Biometric Amount Reveal, Notifications Icon/Instant Fix, 2-Way Notice Board & Android Audit
+- Added Biometric-First Amount Reveal (`PrivacyAuthModal.tsx`, `GrowLedgerBiometricPlugin.authenticateOnly` custom prompt copy, `isNativeBiometricPromptActive()` guard in `nativeBiometric.ts` & `AuthContext.tsx`) strictly using `BIOMETRIC_STRONG` with zero `DEVICE_CREDENTIAL` fallback.
+- Created `android/app/src/main/res/drawable/ic_stat_growledger.xml`, set `LocalNotifications` defaults in `capacitor.config.ts`, and removed 500ms `AlarmManager` delay on `sendNativeNotification()` (`nativeNotification.ts`).
+- Built 2-way smart Notice Board (`buildUpdateAvailableNotice` + `fetchAllActiveRemoteNotices` in `updater.ts`, `v2.3.5-dev-note` in `public/notice.json`, `AppLayout.tsx` priority), platform-aware Settings copy + Capacitor `appStateChange` auto-lock (`SettingsView.tsx`, `UniversalBackupCard.tsx`, `AuthContext.tsx`), `.growledger` branding (`WelcomeLandingView.tsx`, `UniversalBackupCard.tsx`), and bumped to `v2.3.5` (`versionCode 16`).
+
 ## 2026-12-17 — v2.3.4 Capacitor 8 Double-IME Keyboard Fix & Native Biometric Onboarding Verification
 - Removed duplicate `ViewCompat.setOnApplyWindowInsetsListener` from `MainActivity.java` and configured `plugins.SystemBars.insetsHandling: 'css'` in `capacitor.config.ts` so Capacitor 8's built-in `SystemBars` handles `systemBars`/`ime` once without a dark-grey gap above Gboard.
 - Added `authenticateOnly` in `GrowLedgerBiometricPlugin.java` + `verifyNativeBiometric()` in `nativeBiometric.ts` and wired instant native biometric verification + pre-unmount `saveVaultBiometricSecret()` ordering in `OnboardingModal.tsx`; bumped to `v2.3.4` (`versionCode 15`).

@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { Input } from '../common/Input';
 import { Button } from '../common/Button';
 import { useAuth } from '../../context/AuthContext';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { deriveKey, verifyKey, DEFAULT_PBKDF2_ITERATIONS, LEGACY_PBKDF2_ITERATIONS } from '../../services/crypto';
-import { Eye, ShieldAlert } from 'lucide-react';
+import { isBiometricAvailable, verifyNativeBiometric } from '../../utils/nativeBiometric';
+import { Eye, ShieldAlert, Fingerprint } from 'lucide-react';
 
 export const PrivacyAuthModal: React.FC = () => {
   const { activeVault } = useAuth();
@@ -13,6 +14,57 @@ export const PrivacyAuthModal: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
+  const [bioAvailable, setBioAvailable] = useState(false);
+  const [isBioVerifying, setIsBioVerifying] = useState(false);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const autoPromptedRef = useRef(false);
+
+  const triggerBiometricReveal = useCallback(async () => {
+    setIsBioVerifying(true);
+    setError('');
+    try {
+      const res = await verifyNativeBiometric({
+        title: 'Reveal Financial Figures',
+        subtitle: 'Verify your fingerprint or face to show hidden amounts',
+        negativeButtonText: 'Use Master Password',
+      });
+      if (res.verified) {
+        setPrivacyMode(false);
+        setPassword('');
+        closeAuthModal();
+        return;
+      }
+    } finally {
+      setIsBioVerifying(false);
+    }
+    window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 80);
+  }, [closeAuthModal, setPrivacyMode]);
+
+  useEffect(() => {
+    if (!isAuthModalOpen) {
+      autoPromptedRef.current = false;
+      setBioAvailable(false);
+      setIsBioVerifying(false);
+      return;
+    }
+
+    let cancelled = false;
+    void isBiometricAvailable().then((avail) => {
+      if (cancelled) return;
+      setBioAvailable(avail);
+      if (avail && !autoPromptedRef.current) {
+        autoPromptedRef.current = true;
+        void triggerBiometricReveal();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthModalOpen, triggerBiometricReveal]);
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,7 +75,7 @@ export const PrivacyAuthModal: React.FC = () => {
 
     try {
       const targetIterations = activeVault.iterations || DEFAULT_PBKDF2_ITERATIONS;
-      let key = await deriveKey(password, activeVault.salt, targetIterations);
+      const key = await deriveKey(password, activeVault.salt, targetIterations);
       let isValid = await verifyKey(key, activeVault.verifier);
 
       if (!isValid && !activeVault.iterations) {
@@ -38,7 +90,7 @@ export const PrivacyAuthModal: React.FC = () => {
       } else {
         setError('Incorrect master password');
       }
-    } catch (err) {
+    } catch {
       setError('Verification failed. Try again.');
     } finally {
       setIsVerifying(false);
@@ -63,11 +115,25 @@ export const PrivacyAuthModal: React.FC = () => {
           <span>Reveal Financial Figures</span>
         </div>
       }
-      description="Enter your master password to disable Instant Privacy Mode and view numbers."
+      description="Verify with biometrics or enter your master password to disable Instant Privacy Mode."
       maxWidth="sm"
     >
       <form onSubmit={handleVerify} className="space-y-4">
+        {bioAvailable && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void triggerBiometricReveal()}
+            isLoading={isBioVerifying}
+            className="w-full gap-2 justify-center"
+          >
+            <Fingerprint className="w-4 h-4 text-pine-text shrink-0" />
+            <span>Verify with Fingerprint / Face</span>
+          </Button>
+        )}
+
         <Input
+          ref={inputRef}
           type="password"
           label="Master Password"
           placeholder="••••••••••••"
@@ -77,12 +143,12 @@ export const PrivacyAuthModal: React.FC = () => {
             if (error) setError('');
           }}
           error={error}
-          autoFocus
+          autoFocus={!bioAvailable}
           required
         />
 
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-navy-800 p-2.5 rounded-xl">
-          <ShieldAlert className="w-4 h-4 text-brand-500 flex-shrink-0" />
+        <div className="flex items-center gap-2 text-xs bg-moss border border-line text-muted p-2.5 rounded-xl">
+          <ShieldAlert className="w-4 h-4 text-pine-text flex-shrink-0" />
           <span>Figures will remain visible until you toggle privacy mode on again or lock your vault.</span>
         </div>
 

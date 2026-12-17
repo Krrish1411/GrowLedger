@@ -487,10 +487,10 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
     },
     {
       icon: ShieldCheck,
-      title: 'Portable .khataghar Encrypted Backups',
+      title: 'Portable .growledger Encrypted Backups',
       tag: 'Zero Cloud',
       color: '#06b6d4',
-      desc: 'Move your money book between your laptop, phone, and tablet using encrypted .khataghar backup files — zero cloud databases, zero third-party relays.',
+      desc: 'Move your money book between your laptop, phone, and tablet using encrypted .growledger backup files — zero cloud databases, zero third-party relays.',
       bullets: [
         'AES-256-GCM encrypted backup snapshots with per-record IVs',
         'Zero external servers or relay infrastructure required',
@@ -559,7 +559,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
       size: '6.5 MB',
       href: '#apk-security',
       badge: '0/70 Clean Scan',
-      note: 'Encrypted IndexedDB with portable .khataghar backup restore',
+      note: 'Encrypted IndexedDB with portable .growledger backup restore',
       action: 'toggle-android',
     },
     {
@@ -903,7 +903,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                   setIsRestoreOpen(true);
                 }}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-pine-500/40 bg-card hover:bg-moss px-4 sm:px-5 py-3 text-sm sm:text-base font-bold text-ink shadow-xs transition-all hover:scale-[1.01] cursor-pointer text-center"
-                title="Restore an existing .khataghar backup or snapshot"
+                title="Restore an existing .growledger backup or snapshot"
               >
                 <Upload size={17} className="text-pine-600 dark:text-pine-400" />
                 <span>Restore Old Vault</span>
@@ -1942,7 +1942,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 <span>100% Offline Vaults &amp; Encrypted Backups</span>
               </div>
               <p>
-                GrowLedger stores all data locally with zero external cloud servers. Transferring between devices uses encrypted <code className="font-mono font-bold">.khataghar</code> backup files — keeping your keys strictly on your own devices.
+                GrowLedger stores all data locally with zero external cloud servers. Transferring between devices uses encrypted <code className="font-mono font-bold">.growledger</code> backup files — keeping your keys strictly on your own devices.
               </p>
             </div>
           </div>
@@ -1975,7 +1975,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 GrowLedger was born out of an uncompromising conviction: <strong className="text-ink font-bold">your money, your debts, your gold, and your family wealth belong to you alone.</strong>
               </p>
               <p>
-                There are no cloud databases. There are no tracking pixels or advertising algorithms. GrowLedger is 100% open source under the permissive MIT License. Full source code is completely public on GitHub for anyone to audit, fork, or improve. GrowLedger writes directly to local encrypted storage on your machine, and portable <code className="font-mono font-bold">.khataghar</code> backups let you move safely between your own devices anytime.
+                There are no cloud databases. There are no tracking pixels or advertising algorithms. GrowLedger is 100% open source under the permissive MIT License. Full source code is completely public on GitHub for anyone to audit, fork, or improve. GrowLedger writes directly to local encrypted storage on your machine, and portable <code className="font-mono font-bold">.growledger</code> backups let you move safely between your own devices anytime.
               </p>
               <p className="pt-2 text-xs sm:text-base italic text-ink font-semibold border-l-4 border-pine-600 pl-3 sm:pl-4">
                 "GrowLedger is designed to run for decades without requiring a single remote server to stay online. Thank you for choosing sovereign personal computing."
@@ -2020,7 +2020,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-moss px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold text-ink transition-colors hover:bg-line cursor-pointer"
                 >
                   <Upload size={14} className="text-pine-600" />
-                  <span>Restore .khataghar Backup</span>
+                  <span>Restore .growledger Backup</span>
                 </button>
               </div>
 

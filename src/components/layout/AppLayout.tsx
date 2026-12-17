@@ -877,7 +877,7 @@ export const AppLayout: React.FC = () => {
 
       {/* Remote Announcement Modal (public/notice.json) */}
       <NoticeModal
-        open={remoteNotices.length > 0}
+        open={!isAutoUpdateOpen && remoteNotices.length > 0}
         notice={remoteNotices[0] || null}
         onDismiss={(id) => {
           dismissRemoteNotice(id);

@@ -13,6 +13,9 @@ import {
 } from '../services/crypto';
 import { shouldAutoOpen } from '../utils/passwordless';
 import { autoMigrateVaultTo600k } from '../services/storage';
+import { App as CapApp } from '@capacitor/app';
+import { isNativeMobile } from '../utils/native';
+import { isNativeBiometricPromptActive } from '../utils/nativeBiometric';
 
 interface AuthContextType {
   activeVault: VaultMeta | null;
@@ -320,26 +323,54 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [isUnlocked, activeVault, lockVault]);
 
-  // Tab switch / window blur auto-lock
+  // Tab switch / app switch / window blur auto-lock
   useEffect(() => {
     if (!isUnlocked || activeVault?.passwordless) return;
 
-    const handleVisibilityChange = () => {
+    const triggerAutoLockIfEnabled = () => {
       // 10-second grace period prevents browser password autofill modals,
       // soft keyboard dismiss on mobile, or initial focus switches from immediately locking
       if (Date.now() - lastUnlockTimeRef.current < 10000) {
         return;
       }
+      if (isNativeBiometricPromptActive()) {
+        return;
+      }
 
       const autoLockTab = localStorage.getItem('khata_auto_lock_tab_switch') === 'true';
-      if (autoLockTab && document.visibilityState === 'hidden') {
-        console.warn('Auto-lock triggered on tab switch / window blur');
+      if (autoLockTab) {
+        console.warn('Auto-lock triggered on tab / app switch');
         lockVault();
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        triggerAutoLockIfEnabled();
+      }
+    };
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+
+    let capListener: { remove: () => Promise<void> } | null = null;
+    if (isNativeMobile) {
+      CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (!isActive) {
+          triggerAutoLockIfEnabled();
+        }
+      })
+        .then((handle) => {
+          capListener = handle;
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (capListener) {
+        void capListener.remove();
+      }
+    };
   }, [isUnlocked, activeVault, lockVault]);
 
   const isPasswordless = Boolean(activeVault?.passwordless);

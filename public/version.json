@@ -1,24 +1,26 @@
 {
-  "version": "2.3.4",
-  "tagName": "v2.3.4",
+  "version": "2.3.5",
+  "tagName": "v2.3.5",
   "releaseDate": "2026-12-17",
   "minRequiredVersion": "1.0.0",
   "requiresReinstall": true,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.4",
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.5",
   "changelog": [
-    "Fixed Android Keyboard Blank Gap (All Modals): Removed duplicate inset padding conflicting with Capacitor 8 SystemBars so every modal and form sits flush directly above the keyboard.",
-    "Instant Native Biometric Verification on Vault Creation: Selecting Fingerprint / Face Unlock during vault setup triggers Android's native OS biometric prompt immediately and seals the key reliably before opening the vault.",
-    "Calm Money Live UI Motion & Hold-to-Confirm: Includes interruptible Tab Pill Glide, Crossfade Icons with blur, Origin-Aware menus, Toggle Squash, Skeleton Handoff, Living Hero gradient, and 1.2s Hold-to-Confirm for destructive vault deletion."
+    "Biometric-First Amount Reveal: PrivacyAuthModal now verifies with Android BIOMETRIC_STRONG hardware biometrics first (zero device-PIN fallback) before falling back to Master Password.",
+    "Instant Android Notifications & Official Status-Bar Icon: Added monochrome GrowLedger ic_stat_growledger drawable and removed 500ms AlarmManager delay on test notifications for 0ms delivery.",
+    "2-Way Smart Notice Board: Shows an Update Available notice first on older versions, and the v2.3.5 Developer Message when already on the latest release.",
+    "Platform-Aware Settings & Native App-Switch Auto-Lock: Added Capacitor appStateChange auto-lock on Android with biometric-prompt guard and tailored Android/Desktop/Web copy.",
+    "Consistent GrowLedger Branding: Updated user-facing Welcome & Backup labels and new exports to .growledger while keeping .khataghar import compatibility."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Windows-Setup-2.3.4.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Windows-Portable-2.3.4.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Linux-2.3.4-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Linux-2.3.4-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Linux-2.3.4-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-macOS-2.3.4-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-macOS-2.3.4-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/GrowLedger-Android-v2.3.4.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.4/growledger-v2.3.4.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Windows-Setup-2.3.5.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Windows-Portable-2.3.5.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Linux-2.3.5-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Linux-2.3.5-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Linux-2.3.5-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-macOS-2.3.5-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-macOS-2.3.5-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Android-v2.3.5.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/growledger-v2.3.5.zip"
   }
 }

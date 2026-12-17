@@ -175,10 +175,24 @@ public class GrowLedgerBiometricPlugin extends Plugin {
                     activePrompt = prompt;
                 }
 
+                String customTitle = call.getString("title");
+                String customSubtitle = call.getString("subtitle");
+                String customNegative = call.getString("negativeButtonText");
+
+                String promptTitle = (customTitle != null && !customTitle.trim().isEmpty())
+                    ? customTitle.trim()
+                    : "Verify Biometrics";
+                String promptSubtitle = (customSubtitle != null && !customSubtitle.trim().isEmpty())
+                    ? customSubtitle.trim()
+                    : "Confirm your fingerprint or face to continue";
+                String negativeLabel = (customNegative != null && !customNegative.trim().isEmpty())
+                    ? customNegative.trim()
+                    : "Cancel";
+
                 BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
-                    .setTitle("Verify Biometrics")
-                    .setSubtitle("Confirm your fingerprint or face to enable Biometric Unlock")
-                    .setNegativeButtonText("Cancel")
+                    .setTitle(promptTitle)
+                    .setSubtitle(promptSubtitle)
+                    .setNegativeButtonText(negativeLabel)
                     .setAllowedAuthenticators(AUTHENTICATORS)
                     .build();
 

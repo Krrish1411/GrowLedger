@@ -165,7 +165,7 @@ export const UniversalBackupCard: React.FC = () => {
 
       const dateStr = new Date().toISOString().split('T')[0];
       const safeName = (activeVault.name || 'GrowLedger').replace(/\s+/g, '_');
-      const filename = `GrowLedger_Snapshot_${safeName}_${dateStr}.khataghar`;
+      const filename = `GrowLedger_Snapshot_${safeName}_${dateStr}.growledger`;
       const result = await saveAppFile({
         content: JSON.stringify(payload, null, 2),
         filename,
@@ -210,7 +210,7 @@ export const UniversalBackupCard: React.FC = () => {
 
       const dateStr = new Date().toISOString().split('T')[0];
       const safeName = (activeVault.name || 'GrowLedger').replace(/\s+/g, '_');
-      const filename = `GrowLedger_Protected_${safeName}_${dateStr}.khataghar`;
+      const filename = `GrowLedger_Protected_${safeName}_${dateStr}.growledger`;
       const result = await saveAppFile({
         content: encryptedBackupJson,
         filename,
@@ -381,7 +381,7 @@ export const UniversalBackupCard: React.FC = () => {
             </span>
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span className="font-display font-bold text-sm text-ink">
-                Universal Backup &amp; Migration (.khataghar)
+                Universal Backup &amp; Migration (.growledger)
               </span>
               <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 inline-flex items-center gap-1 shrink-0">
                 <Laptop className="w-3 h-3" />
@@ -408,7 +408,7 @@ export const UniversalBackupCard: React.FC = () => {
             className="shadow-sm w-full sm:w-auto"
           >
             <Download className="w-3.5 h-3.5 mr-1.5 shrink-0" />
-            <span>Export Portable Snapshot (.khataghar)</span>
+            <span>Export Portable Snapshot (.growledger)</span>
           </Button>
 
           {/* Button 2: Password-Protect */}
@@ -424,7 +424,7 @@ export const UniversalBackupCard: React.FC = () => {
             className="w-full sm:w-auto"
           >
             <Lock className="w-3.5 h-3.5 mr-1.5 text-pine-600 shrink-0" />
-            <span>Password-Protect (.khataghar)</span>
+            <span>Password-Protect (.growledger)</span>
           </Button>
 
           {/* Button 3: Import Backup */}
@@ -453,7 +453,9 @@ export const UniversalBackupCard: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-ink">Auto-Backup on App / Tab Close</span>
+                <span className="text-sm font-bold text-ink">
+                  {isNativeDesktopOrAndroid ? 'Auto-Backup on App Close' : 'Auto-Backup on App / Tab Close'}
+                </span>
                 <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-pine-soft text-pine-text">
                   {autoBackupOnClose ? 'Active' : 'Paused'}
                 </span>
@@ -565,7 +567,7 @@ export const UniversalBackupCard: React.FC = () => {
               <span>Unencrypted Financial Snapshot</span>
             </div>
             <p className="text-xs text-amber-900/80 dark:text-amber-200/80 leading-relaxed">
-              This `.khataghar` portable file contains raw readable records of your balances, accounts, transactions, and notes. Anyone with access to this file will be able to inspect your entire financial history.
+              This `.growledger` portable file contains raw readable records of your balances, accounts, transactions, and notes. Anyone with access to this file will be able to inspect your entire financial history.
             </p>
           </div>
 
@@ -605,7 +607,7 @@ export const UniversalBackupCard: React.FC = () => {
         isOpen={isPasswordModalOpen}
         onClose={() => setIsPasswordModalOpen(false)}
         title="Password-Protect Vault Backup"
-        description="Creates an AES-256-GCM zero-knowledge encrypted .khataghar file"
+        description="Creates an AES-256-GCM zero-knowledge encrypted .growledger file"
         maxWidth="md"
       >
         <form onSubmit={handlePasswordProtectedExport} className="space-y-4">
@@ -673,7 +675,7 @@ export const UniversalBackupCard: React.FC = () => {
               disabled={!exportPassword || exportPassword !== confirmExportPassword}
             >
               <Lock className="w-3.5 h-3.5 mr-1.5" />
-              <span>Encrypt & Export (.khataghar)</span>
+              <span>Encrypt & Export (.growledger)</span>
             </Button>
           </div>
         </form>
