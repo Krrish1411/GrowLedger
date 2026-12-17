@@ -1,5 +1,8 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-17 — Mobile UI & Overflow Fix Release v2.3.1
+- Fixed `WelcomeLandingView.tsx` mobile header overflow (`360px–412px`) so `Create` button never clips off-screen; made `Modal.tsx` vertically scroll-safe (`max-h-[92dvh] flex flex-col` + scrollable body); fixed `GroupTripsTab.tsx` friend input overflow (`min-w-0` + `shrink-0`), `UpdateModal.tsx` mobile wrapping, `PlansCalendarView.tsx` month header width, and `AppLayout.tsx` Demo `"Create Vault"` wrapping; bumped to `v2.3.1` (`versionCode 12`).
+
 ## 2026-12-17 — Release v2.3.0 & UpdateModal Calm Money UI Polish
 - Polished `src/components/common/UpdateModal.tsx` header ribbon (`bg-pine-soft/70`, `v{APP_VERSION} → {data.tagName}` pill) and changelog card to match GrowLedger's Calm Money UI.
 - Bumped version targets to `2.3.0` (`package.json`, `src/types/updater.ts`, `android/app/build.gradle` `versionCode 11`, `public/version.json`, `public/notice.json`, `CHANGELOG.md`, `.github/workflows/release.yml`, `.github/workflows/android-build.yml`) and tagged `v2.3.0`.

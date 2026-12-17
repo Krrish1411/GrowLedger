@@ -72,7 +72,7 @@ jobs:
           cd ..
           TAG_NAME="${{ github.ref_name }}"
           if [ -z "$TAG_NAME" ] || [ "$TAG_NAME" = "main" ]; then
-            TAG_NAME="v2.3.0"
+            TAG_NAME="v2.3.1"
           fi
           mkdir -p release-apk
           cp android/app/build/outputs/apk/release/*-release.apk release-apk/GrowLedger-Android-${TAG_NAME}.apk 2>/dev/null || cp android/app/build/outputs/apk/release/*.apk release-apk/GrowLedger-Android-${TAG_NAME}.apk

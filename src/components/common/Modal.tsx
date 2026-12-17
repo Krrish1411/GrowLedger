@@ -164,7 +164,7 @@ export const Modal: React.FC<ModalProps> = ({
               : undefined
           }
           className={cn(
-            'relative w-full transform overflow-hidden text-left',
+            'relative w-full transform overflow-hidden max-h-[92dvh] flex flex-col text-left',
             // On mobile: full-width bottom sheet with rounded top corners
             'rounded-t-3xl sm:rounded-2xl',
             // PaisaBook card surface
@@ -186,7 +186,7 @@ export const Modal: React.FC<ModalProps> = ({
             onPointerUp={(e) => finishHeaderDrag(e, false)}
             onPointerCancel={(e) => finishHeaderDrag(e, true)}
             className={cn(
-              'pb-4 mb-4 border-b border-line',
+              'shrink-0 pb-4 mb-4 border-b border-line',
               swipeToClose && 'touch-none sm:touch-auto select-none sm:select-auto'
             )}
           >
@@ -224,7 +224,9 @@ export const Modal: React.FC<ModalProps> = ({
           </div>
 
           {/* Modal Body */}
-          <div>{children}</div>
+          <div className="overflow-y-auto overscroll-contain min-h-0 flex-1 -mx-1 px-1">
+            {children}
+          </div>
         </div>
       </div>
     </div>,

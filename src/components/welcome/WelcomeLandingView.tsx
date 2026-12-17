@@ -632,9 +632,9 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <ScrollProgressBar containerRef={containerRef} />
-        <div className="w-full max-w-[1600px] mx-auto flex items-center justify-between px-3 sm:px-5 lg:px-6 py-2 sm:py-2.5 gap-2 lg:gap-4">
+        <div className="w-full max-w-[1600px] mx-auto flex items-center justify-between px-2.5 sm:px-6 lg:px-8 py-2 sm:py-2.5 gap-1.5 sm:gap-3 lg:gap-4">
           {/* Brand Logo & Version Badge */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 min-w-0 shrink">
             <div className="relative flex items-center justify-center shrink-0">
               <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-pine-700 text-white shadow-xs">
                 <IndianRupee className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5]" />
@@ -642,8 +642,8 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               <div className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-card animate-pulse" />
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <span className="font-display text-base sm:text-xl font-black tracking-tight text-ink whitespace-nowrap">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="font-display text-sm sm:text-base font-black tracking-tight text-ink truncate">
                 GrowLedger
               </span>
               <span className="hidden sm:inline-flex rounded-full border border-line bg-moss px-2 py-0.5 text-xs font-mono font-bold tracking-wide text-pine-600 dark:text-pine-400 whitespace-nowrap">
@@ -768,7 +768,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 setIsRestoreOpen(true);
               }}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-bold text-ink transition-all hover:bg-moss active:scale-95 shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
-              title="Restore existing vault from .khataghar backup or snapshot"
+              title="Restore existing vault from .growledger backup or snapshot"
             >
               <Upload size={14} className="text-pine-600 shrink-0" />
               <span className="hidden sm:inline font-bold">Restore Vault</span>
@@ -779,7 +779,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               href="https://buymeacoffee.com/Krrish1411"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-xs font-bold shadow-xs transition-all hover:scale-[1.03] active:scale-[0.97] border border-black/80 shrink-0 cursor-pointer whitespace-nowrap"
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-xs font-bold shadow-xs transition-all hover:scale-[1.03] active:scale-[0.97] border border-black/80 shrink-0 cursor-pointer whitespace-nowrap"
               style={{
                 background: '#FFDD00',
                 color: '#000000',
@@ -798,7 +798,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             {canGoBackToLock && onBackToLock && (
               <button
                 onClick={onBackToLock}
-                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-line bg-card hover:bg-moss text-xs font-bold text-ink whitespace-nowrap shrink-0 transition-all cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-line bg-card hover:bg-moss text-[11px] sm:text-xs font-bold text-ink whitespace-nowrap shrink-0 transition-all cursor-pointer shadow-xs"
                 title={isUnlockedSession ? 'Return to your unlocked vault' : 'Back to Vault Lock'}
               >
                 <ArrowLeft size={13} className="shrink-0" />
@@ -810,7 +810,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             {/* Primary Action Button */}
             <button
               onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-white px-2.5 sm:px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all shadow-sm shadow-pine-900/20 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-white px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all shadow-sm shadow-pine-900/20 active:scale-95 cursor-pointer"
             >
               <KeyRound size={13} className="shrink-0" />
               <span className="hidden sm:inline">Create Vault</span>

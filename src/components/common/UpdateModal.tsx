@@ -182,7 +182,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
 
         {/* Targeted Platform Action Card */}
         <div className="p-4 rounded-2xl bg-card border border-line space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-muted">
               Targeted Binary For
             </span>
@@ -202,7 +202,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
                   variant="primary"
                   size="sm"
                   onClick={handleReloadApp}
-                  className="gap-1.5 font-bold shrink-0 self-start sm:self-auto"
+                  className="gap-1.5 font-bold shrink-0 w-full sm:w-auto justify-center"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Reload App</span>

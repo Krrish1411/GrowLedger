@@ -792,12 +792,12 @@ export const GroupTripsTab: React.FC = () => {
                     addParticipantChip(newParticipantInput);
                   }
                 }}
-                className="flex-1 rounded-xl border border-line bg-card px-3.5 py-2 text-xs text-ink outline-none focus:border-pine"
+                className="flex-1 min-w-0 rounded-xl border border-line bg-card px-3.5 py-2 text-xs text-ink outline-none focus:border-pine"
               />
               <button
                 type="button"
                 onClick={() => addParticipantChip(newParticipantInput)}
-                className="px-3 py-2 rounded-xl border border-line bg-card2 hover:bg-moss text-xs font-bold text-ink inline-flex items-center gap-1 cursor-pointer"
+                className="px-3 py-2 rounded-xl border border-line bg-card2 hover:bg-moss text-xs font-bold text-ink inline-flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <UserPlus className="w-3.5 h-3.5 text-pine-text" />
                 <span>Add</span>

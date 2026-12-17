@@ -162,7 +162,7 @@ export const PlansCalendarView: React.FC<PlansCalendarViewProps> = ({
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <h2 className="font-display font-bold text-sm sm:text-base text-ink px-2 min-w-[130px] text-center">
+            <h2 className="font-display font-bold text-sm sm:text-base text-ink px-1 sm:px-2 min-w-[108px] sm:min-w-[130px] text-center">
               {monthTitle}
             </h2>
             <button

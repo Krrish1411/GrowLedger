@@ -631,7 +631,7 @@ export const AppLayout: React.FC = () => {
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={() => setIsNewVaultOpen(true)}
-                className="px-2.5 py-1 rounded-full bg-pine text-white font-bold text-xs cursor-pointer flex items-center gap-1"
+                className="px-2 sm:px-2.5 py-1 rounded-full bg-pine text-white font-bold text-xs cursor-pointer flex items-center gap-1 whitespace-nowrap"
               >
                 <span>Create Vault</span>
                 <ArrowRight className="w-3 h-3" />
