@@ -1524,7 +1524,7 @@ export const SettingsView: React.FC = () => {
                       {bioEnabled ? 'Biometric Unlock Enabled' : 'Unlock Vault with Biometrics'}
                     </div>
                     <p className="text-xs text-muted mt-0.5 leading-relaxed">
-                      Encrypts your vault key with Android Hardware KeyStore. Requires fingerprint, face, or device PIN on lock screen.
+                      Uses Android Hardware Keystore (<code>BIOMETRIC_STRONG</code>). Requires Fingerprint or Face — automatically resets if new biometrics are enrolled on this device.
                     </p>
                   </div>
 

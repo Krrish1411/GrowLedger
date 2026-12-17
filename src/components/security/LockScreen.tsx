@@ -37,6 +37,8 @@ export const LockScreen: React.FC = () => {
   const [isRestoring, setIsRestoring] = useState(false);
   const [hasBioSecret, setHasBioSecret] = useState(false);
   const [isBioUnlocking, setIsBioUnlocking] = useState(false);
+  const passwordInputRef = React.useRef<HTMLInputElement>(null);
+  const autoPromptedVaultRef = React.useRef<string | null>(null);
 
   const selectedVault = activeVault || allVaults[0];
   const isSelectedPasswordless = Boolean(selectedVault?.passwordless);
@@ -56,14 +58,21 @@ export const LockScreen: React.FC = () => {
     };
   }, [selectedVault?.id, isSelectedPasswordless]);
 
-  const handleBiometricUnlock = async () => {
-    if (!selectedVault || isSelectedPasswordless) return;
+  const handleBiometricUnlock = React.useCallback(async () => {
+    if (!selectedVault || isSelectedPasswordless || isBioUnlocking || isUnlocking) return;
     setIsBioUnlocking(true);
     setError('');
     try {
       const bioRes = await getVaultBiometricSecret(selectedVault.id);
       if (!bioRes.secret) {
-        if (bioRes.error) setError(bioRes.error);
+        const msg = bioRes.error || '';
+        const isUserCancel = /cancel|use master password|paused|switching apps|dismiss/i.test(msg);
+        if (isUserCancel) {
+          requestAnimationFrame(() => passwordInputRef.current?.focus());
+          return;
+        }
+        if (msg) setError(msg);
+        void hasVaultBiometricSecret(selectedVault.id).then(setHasBioSecret);
         return;
       }
       const success = await unlockVaultWithPassword(selectedVault.id, bioRes.secret);
@@ -77,7 +86,38 @@ export const LockScreen: React.FC = () => {
     } finally {
       setIsBioUnlocking(false);
     }
-  };
+  }, [selectedVault, isSelectedPasswordless, isBioUnlocking, isUnlocking, unlockVaultWithPassword]);
+
+  React.useEffect(() => {
+    if (!hasBioSecret || !selectedVault?.id || isSelectedPasswordless) {
+      autoPromptedVaultRef.current = null;
+      return;
+    }
+    if (autoPromptedVaultRef.current === selectedVault.id) {
+      return;
+    }
+
+    let timerId: number | undefined;
+    const targetVaultId = selectedVault.id;
+
+    const triggerOnce = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (autoPromptedVaultRef.current === targetVaultId) return;
+      autoPromptedVaultRef.current = targetVaultId;
+      void handleBiometricUnlock();
+    };
+
+    if (document.visibilityState === 'visible') {
+      timerId = window.setTimeout(triggerOnce, 180);
+    } else {
+      document.addEventListener('visibilitychange', triggerOnce);
+    }
+
+    return () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      document.removeEventListener('visibilitychange', triggerOnce);
+    };
+  }, [hasBioSecret, selectedVault?.id, isSelectedPasswordless, handleBiometricUnlock]);
 
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -283,6 +323,7 @@ export const LockScreen: React.FC = () => {
               </div>
             ) : (
               <Input
+                ref={passwordInputRef}
                 key={selectedVault?.id || 'pwd'}
                 type="password"
                 label={`Master Password (${selectedVault?.name || 'Vault'})`}

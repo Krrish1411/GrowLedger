@@ -3,7 +3,9 @@ package com.khataghar.app;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
 import androidx.annotation.NonNull;
@@ -28,13 +30,51 @@ import javax.crypto.spec.GCMParameterSpec;
 @CapacitorPlugin(name = "GrowLedgerBiometric")
 public class GrowLedgerBiometricPlugin extends Plugin {
 
-    private static final String KEY_ALIAS = "GrowLedgerBioKey";
+    private static final String KEY_ALIAS = "GrowLedgerBioStrongKey";
     private static final String KEYSTORE_PROVIDER = "AndroidKeyStore";
     private static final String PREFS_NAME = "growledger_bio_prefs";
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
     private static final int GCM_TAG_LENGTH_BITS = 128;
-    private static final int AUTHENTICATORS =
-        BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+    private static final int AUTHENTICATORS = BiometricManager.Authenticators.BIOMETRIC_STRONG;
+
+    private final Object authLock = new Object();
+    private PluginCall pendingAuthCall = null;
+    private BiometricPrompt activePrompt = null;
+    private AtomicBoolean activeCompleted = null;
+
+    private void clearPendingAuth(PluginCall call) {
+        synchronized (authLock) {
+            if (pendingAuthCall == call) {
+                pendingAuthCall = null;
+                activePrompt = null;
+                activeCompleted = null;
+            }
+        }
+    }
+
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        PluginCall callToReject = null;
+        BiometricPrompt promptToCancel = null;
+        synchronized (authLock) {
+            if (pendingAuthCall != null && activeCompleted != null && activeCompleted.compareAndSet(false, true)) {
+                callToReject = pendingAuthCall;
+                promptToCancel = activePrompt;
+                pendingAuthCall = null;
+                activePrompt = null;
+                activeCompleted = null;
+            }
+        }
+        if (promptToCancel != null) {
+            try {
+                promptToCancel.cancelAuthentication();
+            } catch (Exception ignored) {}
+        }
+        if (callToReject != null) {
+            callToReject.reject("Biometric prompt cancelled while switching apps.");
+        }
+    }
 
     @PluginMethod
     public void isAvailable(PluginCall call) {
@@ -105,7 +145,7 @@ public class GrowLedgerBiometricPlugin extends Plugin {
         }
 
         if (BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) != BiometricManager.BIOMETRIC_SUCCESS) {
-            call.reject("Biometric authentication is not available on this device");
+            call.reject("Strong biometric authentication is not available on this device");
             return;
         }
 
@@ -113,7 +153,41 @@ public class GrowLedgerBiometricPlugin extends Plugin {
         final AtomicBoolean completed = new AtomicBoolean(false);
 
         fragmentActivity.runOnUiThread(() -> {
+            PluginCall prevCall = null;
+            BiometricPrompt prevPrompt = null;
+            synchronized (authLock) {
+                if (pendingAuthCall != null && activeCompleted != null && activeCompleted.compareAndSet(false, true)) {
+                    prevCall = pendingAuthCall;
+                    prevPrompt = activePrompt;
+                }
+                pendingAuthCall = call;
+                activeCompleted = completed;
+                activePrompt = null;
+            }
+            if (prevPrompt != null) {
+                try {
+                    prevPrompt.cancelAuthentication();
+                } catch (Exception ignored) {}
+            }
+            if (prevCall != null) {
+                prevCall.reject("Cancelled previous biometric prompt.");
+            }
+
             try {
+                SecretKey secretKey;
+                Cipher cipher;
+                try {
+                    secretKey = getOrCreateSecretKey();
+                    cipher = Cipher.getInstance(TRANSFORMATION);
+                    cipher.init(Cipher.ENCRYPT_MODE, secretKey);
+                } catch (KeyPermanentlyInvalidatedException invEx) {
+                    // Recreate key once if biometrics were re-enrolled
+                    deleteSecretKeyIfExists();
+                    secretKey = getOrCreateSecretKey();
+                    cipher = Cipher.getInstance(TRANSFORMATION);
+                    cipher.init(Cipher.ENCRYPT_MODE, secretKey);
+                }
+
                 Executor executor = ContextCompat.getMainExecutor(context);
                 BiometricPrompt prompt = new BiometricPrompt(
                     fragmentActivity,
@@ -123,12 +197,16 @@ public class GrowLedgerBiometricPlugin extends Plugin {
                         public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
                             super.onAuthenticationSucceeded(result);
                             if (!completed.compareAndSet(false, true)) return;
+                            clearPendingAuth(call);
                             try {
-                                SecretKey secretKey = getOrCreateSecretKey();
-                                Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-                                cipher.init(Cipher.ENCRYPT_MODE, secretKey);
-                                byte[] iv = cipher.getIV();
-                                byte[] ciphertext = cipher.doFinal(secret.getBytes(StandardCharsets.UTF_8));
+                                BiometricPrompt.CryptoObject cryptoObj = result.getCryptoObject();
+                                Cipher authedCipher = cryptoObj != null ? cryptoObj.getCipher() : null;
+                                if (authedCipher == null) {
+                                    call.reject("Hardware cipher unavailable after biometric auth.");
+                                    return;
+                                }
+                                byte[] iv = authedCipher.getIV();
+                                byte[] ciphertext = authedCipher.doFinal(secret.getBytes(StandardCharsets.UTF_8));
                                 String payload =
                                     Base64.encodeToString(iv, Base64.NO_WRAP) +
                                     ":" +
@@ -149,20 +227,31 @@ public class GrowLedgerBiometricPlugin extends Plugin {
                         public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
                             super.onAuthenticationError(errorCode, errString);
                             if (!completed.compareAndSet(false, true)) return;
+                            clearPendingAuth(call);
                             call.reject(errString.toString());
                         }
                     }
                 );
 
+                synchronized (authLock) {
+                    if (completed.get()) {
+                        clearPendingAuth(call);
+                        return;
+                    }
+                    activePrompt = prompt;
+                }
+
                 BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
                     .setTitle("Enable Biometric Unlock")
-                    .setSubtitle("Verify your fingerprint, face, or device PIN")
+                    .setSubtitle("Verify your fingerprint or face")
+                    .setNegativeButtonText("Cancel")
                     .setAllowedAuthenticators(AUTHENTICATORS)
                     .build();
 
-                prompt.authenticate(promptInfo);
+                prompt.authenticate(promptInfo, new BiometricPrompt.CryptoObject(cipher));
             } catch (Exception ex) {
                 if (completed.compareAndSet(false, true)) {
+                    clearPendingAuth(call);
                     call.reject("Could not launch biometric prompt: " + ex.getMessage(), ex);
                 }
             }
@@ -179,7 +268,7 @@ public class GrowLedgerBiometricPlugin extends Plugin {
             return;
         }
 
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        final SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         final String stored = prefs.getString(key, null);
         if (stored == null || !stored.contains(":")) {
             call.reject("No biometric credential stored for this vault");
@@ -196,7 +285,45 @@ public class GrowLedgerBiometricPlugin extends Plugin {
         final AtomicBoolean completed = new AtomicBoolean(false);
 
         fragmentActivity.runOnUiThread(() -> {
+            PluginCall prevCall = null;
+            BiometricPrompt prevPrompt = null;
+            synchronized (authLock) {
+                if (pendingAuthCall != null && activeCompleted != null && activeCompleted.compareAndSet(false, true)) {
+                    prevCall = pendingAuthCall;
+                    prevPrompt = activePrompt;
+                }
+                pendingAuthCall = call;
+                activeCompleted = completed;
+                activePrompt = null;
+            }
+            if (prevPrompt != null) {
+                try {
+                    prevPrompt.cancelAuthentication();
+                } catch (Exception ignored) {}
+            }
+            if (prevCall != null) {
+                prevCall.reject("Cancelled previous biometric prompt.");
+            }
+
             try {
+                byte[] iv = Base64.decode(parts[0], Base64.NO_WRAP);
+                final byte[] ciphertext = Base64.decode(parts[1], Base64.NO_WRAP);
+
+                Cipher cipher;
+                try {
+                    SecretKey secretKey = getOrCreateSecretKey();
+                    cipher = Cipher.getInstance(TRANSFORMATION);
+                    cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv));
+                } catch (KeyPermanentlyInvalidatedException invEx) {
+                    deleteSecretKeyIfExists();
+                    prefs.edit().remove(key).apply();
+                    if (completed.compareAndSet(false, true)) {
+                        clearPendingAuth(call);
+                        call.reject("Biometrics changed on this device. Please unlock with your master password and re-enable Biometric Unlock in Settings.");
+                    }
+                    return;
+                }
+
                 Executor executor = ContextCompat.getMainExecutor(context);
                 BiometricPrompt prompt = new BiometricPrompt(
                     fragmentActivity,
@@ -206,19 +333,22 @@ public class GrowLedgerBiometricPlugin extends Plugin {
                         public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
                             super.onAuthenticationSucceeded(result);
                             if (!completed.compareAndSet(false, true)) return;
+                            clearPendingAuth(call);
                             try {
-                                byte[] iv = Base64.decode(parts[0], Base64.NO_WRAP);
-                                byte[] ciphertext = Base64.decode(parts[1], Base64.NO_WRAP);
-                                SecretKey secretKey = getOrCreateSecretKey();
-                                Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-                                cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv));
-                                byte[] plainBytes = cipher.doFinal(ciphertext);
+                                BiometricPrompt.CryptoObject cryptoObj = result.getCryptoObject();
+                                Cipher authedCipher = cryptoObj != null ? cryptoObj.getCipher() : null;
+                                if (authedCipher == null) {
+                                    call.reject("Hardware cipher unavailable after biometric auth.");
+                                    return;
+                                }
+                                byte[] plainBytes = authedCipher.doFinal(ciphertext);
 
                                 JSObject res = new JSObject();
                                 res.put("secret", new String(plainBytes, StandardCharsets.UTF_8));
                                 call.resolve(res);
                             } catch (Exception ex) {
-                                call.reject("Biometric decryption failed. Please unlock with your password.", ex);
+                                prefs.edit().remove(key).apply();
+                                call.reject("Biometric decryption failed. Please unlock with your master password and re-enable biometrics in Settings.", ex);
                             }
                         }
 
@@ -226,20 +356,31 @@ public class GrowLedgerBiometricPlugin extends Plugin {
                         public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
                             super.onAuthenticationError(errorCode, errString);
                             if (!completed.compareAndSet(false, true)) return;
+                            clearPendingAuth(call);
                             call.reject(errString.toString());
                         }
                     }
                 );
 
+                synchronized (authLock) {
+                    if (completed.get()) {
+                        clearPendingAuth(call);
+                        return;
+                    }
+                    activePrompt = prompt;
+                }
+
                 BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
                     .setTitle("Unlock GrowLedger Vault")
-                    .setSubtitle("Authenticate with fingerprint, face, or device PIN")
+                    .setSubtitle("Authenticate with fingerprint or face")
+                    .setNegativeButtonText("Use Master Password")
                     .setAllowedAuthenticators(AUTHENTICATORS)
                     .build();
 
-                prompt.authenticate(promptInfo);
+                prompt.authenticate(promptInfo, new BiometricPrompt.CryptoObject(cipher));
             } catch (Exception ex) {
                 if (completed.compareAndSet(false, true)) {
+                    clearPendingAuth(call);
                     call.reject("Could not launch biometric prompt: " + ex.getMessage(), ex);
                 }
             }
@@ -263,15 +404,30 @@ public class GrowLedgerBiometricPlugin extends Plugin {
             }
         }
         KeyGenerator keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER);
-        KeyGenParameterSpec spec = new KeyGenParameterSpec.Builder(
+        KeyGenParameterSpec.Builder builder = new KeyGenParameterSpec.Builder(
             KEY_ALIAS,
             KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT
         )
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)
-            .build();
-        keyGenerator.init(spec);
+            .setUserAuthenticationRequired(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            builder.setInvalidatedByBiometricEnrollment(true);
+        }
+        keyGenerator.init(builder.build());
         return keyGenerator.generateKey();
+    }
+
+    private static void deleteSecretKeyIfExists() {
+        try {
+            KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER);
+            keyStore.load(null);
+            if (keyStore.containsAlias(KEY_ALIAS)) {
+                keyStore.deleteEntry(KEY_ALIAS);
+            }
+        } catch (Exception ignored) {
+            // Best-effort cleanup
+        }
     }
 }
