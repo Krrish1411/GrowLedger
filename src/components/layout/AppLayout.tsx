@@ -39,7 +39,7 @@ import { downloadFile, exportVaultEncryptedWithKey } from '../../services/backup
 import { getStoredAutoBackupLimit } from '../../domain/accountLifecycle';
 import { isTouchOrMobileViewport } from '../../utils/runtime';
 import { formatDateISO } from '../../utils/dates';
-import { scrollToPageTop } from '../../utils/scrollLock';
+import { scrollToPageTop, saveRouteScrollPosition, consumeRouteScrollPosition } from '../../utils/scrollLock';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 
@@ -136,11 +136,39 @@ export const AppLayout: React.FC = () => {
   const isFitScreenView = location.pathname === '/notes' || location.pathname === '/documents';
   const isDemoMode = Boolean(activeVault?.isDemo);
 
-  // Reset vertical scroll cleanly when switching routes on standard scrollable views
+  // Restore saved scroll position (e.g. after returning from Welcome/Lock) or reset to top on route switch
   useEffect(() => {
-    if (!isFitScreenView) {
-      scrollToPageTop('auto');
+    if (isFitScreenView) return;
+    const savedY = consumeRouteScrollPosition(location.pathname);
+    if (savedY !== null) {
+      const raf = window.requestAnimationFrame(() => {
+        window.scrollTo({ top: savedY, left: 0, behavior: 'auto' });
+      });
+      const timer = window.setTimeout(() => {
+        window.scrollTo({ top: savedY, left: 0, behavior: 'auto' });
+      }, 120);
+      return () => {
+        window.cancelAnimationFrame(raf);
+        window.clearTimeout(timer);
+      };
     }
+    scrollToPageTop('auto');
+  }, [location.pathname, isFitScreenView]);
+
+  useEffect(() => {
+    if (isFitScreenView) return;
+    let timer: number | null = null;
+    const onScroll = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        saveRouteScrollPosition(location.pathname);
+      }, 150);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (timer !== null) window.clearTimeout(timer);
+    };
   }, [location.pathname, isFitScreenView]);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

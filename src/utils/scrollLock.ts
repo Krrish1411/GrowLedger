@@ -53,3 +53,44 @@ if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
     window.history.scrollRestoration = 'manual';
   } catch {}
 }
+
+const SAVED_SCROLL_KEY = 'growledger_saved_scroll_state';
+
+export function saveRouteScrollPosition(pathname?: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const targetPath = pathname || window.location.pathname;
+    const y = Math.max(
+      0,
+      Math.round(
+        window.scrollY ||
+          window.pageYOffset ||
+          document.documentElement?.scrollTop ||
+          document.body?.scrollTop ||
+          0
+      )
+    );
+    window.sessionStorage.setItem(
+      SAVED_SCROLL_KEY,
+      JSON.stringify({ pathname: targetPath, y })
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function consumeRouteScrollPosition(pathname: string): number | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(SAVED_SCROLL_KEY);
+    if (!raw) return null;
+    window.sessionStorage.removeItem(SAVED_SCROLL_KEY);
+    const parsed = JSON.parse(raw) as { pathname?: string; y?: number };
+    if (parsed.pathname === pathname && typeof parsed.y === 'number' && parsed.y > 0) {
+      return parsed.y;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}

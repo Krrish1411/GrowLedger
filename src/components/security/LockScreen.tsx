@@ -15,7 +15,7 @@ const WelcomeLandingView = lazy(() =>
 );
 
 export const LockScreen: React.FC = () => {
-  const { allVaults, activeVault, unlockVaultWithPassword, setActiveVaultMeta, refreshVaultList } = useAuth();
+  const { allVaults, activeVault, unlockVaultWithPassword, setActiveVaultMeta, refreshVaultList, openWelcomePage } = useAuth();
 
   const [showWelcomeLanding, setShowWelcomeLanding] = useState(allVaults.length === 0);
   const [password, setPassword] = useState('');
@@ -391,7 +391,7 @@ export const LockScreen: React.FC = () => {
           <div className="mt-4 pt-3.5 border-t border-line text-center">
             <button
               type="button"
-              onClick={() => setShowWelcomeLanding(true)}
+              onClick={() => openWelcomePage()}
               className="text-[13px] sm:text-[15px] font-bold text-pine-600 dark:text-pine-400 hover:underline inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />

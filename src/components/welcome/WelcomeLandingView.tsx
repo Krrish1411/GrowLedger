@@ -799,11 +799,11 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               <button
                 onClick={onBackToLock}
                 className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-line bg-card hover:bg-moss text-[11px] sm:text-xs font-bold text-ink whitespace-nowrap shrink-0 transition-all cursor-pointer shadow-xs"
-                title={isUnlockedSession ? 'Return to your unlocked vault' : 'Back to Vault Lock'}
+                title={isUnlockedSession ? 'Return to your unlocked vault' : 'Unlock or return to your vault'}
               >
                 <ArrowLeft size={13} className="shrink-0" />
-                <span className="hidden sm:inline">{isUnlockedSession ? 'Back to Vault' : 'Lock'}</span>
-                {isUnlockedSession && <span className="sm:hidden">Vault</span>}
+                <span className="hidden sm:inline">{isUnlockedSession ? 'Back to Vault' : 'Unlock / Back to Vault'}</span>
+                <span className="sm:hidden">{isUnlockedSession ? 'Vault' : 'Unlock'}</span>
               </button>
             )}
 
@@ -1011,13 +1011,13 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 {/* TAB 1: Real Home Hero + 1-Tap Expense Entry + Recent Entries */}
                 {simTab === 'sip' && (
                   <div className="space-y-3.5 text-left anim-fade-up">
-                    <div className="hero-weave hero-sheen rounded-2xl p-4 sm:p-5 text-[#EAF5EE] space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-bold uppercase tracking-widest text-[#9DC3AC]">
+                    <div className="hero-weave hero-sheen rounded-2xl p-4 sm:p-5 text-[#EAF5EE] space-y-3 overflow-hidden">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest text-[#9DC3AC] leading-snug">
                             Liquid Cash Balance (Bank + Cash)
                           </div>
-                          <div className="font-mono text-2xl sm:text-3xl font-bold mt-0.5 tabular-nums">
+                          <div className="font-mono text-2xl sm:text-3xl font-bold mt-0.5 tabular-nums truncate">
                             <AnimatedNumber
                               value={Math.max(0, 1500000 - (sipMonthly - 10000))}
                               decimals={0}
@@ -1025,11 +1025,11 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                             />
                           </div>
                         </div>
-                        <span className="px-2.5 py-1 rounded-full bg-[#F3C76F]/20 text-[#F3C76F] text-xs font-bold shrink-0">
+                        <span className="px-2.5 py-1 rounded-full bg-[#F3C76F]/20 text-[#F3C76F] text-xs font-bold shrink-0 max-w-full whitespace-nowrap">
                           Net Worth <AnimatedNumber value={100000000} isCompact decimals={1} durationMs={360} />
                         </span>
                       </div>
-                      <div className="grid grid-cols-4 gap-2 pt-2.5 border-t border-white/15 text-xs">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2.5 border-t border-white/15 text-xs">
                         <div>
                           <span className="text-[#9DC3AC] block text-xs uppercase">Spent Today</span>
                           <span className="font-mono font-bold">

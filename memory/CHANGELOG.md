@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-17 — v2.3.6 UI Polish, Android Notification Icon R8 Fix & Welcome Lock/Scroll Restore
+- Kept `ic_stat_growledger` through Android R8 shrinking (`res/raw/keep.xml`, `MainActivity.java` compile-time reference, `AndroidManifest.xml` default notification icon metadata).
+- Improved `NoticeModal.tsx` bullet readability in light/dark themes, aligned `Header.tsx` quick-action buttons (`36x36`) & `.gl-icon-swap`, and fixed `WelcomeLandingView.tsx` hero card overflow on narrow mobile screens.
+- Updated `openWelcomePage` (`AuthContext.tsx`, `App.tsx`, `LockScreen.tsx`, `SettingsView.tsx`) to lock the vault cleanly before opening Welcome and restore exact route scroll position (`scrollLock.ts`, `AppLayout.tsx`) on return; bumped to `v2.3.6` (`versionCode 17`).
+
 ## 2026-12-17 — v2.3.5 Biometric Amount Reveal, Notifications Icon/Instant Fix, 2-Way Notice Board & Android Audit
 - Added Biometric-First Amount Reveal (`PrivacyAuthModal.tsx`, `GrowLedgerBiometricPlugin.authenticateOnly` custom prompt copy, `isNativeBiometricPromptActive()` guard in `nativeBiometric.ts` & `AuthContext.tsx`) strictly using `BIOMETRIC_STRONG` with zero `DEVICE_CREDENTIAL` fallback.
 - Created `android/app/src/main/res/drawable/ic_stat_growledger.xml`, set `LocalNotifications` defaults in `capacitor.config.ts`, and removed 500ms `AlarmManager` delay on `sendNativeNotification()` (`nativeNotification.ts`).

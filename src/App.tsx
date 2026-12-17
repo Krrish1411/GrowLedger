@@ -44,7 +44,7 @@ const SecurityPrivacyView = lazy(() => import('./views/SecurityPrivacyView').the
 const MonthlyReviewView = lazy(() => import('./views/MonthlyReviewView').then((m) => ({ default: m.MonthlyReviewView })));
 
 const AuthenticatedApp: React.FC = () => {
-  const { isUnlocked, isLoading, isWelcomePreviewOpen, closeWelcomePage } = useAuth();
+  const { isUnlocked, isLoading, isWelcomePreviewOpen, closeWelcomePage, allVaults } = useAuth();
 
   if (isLoading) {
     return (
@@ -59,15 +59,6 @@ const AuthenticatedApp: React.FC = () => {
     );
   }
 
-  if (!isUnlocked) {
-    return (
-      <>
-        <LockScreen />
-        <UnlockWaitBanner />
-      </>
-    );
-  }
-
   if (isWelcomePreviewOpen) {
     return (
       <Suspense
@@ -78,11 +69,20 @@ const AuthenticatedApp: React.FC = () => {
         }
       >
         <WelcomeLandingView
-          canGoBackToLock
-          isUnlockedSession
+          canGoBackToLock={allVaults.length > 0}
+          isUnlockedSession={isUnlocked}
           onBackToLock={closeWelcomePage}
         />
       </Suspense>
+    );
+  }
+
+  if (!isUnlocked) {
+    return (
+      <>
+        <LockScreen />
+        <UnlockWaitBanner />
+      </>
     );
   }
 

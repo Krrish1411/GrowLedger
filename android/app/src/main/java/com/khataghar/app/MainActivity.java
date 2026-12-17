@@ -9,5 +9,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GrowLedgerFilesPlugin.class);
         registerPlugin(GrowLedgerBiometricPlugin.class);
         super.onCreate(savedInstanceState);
+
+        // Retain notification smallIcon drawable under release shrinkResources=true
+        if (R.drawable.ic_stat_growledger == 0) {
+            throw new IllegalStateException("Missing notification icon resource");
+        }
     }
 }

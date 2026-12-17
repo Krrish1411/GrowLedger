@@ -584,7 +584,7 @@ export const SettingsView: React.FC = () => {
                 </h3>
               </div>
               <p className="text-xs sm:text-sm text-muted leading-relaxed">
-                Revisit the Welcome showcase, feature comparisons, interactive sandbox, and Linux, Windows, macOS, or Android installers without locking your vault.
+                Locks your vault safely, remembers your current screen position, and opens the Welcome showcase, interactive sandbox, and Linux, Windows, macOS, or Android installers.
               </p>
             </div>
             <button

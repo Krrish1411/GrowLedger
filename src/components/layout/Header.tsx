@@ -274,7 +274,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={togglePrivacy}
             title={isPrivacyMode ? 'Show numbers' : 'Hide numbers (Privacy mode)'}
-            className={`shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-btn border transition-all cursor-pointer ${
+            className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-btn border transition-all cursor-pointer ${
               isPrivacyMode
                 ? 'bg-mari-soft border-mari text-mari-text'
                 : 'bg-card border-line text-muted hover:text-ink hover:border-pine'
@@ -313,7 +313,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setMode(effectiveTheme === 'dark' ? 'light' : 'dark')}
             title={effectiveTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label="Toggle dark mode"
-            className="p-2 rounded-btn bg-card border border-line text-muted hover:text-ink hover:border-pine transition-colors cursor-pointer"
+            className="shrink-0 w-9 h-9 flex items-center justify-center rounded-btn bg-card border border-line text-muted hover:text-ink hover:border-pine transition-colors cursor-pointer"
           >
             <span key={effectiveTheme} className="gl-icon-swap">
               {effectiveTheme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
@@ -325,7 +325,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onOpenWelcome}
               title="Guide & Tour"
-              className="hidden sm:inline-flex p-2 rounded-btn bg-card border border-line text-muted hover:text-pine-text hover:border-pine transition-colors cursor-pointer"
+              className="hidden sm:inline-flex shrink-0 w-9 h-9 items-center justify-center rounded-btn bg-card border border-line text-muted hover:text-pine-text hover:border-pine transition-colors cursor-pointer"
               aria-label="Guide & Tour"
             >
               <HelpCircle className="w-3.5 h-3.5" />
@@ -336,7 +336,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={lockVault}
             title={isPasswordless ? 'Lock & switch vault' : 'Lock Vault immediately'}
-            className="p-2 rounded-xl bg-card border border-line text-muted hover:text-flare-600 hover:border-flare-300 transition-colors cursor-pointer"
+            className="shrink-0 w-9 h-9 flex items-center justify-center rounded-btn bg-card border border-line text-muted hover:text-flare-600 hover:border-flare-300 transition-colors cursor-pointer"
             aria-label="Lock Vault"
           >
             <Lock className="w-3.5 h-3.5" />

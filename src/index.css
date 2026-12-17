@@ -549,6 +549,9 @@ html.gl-route-transition::view-transition-new(root) {
 }
 .gl-icon-swap {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   animation: gl-icon-swap 160ms var(--ease-snappy) both;
 }
 

@@ -12,6 +12,7 @@ import {
   PASSWORDLESS_SECRET,
 } from '../services/crypto';
 import { shouldAutoOpen } from '../utils/passwordless';
+import { saveRouteScrollPosition } from '../utils/scrollLock';
 import { autoMigrateVaultTo600k } from '../services/storage';
 import { App as CapApp } from '@capacitor/app';
 import { isNativeMobile } from '../utils/native';
@@ -46,7 +47,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isDecoyMode, setIsDecoyMode] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [unlockWaitUntil, setUnlockWaitUntil] = useState<number | null>(null);
-  const [isWelcomePreviewOpen, setIsWelcomePreviewOpen] = useState<boolean>(false);
+  const [isWelcomePreviewOpen, setIsWelcomePreviewOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.sessionStorage.getItem('growledger_welcome_preview_open') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const lockTimerRef = useRef<number | null>(null);
   const lastUnlockTimeRef = useRef<number>(0);
@@ -120,8 +128,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Lock the active session: wipe sessionKey and reset state (works for both protected and passwordless vaults)
   const lockVault = useCallback(() => {
+    saveRouteScrollPosition();
     autoOpenTriedRef.current = true;
-    setIsWelcomePreviewOpen(false);
     setSessionKey(null);
     setIsDecoyMode(false);
     if (lockTimerRef.current) {
@@ -131,10 +139,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const openWelcomePage = useCallback(() => {
+    saveRouteScrollPosition();
+    autoOpenTriedRef.current = true;
+    setSessionKey(null);
+    setIsDecoyMode(false);
+    if (lockTimerRef.current) {
+      clearTimeout(lockTimerRef.current);
+      lockTimerRef.current = null;
+    }
+    try {
+      window.sessionStorage.setItem('growledger_welcome_preview_open', '1');
+    } catch {}
     setIsWelcomePreviewOpen(true);
   }, []);
 
   const closeWelcomePage = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem('growledger_welcome_preview_open');
+    } catch {}
     setIsWelcomePreviewOpen(false);
   }, []);
 
@@ -267,6 +289,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setSessionCredentials = (vault: VaultMeta, key: CryptoKey) => {
     lastUnlockTimeRef.current = Date.now();
+    try {
+      window.sessionStorage.removeItem('growledger_welcome_preview_open');
+    } catch {}
     setIsWelcomePreviewOpen(false);
     activeVaultRef.current = vault;
     setActiveVault(vault);

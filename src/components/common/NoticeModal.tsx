@@ -89,11 +89,16 @@ export const NoticeModal: React.FC<NoticeModalProps> = ({ open, notice, onDismis
         </div>
 
         {Array.isArray(notice.bullets) && notice.bullets.length > 0 && (
-          <ul className="space-y-2 rounded-2xl border border-line bg-card2 p-3.5 text-xs text-ink">
+          <ul className="space-y-2.5 rounded-2xl border border-line bg-moss/80 dark:bg-card2 p-4 text-sm font-medium text-ink">
             {notice.bullets.map((line, idx) => (
-              <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                <span className="text-pine-text font-bold shrink-0">•</span>
-                <span>{line}</span>
+              <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full mt-2 shrink-0 ${
+                    kind === 'warning' ? 'bg-mari' : 'bg-pine'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="text-ink/95">{line}</span>
               </li>
             ))}
           </ul>

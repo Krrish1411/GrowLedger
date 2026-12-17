@@ -25,6 +25,13 @@
 
         </activity>
 
+        <meta-data
+            android:name="com.capacitorjs.plugins.localnotifications.default_small_icon"
+            android:resource="@drawable/ic_stat_growledger" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_growledger" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

@@ -1,26 +1,24 @@
 {
-  "version": "2.3.5",
-  "tagName": "v2.3.5",
+  "version": "2.3.6",
+  "tagName": "v2.3.6",
   "releaseDate": "2026-12-17",
   "minRequiredVersion": "1.0.0",
   "requiresReinstall": true,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.5",
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.6",
   "changelog": [
-    "Biometric-First Amount Reveal: PrivacyAuthModal now verifies with Android BIOMETRIC_STRONG hardware biometrics first (zero device-PIN fallback) before falling back to Master Password.",
-    "Instant Android Notifications & Official Status-Bar Icon: Added monochrome GrowLedger ic_stat_growledger drawable and removed 500ms AlarmManager delay on test notifications for 0ms delivery.",
-    "2-Way Smart Notice Board: Shows an Update Available notice first on older versions, and the v2.3.5 Developer Message when already on the latest release.",
-    "Platform-Aware Settings & Native App-Switch Auto-Lock: Added Capacitor appStateChange auto-lock on Android with biometric-prompt guard and tailored Android/Desktop/Web copy.",
-    "Consistent GrowLedger Branding: Updated user-facing Welcome & Backup labels and new exports to .growledger while keeping .khataghar import compatibility."
+    "Android Notification Icon Fix: Kept ic_stat_growledger through R8 shrinking and wired default notification icon metadata so status-bar notifications show the GrowLedger icon cleanly.",
+    "Notice & Header Polish: Improved NoticeModal bullet contrast in light/dark themes and aligned Header quick-action buttons to uniform 36x36 geometry.",
+    "Welcome Page Mobile & Lock Flow: Fixed Welcome hero card overflow on narrow screens, locked the vault before opening Welcome, and restored your exact scroll position on return."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Windows-Setup-2.3.5.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Windows-Portable-2.3.5.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Linux-2.3.5-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Linux-2.3.5-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Linux-2.3.5-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-macOS-2.3.5-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-macOS-2.3.5-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/GrowLedger-Android-v2.3.5.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.5/growledger-v2.3.5.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Windows-Setup-2.3.6.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Windows-Portable-2.3.6.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Linux-2.3.6-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Linux-2.3.6-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Linux-2.3.6-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-macOS-2.3.6-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-macOS-2.3.6-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Android-v2.3.6.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/growledger-v2.3.6.zip"
   }
 }
