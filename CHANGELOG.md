@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.4.0] - 2026-12-18 — Daily Speed, Smart Insights, Android Shortcuts & Desktop CI Serialization
+
+### Added & Improved
+- **Android Home-Screen Long-Press Shortcuts (`shortcuts.xml`, `AndroidManifest.xml`, `keep.xml`, `shortcutsDeepLink.ts`, `PrivacyContext.tsx`, `AppLayout.tsx`):** Added 4 native static launcher shortcuts (**Log Expense**, **Log Income**, **People / Udhar**, **Privacy Open**) routed via `growledger://shortcut/{expense,income,people,privacy}`. Shortcuts queue cleanly while locked (never bypassing `LockScreen`), immediately enable `isPrivacyMode` for Privacy Open, and automatically switch out of Simple lens if **People / Udhar** is launched.
+- **Due Today 1-Tap Recurring Strip (`DueTodayStrip.tsx`, `dues.ts`, `VaultContext.tsx`, `SimpleHomeView.tsx`, `DashboardView.tsx`):** Pending `PlannedExpense` items due today or earlier appear in a compact strip above Today's Entries / Hero Weave Card with 1-tap **Log** (editable amount + pre-resolved account confirmation modal, zero auto-deduct) and per-day **Skip**.
+- **Monthly Money Pulse Card (`moneyPulse.ts`, `MoneyPulseCard.tsx`, `DashboardView.tsx`, `ReportsView.tsx`):** Compact current-month pulse card showing Spend (`vs last month %` or `First month`), Income, Net Saved, Savings Rate, `Cash X% • Bank/UPI Y%` split, and Top 3 spending categories (split-aware, multi-currency FX-normalized, privacy-masked).
+- **Smart Search Filters & Live Filtered Totals (`smartSearch.ts`, `smartSearch.node.test.ts`, `TransactionsView.tsx`):** Added natural query parsing (`>500`, `>=1000`, `<2k`, `<=1.5l`, `today`, `yesterday`, `this week`, `last week`, `this month`, `last month`) combined with multi-field keyword matching and a live summary bar (`Filtered: N entries • Spent • Income • Net`) whenever filters are active.
+- **Subtle Browser-Only Backup Freshness Badge (`backupFreshness.ts`, `Header.tsx`, `UniversalBackupCard.tsx`, `SimpleBackupButton.tsx`):** Shows a quiet `Backup due` amber badge in Web browsers when manual export hasn't happened for 7+ days (strictly hidden on Electron, Android, Demo vaults, and empty vaults).
+- **Hygiene & CI Serialization (`desktop-build.yml`, `QuickAddModal.tsx`, `MergeVaultModal.tsx`):** Serialized Desktop release uploads into a single `publish-desktop-release` job and removed the duplicate Windows `release/*.exe` pattern; upgraded `QuickAddModal` entry-mode tabs to use `useSlidingPill` with smooth horizontal scroll on mobile; added `isAllowedBackupFile` rejection before `.text()` in `MergeVaultModal`.
+
+---
+
 ## [2.3.2] - 2026-12-17 — Android Dark Mode, Safe-Area, Keyboard Modals, Release Notes & Biometric Onboarding Fixes
 
 ### Fixed & Improved

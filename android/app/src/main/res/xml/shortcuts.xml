@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_log_expense"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_expense"
+        android:shortcutShortLabel="@string/shortcut_log_expense_short"
+        android:shortcutLongLabel="@string/shortcut_log_expense_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.khataghar.app"
+            android:targetClass="com.khataghar.app.MainActivity"
+            android:data="growledger://shortcut/expense" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_log_income"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_income"
+        android:shortcutShortLabel="@string/shortcut_log_income_short"
+        android:shortcutLongLabel="@string/shortcut_log_income_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.khataghar.app"
+            android:targetClass="com.khataghar.app.MainActivity"
+            android:data="growledger://shortcut/income" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_people_udhar"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_people"
+        android:shortcutShortLabel="@string/shortcut_people_udhar_short"
+        android:shortcutLongLabel="@string/shortcut_people_udhar_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.khataghar.app"
+            android:targetClass="com.khataghar.app.MainActivity"
+            android:data="growledger://shortcut/people" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shortcut_privacy_open"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_privacy"
+        android:shortcutShortLabel="@string/shortcut_privacy_open_short"
+        android:shortcutLongLabel="@string/shortcut_privacy_open_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.khataghar.app"
+            android:targetClass="com.khataghar.app.MainActivity"
+            android:data="growledger://shortcut/privacy" />
+    </shortcut>
+</shortcuts>

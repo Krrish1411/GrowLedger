@@ -1,25 +1,26 @@
 {
-  "version": "2.3.7",
-  "tagName": "v2.3.7",
+  "version": "2.4.0",
+  "tagName": "v2.4.0",
   "releaseDate": "2026-12-18",
   "minRequiredVersion": "1.0.0",
-  "requiresReinstall": true,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.7",
+  "requiresReinstall": false,
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.4.0",
   "changelog": [
-    "Android Backup File Picker Fix: Removed restrictive MIME filters on Android so .growledger, .khataghar, and .csv files are always selectable, and reset file input values for reliable re-selection.",
-    "File-Picker Auto-Lock Guard & Instant Locked Close: Prevented App-Switch / Window-Blur auto-lock while OS file pickers are open, added Electron Alt+Tab blur lock, and eliminated the 2.5s Electron close delay when locked.",
-    "Tap-to-Confirm Presets & Today's Entries Edit: Tapping any Quick Expense chip now opens a minimal amount-confirm sheet with auto-selected input, and tapping any Today's Entry amount lets you edit typos in 1 tap.",
-    "Per-Category Account Memory: QuickAddModal now automatically selects the last account you used for each category."
+    "Android Home-Screen Shortcuts: Long-press the GrowLedger icon for instant Log Expense, Log Income, People / Udhar, or Privacy Open (always respecting your Vault Lock).",
+    "Due Today 1-Tap Strip: Pending recurring bills & EMIs due today appear cleanly on Simple Home and Dashboard for 1-tap Log (with editable amount) or Skip.",
+    "Monthly Money Pulse Card: Track this month's Spend, Income, Net Saved, Savings Rate, Cash vs Bank/UPI split, and Top 3 Categories at a glance on Dashboard & Reports.",
+    "Smart Search & Filtered Totals: Filter Transactions with >500 food, this month, or last week and view live Filtered Spent, Income, and Net totals.",
+    "Browser Backup Freshness Badge & Hygiene Fixes: Subtle Backup due badge on Web after 7+ days without export, animated QuickAdd tabs, strict backup validation on Vault Merge, and serialized Desktop releases."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Windows-Setup-2.3.7.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Windows-Portable-2.3.7.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Linux-2.3.7-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Linux-2.3.7-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Linux-2.3.7-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-macOS-2.3.7-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-macOS-2.3.7-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Android-v2.3.7.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/growledger-v2.3.7.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.0/GrowLedger-Windows-Setup-2.4.0.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.0/GrowLedger-Windows-Portable-2.4.0.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.0/GrowLedger-Linux-2.4.0-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.0/GrowLedger-Linux-2.4.0-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.0/GrowLedger-Linux-2.4.0-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.0/GrowLedger-macOS-2.4.0-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.0/GrowLedger-macOS-2.4.0-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.0/GrowLedger-Android-v2.4.0.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.0/growledger-v2.4.0.zip"
   }
 }

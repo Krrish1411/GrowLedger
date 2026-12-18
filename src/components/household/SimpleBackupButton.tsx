@@ -6,6 +6,7 @@ import { useVault } from '../../context/VaultContext';
 import { useToast } from '../../ui/Toast';
 import { exportVaultEncryptedWithKey } from '../../services/backup';
 import { buildPostSaveToastOptions, saveAppFile } from '../../services/fileSaver';
+import { recordManualBackupTimestamp } from '../../utils/backupFreshness';
 import type { VaultData } from '../../types';
 
 const LAST_BACKUP_PREFIX = 'growledger_last_backup_at_';
@@ -121,6 +122,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
         });
         const nowIso = new Date().toISOString();
         setLastBackupAt(activeVault.id, nowIso);
+        recordManualBackupTimestamp();
         setLastBackupIso(nowIso);
         toast(buildPostSaveToastOptions(result, labels?.backupReady || 'Backup ready'));
         return;
@@ -146,6 +148,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
       if (shared) {
         const nowIso = new Date().toISOString();
         setLastBackupAt(activeVault.id, nowIso);
+        recordManualBackupTimestamp();
         setLastBackupIso(nowIso);
         toast({ message: labels?.backupReady || 'Backup ready' });
       } else {
@@ -157,6 +160,7 @@ export const SimpleBackupButton: React.FC<SimpleBackupButtonProps> = ({
         });
         const nowIso = new Date().toISOString();
         setLastBackupAt(activeVault.id, nowIso);
+        recordManualBackupTimestamp();
         setLastBackupIso(nowIso);
         toast(buildPostSaveToastOptions(result, labels?.backupReady || 'Backup ready'));
       }

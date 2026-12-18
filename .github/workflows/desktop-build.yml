@@ -32,7 +32,6 @@ jobs:
             artifact_pattern: |
               release/*Windows-Setup*.exe
               release/*Windows-Portable*.exe
-              release/*.exe
           - name: Linux
             os: ubuntu-latest
             platform_flag: --linux
@@ -82,9 +81,20 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
 
+  publish-desktop-release:
+    name: Attach Desktop Binaries to GitHub Release
+    needs: build-desktop
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download All Desktop Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: desktop-release-files
+          merge-multiple: true
+
       - name: Attach Desktop Binaries to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.artifact_pattern }}
+          files: desktop-release-files/*
           prerelease: false

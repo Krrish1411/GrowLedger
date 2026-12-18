@@ -50,6 +50,16 @@ jobs:
             # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.
 
             ### 🆕 What's New in ${{ github.ref_name }}
+            - **📱 Android Home-Screen Shortcuts:** Long-press the GrowLedger icon to jump straight into **Log Expense**, **Log Income**, **People / Udhar**, or **Privacy Open** (always respecting your Vault Lock).
+            - **⚡ Due Today 1-Tap Strip:** Pending recurring bills & EMIs due today appear cleanly on Simple Home and Dashboard for 1-tap **Log** (with editable amount) or **Skip**.
+            - **📊 Monthly Money Pulse Card:** Track this month's Spend, Income, Net Saved, Savings Rate, Cash vs Bank/UPI split, and Top 3 Categories at a glance on Dashboard & Reports.
+            - **🔎 Smart Search & Filtered Totals:** Filter entries with expressions like `>500 food`, `this month`, or `last week` and see live Filtered Spent / Income / Net totals right above your list.
+            - **💾 Browser Backup Reminder & Polish:** Subtle `Backup due` badge in Web browsers when 7+ days pass without a manual export, animated QuickAdd sliding pill tabs, strict backup validation on Vault Merge, and serialized Desktop release publishing.
+
+            ---
+
+            ### 📦 Earlier in v2.3.7–v2.3.10
+            - **🎨 Accent Unification, Platform-Aware `Ctrl+K` & Smart Auto-Backup:** Unified dark-mode accent contrast across all buttons & badges, tailored `Ctrl+K` search hints per platform, simplified auto-backup defaults (`7` files), and added Save-on-Lock auto-backup staging (`autoBackupQueue.ts`) + Daily Life Guide modal (`en`/`hi`/`gu`).
             - **📂 Android Backup File Picker Fix:** Removed restrictive MIME filters on Android so `.growledger`, `.khataghar`, and `.csv` files are always selectable, and reset file input values for reliable re-selection.
             - **🔒 File-Picker Auto-Lock Guard & Instant Locked Close:** Prevented App-Switch / Window-Blur auto-lock while OS file pickers are open, added Electron Alt+Tab blur lock, and eliminated the 2.5s Electron close delay when locked.
             - **✅ Tap-to-Confirm Presets & Today's Entries Edit:** Tapping any Quick Expense chip now opens a minimal amount-confirm sheet with auto-selected input, and tapping any Today's Entry amount lets you edit typos in 1 tap.

@@ -183,11 +183,16 @@ export function buildDuePayTransaction(
   accountId: string,
   date: string,
   baseCurrency: string,
-  accrualMonth?: string
+  accrualMonth?: string,
+  overrideAmount?: number
 ): Omit<Transaction, 'id' | 'vaultId' | 'updatedAt'> {
+  const effectiveAmount =
+    typeof overrideAmount === 'number' && Number.isFinite(overrideAmount) && overrideAmount >= 0
+      ? overrideAmount
+      : plan.amount;
   const base: Omit<Transaction, 'id' | 'vaultId' | 'updatedAt'> = {
     date,
-    amount: plan.amount,
+    amount: effectiveAmount,
     type: 'expense',
     currency: baseCurrency,
     accountId,

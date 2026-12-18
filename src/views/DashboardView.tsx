@@ -10,6 +10,8 @@ import { QuickAddModal } from '../components/transactions/QuickAddModal';
 import { Modal } from '../components/common/Modal';
 import { DashboardSkeleton } from '../ui/Skeleton';
 import { HouseholdCashCard } from '../components/household/HouseholdCashCard';
+import { DueTodayStrip } from '../components/common/DueTodayStrip';
+import { MoneyPulseCard } from '../components/dashboard/MoneyPulseCard';
 import { formatCurrency, formatCompactCurrency } from '../utils/formatters';
 import { computeDerivedFinancials } from '../utils/financials';
 import { isOperatingExpenseTx } from '../domain/moneyEngine';
@@ -357,6 +359,9 @@ export const DashboardView: React.FC = () => {
           )}
         </div>
       )}
+
+      {/* 0.5 DUE TODAY 1-TAP STRIP */}
+      <DueTodayStrip />
 
       {/* 1. HERO WEAVE CARD (PaisaBook Exact Signature) */}
       <section className="hero-weave hero-sheen gl-ambient-gradient relative overflow-hidden rounded-2xl text-pine-50 px-5 py-5 anim-fade-up shadow-lg shadow-pine-900/25">
@@ -782,6 +787,10 @@ export const DashboardView: React.FC = () => {
 
         <div className="pt-1">
           <HouseholdCashCard />
+        </div>
+
+        <div className="pt-1">
+          <MoneyPulseCard />
         </div>
       </section>
 

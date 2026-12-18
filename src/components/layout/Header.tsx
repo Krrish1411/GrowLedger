@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useVault } from '../../context/VaultContext';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { useTheme, type CuratedPalette } from '../../context/ThemeContext';
 import { useLens } from '../../context/LensContext';
@@ -9,6 +11,8 @@ import { Modal } from '../common/Modal';
 import { Input } from '../common/Input';
 import { OnboardingModal } from '../security/OnboardingModal';
 import { PASSWORDLESS_SECRET } from '../../services/crypto';
+import { isElectron, isNativeMobile } from '../../utils/native';
+import { BACKUP_FRESHNESS_EVENT, isBrowserBackupDue } from '../../utils/backupFreshness';
 import type { VaultMeta } from '../../types';
 import {
   Eye,
@@ -26,6 +30,7 @@ import {
   Sun,
   Moon,
   Sparkles,
+  ShieldAlert,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -50,12 +55,28 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSearch,
   hasTopBanner = false,
 }) => {
+  const navigate = useNavigate();
   const { activeVault, allVaults, lockVault, unlockVaultWithPassword, isPasswordless, openWelcomePage } = useAuth();
+  const { transactions, accounts } = useVault();
   const { isPrivacyMode, togglePrivacy } = usePrivacy();
   const { palette, setPalette, effectiveTheme, setMode } = useTheme();
   const { lens, setLens } = useLens();
   const { containerRef: lensRef, registerItem: registerLens, pillStyle: lensPillStyle } =
     useSlidingPill(lens);
+
+  const [, setBackupBump] = useState(0);
+  useEffect(() => {
+    const onRecorded = () => setBackupBump((v) => v + 1);
+    window.addEventListener(BACKUP_FRESHNESS_EVENT, onRecorded);
+    return () => window.removeEventListener(BACKUP_FRESHNESS_EVENT, onRecorded);
+  }, []);
+
+  const showBackupDueBadge = isBrowserBackupDue({
+    hasData: transactions.length > 0 || accounts.length > 0,
+    isElectronApp: isElectron,
+    isNativeMobileApp: isNativeMobile,
+    isDemoMode: Boolean(activeVault?.isDemo),
+  });
 
   const [vaultDropdownOpen, setVaultDropdownOpen] = useState(false);
   const [isNewVaultModalOpen, setIsNewVaultModalOpen] = useState(false);
@@ -213,6 +234,18 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right Actions */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {showBackupDueBadge && (
+            <button
+              type="button"
+              onClick={() => navigate('/settings', { state: { tab: 'backups' } })}
+              title="Download a .growledger backup in browser (7+ days since last save)"
+              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ShieldAlert className="w-3 h-3 shrink-0" />
+              <span>Backup due</span>
+            </button>
+          )}
+
           {/* Search Ctrl+K Pill */}
           {onOpenSearch && (
             <button

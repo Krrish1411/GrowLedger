@@ -42,6 +42,7 @@ import { StyledDatePicker } from '../common/StyledDatePicker';
 import { StyledSelect } from '../common/StyledSelect';
 import { evaluateBasicMath } from '../../utils/mathEval';
 import { ExpensePresetChips } from './ExpensePresetChips';
+import { useSlidingPill } from '../../hooks/useSlidingPill';
 
 export type TransactionEntryMode = 'expense' | 'income' | 'transfer' | 'invest' | 'redeem' | 'debt_payment' | 'people';
 
@@ -77,6 +78,11 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
   } = useVault();
 
   const [entryMode, setEntryMode] = useState<TransactionEntryMode>(initialType);
+  const {
+    containerRef: typeContainerRef,
+    registerItem: registerTypeItem,
+    pillStyle: typePillStyle,
+  } = useSlidingPill(entryMode);
   const [amount, setAmount] = useState('');
   const [accountId, setAccountId] = useState('');
   const [toAccountId, setToAccountId] = useState('');
@@ -879,7 +885,17 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
         )}
 
         {/* 1. Mode Tabs */}
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-1 p-1 bg-moss rounded-2xl border border-line">
+        <div
+          ref={typeContainerRef}
+          className="relative flex items-center sm:grid sm:grid-cols-7 gap-1 p-1 bg-moss rounded-2xl border border-line overflow-x-auto no-scrollbar"
+          role="tablist"
+          aria-label="Entry type"
+        >
+          <span
+            aria-hidden="true"
+            style={typePillStyle}
+            className="pointer-events-none absolute top-1 bottom-1 rounded-xl bg-pine shadow-sm transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          />
           {[
             { id: 'expense', label: 'Spend', icon: <ArrowUpRight className="w-3.5 h-3.5" /> },
             { id: 'income', label: 'Income', icon: <ArrowDownLeft className="w-3.5 h-3.5" /> },
@@ -893,12 +909,15 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
             return (
               <button
                 key={tab.id}
+                ref={registerTypeItem(tab.id)}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setEntryMode(tab.id as TransactionEntryMode)}
-                className={`flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`relative z-10 shrink-0 min-w-[74px] sm:min-w-0 flex items-center justify-center gap-1.5 py-2 px-2.5 sm:px-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   isActive
-                    ? `${modeDetails.activeTab} ring-2 ring-offset-1 ring-offset-card scale-[1.02] shadow-sm`
-                    : 'text-muted hover:text-ink hover:bg-card/50'
+                    ? 'text-on-accent'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 {tab.icon}

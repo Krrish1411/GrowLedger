@@ -15,6 +15,7 @@ import { CountNudge } from '../components/household/CountNudge';
 import { PresetChips } from '../components/household/PresetChips';
 import { TodayEntries } from '../components/household/TodayEntries';
 import { SimpleBackupButton } from '../components/household/SimpleBackupButton';
+import { DueTodayStrip } from '../components/common/DueTodayStrip';
 import { QuickAddModal, type TransactionEntryMode } from '../components/transactions/QuickAddModal';
 import { tSimple, type SimpleLang } from '../i18n/simple';
 import { getEffectiveSimpleLang } from '../domain/householdPrefs';
@@ -120,6 +121,9 @@ export const SimpleHomeView: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* Due Today 1-Tap Confirm Strip */}
+        <DueTodayStrip />
 
         {/* Language Chooser with Sliding Pill */}
         <div

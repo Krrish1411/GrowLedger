@@ -43,6 +43,10 @@ import { scrollToPageTop, saveRouteScrollPosition, consumeRouteScrollPosition } 
 import { stageEncryptedAutoBackup, flushPendingAutoBackup } from '../../services/autoBackupQueue';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import {
+  consumePendingShortcut,
+  SHORTCUT_EVENT_NAME,
+} from '../../utils/shortcutsDeepLink';
 
 export const AUTO_BACKUP_CLOSE_KEY = 'growledger_auto_backup_on_close';
 
@@ -66,8 +70,8 @@ export const AppLayout: React.FC = () => {
     householdPrefs,
     getAllDocPayloads,
   } = useVault();
-  const { togglePrivacy } = usePrivacy();
-  const { isSimple } = useLens();
+  const { togglePrivacy, setPrivacyMode } = usePrivacy();
+  const { isSimple, setLens } = useLens();
   const { effectiveTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -134,6 +138,38 @@ export const AppLayout: React.FC = () => {
     }
   }, [isSimple, location.pathname, navigate]);
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+  const [quickAddType, setQuickAddType] = useState<TransactionEntryMode>('expense');
+
+  // Consume any queued Android home-screen shortcut once vault is unlocked
+  useEffect(() => {
+    const applyQueuedShortcut = () => {
+      const action = consumePendingShortcut();
+      if (!action) return;
+      if (action === 'privacy') {
+        setPrivacyMode(true);
+      } else if (action === 'expense') {
+        setQuickAddType('expense');
+        setIsQuickAddOpen(true);
+      } else if (action === 'income') {
+        setQuickAddType('income');
+        setIsQuickAddOpen(true);
+      } else if (action === 'people') {
+        if (isSimple) {
+          setLens('essentials');
+        }
+        navigate('/people');
+      }
+    };
+
+    applyQueuedShortcut();
+    window.addEventListener(SHORTCUT_EVENT_NAME, applyQueuedShortcut);
+    return () => {
+      window.removeEventListener(SHORTCUT_EVENT_NAME, applyQueuedShortcut);
+    };
+  }, [isSimple, navigate, setLens, setPrivacyMode]);
+
   const isFitScreenView = location.pathname === '/notes' || location.pathname === '/documents';
   const isDemoMode = Boolean(activeVault?.isDemo);
 
@@ -172,9 +208,6 @@ export const AppLayout: React.FC = () => {
     };
   }, [location.pathname, isFitScreenView]);
 
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
-  const [quickAddType, setQuickAddType] = useState<TransactionEntryMode>('expense');
   const [isNewVaultOpen, setIsNewVaultOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);

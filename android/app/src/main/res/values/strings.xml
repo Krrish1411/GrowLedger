@@ -4,4 +4,12 @@
     <string name="title_activity_main">GrowLedger</string>
     <string name="package_name">com.khataghar.app</string>
     <string name="custom_url_scheme">com.khataghar.app</string>
+    <string name="shortcut_log_expense_short">Log Expense</string>
+    <string name="shortcut_log_expense_long">Log Expense</string>
+    <string name="shortcut_log_income_short">Log Income</string>
+    <string name="shortcut_log_income_long">Log Income</string>
+    <string name="shortcut_people_udhar_short">People / Udhar</string>
+    <string name="shortcut_people_udhar_long">People &amp; Udhar Ledger</string>
+    <string name="shortcut_privacy_open_short">Privacy Open</string>
+    <string name="shortcut_privacy_open_long">Open in Privacy Mode</string>
 </resources>

@@ -31,13 +31,13 @@
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest"
     },
     {
-      "id": "v2.3.10-release",
-      "latestVersion": "2.3.10",
+      "id": "v2.4.0-release",
+      "latestVersion": "2.4.0",
       "enabled": true,
       "type": "info",
       "platforms": ["all"],
-      "title": "You're on GrowLedger v2.3.10 — What's New",
-      "message": "v2.3.10 unifies custom accent shades across all buttons & badges, makes Ctrl+K search platform-aware, simplifies Smart Daily Auto-Backup to 7-day silent keep, and adds the Daily Life Guide to onboarding.",
+      "title": "You're on GrowLedger v2.4.0 — What's New",
+      "message": "v2.4.0 brings Android launcher long-press shortcuts, a 1-tap Due Today bill strip, a monthly Money Pulse card, Smart Search (>500, this month) with live filtered totals, and a browser backup reminder.",
       "bullets": [
         "100% offline, zero tracking, hardware-bound BIOMETRIC_STRONG protection — your ledger stays strictly on your device.",
         "Spotted a bug or have an idea? Reach out anytime on GitHub Issues or Instagram (@krrish_1411).",

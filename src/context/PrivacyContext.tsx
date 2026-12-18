@@ -1,5 +1,8 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { useAuth } from './AuthContext';
+import { parseShortcutUrl, storePendingShortcut } from '../utils/shortcutsDeepLink';
 
 const START_IN_PRIVACY_KEY = 'growledger_start_in_privacy_mode';
 
@@ -32,6 +35,40 @@ export const PrivacyProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
   const [isPrivacyMode, setIsPrivacyMode] = useState<boolean>(() => readStartInPrivacyMode());
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const handleDeepLinkUrl = (url?: string | null) => {
+      const action = parseShortcutUrl(url);
+      if (!action) return;
+      if (action === 'privacy') {
+        setIsPrivacyMode(true);
+      }
+      storePendingShortcut(action);
+    };
+
+    CapApp.getLaunchUrl()
+      .then((res) => {
+        if (res?.url) handleDeepLinkUrl(res.url);
+      })
+      .catch(() => {});
+
+    let listenerHandle: { remove: () => Promise<void> } | null = null;
+    CapApp.addListener('appUrlOpen', ({ url }) => {
+      handleDeepLinkUrl(url);
+    })
+      .then((handle) => {
+        listenerHandle = handle;
+      })
+      .catch(() => {});
+
+    return () => {
+      if (listenerHandle) {
+        void listenerHandle.remove();
+      }
+    };
+  }, []);
 
   const setStartInPrivacyMode = (enabled: boolean) => {
     setStartInPrivacyModeState(enabled);

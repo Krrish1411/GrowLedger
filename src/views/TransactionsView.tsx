@@ -17,6 +17,7 @@ import { IconRenderer } from '../components/common/IconRenderer';
 import { formatCurrency } from '../utils/formatters';
 import { formatReadableDate, getDateRangePresets } from '../utils/dates';
 import { exportUnifiedTransactionsToCSV, exportTransactionsToExcel } from '../services/export';
+import { parseSmartSearch, matchesSmartSearch } from '../domain/smartSearch';
 import type { Transaction, Category, Account, Asset, Liability, PeopleLedgerEntry, SettlementRecord } from '../types';
 import {
   ArrowLeftRight,
@@ -310,6 +311,15 @@ export const TransactionsView: React.FC = () => {
     return list.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   }, [transactions, peopleLedger, categoryLookup, assetLookup, liabilityLookup]);
 
+  const parsedSmartSearch = useMemo(() => parseSmartSearch(searchQuery), [searchQuery]);
+
+  const hasAnyActiveFilter =
+    Boolean(searchQuery.trim()) ||
+    typeFilter !== 'all' ||
+    accountFilter !== 'all' ||
+    categoryFilter !== 'all' ||
+    dateRangePreset !== 'all-time';
+
   // 2. Filtered ledger entries
   const filteredEntries = useMemo(() => {
     return unifiedEntries.filter((item) => {
@@ -342,31 +352,32 @@ export const TransactionsView: React.FC = () => {
         if (item.date < activeRange.start || item.date > activeRange.end) return false;
       }
 
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const titleMatch = item.title.toLowerCase().includes(q);
-        const subtitleMatch = item.subtitle ? item.subtitle.toLowerCase().includes(q) : false;
-        const noteMatch = item.note ? item.note.toLowerCase().includes(q) : false;
-        const contactMatch = item.contactName ? item.contactName.toLowerCase().includes(q) : false;
-        const catName = item.categoryId ? categoryLookup.get(item.categoryId)?.name.toLowerCase() : '';
-        const accName = item.accountId ? accountLookup.get(item.accountId)?.name.toLowerCase() : '';
-        const toAccName = item.toAccountId ? accountLookup.get(item.toAccountId)?.name.toLowerCase() : '';
-        const assetName = item.linkedAssetId ? assetLookup.get(item.linkedAssetId)?.name.toLowerCase() : '';
-        const liabName = item.linkedLiabilityId ? liabilityLookup.get(item.linkedLiabilityId)?.name.toLowerCase() : '';
-        const amountMatch = item.amount.toString().includes(q);
+      // Smart search query (>500 food, this month, hdfc, etc.)
+      if (parsedSmartSearch.raw) {
+        const splitCategoryNames = item.rawTransaction?.splits
+          ?.map((sp) => (sp.categoryId ? categoryLookup.get(sp.categoryId)?.name : undefined))
+          .filter((name): name is string => Boolean(name));
+        const splitNotes = item.rawTransaction?.splits
+          ?.map((sp) => sp.note)
+          .filter((n): n is string => Boolean(n));
 
-        return (
-          titleMatch ||
-          subtitleMatch ||
-          noteMatch ||
-          contactMatch ||
-          (catName && catName.includes(q)) ||
-          (accName && accName.includes(q)) ||
-          (toAccName && toAccName.includes(q)) ||
-          (assetName && assetName.includes(q)) ||
-          (liabName && liabName.includes(q)) ||
-          amountMatch
+        return matchesSmartSearch(
+          {
+            date: item.date,
+            amount: item.amount,
+            title: item.title,
+            subtitle: item.subtitle,
+            note: item.note,
+            contactName: item.contactName,
+            categoryName: item.categoryId ? categoryLookup.get(item.categoryId)?.name : undefined,
+            accountName: item.accountId ? accountLookup.get(item.accountId)?.name : undefined,
+            toAccountName: item.toAccountId ? accountLookup.get(item.toAccountId)?.name : undefined,
+            assetName: item.linkedAssetId ? assetLookup.get(item.linkedAssetId)?.name : undefined,
+            liabilityName: item.linkedLiabilityId ? liabilityLookup.get(item.linkedLiabilityId)?.name : undefined,
+            splitCategoryNames,
+            splitNotes,
+          },
+          parsedSmartSearch
         );
       }
 
@@ -379,7 +390,7 @@ export const TransactionsView: React.FC = () => {
     categoryFilter,
     dateRangePreset,
     activeRange,
-    searchQuery,
+    parsedSmartSearch,
     categoryLookup,
     accountLookup,
     assetLookup,
@@ -821,7 +832,7 @@ export const TransactionsView: React.FC = () => {
           <div className="flex-1 max-w-md flex items-center gap-2">
             <div className="flex-1 min-w-0">
               <Input
-                placeholder="Search notes, contacts, accounts, categories…"
+                placeholder="Search entries... (e.g. >500 food, this month, hdfc)"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 leftIcon={<Search className="w-4 h-4" />}
@@ -940,6 +951,44 @@ export const TransactionsView: React.FC = () => {
           <span className="text-xs text-muted block mt-0.5">Inflow minus outflow balance</span>
         </div>
       </div>
+
+      {/* Live Compact Filtered Summary Bar */}
+      {hasAnyActiveFilter && (
+        <div
+          aria-live="polite"
+          className="rounded-xl border border-pine/25 bg-pine-soft/45 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-ink">
+            <span className="font-bold">Filtered: {filteredSummary.count} entries</span>
+            <span className="text-muted">•</span>
+            <span className="font-mono text-flare-text">
+              Spent: {formatCurrency(filteredSummary.expense, baseCurrency, numberFormat, isPrivacyMode)}
+            </span>
+            <span className="text-muted">•</span>
+            <span className="font-mono text-pine-text">
+              Income: {formatCurrency(filteredSummary.income, baseCurrency, numberFormat, isPrivacyMode)}
+            </span>
+            <span className="text-muted">•</span>
+            <span
+              className={`font-mono font-bold ${
+                filteredSummary.net >= 0 ? 'text-pine-text' : 'text-flare-text'
+              }`}
+            >
+              Net: {filteredSummary.net >= 0 ? '+' : ''}
+              {formatCurrency(filteredSummary.net, baseCurrency, numberFormat, isPrivacyMode)}
+            </span>
+          </div>
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="text-xs font-semibold text-muted hover:text-ink underline cursor-pointer shrink-0"
+            >
+              Clear search
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Entries List Container */}
       <div className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm lift">

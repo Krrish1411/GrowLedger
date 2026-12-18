@@ -151,7 +151,13 @@ interface VaultContextType {
   addPlannedExpense: (plan: Omit<PlannedExpense, 'id' | 'vaultId' | 'updatedAt'>) => Promise<PlannedExpense>;
   updatePlannedExpense: (id: string, updates: Partial<PlannedExpense>) => Promise<void>;
   deletePlannedExpense: (id: string) => Promise<void>;
-  markPlanPaid: (planId: string, accountId: string, date: string, accrualMonth?: string) => Promise<void>;
+  markPlanPaid: (
+    planId: string,
+    accountId: string,
+    date: string,
+    accrualMonth?: string,
+    overrideAmount?: number
+  ) => Promise<void>;
 
   // Asset & Liability Operations
   addAsset: (asset: Omit<Asset, 'id' | 'vaultId' | 'updatedAt' | 'valuationHistory'>) => Promise<Asset>;
@@ -2891,27 +2897,36 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     planId: string,
     accountId: string,
     date: string,
-    accrualMonth?: string
+    accrualMonth?: string,
+    overrideAmount?: number
   ): Promise<void> => {
     if (!activeVault || !sessionKey) throw new Error('Vault is locked');
     const plan = plannedExpenses.find((p) => p.id === planId);
     if (!plan) return;
 
+    const effectiveAmount =
+      typeof overrideAmount === 'number' && Number.isFinite(overrideAmount) && overrideAmount >= 0
+        ? overrideAmount
+        : plan.amount;
+
     // 1. Record linked transaction in ledger (EMI -> reduces loan, SIP -> adds asset tranche, Bill -> expense)
     if (plan.linkedPeopleEntryId) {
-      await addSettlement(plan.linkedPeopleEntryId, {
-        date,
-        amount: plan.amount,
-        accountId,
-        note: `Paid: ${plan.name}`,
-      });
-    } else if (plan.amount > 0) {
+      if (effectiveAmount > 0) {
+        await addSettlement(plan.linkedPeopleEntryId, {
+          date,
+          amount: effectiveAmount,
+          accountId,
+          note: `Paid: ${plan.name}`,
+        });
+      }
+    } else if (effectiveAmount > 0) {
       const txPayload = buildDuePayTransaction(
         plan,
         accountId,
         date,
         activeVault.currency || 'INR',
-        accrualMonth
+        accrualMonth,
+        effectiveAmount
       );
       await addTransaction(txPayload);
     }

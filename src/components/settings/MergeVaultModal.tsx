@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -8,12 +8,17 @@ import {
   GitMerge,
   PlusCircle,
   Sparkles,
+  Upload,
 } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { useVault } from '../../context/VaultContext';
 import { useToast } from '../../ui/Toast';
 import { formatCurrency } from '../../utils/formatters';
+import { isAllowedBackupFile } from '../../utils/backupValidation';
+import { markFilePickerClosed, markFilePickerOpened } from '../../utils/filePickerGuard';
+import { decryptBackupToVaultData, inspectBackupPayload } from '../../services/backup';
+import { isNativeMobile } from '../../utils/native';
 import type { VaultData } from '../../types';
 import {
   CREATE_NEW_TARGET,
@@ -56,6 +61,11 @@ export const MergeVaultModal: React.FC<MergeVaultModalProps> = ({
     mergeVaultData,
   } = useVault();
   const { toast } = useToast();
+  const [overrideSource, setOverrideSource] = useState<{ name: string; data: VaultData } | null>(null);
+  const switchFileInputRef = useRef<HTMLInputElement>(null);
+
+  const effectiveSourceName = overrideSource?.name || sourceName;
+  const effectiveSourceData = overrideSource?.data || sourceData;
 
   const targetData: VaultData = useMemo(
     () => ({
@@ -95,16 +105,16 @@ export const MergeVaultModal: React.FC<MergeVaultModalProps> = ({
   const accountSuggestions = useMemo(
     () =>
       suggestAccountMappings(
-        sourceData.accounts || [],
+        effectiveSourceData.accounts || [],
         accounts,
-        sourceData.transactions || []
+        effectiveSourceData.transactions || []
       ),
-    [sourceData.accounts, sourceData.transactions, accounts]
+    [effectiveSourceData.accounts, effectiveSourceData.transactions, accounts]
   );
 
   const categorySuggestions = useMemo(
-    () => suggestCategoryMappings(sourceData.categories || [], categories),
-    [sourceData.categories, categories]
+    () => suggestCategoryMappings(effectiveSourceData.categories || [], categories),
+    [effectiveSourceData.categories, categories]
   );
 
   const [accountMapping, setAccountMapping] = useState<Record<string, string>>(() => {
@@ -130,12 +140,53 @@ export const MergeVaultModal: React.FC<MergeVaultModalProps> = ({
   const [isMerging, setIsMerging] = useState(false);
   const [mergeError, setMergeError] = useState('');
 
+  const handleSwitchBackupFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    markFilePickerClosed();
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!isAllowedBackupFile(file)) {
+      const msg =
+        'Unsupported file. Please choose a .growledger, .khataghar, .json, or .sqlite backup file.';
+      toast({ message: msg, duration: 5000 });
+      setMergeError(msg);
+      return;
+    }
+    setMergeError('');
+    try {
+      const text = await file.text();
+      const inspected = inspectBackupPayload(text, file.name);
+      if (inspected.isEncrypted) {
+        setMergeError('Encrypted backups require unlocking first. Use Import Backup in Settings.');
+        return;
+      }
+      const decrypted = await decryptBackupToVaultData(text);
+      const nextAccounts = suggestAccountMappings(
+        decrypted.data.accounts || [],
+        accounts,
+        decrypted.data.transactions || []
+      );
+      const nextCategories = suggestCategoryMappings(decrypted.data.categories || [], categories);
+      const nextAccMap: Record<string, string> = {};
+      for (const s of nextAccounts) nextAccMap[s.sourceAccount.id] = s.suggestedTargetId;
+      const nextCatMap: Record<string, string> = {};
+      for (const s of nextCategories) nextCatMap[s.sourceCategory.id] = s.suggestedTargetId;
+      setOverrideSource({ name: inspected.suggestedName, data: decrypted.data });
+      setAccountMapping(nextAccMap);
+      setCategoryMapping(nextCatMap);
+    } catch {
+      const msg = 'Invalid backup file: no valid GrowLedger data found.';
+      toast({ message: msg, duration: 5000 });
+      setMergeError(msg);
+    }
+  };
+
   const mergePlan = useMemo(() => {
     if (!activeVault) return null;
     return buildVaultMergePlan({
       targetVaultId: activeVault.id,
       targetData,
-      sourceData,
+      sourceData: effectiveSourceData,
       config: {
         accountMapping,
         categoryMapping,
@@ -147,7 +198,7 @@ export const MergeVaultModal: React.FC<MergeVaultModalProps> = ({
   }, [
     activeVault,
     targetData,
-    sourceData,
+    effectiveSourceData,
     accountMapping,
     categoryMapping,
     skipLikelyDuplicates,
@@ -213,11 +264,37 @@ export const MergeVaultModal: React.FC<MergeVaultModalProps> = ({
       onClose={() => {
         if (!isMerging) onClose();
       }}
-      title={`Match & Merge "${sourceName}"`}
+      title={`Match & Merge "${effectiveSourceName}"`}
       description={`Choose which accounts in "${activeVault.name}" should receive entries from this backup, or create new accounts.`}
       maxWidth="2xl"
     >
       <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-line bg-moss/35 text-xs">
+          <span className="text-muted truncate">
+            Source: <b className="text-ink">{effectiveSourceName}</b>
+          </span>
+          <div>
+            <input
+              ref={switchFileInputRef}
+              type="file"
+              onChange={handleSwitchBackupFileSelect}
+              accept={isNativeMobile ? undefined : '.growledger,.khataghar,.khata,.json,.sqlite,.db'}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                markFilePickerOpened();
+                switchFileInputRef.current?.click();
+              }}
+              className="inline-flex items-center gap-1 font-semibold text-pine-text hover:underline cursor-pointer"
+            >
+              <Upload className="w-3 h-3" />
+              <span>Choose another file</span>
+            </button>
+          </div>
+        </div>
+
         {mergeError && (
           <div className="p-3 rounded-xl bg-flare-500/10 border border-flare-500/30 text-flare-600 text-xs font-semibold">
             {mergeError}

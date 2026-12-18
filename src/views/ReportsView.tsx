@@ -14,6 +14,7 @@ import { isOperatingIncomeTx, isOperatingExpenseTx } from '../domain/moneyEngine
 import { computeDerivedFinancials } from '../utils/financials';
 import { exportFinancialReportPDF, exportTransactionsToCSV, exportTransactionsToExcel } from '../services/export';
 import { PdfExportModal } from '../components/reports/PdfExportModal';
+import { MoneyPulseCard } from '../components/dashboard/MoneyPulseCard';
 import type { Category, Transaction } from '../types';
 import {
   BarChart3,
@@ -783,6 +784,9 @@ export const ReportsView: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Monthly Money Pulse Summary */}
+      <MoneyPulseCard />
 
       {/* Top Report View Mode Switcher: P&L + Editorial Financial Tabs */}
       <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-moss/80 dark:bg-moss/40 rounded-2xl border border-line max-w-full">

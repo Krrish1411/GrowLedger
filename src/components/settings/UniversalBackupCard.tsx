@@ -22,6 +22,11 @@ import { isPackagedNativeApp } from '../../utils/runtime';
 import { isElectron, isNativeMobile } from '../../utils/native';
 import { markFilePickerOpened, markFilePickerClosed } from '../../utils/filePickerGuard';
 import { isAllowedBackupFile } from '../../utils/backupValidation';
+import {
+  BACKUP_FRESHNESS_EVENT,
+  isBrowserBackupDue,
+  recordManualBackupTimestamp,
+} from '../../utils/backupFreshness';
 import type { VaultData } from '../../types';
 import {
   Download,
@@ -39,6 +44,7 @@ import {
   GitMerge,
   PlusCircle,
   FolderOpen,
+  ShieldAlert,
 } from 'lucide-react';
 import { useToast } from '../../ui/Toast';
 
@@ -97,6 +103,20 @@ export const UniversalBackupCard: React.FC = () => {
 
   const [autoBackupLimit, setAutoBackupLimit] = useState<number>(() => getStoredAutoBackupLimit());
   const isNativeDesktopOrAndroid = isPackagedNativeApp();
+  const [, setBackupBump] = useState(0);
+
+  React.useEffect(() => {
+    const onRecorded = () => setBackupBump((v) => v + 1);
+    window.addEventListener(BACKUP_FRESHNESS_EVENT, onRecorded);
+    return () => window.removeEventListener(BACKUP_FRESHNESS_EVENT, onRecorded);
+  }, []);
+
+  const showBrowserBackupDue = isBrowserBackupDue({
+    hasData: transactions.length > 0 || accounts.length > 0,
+    isElectronApp: isElectron,
+    isNativeMobileApp: isNativeMobile,
+    isDemoMode: Boolean(activeVault?.isDemo),
+  });
 
   const handleToggleAutoBackupOnClose = (checked: boolean) => {
     setAutoBackupOnClose(checked);
@@ -174,6 +194,7 @@ export const UniversalBackupCard: React.FC = () => {
         mimeType: 'application/octet-stream',
         notifyToast: false,
       });
+      recordManualBackupTimestamp();
       setIsPlainWarningOpen(false);
       toast(buildPostSaveToastOptions(result));
     } catch (err: any) {
@@ -219,6 +240,7 @@ export const UniversalBackupCard: React.FC = () => {
         mimeType: 'application/octet-stream',
         notifyToast: false,
       });
+      recordManualBackupTimestamp();
 
       setIsPasswordModalOpen(false);
       setExportPassword('');
@@ -398,6 +420,12 @@ export const UniversalBackupCard: React.FC = () => {
                 <span>PC ↔ Phone</span>
                 <Smartphone className="w-3 h-3" />
               </span>
+              {showBrowserBackupDue && (
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 inline-flex items-center gap-1 shrink-0">
+                  <ShieldAlert className="w-3 h-3" />
+                  <span>Backup due</span>
+                </span>
+              )}
             </div>
           </div>
         </div>
