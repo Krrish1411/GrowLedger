@@ -65,15 +65,12 @@ export const WeeklyEnvelopeBar: React.FC<WeeklyEnvelopeBarProps> = ({
     if (!shareCardRef.current || isSharing) return;
     setIsSharing(true);
     try {
-      const { default: html2canvas } = await import('html2canvas');
-      const canvas = await html2canvas(shareCardRef.current, {
-        scale: 2,
+      const { toBlob } = await import('html-to-image');
+      const blob = await toBlob(shareCardRef.current, {
+        pixelRatio: 2,
         backgroundColor: '#FFFDF7',
-        useCORS: true,
+        cacheBust: true,
       });
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((b) => resolve(b), 'image/png')
-      );
       if (!blob) throw new Error('Image export failed');
 
       const filename = `GrowLedger-Household-Cash-${new Date().toISOString().slice(0, 10)}.png`;

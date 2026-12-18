@@ -47,19 +47,9 @@ import {
 } from 'lucide-react';
 import { PnLStatementSection } from '../components/reports/PnLStatementSection';
 import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  ComposedChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend,
-  PieChart,
-  Pie,
-  Cell,
-} from 'recharts';
+  CashflowComposedSvgChart,
+  CategoryDonutSvgChart,
+} from '../components/charts/GrowSvgCharts';
 import { computeFinancialInsights, type FinancialInsight } from '../services/insights';
 
 export const ReportsView: React.FC = () => {
@@ -1117,19 +1107,11 @@ export const ReportsView: React.FC = () => {
                 </div>
               </div>
               <div className="h-72">
-                <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={multiMonthData} margin={{ top: 15, right: 15, left: -10, bottom: 5 }}>
-                    <XAxis dataKey="month" stroke="#888888" fontSize={12} tickLine={false} />
-                    <YAxis stroke="#888888" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactCurrency(v, baseCurrency, numberFormat, isPrivacyMode)} />
-                    <Tooltip
-                      formatter={(val: any, name: any) => [formatCurrency(Number(val), baseCurrency, numberFormat, isPrivacyMode), name]}
-                      contentStyle={{ backgroundColor: '#161c18', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.09)', fontSize: '12px', color: '#F8FAFC' }}
-                    />
-                    <Bar dataKey="Income" name="Gross Cash Inflow" fill="#12855a" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                    <Bar dataKey="Expense" name="Gross Cash Outflow" fill="#e05252" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                    <Line type="monotone" dataKey="Savings" name="Net Cash Margin" stroke="#d97706" strokeWidth={2.5} dot={{ fill: '#d97706', r: 4 }} />
-                  </ComposedChart>
-                </ResponsiveContainer>
+                <CashflowComposedSvgChart
+                  data={multiMonthData}
+                  formatCompact={(v) => formatCompactCurrency(v, baseCurrency, numberFormat, isPrivacyMode)}
+                  formatFull={(v) => formatCurrency(v, baseCurrency, numberFormat, isPrivacyMode)}
+                />
               </div>
             </div>
 
@@ -1195,29 +1177,11 @@ export const ReportsView: React.FC = () => {
                       <span className="text-xs font-bold text-pine-text">{hoveredCategory.pct.toFixed(1)}%</span>
                     )}
                   </div>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={categoryBreakdown}
-                        dataKey="amount"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={64}
-                        outerRadius={90}
-                        paddingAngle={3}
-                        onMouseEnter={(data) => {
-                          const share = currentSummary.totalExpense > 0 ? (data.amount / currentSummary.totalExpense) * 100 : 0;
-                          setHoveredCategory({ name: data.name, amount: data.amount, pct: share });
-                        }}
-                        onMouseLeave={() => setHoveredCategory(null)}
-                      >
-                        {categoryBreakdown.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                    </PieChart>
-                  </ResponsiveContainer>
+                  <CategoryDonutSvgChart
+                    data={categoryBreakdown}
+                    total={currentSummary.totalExpense}
+                    onHoverChange={setHoveredCategory}
+                  />
                 </div>
 
                 <div className="lg:col-span-7 divide-y divide-line/60 max-h-72 overflow-y-auto custom-scrollbar">

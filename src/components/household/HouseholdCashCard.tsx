@@ -1,8 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { AnimatedNumber } from '../common/AnimatedNumber';
-import { QuickAddModal } from '../transactions/QuickAddModal';
+
+const QuickAddModal = lazy(() =>
+  import('../transactions/QuickAddModal').then((m) => ({ default: m.QuickAddModal }))
+);
 import { CountCashSheet } from './CountCashSheet';
 import { CountNudge } from './CountNudge';
 import { WeeklyEnvelopeBar } from './WeeklyEnvelopeBar';
@@ -172,21 +175,25 @@ export const HouseholdCashCard: React.FC = () => {
       )}
 
       {isAddCashOpen && (
-        <QuickAddModal
-          isOpen={isAddCashOpen}
-          onClose={() => setIsAddCashOpen(false)}
-          initialType="income"
-          initialAccountId={cashAccount.id}
-        />
+        <Suspense fallback={null}>
+          <QuickAddModal
+            isOpen={isAddCashOpen}
+            onClose={() => setIsAddCashOpen(false)}
+            initialType="income"
+            initialAccountId={cashAccount.id}
+          />
+        </Suspense>
       )}
 
       {isLogSpendOpen && (
-        <QuickAddModal
-          isOpen={isLogSpendOpen}
-          onClose={() => setIsLogSpendOpen(false)}
-          initialType="expense"
-          initialAccountId={cashAccount.id}
-        />
+        <Suspense fallback={null}>
+          <QuickAddModal
+            isOpen={isLogSpendOpen}
+            onClose={() => setIsLogSpendOpen(false)}
+            initialType="expense"
+            initialAccountId={cashAccount.id}
+          />
+        </Suspense>
       )}
     </>
   );

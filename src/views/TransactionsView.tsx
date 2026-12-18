@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useMemo, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
@@ -9,7 +9,11 @@ import { Input } from '../components/common/Input';
 import { Select } from '../components/common/Select';
 import { Button } from '../components/common/Button';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
-import { QuickAddModal } from '../components/transactions/QuickAddModal';
+const QuickAddModal = lazy(() =>
+  import('../components/transactions/QuickAddModal').then((m) => ({
+    default: m.QuickAddModal,
+  }))
+);
 import { EditTransactionModal } from '../components/transactions/EditTransactionModal';
 import { PeopleEntryModal } from '../components/people/PeopleEntryModal';
 import { EditSettlementModal } from '../components/people/EditSettlementModal';
@@ -1454,7 +1458,9 @@ export const TransactionsView: React.FC = () => {
 
       {/* Quick Add Modal */}
       {isQuickAddOpen && (
-        <QuickAddModal isOpen={isQuickAddOpen} onClose={() => setIsQuickAddOpen(false)} />
+        <Suspense fallback={null}>
+          <QuickAddModal isOpen={isQuickAddOpen} onClose={() => setIsQuickAddOpen(false)} />
+        </Suspense>
       )}
 
       {/* Edit Transaction Modal */}

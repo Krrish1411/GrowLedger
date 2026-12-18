@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-18 — v2.4.0 Master Stack Optimization, Custom SVG Charts & Bundle Trim
+- Replaced `recharts` with custom interactive theme-synced SVG charts (`src/components/charts/GrowSvgCharts.tsx`: `NetWorthAreaSvgChart`, `CashflowComposedSvgChart`, `CategoryDonutSvgChart`) in `DashboardView.tsx` & `ReportsView.tsx`, uninstalled `recharts`, and removed `vendor-charts` from `vite.config.ts`.
+- Trimmed bundled fonts from 632 KB (40+ files) to 5 Latin `.woff2` subsets (`src/styles/fonts.css`, `src/main.tsx`), swapped `html2canvas` for `html-to-image` (`WeeklyEnvelopeBar.tsx`, `export.ts`, `vite.config.ts`), restored lazy loading for `QuickAddModal` (5 sibling files + `<Suspense>`) & dynamic `demoData.ts` imports (`VaultContext.tsx`, `WelcomeLandingView.tsx`), and memoized `VaultContext.Provider` value (`latestActionsRef` + `stableActions` + `useMemo`).
+- Verified clean `npm install`, `tsc -b --noEmit`, ESLint (`--max-warnings 0`), Vitest + Node tests, and `npm run build` at `v2.4.0` (`versionCode 22`) and deleted prompt artifact.
+
 ## 2026-12-18 — v2.4.0 Daily Speed, Smart Insights, Android Shortcuts & Desktop CI Serialization
 - Stopped automatic Web browser `.growledger` downloads on tab close/reload (`autoBackupQueue.ts` `reason === 'manual'` only for fallback; `AppLayout.tsx` runs auto-backup staging & `beforeunload` strictly on Electron/Android) while preserving Desktop & Android auto-backup intact.
 - Wired `useSlidingPill` (with `triggerKey` re-measure and 2D `trackVertical` grid support) across all 4 `QuickAddModal.tsx` segmented switchers (`entryMode`, `investSubMode`, `debtSubMode`, `peopleType`), added mobile active-tab `scrollIntoView` centering, unified non-outflow Submit & inline Add/Fill buttons (`bg-pine hover:bg-pine-strong text-on-accent`, `bg-pine-soft text-pine-text` badges), fixed `bg-amber-500/10` in `DueTodayStrip.tsx`, serialized Desktop releases (`publish-desktop-release`), and added `isAllowedBackupFile` rejection in `MergeVaultModal.tsx`.
@@ -41,8 +46,3 @@
 ## 2026-12-17 — v2.3.3 Android Double-Keyboard Fix & Calm Money Live Motion
 - Fixed Android double-keyboard resize (`AndroidManifest.xml` `adjustNothing` + `MainActivity.java` single `WindowInsetsCompat.Type.ime()` source of truth + `.gl-modal-desc` collapse under `max-height: 500px` in `Modal.tsx` & `index.css`).
 - Added Calm Money live motion system (`index.css`), `Tabs.tsx` sliding pill indicator (`ResizeObserver`), `HoldToConfirmButton.tsx` (`SettingsSecurityTab.tsx` vault delete & `ConfirmModal.tsx`), `Button.tsx` `isConfirmed` pulse, `Header.tsx` icon crossfade + `StyledSelect.tsx` origin menu, `.gl-toggle-track` squash, and `DashboardView.tsx` / `WelcomeLandingView.tsx` / `SettingsView.tsx` hero/skeleton handoff; bumped to `v2.3.3` (`versionCode 14`).
-
-## 2026-12-17 — Instant Settings Navigation, GitHub Pages CI Fix & Prompt Cleanup (Pre-Tag)
-- Split `SettingsView.tsx` (`280.12 kB` -> `124.96 kB` / `20.43 kB` gzip) and removed route-switch holds (`SettingsSecurityTab.tsx`, `SettingsStorageTab.tsx`, `SettingsCategoryCard.tsx`, `SettingsShortcutsCard.tsx`, lazy modals/tabs, staggered `AppLayout.tsx` preloads, theme-only `configureStatusBar`, warm `Sidebar.tsx` prefetch, lightweight `.gl-page-enter`).
-- Fixed GitHub Pages deploy race condition in `.github/workflows/ci.yml` by moving `configure-pages@v5` and `upload-pages-artifact@v4` into the `build` job (`main` push only) and keeping `deploy-pages` strictly for `deploy-pages@v4`, eliminating redundant `dist-*` artifacts.
-- Removed bundled prompt `.md` files from `public/assets/aistudio/` and added `public/assets/aistudio/` to `.gitignore`, verified clean `npm run build` with zero `dist/assets/aistudio` output.

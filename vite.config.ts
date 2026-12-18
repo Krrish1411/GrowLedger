@@ -13,10 +13,10 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
+      external: ['html2canvas'],
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-charts': ['recharts'],
           'vendor-icons': ['lucide-react'],
           'vendor-db': ['dexie'],
         },
@@ -71,7 +71,7 @@ export default defineConfig({
         globIgnores: [
           '**/*exceljs*',
           '**/*jspdf*',
-          '**/*html2canvas*',
+          '**/*html-to-image*',
           '**/*purify.es*',
           '**/*index.es*',
           '**/assets/aistudio/**',
@@ -89,7 +89,7 @@ export default defineConfig({
           },
           {
             urlPattern: ({ url }) =>
-              /\/assets\/.*(exceljs|jspdf|html2canvas|purify\.es|index\.es).*\.js$/i.test(url.pathname),
+              /\/assets\/.*(exceljs|jspdf|html-to-image|purify\.es|index\.es).*\.js$/i.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'lazy-export-chunks',

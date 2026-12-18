@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
@@ -6,8 +6,11 @@ import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
-import { QuickAddModal } from '../components/transactions/QuickAddModal';
 import { Modal } from '../components/common/Modal';
+
+const QuickAddModal = lazy(() =>
+  import('../components/transactions/QuickAddModal').then((m) => ({ default: m.QuickAddModal }))
+);
 import { DashboardSkeleton } from '../ui/Skeleton';
 import { HouseholdCashCard } from '../components/household/HouseholdCashCard';
 import { DueTodayStrip } from '../components/common/DueTodayStrip';
@@ -46,15 +49,7 @@ import {
   X,
 } from 'lucide-react';
 import { computeFinancialInsights, type FinancialInsight } from '../services/insights';
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from 'recharts';
+import { NetWorthAreaSvgChart } from '../components/charts/GrowSvgCharts';
 
 export const DashboardView: React.FC = () => {
   const navigate = useNavigate();
@@ -645,56 +640,12 @@ export const DashboardView: React.FC = () => {
         </div>
 
         {/* Responsive Area Chart with pine sheen */}
-        <div className="h-[175px] -mx-2 mt-3">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={d.series} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
-              <defs>
-                <linearGradient id="nwHomeGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--color-pine-500, #228a61)" stopOpacity={0.32} />
-                  <stop offset="100%" stopColor="var(--color-pine-500, #228a61)" stopOpacity={0.02} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} stroke="var(--color-line)" strokeDasharray="3 4" />
-              <XAxis
-                dataKey="label"
-                tick={{ fontSize: 10.5, fill: 'var(--color-ink)', fillOpacity: 0.55 }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <YAxis
-                tick={{ fontSize: 10, fill: 'var(--color-ink)', fillOpacity: 0.45 }}
-                axisLine={false}
-                tickLine={false}
-                width={48}
-                domain={['auto', 'auto']}
-                tickFormatter={(v) => formatCompactCurrency(v, baseCurrency, numberFormat, isPrivacyMode)}
-              />
-              <Tooltip
-                contentStyle={{
-                  background: 'var(--color-card, #ffffff)',
-                  border: '1px solid var(--color-line)',
-                  borderRadius: 12,
-                  fontSize: 12,
-                  color: 'var(--color-ink)',
-                  boxShadow: '0 8px 24px -8px rgba(0,0,0,0.2)',
-                }}
-                formatter={(v: any) => [
-                  formatCurrency(Number(v), baseCurrency, numberFormat, isPrivacyMode),
-                  'Net worth',
-                ]}
-              />
-              <Area
-                type="monotone"
-                dataKey="netWorth"
-                stroke="var(--color-pine-600, #12855a)"
-                strokeWidth={2.4}
-                fill="url(#nwHomeGrad)"
-                isAnimationActive
-                animationDuration={1200}
-                animationEasing="ease-out"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+        <div className="h-[180px] -mx-1 mt-3">
+          <NetWorthAreaSvgChart
+            data={d.series}
+            formatCompact={(v) => formatCompactCurrency(v, baseCurrency, numberFormat, isPrivacyMode)}
+            formatFull={(v) => formatCurrency(v, baseCurrency, numberFormat, isPrivacyMode)}
+          />
         </div>
       </Card>
 
@@ -1221,11 +1172,15 @@ export const DashboardView: React.FC = () => {
       </Modal>
 
       {/* QUICK ADD ENTRY SHEET */}
-      <QuickAddModal
-        isOpen={isQuickAddOpen}
-        onClose={() => setIsQuickAddOpen(false)}
-        initialType={quickAddType}
-      />
+      {isQuickAddOpen && (
+        <Suspense fallback={null}>
+          <QuickAddModal
+            isOpen={isQuickAddOpen}
+            onClose={() => setIsQuickAddOpen(false)}
+            initialType={quickAddType}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

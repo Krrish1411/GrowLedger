@@ -1027,7 +1027,7 @@ export async function exportComprehensiveDossierPDF(data: ComprehensiveReportDat
 }
 
 // ---------------------------------------------------------------------------
-// 4. LOOK-ALIKE SCREEN-CAPTURED PDF EXPORT ENGINE (html2canvas + jsPDF)
+// 4. LOOK-ALIKE SCREEN-CAPTURED PDF EXPORT ENGINE (html-to-image + jsPDF)
 // ---------------------------------------------------------------------------
 
 export interface ScreenCapturePdfOptions {
@@ -1043,7 +1043,7 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
     throw new Error(`Element with id "${elementId}" not found for visual report capture.`);
   }
 
-  const { default: html2canvas } = await import('html2canvas');
+  const { toCanvas } = await import('html-to-image');
   const { default: jsPDF } = await import('jspdf');
 
   const pdf = new jsPDF('p', 'mm', 'a4');
@@ -1057,7 +1057,20 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
   const blockEls = Array.from(element.querySelectorAll<HTMLElement>('[data-pdf-block]'));
   const targets = blockEls.length > 0 ? blockEls : [element];
 
+  const wasDocDark = document.documentElement.classList.contains('dark');
+  const wasElDark = element.classList.contains('dark');
+  const prevBg = element.style.backgroundColor;
+  const prevColor = element.style.color;
+
   element.classList.add('pdf-capturing');
+  document.body.classList.add('pdf-capturing');
+  if (theme === 'white-paper') {
+    document.documentElement.classList.remove('dark');
+    element.classList.remove('dark');
+    element.style.backgroundColor = '#ffffff';
+    element.style.color = '#0f172a';
+  }
+
   try {
     let cursorY = margin;
     let pageNum = 0;
@@ -1069,24 +1082,10 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
     };
 
     for (const block of targets) {
-      const canvas = await html2canvas(block, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
+      const canvas = await toCanvas(block, {
+        pixelRatio: 2,
+        cacheBust: true,
         backgroundColor: theme === 'white-paper' ? '#ffffff' : '#0e1615',
-        onclone: (clonedDoc) => {
-          clonedDoc.body.classList.add('pdf-capturing');
-          const clonedRoot = clonedDoc.getElementById(elementId);
-          if (clonedRoot) clonedRoot.classList.add('pdf-capturing');
-          if (theme === 'white-paper') {
-            clonedDoc.documentElement.classList.remove('dark');
-            if (clonedRoot) {
-              clonedRoot.classList.remove('dark');
-              clonedRoot.style.backgroundColor = '#ffffff';
-              clonedRoot.style.color = '#0f172a';
-            }
-          }
-        },
       });
 
       if (canvas.width === 0 || canvas.height === 0) continue;
@@ -1151,6 +1150,13 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
     });
   } finally {
     element.classList.remove('pdf-capturing');
+    document.body.classList.remove('pdf-capturing');
+    if (theme === 'white-paper') {
+      if (wasDocDark) document.documentElement.classList.add('dark');
+      if (wasElDark) element.classList.add('dark');
+      element.style.backgroundColor = prevBg;
+      element.style.color = prevColor;
+    }
   }
 }
 

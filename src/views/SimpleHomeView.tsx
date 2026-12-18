@@ -16,7 +16,13 @@ import { PresetChips } from '../components/household/PresetChips';
 import { TodayEntries } from '../components/household/TodayEntries';
 import { SimpleBackupButton } from '../components/household/SimpleBackupButton';
 import { DueTodayStrip } from '../components/common/DueTodayStrip';
-import { QuickAddModal, type TransactionEntryMode } from '../components/transactions/QuickAddModal';
+import type { TransactionEntryMode } from '../components/transactions/QuickAddModal';
+
+const QuickAddModal = lazy(() =>
+  import('../components/transactions/QuickAddModal').then((m) => ({
+    default: m.QuickAddModal,
+  }))
+);
 import { tSimple, type SimpleLang } from '../i18n/simple';
 import { getEffectiveSimpleLang } from '../domain/householdPrefs';
 import {
@@ -354,12 +360,14 @@ export const SimpleHomeView: React.FC = () => {
       )}
 
       {cashAccount && quickAddMode && (
-        <QuickAddModal
-          isOpen={Boolean(quickAddMode)}
-          onClose={() => setQuickAddMode(null)}
-          initialType={quickAddMode}
-          initialAccountId={cashAccount.id}
-        />
+        <Suspense fallback={null}>
+          <QuickAddModal
+            isOpen={Boolean(quickAddMode)}
+            onClose={() => setQuickAddMode(null)}
+            initialType={quickAddMode}
+            initialAccountId={cashAccount.id}
+          />
+        </Suspense>
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
@@ -9,7 +9,11 @@ import { Badge } from '../components/common/Badge';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { Sparkline } from '../components/charts/Sparkline';
 import { AccountModal } from '../components/accounts/AccountModal';
-import { QuickAddModal } from '../components/transactions/QuickAddModal';
+const QuickAddModal = lazy(() =>
+  import('../components/transactions/QuickAddModal').then((m) => ({
+    default: m.QuickAddModal,
+  }))
+);
 import { CountCashSheet } from '../components/household/CountCashSheet';
 import {
   buildHouseholdCashAccountInput,
@@ -758,11 +762,13 @@ export const AccountsView: React.FC = () => {
 
       {/* Quick Add / Transfer Modal */}
       {isQuickAddOpen && (
-        <QuickAddModal
-          isOpen={isQuickAddOpen}
-          onClose={() => setIsQuickAddOpen(false)}
-          initialType="transfer"
-        />
+        <Suspense fallback={null}>
+          <QuickAddModal
+            isOpen={isQuickAddOpen}
+            onClose={() => setIsQuickAddOpen(false)}
+            initialType="transfer"
+          />
+        </Suspense>
       )}
 
       {/* Relocate Custodial Holding Modal */}

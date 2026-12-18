@@ -6,7 +6,6 @@ import { isAllowedBackupFile } from '../../utils/backupValidation';
 import { useTheme, type CuratedPalette } from '../../context/ThemeContext';
 import { TypewriterHeadline, AssembleBlock, ScrollProgressBar } from './AnimatedWelcomeEffects';
 import { createVault } from '../../services/storage';
-import { generateDemoDataset } from '../../services/demoData';
 import { encryptData, deriveKey, PASSWORDLESS_SECRET } from '../../services/crypto';
 import { db } from '../../db';
 import { OnboardingModal } from '../security/OnboardingModal';
@@ -271,6 +270,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
       vault.isDemo = true;
       await db.vaults.put(vault);
 
+      const { generateDemoDataset } = await import('../../services/demoData');
       const demo = generateDemoDataset(vault.id, 'INR');
 
       const recordsToStore: EncryptedRecord[] = [];
