@@ -31,17 +31,17 @@
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest"
     },
     {
-      "id": "v2.4.0-release",
-      "latestVersion": "2.4.0",
+      "id": "v2.4.2-release",
+      "latestVersion": "2.4.2",
       "enabled": true,
       "type": "info",
       "platforms": ["all"],
-      "title": "You're on GrowLedger v2.4.0 — What's New",
-      "message": "v2.4.0 brings Android launcher long-press shortcuts, a 1-tap Due Today bill strip, a monthly Money Pulse card, Smart Search (>500, this month) with live filtered totals, and a browser backup reminder.",
+      "title": "You're on GrowLedger v2.4.2 — What's New",
+      "message": "v2.4.2 adds Custom Notification Tones (upload your own audio chime or pick an Android channel ringtone), plus all v2.4 upgrades: responsive Custom SVG charts, a 1.1 MB+ lighter app bundle, sharper 3x share cards & dual-theme PDFs, animated QuickAdd pills, Due Today bill strip, Money Pulse card, Smart Search, and Android launcher shortcuts.",
       "bullets": [
+        "Custom Notification Tone: Upload your own .mp3/.wav/.ogg/.m4a alert chime in Settings → General → Notifications, or configure your native Android background channel ringtone directly.",
         "100% offline, zero tracking, hardware-bound BIOMETRIC_STRONG protection — your ledger stays strictly on your device.",
-        "Spotted a bug or have an idea? Reach out anytime on GitHub Issues or Instagram (@krrish_1411).",
-        "You can reopen this board anytime from Settings → General → Developer Notice."
+        "Spotted a bug or have an idea? Reach out anytime on GitHub Issues or Instagram (@krrish_1411)."
       ],
       "ctaLabel": "Open GitHub Issues",
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/issues",

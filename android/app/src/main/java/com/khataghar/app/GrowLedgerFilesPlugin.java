@@ -13,6 +13,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
@@ -197,6 +198,33 @@ public class GrowLedgerFilesPlugin extends Plugin {
         call.resolve(res);
       }
     });
+  }
+
+  @PluginMethod
+  public void openNotificationChannelSettings(PluginCall call) {
+      String channelId = call.getString("channelId", "reminders");
+      Context context = getContext();
+      if (context == null) {
+          call.reject("Android context unavailable");
+          return;
+      }
+      try {
+          Intent intent;
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+              intent = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+              intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.getPackageName());
+              intent.putExtra(Settings.EXTRA_CHANNEL_ID, channelId);
+          } else {
+              intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+              intent.putExtra("app_package", context.getPackageName());
+              intent.putExtra("app_uid", context.getApplicationInfo().uid);
+          }
+          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+          context.startActivity(intent);
+          call.resolve();
+      } catch (Exception e) {
+          call.reject("Could not open Android notification sound settings: " + e.getMessage());
+      }
   }
 
     private JSObject saveViaMediaStoreQ(

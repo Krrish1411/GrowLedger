@@ -1,7 +1,7 @@
 # Project State — GrowLedger
 
 **Last Updated:** 2026-12-18
-**Version:** `2.4.1` (`versionCode 23`) | **Branch:** `main` | **Previous Tag:** `v2.4.0` (`v2.4.1` tag pending owner verification)
+**Version:** `2.4.2` (`versionCode 24`) | **Branch:** `main` | **Previous Tag:** `v2.4.1` (`v2.4.2` tag pending owner verification)
 
 ## Current Status (Done)
 - Rebranded to **GrowLedger v2.0.0** (*Count it. Grow it.*) with Calm Money UI, Simple/Essentials/Pro lenses, `Ctrl+K` command palette, auto-backup on close, and 3-step onboarding tour.
@@ -52,7 +52,8 @@
   - **v2.4.1 Responsive SVG Sizing, Zero-Bar Fix & Release Cleanup (`GrowSvgCharts.tsx`, `package.json`, `package-lock.json`, `android/app/build.gradle`, `public/version.json`):** Added `ResizeObserver`-based `useContainerWidth` and compact margins/tick intervals to `NetWorthAreaSvgChart` and `CashflowComposedSvgChart` (removing `preserveAspectRatio="none"` so mobile/ultrawide dots and labels never stretch or squish), omitted fake 2px bar stubs on ₹0 inflow/expense months, removed stray `bun.lock`, and bumped version to `2.4.1` (`versionCode 23`).
   - **v2.4.1 Visual PDF Dark-Mode Fix, Share Card 3x & Vector PDF Hygiene (`export.ts`, `index.css`, `PnLStatementSection.tsx`, `WeeklyEnvelopeBar.tsx`):** Switched `exportDOMToPDF` to temporarily reset `data-mode="light"` & `data-theme="pine"` + wait 2 `requestAnimationFrame`s before `white-paper` capture (and paint `#0a0f0c` pages cleanly in `screen` dark mode) with full `finally` restore, added `.pdf-capturing [data-pdf-hide]` hiding on interactive CSV buttons, upgraded Weekly Cash share PNGs to `pixelRatio: 3`, and wrapped vector Dossier ledger text cells in `pdfSafeText()`.
   - **v2.4.1 Desktop CI Cross-Platform Binary Fix (`package-lock.json`, `.github/workflows/desktop-build.yml`):** Regenerated a clean `npm` lockfile restoring `@rollup/rollup-*` and `@esbuild/*` optional binaries for `darwin-arm64`, `win32-x64`, and `linux-x64-gnu`, and updated `desktop-build.yml` to run `npm ci` on Linux and `npm install --no-audit --no-fund` on macOS/Windows.
-- **Verification Baseline:** All Vitest suites, Node domain test suites, TypeScript (`tsc -b --noEmit`), ESLint (`--max-warnings 0`), and production Vite build verified for `v2.4.1` (`versionCode 23`).
+  - **v2.4.2 Notice Card Upgrade & Custom Notification Tone (`notificationTone.ts`, `NotificationSettingsCard.tsx`, `GrowLedgerFilesPlugin.java`, `nativeNotification.ts`, `public/notice.json`, `updater.ts`):** Added offline IndexedDB audio storage (`growledger_notification_audio`, max 1.5 MB `.mp3`/`.wav`/`.ogg`/`.m4a`/`.aac`/`.webm`) with 5s auto-stop preview, `markFilePickerOpened`/`markFilePickerClosed` auto-lock guard, and synthesized fallback (`NotificationSettingsCard.tsx` `Custom Audio` tile + Play/Replace/Remove controls); added Android `openNotificationChannelSettings` native plugin method (`GrowLedgerFilesPlugin.java` + `openAndroidNotificationSoundSettings()` in `nativeNotification.ts`) targeting the `reminders` channel; upgraded `public/notice.json` (`v2.4.2-release`) & `APP_VERSION` fallback (`'2.4.2'`), and bumped version to `2.4.2` (`versionCode 24`).
+- **Verification Baseline:** All Vitest suites, Node domain test suites, TypeScript (`tsc -b --noEmit`), ESLint (`--max-warnings 0`), and production Vite build verified for `v2.4.2` (`versionCode 24`).
 
 ## Known Issues / Technical Debt
 - **Gated Features:** Remaining Phase E (`E1`–`E4`, `E6`) & Phase I (`I1`–`I8`) items in `PENDING_FEATURES.md` remain intentionally unimplemented until owner readiness gates are met.

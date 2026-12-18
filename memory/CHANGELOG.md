@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-18 — v2.4.2 Notice Card Upgrade & Custom Notification Tone
+- Added offline IndexedDB custom notification audio store (`src/services/notificationTone.ts`) supporting `.mp3`/`.wav`/`.ogg`/`.m4a`/`.aac`/`.webm` uploads up to 1.5 MB, 5-second auto-stop preview with `URL.revokeObjectURL` cleanup, synthesized tone fallback, and `Custom Audio` upload/play/remove UI in `NotificationSettingsCard.tsx` protected by `markFilePickerOpened`/`markFilePickerClosed`.
+- Added native Android `openNotificationChannelSettings` in `GrowLedgerFilesPlugin.java` and `openAndroidNotificationSoundSettings()` in `src/utils/nativeNotification.ts` so Android users can set system/background ringtones on the `reminders` channel directly from Settings.
+- Upgraded `public/notice.json` (`v2.4.2-release`) and `APP_VERSION` fallback (`src/types/updater.ts` `'2.4.2'`), bumped version to `2.4.2` (`versionCode 24`) across `package.json`, `package-lock.json`, `android/app/build.gradle`, and `public/version.json`, and deleted prompt artifact.
+
 ## 2026-12-18 — v2.4.1 Desktop CI (macOS & Windows) Lockfile & Workflow Fix
 - Regenerated a clean cross-platform `package-lock.json` (`rm -rf node_modules package-lock.json && npm install --no-audit --no-fund`) restoring all `darwin-arm64`, `win32-x64`, and `linux-x64-gnu` binaries for `@rollup/rollup-*` and `@esbuild/*`.
 - Updated `.github/workflows/desktop-build.yml` to run `npm ci` on Linux and `npm install --no-audit --no-fund` on macOS and Windows so native desktop Rollup/esbuild binaries always resolve cleanly.
@@ -43,8 +48,3 @@
 - Fixed unselectable `.growledger`/`.khataghar`/`.csv` files on Android SAF by omitting `accept` on `isNativeMobile` and resetting `e.target.value = ''` (`LockScreen.tsx`, `WelcomeLandingView.tsx`, `UniversalBackupCard.tsx`, `ImportView.tsx`, `DocumentUploadModal.tsx`).
 - Added `src/utils/filePickerGuard.ts` (`markFilePickerOpened`/`markFilePickerClosed`/`isFilePickerActive`) across all 8 file-picker components, guarded `triggerAutoLockIfEnabled` + added Electron `window.blur` Alt+Tab lock (`AuthContext.tsx`), and added 0ms locked Electron close (`App.tsx`).
 - Added minimal Tap-to-Confirm/Edit Amount modal with `~` cue (`PresetChips.tsx`), 1-tap amount editing in `TodayEntries.tsx` (`simple.ts` `en`/`hi`/`gu` keys), and automatic per-category account memory in `QuickAddModal.tsx`; bumped to `v2.3.7` (`versionCode 18`).
-
-## 2026-12-17 — v2.3.6 UI Polish, Android Notification Icon R8 Fix & Welcome Lock/Scroll Restore
-- Kept `ic_stat_growledger` through Android R8 shrinking (`res/raw/keep.xml`, `MainActivity.java` compile-time reference, `AndroidManifest.xml` default notification icon metadata).
-- Improved `NoticeModal.tsx` bullet readability in light/dark themes, aligned `Header.tsx` quick-action buttons (`36x36`) & `.gl-icon-swap`, and fixed `WelcomeLandingView.tsx` hero card overflow on narrow mobile screens.
-- Updated `openWelcomePage` (`AuthContext.tsx`, `App.tsx`, `LockScreen.tsx`, `SettingsView.tsx`) to lock the vault cleanly before opening Welcome and restore exact route scroll position (`scrollLock.ts`, `AppLayout.tsx`) on return; bumped to `v2.3.6` (`versionCode 17`).

@@ -8,6 +8,7 @@
  * - Multi-offset bill reminders, custom recurring reminders, and master mute guard
  */
 
+import { registerPlugin } from '@capacitor/core';
 import { LocalNotifications, Weekday } from '@capacitor/local-notifications';
 import { isNativeMobile } from './native';
 import type { CustomReminder, PlannedExpense, SavingsGoal } from '../types';
@@ -84,6 +85,24 @@ export async function initNotificationChannels(): Promise<void> {
     channelInitialized = true;
   } catch (err) {
     console.warn('[Notification] Failed to create notification channel:', err);
+  }
+}
+
+interface GrowLedgerFilesChannelPlugin {
+  openNotificationChannelSettings(options: { channelId: string }): Promise<void>;
+}
+
+const GrowLedgerFilesNative = registerPlugin<GrowLedgerFilesChannelPlugin>('GrowLedgerFiles');
+
+export async function openAndroidNotificationSoundSettings(): Promise<boolean> {
+  if (!isNativeMobile) return false;
+  try {
+    await initNotificationChannels();
+    await GrowLedgerFilesNative.openNotificationChannelSettings({ channelId: 'reminders' });
+    return true;
+  } catch (err) {
+    console.warn('[Notification] Failed to open Android channel sound settings:', err);
+    return false;
   }
 }
 

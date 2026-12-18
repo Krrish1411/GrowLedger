@@ -11,21 +11,39 @@ import {
   Edit2,
   Check,
   X,
+  Upload,
+  Music,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Button } from '../common/Button';
 import { useAuth } from '../../context/AuthContext';
 import { isNativeMobile } from '../../utils/native';
+import { markFilePickerOpened, markFilePickerClosed } from '../../utils/filePickerGuard';
 import type { CustomReminder } from '../../types';
 import {
   areNotificationsEnabled,
   cancelCustomReminder,
+  openAndroidNotificationSoundSettings,
   requestNotificationPermission,
   scheduleCustomReminder,
   sendNativeNotification,
 } from '../../utils/nativeNotification';
+import {
+  type NotificationTone,
+  type CustomToneMeta,
+  getSavedNotificationTone,
+  setSavedNotificationTone,
+  getCustomNotificationToneMeta,
+  saveCustomNotificationTone,
+  clearCustomNotificationTone,
+  playNotificationTone,
+  playSynthesizedTone,
+  stopActiveCustomAudio,
+} from '../../services/notificationTone';
 
-export type NotificationTone = 'chime' | 'bell' | 'ping' | 'silent';
+export type { NotificationTone };
+export { playSynthesizedTone };
 
 const NOTIF_ENABLED_KEY = 'growledger_notifications_enabled';
 const LEGACY_NOTIF_ENABLED_KEY = 'khataghar_notifications_enabled';
@@ -69,73 +87,6 @@ function loadCustomReminders(vaultId: string): CustomReminder[] {
   }
 }
 
-export const playSynthesizedTone = (tone: NotificationTone) => {
-  if (tone === 'silent' || typeof window === 'undefined') return;
-  try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-
-    if (tone === 'chime') {
-      const now = ctx.currentTime;
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(698.46, now);
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(880.0, now + 0.12);
-
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(0.2, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-
-      osc1.connect(gain);
-      osc2.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc1.start(now);
-      osc1.stop(now + 0.15);
-      osc2.start(now + 0.12);
-      osc2.stop(now + 0.45);
-    } else if (tone === 'bell') {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(523.25, now);
-
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 0.8);
-    } else if (tone === 'ping') {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(987.77, now);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 0.25);
-    }
-  } catch (e) {
-    console.warn('[NotificationSound] Failed to play tone:', e);
-  }
-};
-
 export const NotificationSettingsCard: React.FC = () => {
   const { activeVault } = useAuth();
   const vaultId = activeVault?.id || 'default';
@@ -143,15 +94,23 @@ export const NotificationSettingsCard: React.FC = () => {
   const [permissionStatus, setPermissionStatus] = useState<'granted' | 'denied' | 'default'>('default');
   const [isEnabled, setIsEnabled] = useState<boolean>(() => areNotificationsEnabled());
 
-  const [selectedTone, setSelectedTone] = useState<NotificationTone>(() => {
-    if (typeof localStorage === 'undefined') return 'chime';
-    return (
-      ((localStorage.getItem('growledger_notification_tone') ??
-        localStorage.getItem('khataghar_notification_tone')) as NotificationTone) || 'chime'
-    );
-  });
+  const [selectedTone, setSelectedTone] = useState<NotificationTone>(() => getSavedNotificationTone());
+  const [customToneMeta, setCustomToneMeta] = useState<CustomToneMeta | null>(null);
+  const [toneError, setToneError] = useState<string | null>(null);
+  const audioInputRef = React.useRef<HTMLInputElement>(null);
 
   const [testSent, setTestSent] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void getCustomNotificationToneMeta().then((meta) => {
+      if (active) setCustomToneMeta(meta);
+    });
+    return () => {
+      active = false;
+      stopActiveCustomAudio();
+    };
+  }, []);
 
   // Custom Recurring Reminders (Feature 1B)
   const [customReminders, setCustomReminders] = useState<CustomReminder[]>(() =>
@@ -251,11 +210,39 @@ export const NotificationSettingsCard: React.FC = () => {
 
   const handleToneChange = (tone: NotificationTone) => {
     setSelectedTone(tone);
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('growledger_notification_tone', tone);
-      localStorage.setItem('khataghar_notification_tone', tone);
+    setSavedNotificationTone(tone);
+    setToneError(null);
+    void playNotificationTone(tone);
+  };
+
+  const handleCustomAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    markFilePickerClosed();
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setToneError(null);
+    try {
+      const meta = await saveCustomNotificationTone(file);
+      setCustomToneMeta(meta);
+      setSelectedTone('custom');
+      setSavedNotificationTone('custom');
+      void playNotificationTone('custom');
+    } catch (err) {
+      setToneError(
+        err instanceof Error ? err.message : 'Could not load that audio file.'
+      );
     }
-    playSynthesizedTone(tone);
+  };
+
+  const handleRemoveCustomTone = async () => {
+    await clearCustomNotificationTone();
+    setCustomToneMeta(null);
+    setToneError(null);
+    if (selectedTone === 'custom') {
+      setSelectedTone('chime');
+      setSavedNotificationTone('chime');
+    }
   };
 
   const handleSendTest = async () => {
@@ -265,7 +252,7 @@ export const NotificationSettingsCard: React.FC = () => {
       if (!granted) return;
     }
 
-    playSynthesizedTone(selectedTone);
+    await playNotificationTone(selectedTone);
     await sendNativeNotification({
       title: 'GrowLedger · Alert Verification',
       body: 'Your notifications and sound tones are working seamlessly on this device!',
@@ -424,16 +411,17 @@ export const NotificationSettingsCard: React.FC = () => {
       {/* Tone Selector, Test Action, & Custom Recurring Reminders */}
       {isEnabled && (
         <div className="space-y-4 pt-3 border-t border-line/60">
-          <div>
-            <label className="block text-xs font-semibold text-ink mb-1.5 flex items-center gap-1.5">
+          <div className="space-y-2.5">
+            <label className="block text-xs font-semibold text-ink flex items-center gap-1.5">
               <Volume2 className="w-3.5 h-3.5 text-pine-600" />
               <span>In-App Notification Tone</span>
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {[
                 { id: 'chime', label: 'Default Chime' },
                 { id: 'bell', label: 'Soft Bell' },
                 { id: 'ping', label: 'Ascending Ping' },
+                { id: 'custom', label: 'Custom Audio' },
                 { id: 'silent', label: 'Silent / Mute' },
               ].map((t) => (
                 <button
@@ -453,6 +441,101 @@ export const NotificationSettingsCard: React.FC = () => {
                 </button>
               ))}
             </div>
+
+            {(selectedTone === 'custom' || customToneMeta !== null) && (
+              <div className="rounded-xl border border-line bg-card2/60 p-3 space-y-2">
+                <input
+                  ref={audioInputRef}
+                  type="file"
+                  accept={isNativeMobile ? 'audio/*' : 'audio/*,.mp3,.wav,.ogg,.m4a,.aac'}
+                  className="hidden"
+                  onChange={handleCustomAudioUpload}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <Music className="w-4 h-4 text-pine-600 shrink-0" />
+                    <div className="min-w-0">
+                      {customToneMeta ? (
+                        <>
+                          <div className="text-xs font-bold text-ink truncate">
+                            {customToneMeta.name}
+                          </div>
+                          <div className="text-[11px] text-muted">
+                            {Math.max(1, Math.round(customToneMeta.size / 1024))} KB · Stored locally offline
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-xs text-muted">
+                          Upload your own .mp3, .wav, .ogg, .m4a, or .aac chime (under 1.5 MB)
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {customToneMeta && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void playNotificationTone('custom')}
+                          className="px-2.5 py-1.5 rounded-lg border border-line bg-card hover:bg-moss text-xs font-semibold text-ink flex items-center gap-1 cursor-pointer"
+                          title="Preview custom tone"
+                        >
+                          <Play className="w-3 h-3" />
+                          <span>Play</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleRemoveCustomTone()}
+                          className="p-1.5 rounded-lg border border-line bg-card hover:bg-moss text-muted hover:text-flare-600 cursor-pointer"
+                          aria-label="Remove custom tone"
+                          title="Remove custom tone"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        markFilePickerOpened();
+                        audioInputRef.current?.click();
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Upload className="w-3 h-3" />
+                      <span>{customToneMeta ? 'Replace' : 'Choose Audio'}</span>
+                    </button>
+                  </div>
+                </div>
+                {toneError && (
+                  <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+                    {toneError}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {isNativeMobile && (
+              <div className="rounded-xl border border-line bg-moss/30 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold text-ink">
+                    Android System / Background Ringtone
+                  </div>
+                  <p className="text-[11px] text-muted mt-0.5">
+                    Pick any phone ringtone or MP3 for background scheduled reminders.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void openAndroidNotificationSoundSettings()}
+                  className="px-2.5 py-1.5 rounded-lg border border-line bg-card hover:bg-moss text-xs font-bold text-ink flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-pine-600" />
+                  <span>Open Sound Settings</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Custom Recurring Reminders */}

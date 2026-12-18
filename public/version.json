@@ -1,25 +1,25 @@
 {
-  "version": "2.4.1",
-  "tagName": "v2.4.1",
+  "version": "2.4.2",
+  "tagName": "v2.4.2",
   "releaseDate": "2026-12-18",
   "minRequiredVersion": "1.0.0",
   "requiresReinstall": false,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.4.1",
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.4.2",
   "changelog": [
-    "Custom SVG Charts: Replaced heavy chart library with responsive, pixel-sharp custom SVG charts on Dashboard and Reports with native Dark/Light/Privacy sync.",
-    "Faster Startup & Lighter App: Cut ~1.1 MB+ from the bundle via Latin-only .woff2 fonts, true lazy-loading for QuickAddModal and Demo Data, and memoized VaultContext.",
-    "Sharper Share Cards & Visual PDFs: Migrated from html2canvas to lightweight html-to-image with clean Dark Mode restoration.",
-    "Browser Auto-Download Fix & QuickAdd Sliding Pills: Prevented unintended browser downloads on tab reload/close and added animated sliding pills to Invest, Debt, and People sub-modes."
+    "Custom Notification Tones: Upload your own .mp3/.wav/.ogg/.m4a/.aac alert chime offline, or open your native Android reminder channel sound settings directly from Settings → General → Notifications.",
+    "Updated Developer Notice Card: Refreshed What's New board with the latest v2.4 upgrades and quick GitHub/Instagram support links.",
+    "Custom SVG Charts & Responsive Scaling: Crisp, interactive charts across mobile and desktop with dark/light/privacy sync and zero-bar cleanup.",
+    "Visual PDF Dark-Mode Fix & 3x Share Cards: Crisp White-Paper and seamless dark-mode PDF captures without interactive export buttons, plus 3x retina Household Cash share cards."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.1/GrowLedger-Windows-Setup-2.4.1.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.1/GrowLedger-Windows-Portable-2.4.1.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.1/GrowLedger-Linux-2.4.1-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.1/GrowLedger-Linux-2.4.1-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.1/GrowLedger-Linux-2.4.1-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.1/GrowLedger-macOS-2.4.1-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.1/GrowLedger-macOS-2.4.1-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.1/GrowLedger-Android-v2.4.1.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.1/growledger-v2.4.1.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Windows-Setup-2.4.2.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Windows-Portable-2.4.2.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Linux-2.4.2-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Linux-2.4.2-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Linux-2.4.2-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-macOS-2.4.2-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-macOS-2.4.2-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Android-v2.4.2.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/growledger-v2.4.2.zip"
   }
 }
