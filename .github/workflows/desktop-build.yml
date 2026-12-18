@@ -65,7 +65,13 @@ jobs:
           sudo apt-get install -y libarchive-tools libfuse2 desktop-file-utils || sudo apt-get install -y libarchive-tools libfuse2t64 desktop-file-utils || true
 
       - name: Install Node Dependencies
-        run: npm ci
+        run: |
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+        shell: bash
 
       - name: Build Web Production Assets
         run: npm run build

@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-18 — v2.4.1 Desktop CI (macOS & Windows) Lockfile & Workflow Fix
+- Regenerated a clean cross-platform `package-lock.json` (`rm -rf node_modules package-lock.json && npm install --no-audit --no-fund`) restoring all `darwin-arm64`, `win32-x64`, and `linux-x64-gnu` binaries for `@rollup/rollup-*` and `@esbuild/*`.
+- Updated `.github/workflows/desktop-build.yml` to run `npm ci` on Linux and `npm install --no-audit --no-fund` on macOS and Windows so native desktop Rollup/esbuild binaries always resolve cleanly.
+- Verified clean `tsc`, `lint`, `test:node`, and `build` at `2.4.1` (`versionCode 23`) with no `bun.lock`, and deleted prompt artifact.
+
 ## 2026-12-18 — v2.4.1 Visual PDF Dark-Mode Fix, Share Card 3x & Vector PDF Hygiene
 - Fixed `exportDOMToPDF` (`src/services/export.ts`) so `white-paper` captures switch `data-mode="light"` + `data-theme="pine"` and wait 2 `requestAnimationFrame`s before capture (eliminating dark-card/dark-text clashes), while `screen` dark captures fill seamless `#0a0f0c` pages and `finally` cleanly restores prior DOM attributes.
 - Hid interactive controls during visual PDF capture via `.pdf-capturing [data-pdf-hide]` (`src/index.css`, `PnLStatementSection.tsx`), upgraded Household Cash share cards to `pixelRatio: 3` (`WeeklyEnvelopeBar.tsx`), and wrapped Category/Account/Note ledger rows in `pdfSafeText()` inside `exportComprehensiveDossierPDF`.
@@ -43,8 +48,3 @@
 - Kept `ic_stat_growledger` through Android R8 shrinking (`res/raw/keep.xml`, `MainActivity.java` compile-time reference, `AndroidManifest.xml` default notification icon metadata).
 - Improved `NoticeModal.tsx` bullet readability in light/dark themes, aligned `Header.tsx` quick-action buttons (`36x36`) & `.gl-icon-swap`, and fixed `WelcomeLandingView.tsx` hero card overflow on narrow mobile screens.
 - Updated `openWelcomePage` (`AuthContext.tsx`, `App.tsx`, `LockScreen.tsx`, `SettingsView.tsx`) to lock the vault cleanly before opening Welcome and restore exact route scroll position (`scrollLock.ts`, `AppLayout.tsx`) on return; bumped to `v2.3.6` (`versionCode 17`).
-
-## 2026-12-17 — v2.3.5 Biometric Amount Reveal, Notifications Icon/Instant Fix, 2-Way Notice Board & Android Audit
-- Added Biometric-First Amount Reveal (`PrivacyAuthModal.tsx`, `GrowLedgerBiometricPlugin.authenticateOnly` custom prompt copy, `isNativeBiometricPromptActive()` guard in `nativeBiometric.ts` & `AuthContext.tsx`) strictly using `BIOMETRIC_STRONG` with zero `DEVICE_CREDENTIAL` fallback.
-- Created `android/app/src/main/res/drawable/ic_stat_growledger.xml`, set `LocalNotifications` defaults in `capacitor.config.ts`, and removed 500ms `AlarmManager` delay on `sendNativeNotification()` (`nativeNotification.ts`).
-- Built 2-way smart Notice Board (`buildUpdateAvailableNotice` + `fetchAllActiveRemoteNotices` in `updater.ts`, `v2.3.5-dev-note` in `public/notice.json`, `AppLayout.tsx` priority), platform-aware Settings copy + Capacitor `appStateChange` auto-lock (`SettingsView.tsx`, `UniversalBackupCard.tsx`, `AuthContext.tsx`), `.growledger` branding (`WelcomeLandingView.tsx`, `UniversalBackupCard.tsx`), and bumped to `v2.3.5` (`versionCode 16`).
