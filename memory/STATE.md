@@ -1,7 +1,7 @@
 # Project State — GrowLedger
 
 **Last Updated:** 2026-12-18
-**Version:** `2.4.0` | **Branch:** `main` | **Release Tag:** `v2.4.0`
+**Version:** `2.4.1` (`versionCode 23`) | **Branch:** `main` | **Previous Tag:** `v2.4.0` (`v2.4.1` tag pending owner verification)
 
 ## Current Status (Done)
 - Rebranded to **GrowLedger v2.0.0** (*Count it. Grow it.*) with Calm Money UI, Simple/Essentials/Pro lenses, `Ctrl+K` command palette, auto-backup on close, and 3-step onboarding tour.
@@ -49,7 +49,8 @@
   - **Smart Search & Live Filtered Totals (`smartSearch.ts`, `smartSearch.node.test.ts`, `TransactionsView.tsx`):** Added `parseSmartSearch` + `matchesSmartSearch` (`>`, `>=`, `<`, `<=`, `k`/`l` suffixes, `today`, `yesterday`, `this week`, `last week`, `this month`, `last month`, multi-field keywords including splits) plus live `Filtered: N entries • Spent • Income • Net` summary bar whenever filters are active.
   - **Browser-Only Backup Freshness Badge (`backupFreshness.ts`, `Header.tsx`, `UniversalBackupCard.tsx`, `SimpleBackupButton.tsx`):** Shows a quiet `Backup due` amber badge strictly in Web browsers when manual export is missing or 7+ days old (hidden on Electron, Android, Demo, and empty vaults) and resets timestamps on export.
   - **Master Stack Optimization & Custom SVG Charts (`GrowSvgCharts.tsx`, `src/styles/fonts.css`, `DashboardView.tsx`, `ReportsView.tsx`, `SimpleHomeView.tsx`, `HouseholdCashCard.tsx`, `AccountsView.tsx`, `TransactionsView.tsx`, `WelcomeLandingView.tsx`, `WeeklyEnvelopeBar.tsx`, `export.ts`, `VaultContext.tsx`, `vite.config.ts`):** Replaced `recharts` with custom interactive SVG charts (`NetWorthAreaSvgChart`, `CashflowComposedSvgChart`, `CategoryDonutSvgChart`), trimmed `@fontsource` to 5 Latin `.woff2` files (~131 KB vs 632 KB), restored true lazy loading for `QuickAddModal` + `demoData.ts`, swapped `html2canvas` for `html-to-image` (with `finally` dark-mode restore on `exportDOMToPDF`), and memoized `VaultContext.Provider` value (`latestActionsRef` + `stableActions` + `useMemo`).
-- **Verification Baseline:** All Vitest suites, Node domain test suites (`smartSearch.node.test.ts` included), TypeScript (`tsc -b --noEmit`), ESLint (`--max-warnings 0`), and production Vite build verified for `v2.4.0` (`versionCode 22`).
+  - **v2.4.1 Responsive SVG Sizing, Zero-Bar Fix & Release Cleanup (`GrowSvgCharts.tsx`, `package.json`, `package-lock.json`, `android/app/build.gradle`, `public/version.json`):** Added `ResizeObserver`-based `useContainerWidth` and compact margins/tick intervals to `NetWorthAreaSvgChart` and `CashflowComposedSvgChart` (removing `preserveAspectRatio="none"` so mobile/ultrawide dots and labels never stretch or squish), omitted fake 2px bar stubs on ₹0 inflow/expense months, removed stray `bun.lock`, and bumped version to `2.4.1` (`versionCode 23`).
+- **Verification Baseline:** All Vitest suites, Node domain test suites, TypeScript (`tsc -b --noEmit`), ESLint (`--max-warnings 0`), and production Vite build verified for `v2.4.1` (`versionCode 23`).
 
 ## Known Issues / Technical Debt
 - **Gated Features:** Remaining Phase E (`E1`–`E4`, `E6`) & Phase I (`I1`–`I8`) items in `PENDING_FEATURES.md` remain intentionally unimplemented until owner readiness gates are met.

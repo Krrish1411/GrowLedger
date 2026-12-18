@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
@@ -35,6 +35,29 @@ function niceTicks(min: number, max: number, count = 4): number[] {
   return Array.from({ length: count }, (_, i) => min + step * i);
 }
 
+function useContainerWidth(
+  ref: React.RefObject<HTMLDivElement | null>,
+  fallback: number
+): number {
+  const [width, setWidth] = useState<number>(fallback);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const next = Math.round(el.getBoundingClientRect().width);
+      if (next > 0) setWidth(Math.max(260, next));
+    };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => update());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+
+  return width;
+}
+
 /* -------------------------------------------------------------------------- */
 /* 1. Net Worth Area SVG Chart (DashboardView)                                */
 /* -------------------------------------------------------------------------- */
@@ -55,12 +78,14 @@ export const NetWorthAreaSvgChart: React.FC<NetWorthAreaSvgChartProps> = ({
   formatCompact,
   formatFull,
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const gradId = useId().replace(/:/g, '');
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
-  const W = 640;
+  const W = useContainerWidth(containerRef, 640);
   const H = 180;
-  const pad = { top: 14, right: 14, bottom: 26, left: 54 };
+  const isCompact = W < 420;
+  const pad = { top: 14, right: isCompact ? 10 : 14, bottom: 26, left: isCompact ? 48 : 54 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
@@ -110,16 +135,18 @@ export const NetWorthAreaSvgChart: React.FC<NetWorthAreaSvgChartProps> = ({
   }
 
   const activePoint = activeIdx !== null ? points[activeIdx] : null;
-  const labelStep = Math.max(1, Math.ceil(points.length / 6));
+  const labelStep = Math.max(1, Math.ceil(points.length / (isCompact ? 4 : 6)));
 
   return (
     <div
+      ref={containerRef}
       className="relative w-full h-full select-none"
       onMouseLeave={() => setActiveIdx(null)}
     >
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="none"
+        width="100%"
+        height="100%"
         className="w-full h-full overflow-visible"
         role="img"
         aria-label="Net worth trajectory chart"
@@ -282,11 +309,13 @@ export const CashflowComposedSvgChart: React.FC<CashflowComposedSvgChartProps> =
   formatCompact,
   formatFull,
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
-  const W = 720;
+  const W = useContainerWidth(containerRef, 720);
   const H = 276;
-  const pad = { top: 20, right: 18, bottom: 30, left: 60 };
+  const isCompact = W < 420;
+  const pad = { top: 20, right: isCompact ? 10 : 18, bottom: 30, left: isCompact ? 48 : 60 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 
@@ -313,7 +342,7 @@ export const CashflowComposedSvgChart: React.FC<CashflowComposedSvgChartProps> =
     const zY = toY(0);
 
     const slotW = plotW / data.length;
-    const barW = Math.min(28, Math.max(10, slotW * 0.28));
+    const barW = Math.min(28, Math.max(8, slotW * 0.28));
     const gap = 4;
 
     const grps = data.map((d, i) => {
@@ -329,10 +358,10 @@ export const CashflowComposedSvgChart: React.FC<CashflowComposedSvgChartProps> =
         barW,
         inX: cx - barW - gap / 2,
         inY,
-        inH: Math.max(2, zY - inY),
+        inH: d.Income > 0 ? Math.max(2, zY - inY) : 0,
         exX: cx + gap / 2,
         exY,
-        exH: Math.max(2, zY - exY),
+        exH: d.Expense > 0 ? Math.max(2, zY - exY) : 0,
         savY,
       };
     });
@@ -361,11 +390,14 @@ export const CashflowComposedSvgChart: React.FC<CashflowComposedSvgChartProps> =
 
   return (
     <div
+      ref={containerRef}
       className="relative w-full h-full select-none"
       onMouseLeave={() => setActiveIdx(null)}
     >
       <svg
         viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        height="100%"
         className="w-full h-full overflow-visible"
         role="img"
         aria-label="6-Month cashflow trajectory chart"
@@ -428,24 +460,28 @@ export const CashflowComposedSvgChart: React.FC<CashflowComposedSvgChartProps> =
                 fill="var(--color-ink)"
                 fillOpacity={isHovered ? 0.045 : 0}
               />
-              <rect
-                x={g.inX}
-                y={g.inY}
-                width={g.barW}
-                height={g.inH}
-                rx={4}
-                fill="#12855a"
-                fillOpacity={activeIdx === null || isHovered ? 0.92 : 0.45}
-              />
-              <rect
-                x={g.exX}
-                y={g.exY}
-                width={g.barW}
-                height={g.exH}
-                rx={4}
-                fill="#e05252"
-                fillOpacity={activeIdx === null || isHovered ? 0.9 : 0.45}
-              />
+              {g.inH > 0 && (
+                <rect
+                  x={g.inX}
+                  y={g.inY}
+                  width={g.barW}
+                  height={g.inH}
+                  rx={4}
+                  fill="#12855a"
+                  fillOpacity={activeIdx === null || isHovered ? 0.92 : 0.45}
+                />
+              )}
+              {g.exH > 0 && (
+                <rect
+                  x={g.exX}
+                  y={g.exY}
+                  width={g.barW}
+                  height={g.exH}
+                  rx={4}
+                  fill="#e05252"
+                  fillOpacity={activeIdx === null || isHovered ? 0.9 : 0.45}
+                />
+              )}
               <text
                 x={g.cx}
                 y={H - 8}

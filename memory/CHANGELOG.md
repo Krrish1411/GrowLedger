@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-18 — v2.4.1 SVG Charts Mobile-Width Fix, Cleanup & Version Bump
+- Added `ResizeObserver` `useContainerWidth` and responsive compact padding/tick cadence to `NetWorthAreaSvgChart` and `CashflowComposedSvgChart` in `src/components/charts/GrowSvgCharts.tsx`, removing `preserveAspectRatio="none"` so mobile and ultrawide chart labels/dots never distort, and hid 2px bar stubs on ₹0 months.
+- Deleted stray `bun.lock` from repository root so tooling stays strictly `npm` (`package-lock.json`).
+- Bumped version to `2.4.1` (`versionCode 23`) across `package.json`, `package-lock.json`, `android/app/build.gradle`, and `public/version.json`, and deleted prompt artifact.
+
 ## 2026-12-18 — v2.4.0 Master Stack Optimization, Custom SVG Charts & Bundle Trim
 - Replaced `recharts` with custom interactive theme-synced SVG charts (`src/components/charts/GrowSvgCharts.tsx`: `NetWorthAreaSvgChart`, `CashflowComposedSvgChart`, `CategoryDonutSvgChart`) in `DashboardView.tsx` & `ReportsView.tsx`, uninstalled `recharts`, and removed `vendor-charts` from `vite.config.ts`.
 - Trimmed bundled fonts from 632 KB (40+ files) to 5 Latin `.woff2` subsets (`src/styles/fonts.css`, `src/main.tsx`), swapped `html2canvas` for `html-to-image` (`WeeklyEnvelopeBar.tsx`, `export.ts`, `vite.config.ts`), restored lazy loading for `QuickAddModal` (5 sibling files + `<Suspense>`) & dynamic `demoData.ts` imports (`VaultContext.tsx`, `WelcomeLandingView.tsx`), and memoized `VaultContext.Provider` value (`latestActionsRef` + `stableActions` + `useMemo`).
@@ -42,7 +47,3 @@
 ## 2026-12-17 — v2.3.4 Capacitor 8 Double-IME Keyboard Fix & Native Biometric Onboarding Verification
 - Removed duplicate `ViewCompat.setOnApplyWindowInsetsListener` from `MainActivity.java` and configured `plugins.SystemBars.insetsHandling: 'css'` in `capacitor.config.ts` so Capacitor 8's built-in `SystemBars` handles `systemBars`/`ime` once without a dark-grey gap above Gboard.
 - Added `authenticateOnly` in `GrowLedgerBiometricPlugin.java` + `verifyNativeBiometric()` in `nativeBiometric.ts` and wired instant native biometric verification + pre-unmount `saveVaultBiometricSecret()` ordering in `OnboardingModal.tsx`; bumped to `v2.3.4` (`versionCode 15`).
-
-## 2026-12-17 — v2.3.3 Android Double-Keyboard Fix & Calm Money Live Motion
-- Fixed Android double-keyboard resize (`AndroidManifest.xml` `adjustNothing` + `MainActivity.java` single `WindowInsetsCompat.Type.ime()` source of truth + `.gl-modal-desc` collapse under `max-height: 500px` in `Modal.tsx` & `index.css`).
-- Added Calm Money live motion system (`index.css`), `Tabs.tsx` sliding pill indicator (`ResizeObserver`), `HoldToConfirmButton.tsx` (`SettingsSecurityTab.tsx` vault delete & `ConfirmModal.tsx`), `Button.tsx` `isConfirmed` pulse, `Header.tsx` icon crossfade + `StyledSelect.tsx` origin menu, `.gl-toggle-track` squash, and `DashboardView.tsx` / `WelcomeLandingView.tsx` / `SettingsView.tsx` hero/skeleton handoff; bumped to `v2.3.3` (`versionCode 14`).
