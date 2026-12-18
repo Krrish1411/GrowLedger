@@ -70,7 +70,7 @@ function createWindow() {
     const onCloseReady = () => finishClose();
 
     ipcMain.once('app-close-ready', onCloseReady);
-    timeoutId = setTimeout(finishClose, 2500);
+    timeoutId = setTimeout(finishClose, 800);
 
     try {
       mainWindow.webContents.send('app-prepare-close');

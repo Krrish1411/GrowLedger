@@ -155,8 +155,8 @@ test('moneyEngine exposes pureDebtTotal separately from holding entries (no ₹1
   assert.equal(summary.netWorth, 0);
 });
 
-test('clampRetentionCount enforces 5..30 bounds with default 10', () => {
-  assert.equal(clampRetentionCount(null), 10);
+test('clampRetentionCount enforces 5..30 bounds with default 7', () => {
+  assert.equal(clampRetentionCount(null), 7);
   assert.equal(clampRetentionCount('2'), 5);
   assert.equal(clampRetentionCount(50), 30);
   assert.equal(clampRetentionCount(15), 15);

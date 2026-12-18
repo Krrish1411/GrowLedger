@@ -2,7 +2,7 @@
 
 ## 2026-12-18 — v2.3.10 Accent Unification, Platform-Aware Search & Smart Daily Auto-Backup
 - Unified all primary accent-filled controls (`bg-pine-700`/`bg-pine-600` -> `bg-pine`) across 47 files so custom accents match seamlessly in Dark Mode.
-- Moved `Security Architecture & Cryptography Spec` to the bottom of `SettingsSecurityTab.tsx`, made `CommandPalette.tsx` (`Ctrl+K`) platform-aware (`mobile` vs `desktop`), simplified Smart Daily Auto-Backup (`DEFAULT_AUTO_BACKUP_LIMIT = 7` + Web Browser Storage Notice in `UniversalBackupCard.tsx`), added `Open Daily Life Guide` to `WelcomeModal.tsx`, and removed duplicate footer buttons in `SimpleHomeView.tsx`; bumped to `v2.3.10` (`versionCode 21`).
+- Moved `Security Architecture & Cryptography Spec` to the bottom of `SettingsSecurityTab.tsx`, made `CommandPalette.tsx` (`Ctrl+K`) platform-aware (`mobile` vs `desktop`), simplified Smart Daily Auto-Backup (`DEFAULT_AUTO_BACKUP_LIMIT = 7` + Web Browser Storage Notice in `UniversalBackupCard.tsx`), added `Open Daily Life Guide` to `WelcomeModal.tsx`, and removed duplicate footer buttons in `SimpleHomeView.tsx`; fixed `accountLifecycle.node.test.ts` (default 7), `App.tsx` `electronAPI.system` instant Electron close (`800ms` fallback in `electron/main.cjs`), and `--no-daemon` retry in `android-build.yml`; bumped to `v2.3.10` (`versionCode 21`).
 
 ## 2026-12-18 — v2.3.9 Surgical Patch: Auto-Backup on Lock, DailyGuideModal, Invalid-File Toast, Notice Cadence & Simple Mode Top Bar
 - Wired `stageEncryptedAutoBackup()` and `flushPendingAutoBackup()` in `AppLayout.tsx` and root `App.tsx` `onPrepareClose` so Save-on-Lock and locked Electron close work end-to-end.

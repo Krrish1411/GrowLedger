@@ -48,18 +48,18 @@ const AuthenticatedApp: React.FC = () => {
   const { isUnlocked, isLoading, isWelcomePreviewOpen, closeWelcomePage, allVaults } = useAuth();
 
   React.useEffect(() => {
-    const electronAPI = (window as unknown as {
+    const winSys = (window as unknown as {
       electronAPI?: {
-        app?: {
+        system?: {
           onPrepareClose?: (cb: () => void) => (() => void) | void;
           notifyCloseReady?: () => void;
         };
       };
-    }).electronAPI;
-    if (!electronAPI?.app?.onPrepareClose || !electronAPI?.app?.notifyCloseReady) return;
-    const unsub = electronAPI.app.onPrepareClose(() => {
+    }).electronAPI?.system;
+    if (!winSys?.onPrepareClose || !winSys?.notifyCloseReady) return;
+    const unsub = winSys.onPrepareClose(() => {
       void flushPendingAutoBackup('close').finally(() => {
-        electronAPI.app?.notifyCloseReady?.();
+        winSys.notifyCloseReady?.();
       });
     });
     return () => {
