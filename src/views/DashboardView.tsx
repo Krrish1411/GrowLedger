@@ -308,7 +308,7 @@ export const DashboardView: React.FC = () => {
               </button>
               <button
                 onClick={() => goTo('/reports')}
-                className="px-3.5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold active:scale-95 transition-all shadow-xs flex items-center gap-1 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold active:scale-95 transition-all shadow-xs flex items-center gap-1 cursor-pointer"
               >
                 <span>View in Reports Hub</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -724,7 +724,7 @@ export const DashboardView: React.FC = () => {
                 onClick={() => {
                   goTo('/accounts');
                 }}
-                className="px-3.5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer transition-all"
+                className="px-3.5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer transition-all"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Account</span>
@@ -901,7 +901,7 @@ export const DashboardView: React.FC = () => {
 
                   <div className="h-2 w-full bg-moss rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-500 bg-pine-600"
+                      className="h-full rounded-full transition-all duration-500 bg-pine"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -1016,7 +1016,7 @@ export const DashboardView: React.FC = () => {
                   setQuickAddType('expense');
                   setIsQuickAddOpen(true);
                 }}
-                className="px-3.5 py-1.5 rounded-xl bg-pine-700 text-on-accent text-xs font-semibold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-pine text-on-accent text-xs font-semibold cursor-pointer"
               >
                 Add first entry
               </button>

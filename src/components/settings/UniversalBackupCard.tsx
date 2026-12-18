@@ -473,7 +473,9 @@ export const UniversalBackupCard: React.FC = () => {
             <div className="space-y-0.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-ink">
-                  {isNativeDesktopOrAndroid ? 'Auto-Backup on Lock & App Close' : 'Auto-Backup on Lock & Tab Close'}
+                  {isNativeDesktopOrAndroid
+                    ? 'Smart Daily Auto-Backup (Lock & Close)'
+                    : 'Auto-Backup on Lock & Tab Close'}
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-pine-soft text-pine-text">
                   {autoBackupOnClose ? 'Active' : 'Paused'}
@@ -482,11 +484,11 @@ export const UniversalBackupCard: React.FC = () => {
               <p className="text-sm text-muted break-words">
                 {isElectron ? (
                   <>
-                    Saves automatically to <code className="font-mono font-bold text-ink break-all">Documents/GrowLedger Backups</code> when closing the desktop window as an <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file.
+                    Silently updates today&apos;s <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file in <code className="font-mono font-bold text-ink break-all">Documents/GrowLedger Backups</code> and keeps the last 7 daily backups automatically.
                   </>
                 ) : isNativeMobile ? (
                   <>
-                    Saves automatically to <code className="font-mono font-bold text-ink break-all">Downloads/GrowLedger</code> when leaving or closing the app as an <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file.
+                    Silently updates today&apos;s <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file inside <code className="font-mono font-bold text-ink break-all">Downloads/GrowLedger</code> (same-day rewrite) and keeps the last 7 daily backups automatically.
                   </>
                 ) : (
                   <>
@@ -520,45 +522,22 @@ export const UniversalBackupCard: React.FC = () => {
                 </div>
               )}
             </div>
-            <label className="relative inline-flex items-center cursor-pointer shrink-0 self-start sm:self-center">
+            <label className="gl-toggle-label relative inline-flex items-center cursor-pointer shrink-0 self-start sm:self-center">
               <input
                 type="checkbox"
                 checked={autoBackupOnClose}
                 onChange={(e) => handleToggleAutoBackupOnClose(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine-700" />
+              <div className="gl-toggle-track w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine" />
             </label>
           </div>
 
-          <div className="p-3 rounded-xl bg-moss/40 border border-line space-y-2">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span className="text-xs font-bold text-ink">
-                Max Auto-Backup Files Kept (Auto-Prune)
-              </span>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Max auto-backup files kept">
-                {[5, 10, 15, 20, 30].map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => handleChangeRetentionLimit(num)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
-                      autoBackupLimit === num
-                        ? 'bg-pine text-on-accent border-pine'
-                        : 'bg-card border-line text-ink hover:border-pine/50'
-                    }`}
-                  >
-                    Last {num}
-                  </button>
-                ))}
-              </div>
+          {!isNativeDesktopOrAndroid && (
+            <div className="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-300/60 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200">
+              <b className="font-bold">Browser Storage Notice:</b> Your data is stored encrypted in browser IndexedDB, which can be cleared if browser cache/site data is wiped. Periodic manual <code className="font-mono font-bold">.growledger</code> downloads are recommended on Web.
             </div>
-            <p className="text-xs text-muted">
-              {isNativeDesktopOrAndroid
-                ? `Automatically deletes oldest GrowLedger-AutoBackup files beyond the latest ${autoBackupLimit}.`
-                : 'Browser note: Web browsers cannot delete previously downloaded files for security reasons. Please clear old auto-backup files from your browser Downloads folder manually.'}
-            </p>
-          </div>
+          )}
         </div>
 
         {/* Security Tip Alert Box matching reference */}

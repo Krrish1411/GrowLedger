@@ -287,7 +287,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
                     }}
                     className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer ${
                       fmt.primary
-                        ? 'bg-pine-600 hover:bg-pine-700 text-on-accent shadow-sm'
+                        ? 'bg-pine hover:bg-pine-strong text-on-accent shadow-sm'
                         : 'border border-line bg-card2 hover:border-pine text-ink'
                     }`}
                   >
@@ -311,7 +311,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
                   e.preventDefault();
                   if (targetDownloadUrl) openExternalLink(targetDownloadUrl);
                 }}
-                className="w-full py-2.5 px-4 rounded-xl bg-pine-600 hover:bg-pine-700 text-on-accent font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-pine hover:bg-pine-strong text-on-accent font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Update ({platformLabel})</span>

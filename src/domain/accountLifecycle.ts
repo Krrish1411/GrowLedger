@@ -2,7 +2,7 @@ import type { Account, PeopleLedgerEntry, Transaction } from '../types';
 import { round2 } from './fx';
 
 export const AUTO_BACKUP_MAX_FILES_KEY = 'growledger_auto_backup_max_files';
-export const DEFAULT_AUTO_BACKUP_LIMIT = 10;
+export const DEFAULT_AUTO_BACKUP_LIMIT = 7;
 export const MIN_AUTO_BACKUP_LIMIT = 5;
 export const MAX_AUTO_BACKUP_LIMIT = 30;
 

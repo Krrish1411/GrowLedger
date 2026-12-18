@@ -167,7 +167,7 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
                         opt.isAction
                           ? 'text-pine-text font-bold hover:bg-pine-soft/60 border-t border-line mt-1 pt-2'
                           : isSelected
-                          ? 'bg-pine-700 text-on-accent font-bold'
+                          ? 'bg-pine text-on-accent font-bold'
                           : 'text-ink font-medium hover:bg-card2'
                       }`}
                     >

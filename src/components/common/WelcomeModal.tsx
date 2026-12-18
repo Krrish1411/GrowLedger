@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import { useVault } from '../../context/VaultContext';
 import { buildHouseholdCashAccountInput, findHouseholdCashAccount } from '../../domain/householdCash';
 import {
@@ -14,9 +14,16 @@ import {
   Calculator,
   X,
   CheckCircle2,
+  BookOpen,
   Coins,
   FolderArchive,
 } from 'lucide-react';
+
+const DailyGuideModal = lazy(() =>
+  import('./DailyGuideModal').then((m) => ({
+    default: m.DailyGuideModal,
+  }))
+);
 
 interface WelcomeModalProps {
   isOpen: boolean;
@@ -30,6 +37,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
   const [step, setStep] = useState(0);
   const [isLoadingDemo, setIsLoadingDemo] = useState(false);
   const [isSettingUpCash, setIsSettingUpCash] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const handleDismiss = useCallback(() => {
     try {
@@ -88,7 +96,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
         {/* Top Progress Bar */}
         <div className="h-1.5 w-full bg-card2">
           <div
-            className="h-full bg-pine-600 transition-all duration-300 ease-out"
+            className="h-full bg-pine transition-all duration-300 ease-out"
             style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }}
           />
         </div>
@@ -175,6 +183,16 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
                   </p>
                 </div>
               </div>
+              <div className="pt-1 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setIsGuideOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-card2 hover:bg-moss text-xs font-bold text-pine-text cursor-pointer transition-colors"
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>Open Daily Life Guide (EN • हिं • ગુજ)</span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -191,7 +209,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
 
               <div className="space-y-3">
                 <div className="flex items-start gap-3 p-3.5 rounded-2xl border border-line bg-card2">
-                  <span className="w-9 h-9 rounded-xl bg-pine-700 text-on-accent grid place-items-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-pine text-on-accent grid place-items-center shrink-0">
                     <Plus className="w-5 h-5" />
                   </span>
                   <div>
@@ -228,6 +246,16 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
                     </p>
                   </div>
                 </div>
+              </div>
+              <div className="pt-1 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setIsGuideOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-card2 hover:bg-moss text-xs font-bold text-pine-text cursor-pointer transition-colors"
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>Open Daily Life Guide (EN • हिं • ગુજ)</span>
+                </button>
               </div>
             </div>
           )}
@@ -288,6 +316,16 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
                   </p>
                 </button>
               </div>
+              <div className="pt-1 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setIsGuideOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-line bg-card2 hover:bg-moss text-xs font-bold text-pine-text cursor-pointer transition-colors"
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>Open Daily Life Guide (EN • हिं • ગુજ)</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -302,7 +340,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
                 onClick={() => setStep(i)}
                 aria-label={`Step ${i + 1}`}
                 className={`h-2 rounded-full transition-all cursor-pointer ${
-                  step === i ? 'w-6 bg-pine-600' : 'w-2 bg-line hover:bg-muted'
+                  step === i ? 'w-6 bg-pine' : 'w-2 bg-line hover:bg-muted'
                 }`}
               />
             ))}
@@ -324,7 +362,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
               <button
                 type="button"
                 onClick={() => setStep((s) => s + 1)}
-                className="px-5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Next</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -333,7 +371,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="px-5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Go to Dashboard</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -342,6 +380,11 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
           </div>
         </div>
       </div>
+      {isGuideOpen && (
+        <Suspense fallback={null}>
+          <DailyGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -519,7 +519,7 @@ export const AssetModal: React.FC<AssetModalProps> = ({
                 type="button"
                 onClick={() => setIsSip(!isSip)}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  isSip ? 'bg-pine-600' : 'bg-ink/20'
+                  isSip ? 'bg-pine' : 'bg-ink/20'
                 }`}
               >
                 <span
@@ -638,7 +638,7 @@ export const AssetModal: React.FC<AssetModalProps> = ({
                 type="button"
                 onClick={() => setLinkToBank(!linkToBank)}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  linkToBank ? 'bg-pine-600' : 'bg-ink/20'
+                  linkToBank ? 'bg-pine' : 'bg-ink/20'
                 }`}
               >
                 <span

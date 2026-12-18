@@ -89,7 +89,7 @@ export const ConfirmSheetProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 className={`px-5 py-2 rounded-xl text-xs font-bold text-white shadow-sm cursor-pointer ${
                   options.danger
                     ? 'bg-flare-600 hover:bg-flare-500'
-                    : 'bg-pine-700 hover:bg-pine-600'
+                    : 'bg-pine hover:bg-pine-strong'
                 }`}
               >
                 {options.confirmLabel || 'Confirm'}

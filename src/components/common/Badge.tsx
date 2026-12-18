@@ -60,7 +60,7 @@ export const Badge: React.FC<BadgeProps> = ({
         <span
           className={cn(
             'w-1.5 h-1.5 rounded-full flex-shrink-0',
-            (tone === 'pine' || variant === 'success') && 'bg-pine-600',
+            (tone === 'pine' || variant === 'success') && 'bg-pine',
             (tone === 'flare' || tone === 'danger' || variant === 'danger') && 'bg-flare-500',
             (tone === 'mari' || variant === 'warning' || variant === 'amber') && 'bg-mari-500',
             (tone === 'sky' || variant === 'info') && 'bg-skyx-600',

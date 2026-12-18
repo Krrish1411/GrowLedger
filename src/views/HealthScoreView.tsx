@@ -392,7 +392,7 @@ export const HealthScoreView: React.FC = () => {
                 : 'text-flare-600';
 
             const barColor =
-              normalizedScore >= 80 ? 'bg-pine-600' : normalizedScore >= 60 ? 'bg-mari-500' : 'bg-flare-500';
+              normalizedScore >= 80 ? 'bg-pine' : normalizedScore >= 60 ? 'bg-mari-500' : 'bg-flare-500';
 
             return (
               <div
@@ -604,7 +604,7 @@ export const HealthScoreView: React.FC = () => {
                   title={`Wants: ${health.rule503020?.wantsPercent}%`}
                 />
                 <div
-                  className="h-full bg-pine-600 transition-all duration-500"
+                  className="h-full bg-pine transition-all duration-500"
                   style={{ width: `${health.rule503020?.savingsPercent || 20}%` }}
                   title={`Savings: ${health.rule503020?.savingsPercent}%`}
                 />
@@ -667,7 +667,7 @@ export const HealthScoreView: React.FC = () => {
               <div className="h-2 w-full bg-moss rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    health.debtToIncomeScore.value <= 30 ? 'bg-pine-600' : 'bg-flare-500'
+                    health.debtToIncomeScore.value <= 30 ? 'bg-pine' : 'bg-flare-500'
                   }`}
                   style={{
                     width: `${Math.min(

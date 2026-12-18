@@ -342,31 +342,6 @@ export const SettingsSecurityTab: React.FC = () => {
   return (
     <>
       <div className="space-y-6">
-        <div className="rounded-2xl border border-line bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-pine-soft border border-line grid place-items-center text-pine-text shrink-0">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="font-display font-bold text-sm text-ink">
-                Security Architecture &amp; Cryptography Spec
-              </h3>
-              <p className="text-xs text-muted mt-0.5">
-                PBKDF2-SHA256 (600,000+ iterations), AES-256-GCM per-record encryption, and what stays on-device.
-              </p>
-            </div>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIsSecurityArchOpen(true)}
-            className="self-start sm:self-center shrink-0"
-          >
-            Inspect Crypto Spec
-          </Button>
-        </div>
-
         {/* Auto-hide balances on launch (Privacy Shield default) */}
         <div className="rounded-2xl border border-line bg-card p-5 flex items-center justify-between gap-4 shadow-sm lift">
           <div className="flex items-start gap-3 min-w-0">
@@ -390,7 +365,7 @@ export const SettingsSecurityTab: React.FC = () => {
               aria-label="Auto-hide balances on app launch"
               className="sr-only peer"
             />
-            <div className="gl-toggle-track w-11 h-6 bg-moss peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine-600 border border-line"></div>
+            <div className="gl-toggle-track w-11 h-6 bg-moss peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine border border-line"></div>
           </label>
         </div>
 
@@ -927,6 +902,31 @@ export const SettingsSecurityTab: React.FC = () => {
           </div>
         </Modal>
       )}
+
+      <div className="rounded-2xl border border-line bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm mt-6">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-pine-soft border border-line grid place-items-center text-pine-text shrink-0">
+            <ShieldCheck className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-display font-bold text-sm text-ink">
+              Security Architecture &amp; Cryptography Spec
+            </h3>
+            <p className="text-xs text-muted mt-0.5">
+              PBKDF2-SHA256 (600,000+ iterations), AES-256-GCM per-record encryption, and what stays on-device.
+            </p>
+          </div>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setIsSecurityArchOpen(true)}
+          className="self-start sm:self-center shrink-0"
+        >
+          Inspect Crypto Spec
+        </Button>
+      </div>
 
       {/* Security Architecture Pop-up Modal */}
       {isSecurityArchOpen && (

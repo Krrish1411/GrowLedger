@@ -1068,7 +1068,7 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
                     type="button"
                     onClick={handleScheduleRenewal}
                     disabled={schedulingRenewal}
-                    className="px-3 py-1 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95"
+                    className="px-3 py-1 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95"
                   >
                     <CalendarClock className="w-3.5 h-3.5" />
                     <span>{schedulingRenewal ? 'Scheduling...' : '1-Click Renewal Reminder'}</span>
@@ -1438,7 +1438,7 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
               type="button"
               onClick={handleDownload}
               disabled={!dataUrl}
-              className="px-4 py-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-sm shadow-pine-900/20 active:scale-95"
+              className="px-4 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-sm shadow-pine-900/20 active:scale-95"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download</span>

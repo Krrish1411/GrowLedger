@@ -305,7 +305,7 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({
         {/* Liquidated Position Banner */}
         {isFullyLiquidated && (
           <div className="p-4 rounded-2xl border border-pine-400/40 bg-pine-50/80 dark:bg-pine-950/40 flex items-start gap-3 shadow-xs">
-            <div className="w-8 h-8 rounded-xl bg-pine-600 text-on-accent grid place-items-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-pine text-on-accent grid place-items-center shrink-0">
               <CheckCircle2 className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
@@ -445,7 +445,7 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent font-bold text-xs cursor-pointer"
+                  className="px-3 py-1 rounded-xl bg-pine hover:bg-pine-strong text-on-accent font-bold text-xs cursor-pointer"
                 >
                   Save
                 </button>
@@ -518,7 +518,7 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({
                       setIsSelling(false);
                       setIsDividending(false);
                     }}
-                    className="px-3.5 py-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-95 text-on-accent font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                    className="px-3.5 py-1.5 rounded-xl bg-pine hover:bg-pine-strong active:scale-95 text-on-accent font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Lot</span>
@@ -612,7 +612,7 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting || !divAmount}
-                    className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-95 text-on-accent text-xs font-bold shadow-xs cursor-pointer disabled:opacity-40 transition-all flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-pine hover:bg-pine-strong active:scale-95 text-on-accent text-xs font-bold shadow-xs cursor-pointer disabled:opacity-40 transition-all flex items-center gap-1.5"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>{isSubmitting ? 'Recording…' : 'Save Dividend Inflow'}</span>
@@ -860,7 +860,7 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting || !trancheAmount}
-                    className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-95 text-on-accent text-xs font-bold shadow-xs cursor-pointer disabled:opacity-40 transition-all flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-pine hover:bg-pine-strong active:scale-95 text-on-accent text-xs font-bold shadow-xs cursor-pointer disabled:opacity-40 transition-all flex items-center gap-1.5"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>{isSubmitting ? 'Saving…' : 'Save Lot'}</span>

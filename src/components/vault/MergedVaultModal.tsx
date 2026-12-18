@@ -333,7 +333,7 @@ export const MergedVaultModal: React.FC<MergedVaultModalProps> = ({ isOpen, onCl
           <button
             type="submit"
             disabled={isProcessing}
-            className="px-5 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+            className="px-5 py-2.5 rounded-xl bg-pine hover:bg-pine-strong active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-60"
           >
             <Sparkles className="w-4 h-4" />
             <span>{isProcessing ? progressMsg || 'Merging...' : 'Generate Merged Vault'}</span>

@@ -776,7 +776,7 @@ export const ReportsView: React.FC = () => {
 
           <button
             onClick={() => setIsPdfModalOpen(true)}
-            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
+            className="px-4 py-2 rounded-xl bg-pine hover:bg-pine-strong active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Download PDF</span>
@@ -1027,7 +1027,7 @@ export const ReportsView: React.FC = () => {
                 <div
                   className={`h-full rounded-full transition-all duration-700 ${
                     emergencySurvival.benchmark === 'fortress'
-                      ? 'bg-pine-600'
+                      ? 'bg-pine'
                       : emergencySurvival.benchmark === 'adequate'
                       ? 'bg-amber-500'
                       : 'bg-flare-500'
@@ -1107,7 +1107,7 @@ export const ReportsView: React.FC = () => {
                   <p className="text-xs text-muted mt-0.5">Operating monthly inflows, outflows, and net margin</p>
                 </div>
                 <div className="flex items-center gap-4 text-xs font-semibold">
-                  <span className="flex items-center gap-1.5 text-pine-text"><span className="w-2.5 h-2.5 rounded-sm bg-pine-600" />Inflow</span>
+                  <span className="flex items-center gap-1.5 text-pine-text"><span className="w-2.5 h-2.5 rounded-sm bg-pine" />Inflow</span>
                   <span className="flex items-center gap-1.5 text-flare-600"><span className="w-2.5 h-2.5 rounded-sm bg-flare-500" />Outflow</span>
                   <span className="flex items-center gap-1.5 text-mari-600"><span className="w-3 h-0.5 bg-mari-500" />Net Margin</span>
                 </div>
@@ -1510,7 +1510,7 @@ export const ReportsView: React.FC = () => {
               };
 
               const barForTone = (tone: RatioTile['meta']['tone']) => {
-                if (tone === 'pine') return 'bg-pine-600';
+                if (tone === 'pine') return 'bg-pine';
                 if (tone === 'mari') return 'bg-amber-500';
                 if (tone === 'flare') return 'bg-flare-500';
                 return 'bg-muted';
@@ -1541,7 +1541,7 @@ export const ReportsView: React.FC = () => {
                           onClick={() => setRatioToneFilter(f.id)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                             ratioToneFilter === f.id
-                              ? 'bg-pine-700 text-on-accent border-pine-700 shadow-xs'
+                              ? 'bg-pine text-on-accent border-pine-700 shadow-xs'
                               : 'bg-card2 text-muted border-line hover:text-ink'
                           }`}
                         >

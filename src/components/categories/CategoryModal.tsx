@@ -216,7 +216,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
             }}
             className={`py-2 rounded-xl transition-all cursor-pointer ${
               type === 'income'
-                ? 'bg-pine-600 text-on-accent shadow-xs font-extrabold'
+                ? 'bg-pine text-on-accent shadow-xs font-extrabold'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -304,7 +304,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
               onClick={() => setActiveIconTab('all')}
               className={`px-2.5 py-1 rounded-lg shrink-0 transition-all cursor-pointer ${
                 activeIconTab === 'all'
-                  ? 'bg-pine-700 text-on-accent font-bold'
+                  ? 'bg-pine text-on-accent font-bold'
                   : 'bg-card text-muted hover:text-ink border border-line'
               }`}
             >
@@ -317,7 +317,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                 onClick={() => setActiveIconTab(pack.id)}
                 className={`px-2.5 py-1 rounded-lg shrink-0 transition-all cursor-pointer ${
                   activeIconTab === pack.id
-                    ? 'bg-pine-700 text-on-accent font-bold'
+                    ? 'bg-pine text-on-accent font-bold'
                     : 'bg-card text-muted hover:text-ink border border-line'
                 }`}
               >
@@ -329,7 +329,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
               onClick={() => setActiveIconTab('emojis')}
               className={`px-2.5 py-1 rounded-lg shrink-0 transition-all cursor-pointer ${
                 activeIconTab === 'emojis'
-                  ? 'bg-pine-700 text-on-accent font-bold'
+                  ? 'bg-pine text-on-accent font-bold'
                   : 'bg-card text-muted hover:text-ink border border-line'
               }`}
             >
@@ -352,7 +352,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                   title={ic}
                   className={`h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-pine-600 text-on-accent font-bold ring-2 ring-pine-500 scale-105 shadow-xs'
+                      ? 'bg-pine text-on-accent font-bold ring-2 ring-pine-500 scale-105 shadow-xs'
                       : 'text-muted hover:bg-moss hover:text-ink'
                   }`}
                 >

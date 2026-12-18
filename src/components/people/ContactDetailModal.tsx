@@ -408,7 +408,7 @@ export const ContactDetailModal: React.FC<ContactDetailModalProps> = ({
                         {/* Flow Icon */}
                         <div
                           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-white ${
-                            item.flow === 'inflow' ? 'bg-pine-600' : 'bg-flare-500'
+                            item.flow === 'inflow' ? 'bg-pine' : 'bg-flare-500'
                           }`}
                         >
                           {item.flow === 'inflow' ? (

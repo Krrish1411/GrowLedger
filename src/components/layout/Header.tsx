@@ -117,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-expanded={vaultDropdownOpen}
               aria-label="Select active vault enclave"
             >
-              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-pine-700 text-on-accent shrink-0 shadow-sm shadow-pine-900/30">
+              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-pine text-on-accent shrink-0 shadow-sm shadow-pine-900/30">
                 <IndianRupee className="w-3.5 h-3.5 stroke-[2.5]" />
               </div>
               <span className="truncate max-w-[90px] xs:max-w-[130px] sm:max-w-[200px] font-display font-extrabold text-[13px] tracking-tight text-ink">

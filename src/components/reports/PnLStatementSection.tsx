@@ -359,7 +359,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
 
         <button
           onClick={handleExportPnLCSV}
-          className="px-3.5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all shrink-0 self-start md:self-auto"
+          className="px-3.5 py-2 rounded-xl bg-pine hover:bg-pine-strong active:scale-[0.97] text-on-accent text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all shrink-0 self-start md:self-auto"
         >
           <FileSpreadsheet className="w-4 h-4" />
           <span>Export P&L (CSV)</span>

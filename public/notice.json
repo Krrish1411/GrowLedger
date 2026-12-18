@@ -31,13 +31,13 @@
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest"
     },
     {
-      "id": "v2.3.9-release",
-      "latestVersion": "2.3.9",
+      "id": "v2.3.10-release",
+      "latestVersion": "2.3.10",
       "enabled": true,
       "type": "info",
       "platforms": ["all"],
-      "title": "You're on GrowLedger v2.3.9 — What's New",
-      "message": "v2.3.9 brings readable dark-mode custom accents, reorganized Settings with Ctrl+K search, a 3-language Daily Life Guide, silent Auto-Backup on Vault Lock, and cleaner Android biometrics & backup validation.",
+      "title": "You're on GrowLedger v2.3.10 — What's New",
+      "message": "v2.3.10 unifies custom accent shades across all buttons & badges, makes Ctrl+K search platform-aware, simplifies Smart Daily Auto-Backup to 7-day silent keep, and adds the Daily Life Guide to onboarding.",
       "bullets": [
         "100% offline, zero tracking, hardware-bound BIOMETRIC_STRONG protection — your ledger stays strictly on your device.",
         "Spotted a bug or have an idea? Reach out anytime on GitHub Issues or Instagram (@krrish_1411).",

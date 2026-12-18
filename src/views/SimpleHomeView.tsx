@@ -304,23 +304,7 @@ export const SimpleHomeView: React.FC = () => {
             backupReminderOld: tSimple(lang, 'backupReminderOld'),
           }}
         />
-        <button
-          type="button"
-          onClick={() => setLens('essentials')}
-          className="min-h-[48px] px-4 rounded-xl text-lg font-semibold text-muted hover:text-ink underline underline-offset-4 cursor-pointer"
-        >
-          {tSimple(lang, 'fullAppLink')}
-        </button>
-
         <div className="flex items-center justify-center gap-3 flex-wrap text-sm">
-          <button
-            type="button"
-            onClick={lockVault}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-card border border-line text-muted hover:text-ink font-semibold cursor-pointer"
-          >
-            <Lock className="w-3.5 h-3.5" />
-            <span>Lock / Switch Vault</span>
-          </button>
           <button
             type="button"
             onClick={() => setIsGuideOpen(true)}

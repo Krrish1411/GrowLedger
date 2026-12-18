@@ -647,7 +647,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
           {/* Brand Logo & Version Badge */}
           <div className="flex items-center gap-2 min-w-0 shrink">
             <div className="relative flex items-center justify-center shrink-0">
-              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-pine-700 text-on-accent shadow-xs">
+              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-pine text-on-accent shadow-xs">
                 <IndianRupee className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5]" />
               </div>
               <div className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-card animate-pulse" />
@@ -821,7 +821,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             {/* Primary Action Button */}
             <button
               onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all shadow-sm shadow-pine-900/20 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all shadow-sm shadow-pine-900/20 active:scale-95 cursor-pointer"
             >
               <KeyRound size={13} className="shrink-0" />
               <span className="hidden sm:inline">Create Vault</span>
@@ -894,7 +894,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 flex-wrap">
               <button
                 onClick={() => setIsCreateOpen(true)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-pine-700 hover:bg-pine-600 px-6 sm:px-7 py-3 text-sm sm:text-base font-bold text-on-accent shadow-lg shadow-pine-900/25 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-pine hover:bg-pine-strong px-6 sm:px-7 py-3 text-sm sm:text-base font-bold text-on-accent shadow-lg shadow-pine-900/25 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
               >
                 <KeyRound size={17} />
                 <span>Create Master Vault</span>
@@ -1386,7 +1386,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2 sm:p-2.5 rounded-xl bg-moss border border-line text-pine-600 dark:text-pine-400 group-hover:bg-pine-700 group-hover:text-on-accent transition-colors">
+                      <div className="p-2 sm:p-2.5 rounded-xl bg-moss border border-line text-pine-600 dark:text-pine-400 group-hover:bg-pine group-hover:text-on-accent transition-colors">
                         <Icon size={18} />
                       </div>
                       <span className="text-xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-moss text-muted">
@@ -1465,7 +1465,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                     <div className="flex flex-col justify-between p-4 sm:p-5 rounded-2xl border border-line bg-card hover:border-pine-500 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md group h-full">
                       <div className="space-y-3.5 sm:space-y-4">
                         <div className="flex items-center justify-between">
-                          <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl flex items-center justify-center border border-line bg-moss text-pine-600 dark:text-pine-400 group-hover:bg-pine-700 group-hover:text-on-accent transition-all">
+                          <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl flex items-center justify-center border border-line bg-moss text-pine-600 dark:text-pine-400 group-hover:bg-pine group-hover:text-on-accent transition-all">
                             <Icon size={20} className="sm:w-[22px] sm:h-[22px]" />
                           </div>
                           <span className="rounded-full border border-line bg-moss text-ink px-2 py-0.5 text-xs font-mono font-bold">
@@ -1487,7 +1487,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                             href={fmt.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-pine-soft/80 hover:bg-pine-700 hover:text-on-accent text-pine-text text-xs font-bold transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-pine-soft/80 hover:bg-pine hover:text-on-accent text-pine-text text-xs font-bold transition-colors"
                           >
                             <Download size={12} />
                             <span>{fmt.label}</span>
@@ -1517,8 +1517,8 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                       <div
                         className={`h-10 w-10 sm:h-11 sm:w-11 rounded-xl flex items-center justify-center border transition-all ${
                           isOpen
-                            ? 'bg-pine-700 text-on-accent border-transparent'
-                            : 'border-line bg-moss text-pine-600 dark:text-pine-400 group-hover:bg-pine-700 group-hover:text-on-accent'
+                            ? 'bg-pine text-on-accent border-transparent'
+                            : 'border-line bg-moss text-pine-600 dark:text-pine-400 group-hover:bg-pine group-hover:text-on-accent'
                         }`}
                       >
                         <Icon size={20} className="sm:w-[22px] sm:h-[22px]" />
@@ -1602,7 +1602,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
                   <button
                     onClick={() => setIsCreateOpen(true)}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-pine-700 hover:bg-pine-600 px-4 py-2 text-xs sm:text-sm font-bold text-on-accent transition-all cursor-pointer shadow-sm"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-pine hover:bg-pine-strong px-4 py-2 text-xs sm:text-sm font-bold text-on-accent transition-all cursor-pointer shadow-sm"
                   >
                     <span>Launch Web App</span>
                     <ArrowRight size={14} />
@@ -1620,7 +1620,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
                 <div className="rounded-2xl border border-line bg-moss/60 p-4 sm:p-5 space-y-2.5 sm:space-y-3 relative overflow-hidden">
                   <div className="flex items-center justify-between">
-                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-pine-700 text-on-accent font-mono text-xs font-black flex items-center justify-center">1</span>
+                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-pine text-on-accent font-mono text-xs font-black flex items-center justify-center">1</span>
                     <span className="text-xs sm:text-sm font-mono font-bold text-muted">Step One</span>
                   </div>
                   <div className="font-display text-sm sm:text-base font-bold text-ink">Open in Safari</div>
@@ -1631,7 +1631,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
 
                 <div className="rounded-2xl border border-line bg-moss/60 p-4 sm:p-5 space-y-2.5 sm:space-y-3 relative overflow-hidden">
                   <div className="flex items-center justify-between">
-                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-pine-700 text-on-accent font-mono text-xs font-black flex items-center justify-center">2</span>
+                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-pine text-on-accent font-mono text-xs font-black flex items-center justify-center">2</span>
                     <span className="text-xs sm:text-sm font-mono font-bold text-muted">Step Two</span>
                   </div>
                   <div className="font-display text-sm sm:text-base font-bold text-ink">Tap the Share Icon</div>
@@ -1642,7 +1642,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
 
                 <div className="rounded-2xl border border-line bg-moss/60 p-4 sm:p-5 space-y-2.5 sm:space-y-3 relative overflow-hidden">
                   <div className="flex items-center justify-between">
-                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-pine-700 text-on-accent font-mono text-xs font-black flex items-center justify-center">3</span>
+                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-pine text-on-accent font-mono text-xs font-black flex items-center justify-center">3</span>
                     <span className="text-xs sm:text-sm font-mono font-bold text-muted">Step Three</span>
                   </div>
                   <div className="font-display text-sm sm:text-base font-bold text-ink">Tap "Add to Home Screen"</div>
@@ -1850,7 +1850,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 <div className="flex items-center gap-2.5 shrink-0 w-full sm:w-auto">
                   <button
                     onClick={handleInstallPwa}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-pine-700 hover:bg-pine-600 px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-on-accent transition-all cursor-pointer shadow-sm"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-pine hover:bg-pine-strong px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-on-accent transition-all cursor-pointer shadow-sm"
                   >
                     <span>{pwaPrompt ? 'Install PWA App' : 'Open Sovereign Web App'}</span>
                     <ArrowRight size={15} />
@@ -1965,7 +1965,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
         <section id="philosophy" className="pt-2 sm:pt-4 scroll-mt-24">
           <div className="rounded-3xl border border-line bg-card p-5 sm:p-10 shadow-sm space-y-5 sm:space-y-6 transition-all duration-300 hover:border-pine-500">
             <div className="flex items-center gap-3 sm:gap-4">
-              <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-pine-700 text-on-accent flex items-center justify-center font-black text-base sm:text-xl shadow-md shrink-0 font-display">
+              <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-pine text-on-accent flex items-center justify-center font-black text-base sm:text-xl shadow-md shrink-0 font-display">
                 KP
               </div>
               <div>
@@ -2037,7 +2037,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
 
               <button
                 onClick={() => setIsCreateOpen(true)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-pine-700 hover:bg-pine-600 px-6 py-3 sm:py-2.5 text-xs sm:text-sm font-bold text-on-accent shadow-md shadow-pine-900/20 transition-all hover:scale-[1.02] cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-pine hover:bg-pine-strong px-6 py-3 sm:py-2.5 text-xs sm:text-sm font-bold text-on-accent shadow-md shadow-pine-900/20 transition-all hover:scale-[1.02] cursor-pointer"
               >
                 <span>Launch GrowLedger Now</span>
                 <ArrowRight size={15} />
@@ -2272,7 +2272,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                       ? !backupSecret
                       : !restorePasswordless && (!backupSecret || backupSecret !== confirmBackupSecret))
                   }
-                  className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 disabled:opacity-50 text-on-accent text-xs font-bold shadow-sm cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-pine hover:bg-pine-strong disabled:opacity-50 text-on-accent text-xs font-bold shadow-sm cursor-pointer"
                 >
                   {isRestoring ? 'Restoring…' : isFileEncrypted ? 'Decrypt & Open Vault' : restorePasswordless ? 'Restore Passwordless Vault' : 'Encrypt & Open Vault'}
                 </button>

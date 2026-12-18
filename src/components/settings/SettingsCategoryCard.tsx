@@ -153,7 +153,7 @@ export const SettingsCategoryCard: React.FC = memo(() => {
               });
               setCatNewName('');
             }}
-            className="px-3 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-all"
+            className="px-3 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
             Add
@@ -169,7 +169,7 @@ export const SettingsCategoryCard: React.FC = memo(() => {
             type="button"
             onClick={() => setCatFilter(f)}
             className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer capitalize ${
-              catFilter === f ? 'bg-pine-700 text-on-accent' : 'bg-moss text-muted hover:text-ink'
+              catFilter === f ? 'bg-pine text-on-accent' : 'bg-moss text-muted hover:text-ink'
             }`}
           >
             {f === 'all' ? 'All' : f === 'expense' ? 'Expense' : 'Income'}
@@ -292,7 +292,7 @@ export const SettingsCategoryCard: React.FC = memo(() => {
                       setCatEditId(null);
                     }
                   }}
-                  className="px-3.5 py-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold shadow-xs cursor-pointer transition-all disabled:opacity-40"
+                  className="px-3.5 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-xs cursor-pointer transition-all disabled:opacity-40"
                 >
                   Save Changes
                 </button>

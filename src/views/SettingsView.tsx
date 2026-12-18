@@ -314,7 +314,7 @@ export const SettingsView: React.FC = () => {
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-xs cursor-pointer transition-all w-full sm:w-auto sm:shrink-0"
+                    className="px-4 py-2 rounded-xl bg-pine hover:bg-pine-strong active:scale-[0.97] text-on-accent text-xs font-bold shadow-xs cursor-pointer transition-all w-full sm:w-auto sm:shrink-0"
                   >
                     Rename Vault
                   </button>
@@ -656,7 +656,7 @@ export const SettingsView: React.FC = () => {
             <button
               type="button"
               onClick={openWelcomePage}
-              className="px-4 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.98] text-on-accent text-xs font-bold shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all shrink-0 self-start sm:self-center"
+              className="px-4 py-2.5 rounded-xl bg-pine hover:bg-pine-strong active:scale-[0.98] text-on-accent text-xs font-bold shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all shrink-0 self-start sm:self-center"
             >
               <span>Open Welcome Page</span>
               <ArrowRight className="w-3.5 h-3.5" />

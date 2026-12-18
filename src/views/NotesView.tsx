@@ -853,7 +853,7 @@ export const NotesView: React.FC = () => {
                 onClick={() => setMode('write')}
                 className={`px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                   mode === 'write'
-                    ? 'bg-pine-700 dark:bg-pine-600 text-on-accent shadow-2xs'
+                    ? 'bg-pine dark:bg-pine text-on-accent shadow-2xs'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -864,7 +864,7 @@ export const NotesView: React.FC = () => {
                 onClick={() => setMode('preview')}
                 className={`px-2.5 sm:px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
                   mode === 'preview'
-                    ? 'bg-pine-700 dark:bg-pine-600 text-on-accent shadow-2xs'
+                    ? 'bg-pine dark:bg-pine text-on-accent shadow-2xs'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -910,7 +910,7 @@ export const NotesView: React.FC = () => {
             {/* + Note Button */}
             <button
               onClick={handleCreateNewNote}
-              className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-pine-700 hover:bg-pine-800 dark:bg-pine-600 dark:hover:bg-pine-500 text-on-accent text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer transition-colors"
+              className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-pine hover:bg-pine-800 dark:bg-pine dark:hover:bg-pine-500 text-on-accent text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span className="hidden sm:inline">Note</span>
@@ -1453,7 +1453,7 @@ export const NotesView: React.FC = () => {
               <a
                 href={viewingAttachment.dataUrl}
                 download={viewingAttachment.name}
-                className="px-3 py-1.5 rounded-xl bg-pine-600 text-on-accent font-bold flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-pine text-on-accent font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download</span>

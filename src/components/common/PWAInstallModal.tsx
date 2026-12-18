@@ -89,19 +89,19 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               </span>
               <ol className="space-y-2.5 text-xs text-muted">
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-pine-600 text-on-accent font-bold text-xs grid place-items-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-pine text-on-accent font-bold text-xs grid place-items-center shrink-0 mt-0.5">
                     1
                   </span>
                   <span>Tap the <b>Share</b> button <Share className="w-3.5 h-3.5 inline mx-0.5 text-pine-600" /> in Safari's bottom toolbar.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-pine-600 text-on-accent font-bold text-xs grid place-items-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-pine text-on-accent font-bold text-xs grid place-items-center shrink-0 mt-0.5">
                     2
                   </span>
                   <span>Scroll down and tap <b>"Add to Home Screen"</b> <PlusSquare className="w-3.5 h-3.5 inline mx-0.5 text-pine-600" /></span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-pine-600 text-on-accent font-bold text-xs grid place-items-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-pine text-on-accent font-bold text-xs grid place-items-center shrink-0 mt-0.5">
                     3
                   </span>
                   <span>Tap <b>Add</b> in the top right — GrowLedger will launch instantly from your home screen.</span>
@@ -114,7 +114,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
               {isInstallable ? (
                 <button
                   onClick={handleInstallClick}
-                  className="w-full min-h-[44px] py-3 px-6 rounded-2xl bg-pine-700 hover:bg-pine-600 active:scale-95 text-on-accent font-display font-bold text-sm shadow-lg shadow-pine-900/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full min-h-[44px] py-3 px-6 rounded-2xl bg-pine hover:bg-pine-strong active:scale-95 text-on-accent font-display font-bold text-sm shadow-lg shadow-pine-900/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Install Standalone App Now</span>

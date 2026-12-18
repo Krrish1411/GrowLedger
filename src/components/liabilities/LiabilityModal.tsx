@@ -360,7 +360,7 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
                 onClick={() => setInterestType('fixed')}
                 className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                   interestType === 'fixed'
-                    ? 'bg-pine-700 text-on-accent shadow-xs'
+                    ? 'bg-pine text-on-accent shadow-xs'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -371,7 +371,7 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
                 onClick={() => setInterestType('floating')}
                 className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                   interestType === 'floating'
-                    ? 'bg-pine-700 text-on-accent shadow-xs'
+                    ? 'bg-pine text-on-accent shadow-xs'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -582,7 +582,7 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
                 type="button"
                 onClick={() => setLinkToBank(!linkToBank)}
                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  linkToBank ? 'bg-pine-600' : 'bg-ink/20'
+                  linkToBank ? 'bg-pine' : 'bg-ink/20'
                 }`}
               >
                 <span

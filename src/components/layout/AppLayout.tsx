@@ -736,7 +736,7 @@ export const AppLayout: React.FC = () => {
               setIsQuickAddOpen(true);
             }}
             title="Quick Add Transaction"
-            className="h-12 px-4 rounded-full bg-pine-700 hover:bg-pine-600 text-on-accent shadow-xl flex items-center gap-2 text-sm font-bold transition-all hover:scale-[1.04] active:scale-[0.96] cursor-pointer"
+            className="h-12 px-4 rounded-full bg-pine hover:bg-pine-strong text-on-accent shadow-xl flex items-center gap-2 text-sm font-bold transition-all hover:scale-[1.04] active:scale-[0.96] cursor-pointer"
           >
             <Plus className="w-5 h-5 stroke-[2.5]" />
             <span>Quick Add</span>

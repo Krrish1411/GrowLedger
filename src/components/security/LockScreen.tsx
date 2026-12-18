@@ -253,7 +253,7 @@ export const LockScreen: React.FC = () => {
       <div className="w-full max-w-[588px] space-y-7">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-[74px] h-[74px] rounded-[20px] bg-pine-600 text-on-accent shadow-button-primary mb-1">
+          <div className="inline-flex items-center justify-center w-[74px] h-[74px] rounded-[20px] bg-pine text-on-accent shadow-button-primary mb-1">
             {isSelectedPasswordless ? (
               <Unlock className="w-9 h-9 stroke-[2.2]" />
             ) : (

@@ -388,7 +388,7 @@ export const PeopleLedgerView: React.FC = () => {
                   setInitialEntryType('lent');
                   setIsEntryModalOpen(true);
                 }}
-                className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
+                className="px-4 py-2 rounded-xl bg-pine hover:bg-pine-strong active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>New Entry</span>
@@ -706,7 +706,7 @@ export const PeopleLedgerView: React.FC = () => {
                     setEntryToEdit(undefined);
                     setIsEntryModalOpen(true);
                   }}
-                  className="px-4 py-2 rounded-xl bg-pine-700 text-on-accent text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-pine text-on-accent text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add First Entry</span>
@@ -905,7 +905,7 @@ export const PeopleLedgerView: React.FC = () => {
                               <div className="flex items-center gap-1.5 mt-1">
                                 <div className="w-16 bg-moss h-1 rounded-full overflow-hidden">
                                   <div
-                                    className="h-full bg-pine-600 rounded-full"
+                                    className="h-full bg-pine rounded-full"
                                     style={{ width: `${Math.min(100, progressPct)}%` }}
                                   />
                                 </div>
@@ -1151,7 +1151,7 @@ export const PeopleLedgerView: React.FC = () => {
                             </div>
                             <div className="w-full bg-moss h-1.5 rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-pine-600 rounded-full transition-all duration-300"
+                                className="h-full bg-pine rounded-full transition-all duration-300"
                                 style={{ width: `${Math.min(100, progressPct)}%` }}
                               />
                             </div>

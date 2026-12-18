@@ -249,7 +249,7 @@ export const StyledDatePicker: React.FC<StyledDatePickerProps> = ({
                     }}
                     className={`h-8 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-pine-700 text-on-accent shadow-sm'
+                        ? 'bg-pine text-on-accent shadow-sm'
                         : isToday
                         ? 'bg-pine-soft text-pine-text border border-pine/40'
                         : 'text-ink hover:bg-card2'

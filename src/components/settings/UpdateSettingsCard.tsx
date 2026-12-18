@@ -142,7 +142,7 @@ export const UpdateSettingsCard: React.FC = () => {
             aria-label="Automatic Daily Update Check"
             onClick={handleToggleAutoUpdate}
             className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
-              autoUpdate ? 'bg-pine-600 border-pine-600' : 'bg-card border-line'
+              autoUpdate ? 'bg-pine border-pine-600' : 'bg-card border-line'
             }`}
           >
             <span
