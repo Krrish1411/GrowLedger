@@ -67,7 +67,7 @@ export const WeeklyEnvelopeBar: React.FC<WeeklyEnvelopeBarProps> = ({
     try {
       const { toBlob } = await import('html-to-image');
       const blob = await toBlob(shareCardRef.current, {
-        pixelRatio: 2,
+        pixelRatio: 3,
         backgroundColor: '#FFFDF7',
         cacheBust: true,
       });

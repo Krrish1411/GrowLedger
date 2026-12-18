@@ -679,3 +679,7 @@ html.gl-route-transition::view-transition-new(root) {
   animation: none !important;
   transition: none !important;
 }
+
+.pdf-capturing [data-pdf-hide] {
+  display: none !important;
+}

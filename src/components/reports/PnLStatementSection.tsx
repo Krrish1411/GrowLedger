@@ -358,6 +358,7 @@ export const PnLStatementSection: React.FC<PnLStatementSectionProps> = ({
         </div>
 
         <button
+          data-pdf-hide
           onClick={handleExportPnLCSV}
           className="px-3.5 py-2 rounded-xl bg-pine hover:bg-pine-strong active:scale-[0.97] text-on-accent text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all shrink-0 self-start md:self-auto"
         >

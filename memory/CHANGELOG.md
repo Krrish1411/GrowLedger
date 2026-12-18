@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-18 — v2.4.1 Visual PDF Dark-Mode Fix, Share Card 3x & Vector PDF Hygiene
+- Fixed `exportDOMToPDF` (`src/services/export.ts`) so `white-paper` captures switch `data-mode="light"` + `data-theme="pine"` and wait 2 `requestAnimationFrame`s before capture (eliminating dark-card/dark-text clashes), while `screen` dark captures fill seamless `#0a0f0c` pages and `finally` cleanly restores prior DOM attributes.
+- Hid interactive controls during visual PDF capture via `.pdf-capturing [data-pdf-hide]` (`src/index.css`, `PnLStatementSection.tsx`), upgraded Household Cash share cards to `pixelRatio: 3` (`WeeklyEnvelopeBar.tsx`), and wrapped Category/Account/Note ledger rows in `pdfSafeText()` inside `exportComprehensiveDossierPDF`.
+- Kept version at `2.4.1` (`versionCode 23`), verified clean `tsc`, `lint`, `test:node`, and `build`, and deleted prompt artifact.
+
 ## 2026-12-18 — v2.4.1 SVG Charts Mobile-Width Fix, Cleanup & Version Bump
 - Added `ResizeObserver` `useContainerWidth` and responsive compact padding/tick cadence to `NetWorthAreaSvgChart` and `CashflowComposedSvgChart` in `src/components/charts/GrowSvgCharts.tsx`, removing `preserveAspectRatio="none"` so mobile and ultrawide chart labels/dots never distort, and hid 2px bar stubs on ₹0 months.
 - Deleted stray `bun.lock` from repository root so tooling stays strictly `npm` (`package-lock.json`).
@@ -43,7 +48,3 @@
 - Added Biometric-First Amount Reveal (`PrivacyAuthModal.tsx`, `GrowLedgerBiometricPlugin.authenticateOnly` custom prompt copy, `isNativeBiometricPromptActive()` guard in `nativeBiometric.ts` & `AuthContext.tsx`) strictly using `BIOMETRIC_STRONG` with zero `DEVICE_CREDENTIAL` fallback.
 - Created `android/app/src/main/res/drawable/ic_stat_growledger.xml`, set `LocalNotifications` defaults in `capacitor.config.ts`, and removed 500ms `AlarmManager` delay on `sendNativeNotification()` (`nativeNotification.ts`).
 - Built 2-way smart Notice Board (`buildUpdateAvailableNotice` + `fetchAllActiveRemoteNotices` in `updater.ts`, `v2.3.5-dev-note` in `public/notice.json`, `AppLayout.tsx` priority), platform-aware Settings copy + Capacitor `appStateChange` auto-lock (`SettingsView.tsx`, `UniversalBackupCard.tsx`, `AuthContext.tsx`), `.growledger` branding (`WelcomeLandingView.tsx`, `UniversalBackupCard.tsx`), and bumped to `v2.3.5` (`versionCode 16`).
-
-## 2026-12-17 — v2.3.4 Capacitor 8 Double-IME Keyboard Fix & Native Biometric Onboarding Verification
-- Removed duplicate `ViewCompat.setOnApplyWindowInsetsListener` from `MainActivity.java` and configured `plugins.SystemBars.insetsHandling: 'css'` in `capacitor.config.ts` so Capacitor 8's built-in `SystemBars` handles `systemBars`/`ime` once without a dark-grey gap above Gboard.
-- Added `authenticateOnly` in `GrowLedgerBiometricPlugin.java` + `verifyNativeBiometric()` in `nativeBiometric.ts` and wired instant native biometric verification + pre-unmount `saveVaultBiometricSecret()` ordering in `OnboardingModal.tsx`; bumped to `v2.3.4` (`versionCode 15`).

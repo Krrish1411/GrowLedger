@@ -996,9 +996,9 @@ export async function exportComprehensiveDossierPDF(data: ComprehensiveReportDat
       return [
         formatReadableDate(t.date),
         t.type.toUpperCase(),
-        t.categoryId ? catMap.get(t.categoryId) || 'General' : 'Transfer',
-        accMap.get(t.accountId) || 'Account',
-        desc.substring(0, 36),
+        pdfSafeText(t.categoryId ? catMap.get(t.categoryId) || 'General' : 'Transfer'),
+        pdfSafeText(accMap.get(t.accountId) || 'Account'),
+        pdfSafeText(desc.substring(0, 36)),
         `${t.type === 'expense' ? '-' : '+'}${currencySymbol}${formatRawNumber(t.amount, vault.numberFormat)}`,
       ];
     });
@@ -1057,35 +1057,65 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
   const blockEls = Array.from(element.querySelectorAll<HTMLElement>('[data-pdf-block]'));
   const targets = blockEls.length > 0 ? blockEls : [element];
 
-  const wasDocDark = document.documentElement.classList.contains('dark');
+  const rootEl = document.documentElement;
+  const wasDocDark =
+    rootEl.classList.contains('dark') || rootEl.getAttribute('data-mode') === 'dark';
   const wasElDark = element.classList.contains('dark');
+  const prevDataMode = rootEl.getAttribute('data-mode');
+  const prevDataTheme = rootEl.getAttribute('data-theme');
   const prevBg = element.style.backgroundColor;
   const prevColor = element.style.color;
 
+  const isDarkCanvas = theme === 'screen' && wasDocDark;
+
+  const paintPageBg = () => {
+    if (isDarkCanvas) {
+      pdf.setFillColor(10, 15, 12); // #0a0f0c seamless dark page
+      pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+    }
+  };
+
   element.classList.add('pdf-capturing');
   document.body.classList.add('pdf-capturing');
+
   if (theme === 'white-paper') {
-    document.documentElement.classList.remove('dark');
+    rootEl.classList.remove('dark');
+    rootEl.setAttribute('data-mode', 'light');
+    if (prevDataTheme === 'night') {
+      rootEl.setAttribute('data-theme', 'pine');
+    }
     element.classList.remove('dark');
     element.style.backgroundColor = '#ffffff';
     element.style.color = '#0f172a';
   }
 
+  // Wait 2 animation frames so CSS custom properties & computed styles fully flush before capture
+  await new Promise<void>((resolve) =>
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()))
+  );
+
   try {
+    paintPageBg();
     let cursorY = margin;
     let pageNum = 0;
 
     const addFooter = (pIdx: number) => {
       pdf.setFontSize(8);
-      pdf.setTextColor(140, 140, 140);
-      pdf.text(`GrowLedger Snapshot • Page ${pIdx + 1}`, pageWidth / 2, pageHeight - 4, { align: 'center' });
+      if (isDarkCanvas) {
+        pdf.setTextColor(148, 163, 184);
+      } else {
+        pdf.setTextColor(140, 140, 140);
+      }
+      pdf.text(`GrowLedger Snapshot • Page ${pIdx + 1}`, pageWidth / 2, pageHeight - 4, {
+        align: 'center',
+      });
     };
 
     for (const block of targets) {
       const canvas = await toCanvas(block, {
         pixelRatio: 2,
         cacheBust: true,
-        backgroundColor: theme === 'white-paper' ? '#ffffff' : '#0e1615',
+        backgroundColor: theme === 'white-paper' ? '#ffffff' : isDarkCanvas ? '#0a0f0c' : '#ffffff',
       });
 
       if (canvas.width === 0 || canvas.height === 0) continue;
@@ -1098,6 +1128,7 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
         if (blockPdfHeight > remaining && cursorY > margin) {
           addFooter(pageNum);
           pdf.addPage();
+          paintPageBg();
           pageNum++;
           cursorY = margin;
         }
@@ -1109,6 +1140,7 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
         if (cursorY > margin) {
           addFooter(pageNum);
           pdf.addPage();
+          paintPageBg();
           pageNum++;
           cursorY = margin;
         }
@@ -1121,7 +1153,8 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
           sliceCanvas.height = sliceHeight;
           const ctx = sliceCanvas.getContext('2d');
           if (ctx) {
-            ctx.fillStyle = theme === 'white-paper' ? '#ffffff' : '#0e1615';
+            ctx.fillStyle =
+              theme === 'white-paper' ? '#ffffff' : isDarkCanvas ? '#0a0f0c' : '#ffffff';
             ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
             ctx.drawImage(canvas, 0, renderedHeight, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
           }
@@ -1132,6 +1165,7 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
           if (renderedHeight < canvas.height) {
             addFooter(pageNum);
             pdf.addPage();
+            paintPageBg();
             pageNum++;
           } else {
             cursorY = margin + slicePdfHeight + blockGap;
@@ -1152,7 +1186,17 @@ export async function exportDOMToPDF(options: ScreenCapturePdfOptions): Promise<
     element.classList.remove('pdf-capturing');
     document.body.classList.remove('pdf-capturing');
     if (theme === 'white-paper') {
-      if (wasDocDark) document.documentElement.classList.add('dark');
+      if (wasDocDark) rootEl.classList.add('dark');
+      if (prevDataMode !== null) {
+        rootEl.setAttribute('data-mode', prevDataMode);
+      } else {
+        rootEl.removeAttribute('data-mode');
+      }
+      if (prevDataTheme !== null) {
+        rootEl.setAttribute('data-theme', prevDataTheme);
+      } else {
+        rootEl.removeAttribute('data-theme');
+      }
       if (wasElDark) element.classList.add('dark');
       element.style.backgroundColor = prevBg;
       element.style.color = prevColor;

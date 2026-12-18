@@ -63,8 +63,8 @@
   - `parseStatementDate` strictly rejects impossible dates (e.g. `31/11/26`, `29/02/25`) and flags/skips invalid rows instead of coercing them.
 - **PDF, CSV & Excel Exports (`src/services/export.ts`, `src/components/reports/PnLStatementSection.tsx`, `src/utils/pdfText.ts`, `src/index.css`):**
   - All CSV exports neutralize spreadsheet formula prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`).
-  - Vector PDFs sanitize all text and `autoTable` cells with `pdfSafeText` so `₹` and Unicode glyphs never render garbled.
-  - Visual PDFs (`exportDOMToPDF`) capture `[data-pdf-block]` blocks individually with `.pdf-capturing` unclip rules so cards aren't cut across page breaks or clipped by `.truncate`.
+  - Vector PDFs sanitize all text and `autoTable` cells (including Category, Account, and Note ledger rows) with `pdfSafeText` so `₹`, emojis, and Unicode glyphs never render garbled.
+  - Visual PDFs (`exportDOMToPDF`) capture `[data-pdf-block]` blocks individually with `.pdf-capturing` unclip rules & `[data-pdf-hide]` button hiding, switch `data-mode="light"` (`data-theme="pine"` if `'night'`) + wait 2 `requestAnimationFrame`s before `white-paper` capture (and fill `#0a0f0c` pages in `screen` dark mode), and cleanly restore theme attributes in `finally`.
 
 ## 5. Cross-Platform & Governance Rules
 - **Native Service Worker cleanup (`src/main.tsx`):** Never enable PWA Service Worker inside Capacitor Android or Electron Desktop (must unregister SW & clear caches to avoid stale bundle traps).
