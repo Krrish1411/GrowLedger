@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { flushPendingAutoBackup } from './services/autoBackupQueue';
 import { PrivacyProvider } from './context/PrivacyContext';
 import { DialogProvider } from './context/DialogContext';
 import { LensProvider, useLens } from './context/LensContext';
@@ -47,7 +48,6 @@ const AuthenticatedApp: React.FC = () => {
   const { isUnlocked, isLoading, isWelcomePreviewOpen, closeWelcomePage, allVaults } = useAuth();
 
   React.useEffect(() => {
-    if (isUnlocked) return;
     const electronAPI = (window as unknown as {
       electronAPI?: {
         app?: {
@@ -58,12 +58,14 @@ const AuthenticatedApp: React.FC = () => {
     }).electronAPI;
     if (!electronAPI?.app?.onPrepareClose || !electronAPI?.app?.notifyCloseReady) return;
     const unsub = electronAPI.app.onPrepareClose(() => {
-      electronAPI.app?.notifyCloseReady?.();
+      void flushPendingAutoBackup('close').finally(() => {
+        electronAPI.app?.notifyCloseReady?.();
+      });
     });
     return () => {
       if (typeof unsub === 'function') unsub();
     };
-  }, [isUnlocked]);
+  }, []);
 
   if (isLoading) {
     return (

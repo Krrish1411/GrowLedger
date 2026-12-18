@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-18 — v2.3.9 Surgical Patch: Auto-Backup on Lock, DailyGuideModal, Invalid-File Toast, Notice Cadence & Simple Mode Top Bar
+- Wired `stageEncryptedAutoBackup()` and `flushPendingAutoBackup()` in `AppLayout.tsx` and root `App.tsx` `onPrepareClose` so Save-on-Lock and locked Electron close work end-to-end.
+- Wired `DailyGuideModal.tsx` into `SettingsView.tsx`, `CommandPalette.tsx` (`openGuide: true`), and `SimpleHomeView.tsx`, and added the Simple Mode top action bar (`Full App ↗`, Privacy, Lock) + `useSlidingPill` language switcher.
+- Added visible invalid-file toast + inline banner in `UniversalBackupCard.tsx`, updated `public/notice.json` + `updater.ts` cache-busting, and bumped to `v2.3.9` (`versionCode 20`).
+
 ## 2026-12-18 — v2.3.8 Master Audit, Dark-Mode Accent Contrast, Settings Reorganization & Auto-Backup on Lock
 - Fixed custom accent dark-mode text contrast (`--on-accent` / `text-on-accent` across 48 files + live `AccentColorModal` Apply button).
 - Reorganized `SettingsView` into 5 tabs (`General`, `Customize`, `Security`, `Backups`, `Storage`) with `useSlidingPill` spring animation, mobile scroll chevrons, `Ctrl+K` Settings section indexing (`CommandPalette.tsx`), and `APP_CHANNEL` fix (`UpdateSettingsCard.tsx`).

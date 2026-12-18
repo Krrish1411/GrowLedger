@@ -238,9 +238,10 @@ export const UniversalBackupCard: React.FC = () => {
     e.target.value = '';
     if (!file) return;
     if (!isAllowedBackupFile(file)) {
-      setImportError(
-        'Unsupported file selected. Please choose a .growledger, .khataghar, .json, or .sqlite backup file.'
-      );
+      const msg =
+        'Unsupported file. Please choose a .growledger, .khataghar, .json, or .sqlite backup file.';
+      toast({ message: msg, duration: 5000 });
+      setImportError(msg);
       return;
     }
 
@@ -261,10 +262,9 @@ export const UniversalBackupCard: React.FC = () => {
       try {
         inspected = inspectBackupPayload(text, file.name);
       } catch {
-        setImportError('Invalid backup file: Not valid JSON/GrowLedger data.');
-        setIsPendingEncrypted(true);
-        setImportStep('decrypt_first');
-        setIsImportModalOpen(true);
+        const msg = 'Invalid backup file: no valid GrowLedger data found.';
+        toast({ message: msg, duration: 5000 });
+        setImportError(msg);
         return;
       }
 
@@ -460,6 +460,12 @@ export const UniversalBackupCard: React.FC = () => {
             </Button>
           </div>
         </div>
+
+        {importError && !isImportModalOpen && (
+          <div className="p-3 rounded-xl bg-flare-soft border border-flare/30 text-flare-text text-xs font-semibold">
+            {importError}
+          </div>
+        )}
 
         {/* Auto-Backup on Close Toggle & Retention Limit */}
         <div className="pt-3 mt-1 border-t border-line space-y-3">

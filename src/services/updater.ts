@@ -519,7 +519,7 @@ export async function fetchPendingRemoteNotices(
       return [];
     }
 
-    const payload = await safeFetchJson<unknown>(REMOTE_NOTICE_URL, 6000);
+    const payload = await safeFetchJson<unknown>(`${REMOTE_NOTICE_URL}?t=${Date.now()}`, 6000);
     if (!payload) {
       return [];
     }
@@ -622,7 +622,7 @@ export async function fetchAllActiveRemoteNotices(
   try {
     const [dist, payload, remoteVersion] = await Promise.all([
       detectDistribution(),
-      safeFetchJson<unknown>(REMOTE_NOTICE_URL, 6000),
+      safeFetchJson<unknown>(`${REMOTE_NOTICE_URL}?t=${Date.now()}`, 6000),
       fetchRemoteVersionInfo().catch(() => null),
     ]);
 
@@ -652,7 +652,7 @@ export async function fetchMilestoneRemoteNotices(
   currentVersion: string = APP_VERSION
 ): Promise<RemoteNoticeInfo[]> {
   try {
-    const payload = await safeFetchJson<unknown>(REMOTE_NOTICE_URL, 6000);
+    const payload = await safeFetchJson<unknown>(`${REMOTE_NOTICE_URL}?t=${Date.now()}`, 6000);
     if (!payload) return [];
     const dist = await detectDistribution();
     const shownInMilestone = getMilestoneShownNoticeIds(context);

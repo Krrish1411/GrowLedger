@@ -31,12 +31,13 @@
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest"
     },
     {
-      "id": "v2.3.8-release",
+      "id": "v2.3.9-release",
+      "latestVersion": "2.3.9",
       "enabled": true,
       "type": "info",
       "platforms": ["all"],
-      "title": "You're on GrowLedger v2.3.5 — Message from the Developer",
-      "message": "Thanks for using GrowLedger! v2.3.5 brings Biometric-First Amount Reveal, instant GrowLedger-branded Android notifications, Android app-switch lock improvements, and Calm Money motion.",
+      "title": "You're on GrowLedger v2.3.9 — What's New",
+      "message": "v2.3.9 brings readable dark-mode custom accents, reorganized Settings with Ctrl+K search, a 3-language Daily Life Guide, silent Auto-Backup on Vault Lock, and cleaner Android biometrics & backup validation.",
       "bullets": [
         "100% offline, zero tracking, hardware-bound BIOMETRIC_STRONG protection — your ledger stays strictly on your device.",
         "Spotted a bug or have an idea? Reach out anytime on GitHub Issues or Instagram (@krrish_1411).",

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { useVault } from '../context/VaultContext';
 import { useAuth } from '../context/AuthContext';
 import { useLens } from '../context/LensContext';
@@ -21,6 +21,7 @@ import { getEffectiveSimpleLang } from '../domain/householdPrefs';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  BookOpen,
   Calculator,
   PlusCircle,
   Banknote,
@@ -29,6 +30,13 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
+import { useSlidingPill } from '../hooks/useSlidingPill';
+
+const DailyGuideModal = lazy(() =>
+  import('../components/common/DailyGuideModal').then((m) => ({
+    default: m.DailyGuideModal,
+  }))
+);
 
 export const SimpleHomeView: React.FC = () => {
   const { activeVault, accounts, transactions, addAccount, householdPrefs, updateHouseholdPrefs } =
@@ -45,6 +53,9 @@ export const SimpleHomeView: React.FC = () => {
     void updateHouseholdPrefs({ simpleLang: next });
   };
   const [isCountOpen, setIsCountOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const { containerRef: langRef, registerItem: registerLang, pillStyle: langPillStyle } =
+    useSlidingPill(lang);
   const [quickAddMode, setQuickAddMode] = useState<TransactionEntryMode | null>(null);
 
   const baseCurrency = activeVault?.currency || 'INR';
@@ -64,49 +75,84 @@ export const SimpleHomeView: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-md min-h-[calc(100dvh-2.5rem)] flex flex-col justify-between gap-6 py-4 text-lg">
       <div className="space-y-5">
-        {/* Top Bar: Language Chooser + 1-Tap Privacy Toggle */}
-        <div className="flex items-center gap-2">
-          <div
-            className="grid grid-cols-3 gap-2 flex-1 min-w-0"
-            role="group"
-            aria-label="Simple mode language"
-          >
-            {(
-              [
-                { code: 'en', label: 'English' },
-                { code: 'hi', label: 'हिन्दी' },
-                { code: 'gu', label: 'ગુજરાતી' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.code}
-                type="button"
-                onClick={() => handleChangeLang(opt.code)}
-                aria-pressed={lang === opt.code}
-                className={`min-h-[48px] px-2 rounded-2xl border text-base font-bold transition-colors cursor-pointer truncate ${
-                  lang === opt.code
-                    ? 'bg-pine text-on-accent border-pine shadow-btn'
-                    : 'bg-card border-line text-muted hover:text-ink'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+        {/* Top Action Bar: Vault Name + Full App + Privacy + Lock */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-8 h-8 rounded-xl bg-pine text-on-accent flex items-center justify-center font-bold text-sm shrink-0">
+              G
+            </span>
+            <span className="text-sm font-bold text-ink truncate">
+              {activeVault?.name || 'GrowLedger'}
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={togglePrivacy}
-            title={isPrivacyMode ? 'Show numbers' : 'Hide numbers (Privacy mode)'}
-            aria-label="Toggle Privacy Mask"
-            className={`shrink-0 min-w-[40px] min-h-[40px] h-12 w-12 rounded-2xl border flex items-center justify-center transition-all cursor-pointer ${
-              isPrivacyMode
-                ? 'bg-mari-soft border-mari text-mari-text'
-                : 'bg-card border-line text-muted hover:text-ink hover:border-pine'
-            }`}
-          >
-            {isPrivacyMode ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setLens('essentials')}
+              className="min-h-[40px] px-3 rounded-xl bg-card border border-line text-xs font-bold text-pine-text hover:bg-moss transition-colors cursor-pointer"
+            >
+              Full App ↗
+            </button>
+
+            <button
+              type="button"
+              onClick={togglePrivacy}
+              title={isPrivacyMode ? 'Show numbers' : 'Hide numbers (Privacy mode)'}
+              aria-label="Toggle Privacy Mask"
+              className={`min-w-[40px] min-h-[40px] rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
+                isPrivacyMode
+                  ? 'bg-mari-soft border-mari text-mari-text'
+                  : 'bg-card border-line text-muted hover:text-ink hover:border-pine'
+              }`}
+            >
+              {isPrivacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={lockVault}
+              title="Lock Vault"
+              aria-label="Lock Vault"
+              className="min-w-[40px] min-h-[40px] rounded-xl bg-card border border-line text-muted hover:text-ink hover:border-pine flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <Lock className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Language Chooser with Sliding Pill */}
+        <div
+          ref={langRef}
+          className="relative grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-card border border-line"
+          role="group"
+          aria-label="Simple mode language"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1 bottom-1 rounded-xl bg-pine shadow-btn transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={langPillStyle}
+          />
+          {(
+            [
+              { code: 'en', label: 'English' },
+              { code: 'hi', label: 'हिन्दी' },
+              { code: 'gu', label: 'ગુજરાતી' },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.code}
+              ref={registerLang(opt.code)}
+              type="button"
+              onClick={() => handleChangeLang(opt.code)}
+              aria-pressed={lang === opt.code}
+              className={`relative z-10 min-h-[44px] px-2 rounded-xl text-base font-bold transition-colors cursor-pointer truncate ${
+                lang === opt.code ? 'text-on-accent' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
 
         {/* Gentle 2+ day cash-count nudge */}
@@ -277,6 +323,14 @@ export const SimpleHomeView: React.FC = () => {
           </button>
           <button
             type="button"
+            onClick={() => setIsGuideOpen(true)}
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-card border border-line text-muted hover:text-ink font-semibold cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Tips &amp; Guide</span>
+          </button>
+          <button
+            type="button"
             onClick={openWelcomePage}
             className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-card border border-line text-pine-text hover:bg-moss font-semibold cursor-pointer"
           >
@@ -285,6 +339,12 @@ export const SimpleHomeView: React.FC = () => {
           </button>
         </div>
       </footer>
+
+      {isGuideOpen && (
+        <Suspense fallback={null}>
+          <DailyGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
+        </Suspense>
+      )}
 
       {cashAccount && isCountOpen && (
         <CountCashSheet

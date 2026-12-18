@@ -56,6 +56,11 @@ const SyncMergedVaultModal = lazy(() =>
     default: m.SyncMergedVaultModal,
   }))
 );
+const DailyGuideModal = lazy(() =>
+  import('../components/common/DailyGuideModal').then((m) => ({
+    default: m.DailyGuideModal,
+  }))
+);
 const SupportCoffeeModal = lazy(() =>
   import('../components/common/SupportCoffeeModal').then((m) => ({
     default: m.SupportCoffeeModal,
@@ -115,10 +120,14 @@ export const SettingsView: React.FC = () => {
     const state = location.state as {
       tab?: 'general' | 'customize' | 'security' | 'storage' | 'backups';
       sectionId?: string;
+      openGuide?: boolean;
       highlightNonce?: number;
     } | null;
     if (!state?.tab) return;
     setActiveTab(state.tab);
+    if (state.openGuide) {
+      setIsGuideOpen(true);
+    }
     if (!state.sectionId) return;
     const targetId = state.sectionId;
     const timer = window.setTimeout(() => {
@@ -148,6 +157,7 @@ export const SettingsView: React.FC = () => {
 
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [isSupportPreviewOpen, setIsSupportPreviewOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const handleUpdateBaseCurrency = async (val: CurrencyCode) => {
     await updateVaultSettings({ currency: val });
@@ -653,6 +663,29 @@ export const SettingsView: React.FC = () => {
             </button>
           </div>
 
+          {/* ── DAILY LIFE GUIDE & POWER TIPS ───────────────────────── */}
+          <div
+            id="settings-guide"
+            className={`rounded-card border border-line bg-card p-5 sm:p-6 shadow-card lift flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-shadow ${
+              highlightedSectionId === 'settings-guide' ? 'ring-2 ring-pine' : ''
+            }`}
+          >
+            <div className="space-y-1 min-w-0">
+              <h3 className="text-sm font-bold text-ink">Daily Life Guide &amp; Power Tips</h3>
+              <p className="text-xs text-muted leading-relaxed">
+                English • हिन्दी • ગુજરાતી — Daily household cash routine, Simple vs Pro guide &amp; hidden power features
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsGuideOpen(true)}
+              className="px-4 py-2.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-btn inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all shrink-0 self-start sm:self-center"
+            >
+              <span>Open Guide</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
         </div>
       )}
 
@@ -741,6 +774,12 @@ export const SettingsView: React.FC = () => {
           <div className="gl-skeleton-handoff space-y-6">
             <UniversalBackupCard />
           </div>
+        </Suspense>
+      )}
+
+      {isGuideOpen && (
+        <Suspense fallback={null}>
+          <DailyGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
         </Suspense>
       )}
 

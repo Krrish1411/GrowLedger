@@ -112,7 +112,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         kind: 'route' as const,
         onSelect: () => {
           navigate('/settings', {
-            state: { tab: item.tab, sectionId: item.sectionId, highlightNonce: Date.now() },
+            state: {
+              tab: item.tab,
+              sectionId: item.sectionId,
+              openGuide: item.id === 'set-guide',
+              highlightNonce: Date.now(),
+            },
           });
           onClose();
         },

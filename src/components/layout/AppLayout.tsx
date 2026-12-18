@@ -40,6 +40,7 @@ import { getStoredAutoBackupLimit } from '../../domain/accountLifecycle';
 import { isTouchOrMobileViewport } from '../../utils/runtime';
 import { formatDateISO } from '../../utils/dates';
 import { scrollToPageTop, saveRouteScrollPosition, consumeRouteScrollPosition } from '../../utils/scrollLock';
+import { stageEncryptedAutoBackup, flushPendingAutoBackup } from '../../services/autoBackupQueue';
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 
@@ -241,13 +242,19 @@ export const AppLayout: React.FC = () => {
 
   // Auto-Backup on Close (Pre-encrypted with AES-256-GCM using in-memory sessionKey; zero plaintext leak)
   useEffect(() => {
-    if (!activeVault || !sessionKey || isDemoMode) {
+    if (isDemoMode) {
+      encryptedBackupRef.current = null;
+      stageEncryptedAutoBackup(null);
+      return;
+    }
+    if (!activeVault || !sessionKey) {
       encryptedBackupRef.current = null;
       return;
     }
     const isEnabled = localStorage.getItem(AUTO_BACKUP_CLOSE_KEY) !== 'false';
     if (!isEnabled) {
       encryptedBackupRef.current = null;
+      stageEncryptedAutoBackup(null);
       return;
     }
 
@@ -292,6 +299,7 @@ export const AppLayout: React.FC = () => {
       const prepared = { filename, ciphertextJson, stateSig };
       if (!cancelled) {
         encryptedBackupRef.current = prepared;
+        stageEncryptedAutoBackup(prepared);
       }
       return prepared;
     };
@@ -333,28 +341,8 @@ export const AppLayout: React.FC = () => {
       };
     }).electronAPI?.system;
 
-    const removeElectronCloseListener = winSys?.onPrepareClose
-      ? winSys.onPrepareClose(() => {
-          void flushElectronBackup().finally(() => {
-            winSys.notifyCloseReady?.();
-          });
-        })
-      : undefined;
-
     const handleBeforeUnload = () => {
-      try {
-        if (localStorage.getItem(AUTO_BACKUP_CLOSE_KEY) === 'false') return;
-        const prepared = encryptedBackupRef.current;
-        if (!prepared) return;
-        const maxBackups = getStoredAutoBackupLimit();
-        if (winSys?.saveAutoBackup) {
-          void winSys.saveAutoBackup(prepared.filename, prepared.ciphertextJson, maxBackups);
-        } else if (!Capacitor.isNativePlatform()) {
-          void downloadFile(prepared.ciphertextJson, prepared.filename, 'application/octet-stream');
-        }
-      } catch {
-        // ignore errors during unload
-      }
+      void flushPendingAutoBackup('close');
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);
@@ -365,29 +353,10 @@ export const AppLayout: React.FC = () => {
         if (!isActive && localStorage.getItem(AUTO_BACKUP_CLOSE_KEY) !== 'false') {
           void (async () => {
             try {
-              const prepared = encryptedBackupRef.current || (await buildPreparedBackup());
-              if (lastSavedAndroidBackupSigRef.current === prepared.stateSig) {
-                return;
+              if (!encryptedBackupRef.current) {
+                await buildPreparedBackup();
               }
-              const maxRetained = getStoredAutoBackupLimit();
-              await downloadFile(
-                prepared.ciphertextJson,
-                prepared.filename,
-                'application/octet-stream',
-                {
-                  replaceExisting: true,
-                  prunePrefix: 'GrowLedger-AutoBackup-',
-                  maxRetained,
-                  notifyToast: false,
-                }
-              );
-              lastSavedAndroidBackupSigRef.current = prepared.stateSig;
-              try {
-                localStorage.setItem('growledger_last_auto_backup_name', prepared.filename);
-                localStorage.setItem('growledger_last_auto_backup_at', new Date().toISOString());
-              } catch {
-                // ignore storage errors
-              }
+              await flushPendingAutoBackup('background');
             } catch {
               // ignore
             }
@@ -404,7 +373,6 @@ export const AppLayout: React.FC = () => {
       cancelled = true;
       window.clearTimeout(timer);
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      removeElectronCloseListener?.();
       if (capListener) {
         void capListener.remove();
       }
