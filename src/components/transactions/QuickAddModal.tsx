@@ -78,11 +78,6 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
   } = useVault();
 
   const [entryMode, setEntryMode] = useState<TransactionEntryMode>(initialType);
-  const {
-    containerRef: typeContainerRef,
-    registerItem: registerTypeItem,
-    pillStyle: typePillStyle,
-  } = useSlidingPill(entryMode);
   const [amount, setAmount] = useState('');
   const [accountId, setAccountId] = useState('');
   const [toAccountId, setToAccountId] = useState('');
@@ -108,6 +103,28 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
   const [saleUnits, setSaleUnits] = useState('');
   const [salePricePerUnit, setSalePricePerUnit] = useState('');
   const [debtSubMode, setDebtSubMode] = useState<'emi' | 'repayment' | 'received'>('emi');
+
+  const pillTrigger = `${isOpen}:${entryMode}`;
+  const {
+    containerRef: typeContainerRef,
+    registerItem: registerTypeItem,
+    pillStyle: typePillStyle,
+  } = useSlidingPill(entryMode, isOpen);
+  const {
+    containerRef: investPillRef,
+    registerItem: registerInvestItem,
+    pillStyle: investPillStyle,
+  } = useSlidingPill(investSubMode, pillTrigger);
+  const {
+    containerRef: debtPillRef,
+    registerItem: registerDebtItem,
+    pillStyle: debtPillStyle,
+  } = useSlidingPill(debtSubMode, pillTrigger);
+  const {
+    containerRef: peoplePillRef,
+    registerItem: registerPeopleItem,
+    pillStyle: peoplePillStyle,
+  } = useSlidingPill(peopleType, pillTrigger, true);
 
   // Inline modal states (open nested modals without leaving QuickAdd)
   const [isAssetModalOpen, setIsAssetModalOpen] = useState(false);
@@ -898,7 +915,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           <span
             aria-hidden="true"
             style={typePillStyle}
-            className="pointer-events-none absolute top-1 bottom-1 rounded-xl bg-pine shadow-sm transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-xl bg-pine shadow-sm transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
           />
           {[
             { id: 'expense', label: 'Spend', icon: <ArrowUpRight className="w-3.5 h-3.5" /> },
@@ -1096,24 +1113,44 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           <div className={`p-3.5 rounded-2xl border space-y-3 ${entryMode === 'redeem' || investSubMode === 'sell' ? 'bg-flare-50/40 dark:bg-flare-950/20 border-flare-200/60 dark:border-flare-800/50' : 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200/60 dark:border-emerald-800/50'}`}>
             {/* Sub-mode toggle: Buy vs Sell (only in invest mode) */}
             {entryMode === 'invest' && (
-              <div className="flex items-center gap-1.5 p-1 bg-card/70 rounded-xl border border-line">
+              <div
+                ref={investPillRef}
+                className="relative flex items-center gap-1 p-1 bg-card/70 rounded-xl border border-line"
+                role="tablist"
+                aria-label="Investment action"
+              >
+                <span
+                  aria-hidden="true"
+                  style={investPillStyle}
+                  className={`pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg shadow-sm transition-[transform,width,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    investSubMode === 'sell' ? 'bg-rose-600' : 'bg-pine'
+                  }`}
+                />
                 {[
-                  { id: 'buy', label: '📈 Buy / Invest', color: 'bg-emerald-600 text-white' },
-                  { id: 'sell', label: '📤 Sell / Redeem', color: 'bg-flare-600 text-white' },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setInvestSubMode(m.id as 'buy' | 'sell')}
-                    className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
-                      investSubMode === m.id
-                        ? `${m.color} ring-2 ring-emerald-400 ring-offset-1 ring-offset-card shadow-sm scale-[1.02]`
-                        : 'text-muted hover:text-ink hover:bg-moss'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
+                  { id: 'buy', label: '📈 Buy / Invest' },
+                  { id: 'sell', label: '📤 Sell / Redeem' },
+                ].map((m) => {
+                  const isActive = investSubMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      ref={registerInvestItem(m.id)}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setInvestSubMode(m.id as 'buy' | 'sell')}
+                      className={`relative z-10 flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-colors cursor-pointer text-center ${
+                        isActive
+                          ? m.id === 'sell'
+                            ? 'text-white'
+                            : 'text-on-accent'
+                          : 'text-muted hover:text-ink'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -1210,25 +1247,39 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           /* Debt Payment Section: EMI / Repayment / Loan Received Toggle */
           <div className="p-3.5 rounded-2xl bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/50 space-y-3">
             {/* Sub-mode toggle */}
-            <div className="flex items-center gap-1.5 p-1 bg-card/70 rounded-xl border border-line">
+            <div
+              ref={debtPillRef}
+              className="relative flex items-center gap-1 p-1 bg-card/70 rounded-xl border border-line"
+              role="tablist"
+              aria-label="Debt action"
+            >
+              <span
+                aria-hidden="true"
+                style={debtPillStyle}
+                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-pine shadow-sm transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              />
               {[
                 { id: 'emi', label: '💳 Pay Monthly EMI' },
                 { id: 'repayment', label: '💸 Loan / Debt Repaid' },
                 { id: 'received', label: '🏦 Loan Received' },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setDebtSubMode(m.id as 'emi' | 'repayment' | 'received')}
-                  className={`flex-1 py-1.5 px-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
-                    debtSubMode === m.id
-                      ? 'bg-amber-600 text-white ring-2 ring-amber-400 ring-offset-1 ring-offset-card shadow-sm scale-[1.02]'
-                      : 'text-muted hover:text-ink hover:bg-moss'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
+              ].map((m) => {
+                const isActive = debtSubMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    ref={registerDebtItem(m.id)}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setDebtSubMode(m.id as 'emi' | 'repayment' | 'received')}
+                    className={`relative z-10 flex-1 py-1.5 px-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer text-center ${
+                      isActive ? 'text-on-accent' : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">
@@ -1343,7 +1394,17 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
               <label className="block text-xs font-bold uppercase tracking-wider text-violet-800 dark:text-violet-300 mb-1.5">
                 People Record Type
               </label>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-card rounded-xl border border-line">
+              <div
+                ref={peoplePillRef}
+                className="relative grid grid-cols-3 gap-1.5 p-1 bg-card rounded-xl border border-line"
+                role="tablist"
+                aria-label="People entry type"
+              >
+                <span
+                  aria-hidden="true"
+                  style={peoplePillStyle}
+                  className="pointer-events-none absolute top-0 left-0 rounded-lg bg-pine shadow-sm transition-[transform,width,height] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                />
                 {[
                   { id: 'lent', label: '🤝 Lent (Out)' },
                   { id: 'borrowed', label: '📥 Borrowed (In)' },
@@ -1356,12 +1417,13 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   return (
                     <button
                       key={pt.id}
+                      ref={registerPeopleItem(pt.id)}
                       type="button"
+                      role="tab"
+                      aria-selected={isSel}
                       onClick={() => setPeopleType(pt.id as any)}
-                      className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
-                        isSel
-                          ? 'bg-violet-600 text-white shadow-sm ring-2 ring-violet-400 ring-offset-1 ring-offset-card scale-[1.02]'
-                          : 'text-muted hover:text-ink hover:bg-moss'
+                      className={`relative z-10 py-1.5 px-2 rounded-lg text-xs font-bold transition-colors cursor-pointer text-center ${
+                        isSel ? 'text-on-accent' : 'text-muted hover:text-ink'
                       }`}
                     >
                       <div>{pt.label}</div>

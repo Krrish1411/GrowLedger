@@ -67,7 +67,7 @@ export async function flushPendingAutoBackup(
         prunePrefix: 'GrowLedger-AutoBackup-',
         maxRetained,
       });
-    } else if (reason === 'close' || reason === 'manual') {
+    } else if (reason === 'manual') {
       await saveAppFile({
         content: snapshot.ciphertextJson,
         filename: snapshot.filename,

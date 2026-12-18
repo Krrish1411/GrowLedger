@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export function useSlidingPill(activeKey: string) {
+export function useSlidingPill(
+  activeKey: string,
+  triggerKey?: unknown,
+  trackVertical = false
+) {
   const containerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Record<string, HTMLElement | null>>({});
   const [pillStyle, setPillStyle] = useState<{
     transform: string;
     width: string;
+    height?: string;
     opacity: number;
   }>({
     transform: 'translate3d(0px, 0, 0)',
     width: '0px',
+    ...(trackVertical ? { height: '0px' } : {}),
     opacity: 0,
   });
 
@@ -29,12 +35,23 @@ export function useSlidingPill(activeKey: string) {
     }
     const left = activeEl.offsetLeft;
     const width = activeEl.offsetWidth;
+    if (trackVertical) {
+      const top = activeEl.offsetTop;
+      const height = activeEl.offsetHeight;
+      setPillStyle({
+        transform: `translate3d(${left}px, ${top}px, 0)`,
+        width: `${width}px`,
+        height: `${height}px`,
+        opacity: width > 0 && height > 0 ? 1 : 0,
+      });
+      return;
+    }
     setPillStyle({
       transform: `translate3d(${left}px, 0, 0)`,
       width: `${width}px`,
       opacity: width > 0 ? 1 : 0,
     });
-  }, [activeKey]);
+  }, [activeKey, trackVertical]);
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(measure);
@@ -50,7 +67,7 @@ export function useSlidingPill(activeKey: string) {
       window.cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [activeKey, measure]);
+  }, [activeKey, triggerKey, measure]);
 
   return { containerRef, registerItem, pillStyle };
 }

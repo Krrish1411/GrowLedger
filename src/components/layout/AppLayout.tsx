@@ -273,9 +273,18 @@ export const AppLayout: React.FC = () => {
   const encryptedBackupRef = useRef<{ filename: string; ciphertextJson: string; stateSig: string } | null>(null);
   const lastSavedAndroidBackupSigRef = useRef<string | null>(null);
 
-  // Auto-Backup on Close (Pre-encrypted with AES-256-GCM using in-memory sessionKey; zero plaintext leak)
+  // Auto-Backup on Close/Lock/Background (Electron & Capacitor Android only; never auto-download in Web browsers)
   useEffect(() => {
-    if (isDemoMode) {
+    const isElectronEnv = Boolean(
+      typeof window !== 'undefined' &&
+        (
+          window as unknown as {
+            electronAPI?: { system?: { saveAutoBackup?: unknown } };
+          }
+        ).electronAPI?.system?.saveAutoBackup
+    );
+    const isNativeAutoBackupEnv = isElectronEnv || Capacitor.isNativePlatform();
+    if (!isNativeAutoBackupEnv || isDemoMode) {
       encryptedBackupRef.current = null;
       stageEncryptedAutoBackup(null);
       return;
