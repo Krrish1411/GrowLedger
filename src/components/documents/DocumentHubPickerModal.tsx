@@ -162,7 +162,7 @@ export const DocumentHubPickerModal: React.FC<DocumentHubPickerModalProps> = ({
                       <div
                         className={`w-5 h-5 rounded-lg border grid place-items-center transition-all ${
                           isChecked
-                            ? 'bg-pine-600 border-pine-600 text-white'
+                            ? 'bg-pine-600 border-pine-600 text-on-accent'
                             : 'border-line bg-card'
                         }`}
                       >
@@ -194,7 +194,7 @@ export const DocumentHubPickerModal: React.FC<DocumentHubPickerModalProps> = ({
               type="button"
               onClick={handleConfirm}
               disabled={selectedCount === 0}
-              className="px-4 py-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 disabled:opacity-50 text-white text-xs font-bold cursor-pointer transition-all shadow-sm shadow-pine-900/20 active:scale-95"
+              className="px-4 py-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 disabled:opacity-50 text-on-accent text-xs font-bold cursor-pointer transition-all shadow-sm shadow-pine-900/20 active:scale-95"
             >
               Attach Selected ({selectedCount})
             </button>

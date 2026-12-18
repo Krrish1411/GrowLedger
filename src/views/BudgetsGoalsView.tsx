@@ -136,7 +136,7 @@ export const BudgetsGoalsView: React.FC = () => {
               setGoalToEdit(undefined);
               setIsGoalModalOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
+            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Goal</span>
@@ -193,7 +193,7 @@ export const BudgetsGoalsView: React.FC = () => {
                 setBudgetToEdit(undefined);
                 setIsBudgetModalOpen(true);
               }}
-              className="px-4 py-2 rounded-xl bg-pine-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-pine-700 text-on-accent text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create First Budget</span>
@@ -347,7 +347,7 @@ export const BudgetsGoalsView: React.FC = () => {
                 setGoalToEdit(undefined);
                 setIsGoalModalOpen(true);
               }}
-              className="px-4 py-2 rounded-xl bg-pine-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-pine-700 text-on-accent text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Savings Goal</span>

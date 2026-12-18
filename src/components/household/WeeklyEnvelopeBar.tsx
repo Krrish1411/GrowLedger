@@ -159,7 +159,7 @@ export const WeeklyEnvelopeBar: React.FC<WeeklyEnvelopeBarProps> = ({
           />
           <button
             type="submit"
-            className="min-w-[48px] min-h-[48px] px-3 rounded-xl bg-pine text-white font-bold flex items-center justify-center cursor-pointer"
+            className="min-w-[48px] min-h-[48px] px-3 rounded-xl bg-pine text-on-accent font-bold flex items-center justify-center cursor-pointer"
             aria-label={labels?.save || 'Save budget'}
           >
             <Check className="w-5 h-5" />

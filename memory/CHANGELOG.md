@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-18 — v2.3.8 Master Audit, Dark-Mode Accent Contrast, Settings Reorganization & Auto-Backup on Lock
+- Fixed custom accent dark-mode text contrast (`--on-accent` / `text-on-accent` across 48 files + live `AccentColorModal` Apply button).
+- Reorganized `SettingsView` into 5 tabs (`General`, `Customize`, `Security`, `Backups`, `Storage`) with `useSlidingPill` spring animation, mobile scroll chevrons, `Ctrl+K` Settings section indexing (`CommandPalette.tsx`), and `APP_CHANNEL` fix (`UpdateSettingsCard.tsx`).
+- Added multi-language `DailyGuideModal.tsx` (`en`/`hi`/`gu`), shortened Android biometric negative button to `"Password"`, fixed `MergeVaultModal` multi-entity toast count, added `isAllowedBackupFile` guard (`backupValidation.ts`), and added `autoBackupQueue.ts` silent auto-backup on vault lock; bumped to `v2.3.8` (`versionCode 19`).
+
 ## 2026-12-18 — v2.3.7 Android Backup Picker, File-Picker Auto-Lock Guard, Tap-to-Confirm Presets & Per-Category Account Memory
 - Fixed unselectable `.growledger`/`.khataghar`/`.csv` files on Android SAF by omitting `accept` on `isNativeMobile` and resetting `e.target.value = ''` (`LockScreen.tsx`, `WelcomeLandingView.tsx`, `UniversalBackupCard.tsx`, `ImportView.tsx`, `DocumentUploadModal.tsx`).
 - Added `src/utils/filePickerGuard.ts` (`markFilePickerOpened`/`markFilePickerClosed`/`isFilePickerActive`) across all 8 file-picker components, guarded `triggerAutoLockIfEnabled` + added Electron `window.blur` Alt+Tab lock (`AuthContext.tsx`), and added 0ms locked Electron close (`App.tsx`).

@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { isNativeMobile } from '../../utils/native';
 import { markFilePickerOpened, markFilePickerClosed } from '../../utils/filePickerGuard';
+import { isAllowedBackupFile } from '../../utils/backupValidation';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Modal } from '../common/Modal';
@@ -153,6 +154,12 @@ export const LockScreen: React.FC = () => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!isAllowedBackupFile(file)) {
+      setRestoreError(
+        'Unsupported file selected. Please choose a .growledger, .khataghar, .json, or .sqlite backup file.'
+      );
+      return;
+    }
     setBackupFileName(file.name);
     setRestoreError('');
     setBackupSecret('');
@@ -246,7 +253,7 @@ export const LockScreen: React.FC = () => {
       <div className="w-full max-w-[588px] space-y-7">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-[74px] h-[74px] rounded-[20px] bg-pine-600 text-white shadow-button-primary mb-1">
+          <div className="inline-flex items-center justify-center w-[74px] h-[74px] rounded-[20px] bg-pine-600 text-on-accent shadow-button-primary mb-1">
             {isSelectedPasswordless ? (
               <Unlock className="w-9 h-9 stroke-[2.2]" />
             ) : (

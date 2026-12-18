@@ -291,7 +291,7 @@ export const ReconciliationDiffModal: React.FC<ReconciliationDiffModalProps> = (
             type="button"
             onClick={handleApply}
             disabled={selectedAccountIds.size === 0 || isApplying}
-            className="flex-1 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-45"
+            className="flex-1 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-45"
           >
             {isApplying ? (
               <>

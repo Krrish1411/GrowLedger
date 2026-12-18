@@ -360,7 +360,7 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
                 onClick={() => setInterestType('fixed')}
                 className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                   interestType === 'fixed'
-                    ? 'bg-pine-700 text-white shadow-xs'
+                    ? 'bg-pine-700 text-on-accent shadow-xs'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -371,7 +371,7 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
                 onClick={() => setInterestType('floating')}
                 className={`px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                   interestType === 'floating'
-                    ? 'bg-pine-700 text-white shadow-xs'
+                    ? 'bg-pine-700 text-on-accent shadow-xs'
                     : 'text-muted hover:text-ink'
                 }`}
               >

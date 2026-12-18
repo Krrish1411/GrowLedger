@@ -85,7 +85,7 @@ export const SimpleHomeView: React.FC = () => {
                 aria-pressed={lang === opt.code}
                 className={`min-h-[48px] px-2 rounded-2xl border text-base font-bold transition-colors cursor-pointer truncate ${
                   lang === opt.code
-                    ? 'bg-pine text-white border-pine shadow-btn'
+                    ? 'bg-pine text-on-accent border-pine shadow-btn'
                     : 'bg-card border-line text-muted hover:text-ink'
                 }`}
               >
@@ -137,7 +137,7 @@ export const SimpleHomeView: React.FC = () => {
                 type="button"
                 onClick={handleSetup}
                 disabled={isCreating}
-                className="w-full min-h-[72px] px-5 rounded-2xl bg-pine hover:bg-pine-strong text-white text-[22px] font-bold flex items-center justify-center gap-2.5 shadow-btn cursor-pointer active:scale-[0.99] transition-all"
+                className="w-full min-h-[72px] px-5 rounded-2xl bg-pine hover:bg-pine-strong text-on-accent text-[22px] font-bold flex items-center justify-center gap-2.5 shadow-btn cursor-pointer active:scale-[0.99] transition-all"
               >
                 <PlusCircle className="w-6 h-6 shrink-0" />
                 <span>{tSimple(lang, 'setupButton')}</span>
@@ -210,7 +210,7 @@ export const SimpleHomeView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsCountOpen(true)}
-              className="w-full min-h-[72px] px-5 rounded-2xl bg-pine hover:bg-pine-strong text-white text-[22px] font-bold flex items-center justify-between shadow-btn cursor-pointer gl-press transition-colors"
+              className="w-full min-h-[72px] px-5 rounded-2xl bg-pine hover:bg-pine-strong text-on-accent text-[22px] font-bold flex items-center justify-between shadow-btn cursor-pointer gl-press transition-colors"
             >
               <span>{tSimple(lang, 'countBtn')}</span>
               <Calculator className="w-7 h-7 shrink-0" />

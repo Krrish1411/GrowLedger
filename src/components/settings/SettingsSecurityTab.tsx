@@ -657,7 +657,7 @@ export const SettingsSecurityTab: React.FC = () => {
                     aria-pressed={isActive}
                     className={`min-h-[44px] px-4 rounded-xl text-sm font-bold border transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-pine text-white border-pine shadow-btn'
+                        ? 'bg-pine text-on-accent border-pine shadow-btn'
                         : 'bg-card2 text-ink border-line hover:border-pine'
                     }`}
                   >

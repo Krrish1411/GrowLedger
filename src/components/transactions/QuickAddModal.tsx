@@ -778,7 +778,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
       title: 'Record Income',
       desc: 'Record salary credits, dividends, freelance, or business revenue',
       icon: <ArrowDownLeft className="w-4 h-4 text-pine-600" />,
-      activeTab: 'bg-pine-600 text-white shadow-sm shadow-pine-900/20',
+      activeTab: 'bg-pine-600 text-on-accent shadow-sm shadow-pine-900/20',
       btnBg: 'bg-pine-700 hover:bg-pine-600 shadow-pine-900/25',
       btnText: 'Add Income',
     },
@@ -1663,7 +1663,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                       }}
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 cursor-pointer ${
                         categoryId === c.id
-                          ? 'bg-pine-700 border-pine-700 text-white font-bold shadow-sm'
+                          ? 'bg-pine-700 border-pine-700 text-on-accent font-bold shadow-sm'
                           : 'bg-card border-line text-ink hover:border-pine-300 hover:bg-moss'
                       }`}
                     >
@@ -1723,7 +1723,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                             handleCreateCategory(categorySearch);
                             setShowCategoryDropdown(false);
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add</span>
@@ -1753,7 +1753,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                           }}
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
                             categoryId === c.id
-                              ? 'bg-pine-700 border-pine-700 text-white font-bold'
+                              ? 'bg-pine-700 border-pine-700 text-on-accent font-bold'
                               : 'bg-card2 border-line text-ink hover:border-pine/50'
                           }`}
                         >

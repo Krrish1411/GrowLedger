@@ -256,7 +256,7 @@ export const PlansView: React.FC = () => {
               setInitialDueDate(null);
               setIsPlanModalOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
+            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Plan a Bill</span>
@@ -382,7 +382,7 @@ export const PlansView: React.FC = () => {
               setInitialDueDate(null);
               setIsPlanModalOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-pine-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-pine-700 text-on-accent text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Plan your first expense</span>
@@ -508,7 +508,7 @@ export const PlansView: React.FC = () => {
                             {plan.status !== 'paid' && (
                               <button
                                 onClick={() => handleStartPay(plan)}
-                                className="px-3 py-1 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer transition-all"
+                                className="px-3 py-1 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer transition-all"
                               >
                                 <Check className="w-3 h-3" />
                                 <span>Pay</span>
@@ -658,7 +658,7 @@ export const PlansView: React.FC = () => {
                 type="button"
                 disabled={isPaying || !payAccountId}
                 onClick={handleConfirmPay}
-                className="flex-1 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all disabled:opacity-45"
+                className="flex-1 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all disabled:opacity-45"
               >
                 <Check className="w-4 h-4" />
                 <span>{isPaying ? 'Recording…' : 'Confirm Payment'}</span>
@@ -1033,7 +1033,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex-1 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all disabled:opacity-45"
+            className="flex-1 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all disabled:opacity-45"
           >
             <Check className="w-4 h-4" />
             <span>{isSubmitting ? 'Saving…' : plan ? 'Save Changes' : 'Add to Calendar'}</span>

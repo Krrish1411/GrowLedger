@@ -102,7 +102,7 @@ export const CountNudge: React.FC<CountNudgeProps> = ({
         <button
           type="button"
           onClick={onOpenCount}
-          className={`min-h-[44px] px-4 rounded-xl bg-pine hover:bg-pine-strong text-white font-bold shadow-btn cursor-pointer transition-colors ${
+          className={`min-h-[44px] px-4 rounded-xl bg-pine hover:bg-pine-strong text-on-accent font-bold shadow-btn cursor-pointer transition-colors ${
             largeText ? 'text-base' : 'text-xs'
           }`}
         >

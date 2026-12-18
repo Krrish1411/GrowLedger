@@ -38,6 +38,7 @@ export default {
           900: '#082d22',
           950: '#052018',
         },
+        'on-accent': 'var(--on-accent, #ffffff)',
 
         // Marigold / Amber (Attention / Commitments / Alerts)
         mari: {

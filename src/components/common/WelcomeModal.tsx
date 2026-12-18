@@ -191,7 +191,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
 
               <div className="space-y-3">
                 <div className="flex items-start gap-3 p-3.5 rounded-2xl border border-line bg-card2">
-                  <span className="w-9 h-9 rounded-xl bg-pine-700 text-white grid place-items-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-pine-700 text-on-accent grid place-items-center shrink-0">
                     <Plus className="w-5 h-5" />
                   </span>
                   <div>
@@ -324,7 +324,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
               <button
                 type="button"
                 onClick={() => setStep((s) => s + 1)}
-                className="px-5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Next</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -333,7 +333,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="px-5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Go to Dashboard</span>
                 <ArrowRight className="w-3.5 h-3.5" />

@@ -776,7 +776,7 @@ export const ReportsView: React.FC = () => {
 
           <button
             onClick={() => setIsPdfModalOpen(true)}
-            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
+            className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Download PDF</span>
@@ -1541,7 +1541,7 @@ export const ReportsView: React.FC = () => {
                           onClick={() => setRatioToneFilter(f.id)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                             ratioToneFilter === f.id
-                              ? 'bg-pine-700 text-white border-pine-700 shadow-xs'
+                              ? 'bg-pine-700 text-on-accent border-pine-700 shadow-xs'
                               : 'bg-card2 text-muted border-line hover:text-ink'
                           }`}
                         >

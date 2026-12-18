@@ -197,7 +197,7 @@ export function renderMarkdown(src: string): ReactNode {
               <span
                 className={`inline-flex items-center justify-center w-4 h-4 rounded mt-0.5 shrink-0 border text-xs font-bold ${
                   isDone
-                    ? 'bg-pine-600 border-pine-600 text-white'
+                    ? 'bg-pine-600 border-pine-600 text-on-accent'
                     : 'border-line bg-card text-transparent'
                 }`}
               >

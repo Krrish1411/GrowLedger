@@ -113,7 +113,7 @@ export const DocumentsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsUploadModalOpen(true)}
-            className="px-3.5 py-1.5 sm:py-2 rounded-btn bg-pine hover:bg-pine-strong text-white text-xs font-bold flex items-center gap-1.5 shadow-btn transition-all active:scale-[0.98] cursor-pointer"
+            className="px-3.5 py-1.5 sm:py-2 rounded-btn bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold flex items-center gap-1.5 shadow-btn transition-all active:scale-[0.98] cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Upload</span>

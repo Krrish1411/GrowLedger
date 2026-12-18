@@ -158,7 +158,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
                 }}
                 className={cn(
                   'min-h-[40px] rounded-lg text-xs font-bold capitalize transition-colors cursor-pointer',
-                  lens === mode ? 'bg-pine text-white shadow-btn' : 'text-muted hover:text-ink'
+                  lens === mode ? 'bg-pine text-on-accent shadow-btn' : 'text-muted hover:text-ink'
                 )}
               >
                 {mode}

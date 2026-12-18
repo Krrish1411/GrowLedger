@@ -836,7 +836,7 @@ export const TransactionsView: React.FC = () => {
               <SlidersHorizontal className="w-3.5 h-3.5 text-pine-text" />
               <span>Filters</span>
               {activeFilterCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-pine text-white text-[11px] font-mono leading-none">
+                <span className="px-1.5 py-0.5 rounded-full bg-pine text-on-accent text-[11px] font-mono leading-none">
                   {activeFilterCount}
                 </span>
               )}
@@ -956,7 +956,7 @@ export const TransactionsView: React.FC = () => {
             </div>
             <button
               onClick={() => setIsQuickAddOpen(true)}
-              className="px-4 py-2 rounded-xl bg-pine-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-pine-700 text-on-accent text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Record Entry</span>
@@ -981,7 +981,7 @@ export const TransactionsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleEditEntry(selectedEntry)}
-                    className="px-2.5 py-1 rounded-lg bg-pine-700 hover:bg-pine-600 text-white font-bold text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs"
+                    className="px-2.5 py-1 rounded-lg bg-pine-700 hover:bg-pine-600 text-on-accent font-bold text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs"
                   >
                     <Edit2 className="w-3 h-3" />
                     <span>Edit</span>

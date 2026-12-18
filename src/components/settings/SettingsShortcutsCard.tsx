@@ -150,7 +150,7 @@ export const SettingsShortcutsCard: React.FC = memo(() => {
                           onClick={() => setRecordingActionId(isRecording ? null : s.id)}
                           className={`px-2.5 py-1 rounded-lg border font-mono text-xs font-bold transition-all cursor-pointer ${
                             isRecording
-                              ? 'bg-pine-600 text-white border-pine-600 ring-2 ring-pine-400 ring-offset-1 animate-pulse'
+                              ? 'bg-pine-600 text-on-accent border-pine-600 ring-2 ring-pine-400 ring-offset-1 animate-pulse'
                               : isCustomized
                               ? 'bg-pine-100 dark:bg-pine-900/40 text-pine-800 dark:text-pine-200 border-pine-300 dark:border-pine-700 shadow-xs'
                               : 'bg-moss border-line text-ink hover:border-pine-400 hover:bg-card'

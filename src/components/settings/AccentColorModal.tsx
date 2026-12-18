@@ -286,7 +286,8 @@ export const AccentColorModal: React.FC<AccentColorModalProps> = ({ isOpen, onCl
             <button
               type="button"
               onClick={handleApply}
-              className="px-4 py-2 rounded-xl bg-pine hover:bg-pine-strong text-white text-xs font-bold shadow-btn inline-flex items-center gap-1.5 cursor-pointer transition-all"
+              style={{ backgroundColor: draftHex, color: draftTokens.onAccentText }}
+              className="px-4 py-2 rounded-xl text-xs font-bold shadow-btn inline-flex items-center gap-1.5 cursor-pointer transition-all hover:opacity-95"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Apply Accent</span>

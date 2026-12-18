@@ -52,7 +52,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-xl bg-pine-600 hover:bg-pine-700 text-white font-bold text-sm transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-xl bg-pine-600 hover:bg-pine-700 text-on-accent font-bold text-sm transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               Reload GrowLedger

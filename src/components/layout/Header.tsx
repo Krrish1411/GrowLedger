@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { useTheme, type CuratedPalette } from '../../context/ThemeContext';
 import { useLens } from '../../context/LensContext';
+import { useSlidingPill } from '../../hooks/useSlidingPill';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { Input } from '../common/Input';
@@ -53,6 +54,8 @@ export const Header: React.FC<HeaderProps> = ({
   const { isPrivacyMode, togglePrivacy } = usePrivacy();
   const { palette, setPalette, effectiveTheme, setMode } = useTheme();
   const { lens, setLens } = useLens();
+  const { containerRef: lensRef, registerItem: registerLens, pillStyle: lensPillStyle } =
+    useSlidingPill(lens);
 
   const [vaultDropdownOpen, setVaultDropdownOpen] = useState(false);
   const [isNewVaultModalOpen, setIsNewVaultModalOpen] = useState(false);
@@ -114,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-expanded={vaultDropdownOpen}
               aria-label="Select active vault enclave"
             >
-              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-pine-700 text-white shrink-0 shadow-sm shadow-pine-900/30">
+              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-pine-700 text-on-accent shrink-0 shadow-sm shadow-pine-900/30">
                 <IndianRupee className="w-3.5 h-3.5 stroke-[2.5]" />
               </div>
               <span className="truncate max-w-[90px] xs:max-w-[130px] sm:max-w-[200px] font-display font-extrabold text-[13px] tracking-tight text-ink">
@@ -226,33 +229,42 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Simple vs Essentials vs Pro Lens Switch */}
           <div
-            className="hidden sm:flex items-center bg-card2 border border-line rounded-full p-0.5"
+            ref={lensRef}
+            className="relative hidden sm:flex items-center bg-card2 border border-line rounded-full p-0.5"
             role="tablist"
             aria-label="Interface mode"
           >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0.5 bottom-0.5 rounded-full bg-pine shadow-btn transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={lensPillStyle}
+            />
             <button
+              ref={registerLens('simple')}
               type="button"
               onClick={() => setLens('simple')}
-              className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                lens === 'simple' ? 'bg-pine text-white shadow-btn' : 'text-muted hover:text-ink'
+              className={`relative z-10 px-2.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                lens === 'simple' ? 'text-on-accent' : 'text-muted hover:text-ink'
               }`}
             >
               Simple
             </button>
             <button
+              ref={registerLens('essentials')}
               type="button"
               onClick={() => setLens('essentials')}
-              className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                lens === 'essentials' ? 'bg-pine text-white shadow-btn' : 'text-muted hover:text-ink'
+              className={`relative z-10 px-2.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                lens === 'essentials' ? 'text-on-accent' : 'text-muted hover:text-ink'
               }`}
             >
               Essentials
             </button>
             <button
+              ref={registerLens('pro')}
               type="button"
               onClick={() => setLens('pro')}
-              className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                lens === 'pro' ? 'bg-pine text-white shadow-btn' : 'text-muted hover:text-ink'
+              className={`relative z-10 px-2.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                lens === 'pro' ? 'text-on-accent' : 'text-muted hover:text-ink'
               }`}
             >
               Pro

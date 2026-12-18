@@ -52,7 +52,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
       {onOpenQuickAdd && (
         <button
           onClick={onOpenQuickAdd}
-          className="flex items-center justify-center w-14 h-14 -mt-5 rounded-[18px] bg-pine hover:bg-pine-strong text-white font-bold shadow-hero border-2 border-card gl-press transition-colors cursor-pointer"
+          className="flex items-center justify-center w-14 h-14 -mt-5 rounded-[18px] bg-pine hover:bg-pine-strong text-on-accent font-bold shadow-hero border-2 border-card gl-press transition-colors cursor-pointer"
           aria-label="Add Entry"
         >
           <Plus className="w-6 h-6 stroke-[2.5]" />

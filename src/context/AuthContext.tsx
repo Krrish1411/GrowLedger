@@ -17,6 +17,7 @@ import { autoMigrateVaultTo600k } from '../services/storage';
 import { App as CapApp } from '@capacitor/app';
 import { isNativeMobile, isElectron } from '../utils/native';
 import { isFilePickerActive } from '../utils/filePickerGuard';
+import { flushPendingAutoBackup } from '../services/autoBackupQueue';
 import { isNativeBiometricPromptActive } from '../utils/nativeBiometric';
 
 interface AuthContextType {
@@ -129,6 +130,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Lock the active session: wipe sessionKey and reset state (works for both protected and passwordless vaults)
   const lockVault = useCallback(() => {
+    void flushPendingAutoBackup('lock');
     saveRouteScrollPosition();
     autoOpenTriedRef.current = true;
     setSessionKey(null);
@@ -140,6 +142,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const openWelcomePage = useCallback(() => {
+    void flushPendingAutoBackup('lock');
     saveRouteScrollPosition();
     autoOpenTriedRef.current = true;
     setSessionKey(null);

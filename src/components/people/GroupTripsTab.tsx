@@ -377,7 +377,7 @@ export const GroupTripsTab: React.FC = () => {
         <button
           type="button"
           onClick={openCreateGroupModal}
-          className="px-3.5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+          className="px-3.5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Create Group</span>
@@ -400,7 +400,7 @@ export const GroupTripsTab: React.FC = () => {
           <button
             type="button"
             onClick={openCreateGroupModal}
-            className="px-4 py-2 rounded-xl bg-pine hover:bg-pine-strong text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create First Group</span>
@@ -510,7 +510,7 @@ export const GroupTripsTab: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openAddExpenseModal(activeGroup)}
-                      className="px-3.5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="px-3.5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Group Expense</span>
@@ -596,7 +596,7 @@ export const GroupTripsTab: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openSettleTransferModal(tr)}
-                            className="px-3 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                            className="px-3 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                           >
                             <Wallet className="w-3.5 h-3.5" />
                             <span>
@@ -834,7 +834,7 @@ export const GroupTripsTab: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-pine hover:bg-pine-strong text-white text-xs font-bold cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold cursor-pointer"
             >
               Create Group
             </button>
@@ -1027,7 +1027,7 @@ export const GroupTripsTab: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="flex-1 py-2.5 rounded-xl bg-pine hover:bg-pine-strong text-white text-xs font-bold cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold cursor-pointer"
               >
                 Save Expense
               </button>
@@ -1102,7 +1102,7 @@ export const GroupTripsTab: React.FC = () => {
                   type="button"
                   disabled={isSettling || !settleAccountId}
                   onClick={() => handleConfirmSettleTransfer(true)}
-                  className="w-full py-2.5 rounded-xl bg-pine hover:bg-pine-strong text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45"
+                  className="w-full py-2.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45"
                 >
                   <Wallet className="w-4 h-4" />
                   <span>

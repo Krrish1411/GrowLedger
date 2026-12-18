@@ -28,6 +28,7 @@
     --line: #E4E0D0;
 
     --pine: #12855A;
+    --on-accent: #ffffff;
     --pine-strong: #0E5138;
     --pine-soft: #E3EFE6;
     --pine-text: #0E5138;
@@ -630,9 +631,16 @@ html.gl-route-transition::view-transition-new(root) {
   animation: gl-ambient-gradient 16s ease-in-out infinite;
 }
 
-/* Toggle Squash-and-Stretch feedback */
+/* Tactile pill-squash on toggle press */
+.gl-toggle-label:active .gl-toggle-track::after,
 .gl-toggle-track:active::after {
   width: 1.5rem;
+}
+.gl-toggle-switch .gl-toggle-thumb {
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), width 160ms ease;
+}
+.gl-toggle-switch:active .gl-toggle-thumb {
+  transform: scaleX(1.22) scaleY(0.92);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -646,6 +654,13 @@ html.gl-route-transition::view-transition-new(root) {
     animation: none !important;
     clip-path: none !important;
     filter: none !important;
+  }
+  .gl-toggle-label:active .gl-toggle-track::after,
+  .gl-toggle-track:active::after {
+    width: 1.25rem;
+  }
+  .gl-toggle-switch:active .gl-toggle-thumb {
+    transform: none;
   }
 }
 

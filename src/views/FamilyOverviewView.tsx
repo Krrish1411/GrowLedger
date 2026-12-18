@@ -122,7 +122,7 @@ export const FamilyOverviewView: React.FC = () => {
 
           <button
             onClick={() => setIsCreateVaultOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
+            className="px-3.5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Enclave Vault</span>
@@ -377,7 +377,7 @@ export const FamilyOverviewView: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-xs cursor-pointer transition-all"
+                className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-xs cursor-pointer transition-all"
               >
                 Save Name
               </button>
@@ -444,7 +444,7 @@ export const FamilyOverviewView: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSwitching}
-                className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-white text-xs font-bold shadow-xs cursor-pointer transition-all"
+                className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold shadow-xs cursor-pointer transition-all"
               >
                 {isSwitching ? 'Unlocking...' : 'Unlock & Switch'}
               </button>

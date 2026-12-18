@@ -30,7 +30,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        'bg-pine-700 hover:bg-pine-600 active:bg-pine-800 text-white font-semibold ' +
+        'bg-pine-700 hover:bg-pine-600 active:bg-pine-800 text-on-accent font-semibold ' +
         'shadow-sm shadow-pine-900/25 border border-pine-800/30',
       accent:
         'bg-mari-500 hover:bg-mari-400 active:bg-mari-600 text-white font-semibold ' +

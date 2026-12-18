@@ -319,7 +319,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
               setLiabilityToEdit(undefined);
               setIsLiabilityModalOpen(true);
             }}
-            className="px-3.5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
+            className="px-3.5 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Loan / Debt</span>
@@ -488,7 +488,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                         setAssetToEdit(undefined);
                         setIsAssetModalOpen(true);
                       }}
-                      className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add New Asset</span>
@@ -898,7 +898,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                   setLiabilityToEdit(undefined);
                   setIsLiabilityModalOpen(true);
                 }}
-                className="px-4 py-2 rounded-xl bg-pine-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-pine-700 text-on-accent text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Loan / Mortgage</span>

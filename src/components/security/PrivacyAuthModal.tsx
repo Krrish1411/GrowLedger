@@ -27,7 +27,7 @@ export const PrivacyAuthModal: React.FC = () => {
       const res = await verifyNativeBiometric({
         title: 'Reveal Financial Figures',
         subtitle: 'Verify your fingerprint or face to show hidden amounts',
-        negativeButtonText: 'Use Master Password',
+        negativeButtonText: 'Password',
       });
       if (res.verified) {
         setPrivacyMode(false);

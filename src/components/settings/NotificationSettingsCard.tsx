@@ -526,7 +526,7 @@ export const NotificationSettingsCard: React.FC = () => {
                     type="button"
                     disabled={!newTitle.trim()}
                     onClick={() => void handleAddCustomReminder()}
-                    className="px-3 py-1 rounded-lg bg-pine text-white text-xs font-bold flex items-center gap-1 cursor-pointer disabled:opacity-45"
+                    className="px-3 py-1 rounded-lg bg-pine text-on-accent text-xs font-bold flex items-center gap-1 cursor-pointer disabled:opacity-45"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Save Reminder</span>
@@ -582,7 +582,7 @@ export const NotificationSettingsCard: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handleSaveEditReminder(rem.id)}
-                            className="p-1.5 rounded-lg bg-pine text-white cursor-pointer"
+                            className="p-1.5 rounded-lg bg-pine text-on-accent cursor-pointer"
                             aria-label="Save reminder edit"
                           >
                             <Check className="w-3.5 h-3.5" />

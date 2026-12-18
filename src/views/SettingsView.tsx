@@ -1,4 +1,5 @@
-import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { isNativeMobile, isElectron } from '../utils/native';
 import { useAuth } from '../context/AuthContext';
 import { useVault } from '../context/VaultContext';
@@ -14,6 +15,7 @@ import { FeedbackSupportCard } from '../components/settings/FeedbackSupportCard'
 import { UpdateSettingsCard } from '../components/settings/UpdateSettingsCard';
 import { SettingsCategoryCard } from '../components/settings/SettingsCategoryCard';
 import { SettingsShortcutsCard } from '../components/settings/SettingsShortcutsCard';
+import { useSlidingPill } from '../hooks/useSlidingPill';
 import type { CurrencyCode, NumberFormatType } from '../types';
 import {
   Settings,
@@ -27,6 +29,9 @@ import {
   Layers,
   Palette,
   ArrowRight,
+  Sliders,
+  ChevronRight,
+  ChevronLeft,
 } from 'lucide-react';
 import { isTouchOrMobileViewport } from '../utils/runtime';
 import { generateThemeTokens } from '../utils/themeColor';
@@ -81,8 +86,51 @@ export const SettingsView: React.FC = () => {
   const [vaultNameInput, setVaultNameInput] = useState(activeVault?.name || '');
   const [vaultNameSuccess, setVaultNameSuccess] = useState('');
   const [activeTab, setActiveTab] = useState<
-    'general' | 'security' | 'storage' | 'backups' | 'sync'
+    'general' | 'customize' | 'security' | 'storage' | 'backups'
   >('general');
+  const location = useLocation();
+  const { containerRef: tabStripRef, registerItem: registerTabItem, pillStyle: tabPillStyle } =
+    useSlidingPill(activeTab);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const [highlightedSectionId, setHighlightedSectionId] = useState<string | null>(null);
+
+  const updateTabScrollHints = useCallback(() => {
+    const el = tabStripRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 8);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+  }, [tabStripRef]);
+
+  useEffect(() => {
+    updateTabScrollHints();
+    const el = tabStripRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => updateTabScrollHints());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [tabStripRef, updateTabScrollHints]);
+
+  useEffect(() => {
+    const state = location.state as {
+      tab?: 'general' | 'customize' | 'security' | 'storage' | 'backups';
+      sectionId?: string;
+      highlightNonce?: number;
+    } | null;
+    if (!state?.tab) return;
+    setActiveTab(state.tab);
+    if (!state.sectionId) return;
+    const targetId = state.sectionId;
+    const timer = window.setTimeout(() => {
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setHighlightedSectionId(targetId);
+        window.setTimeout(() => setHighlightedSectionId(null), 1600);
+      }
+    }, 140);
+    return () => window.clearTimeout(timer);
+  }, [location.state]);
 
   useEffect(() => {
     if (activeVault?.name) {
@@ -153,31 +201,67 @@ export const SettingsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4-Tab Navigation Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-line">
-        {[
-          { id: 'general', label: 'General & Preferences', icon: Settings },
-          { id: 'security', label: 'Security & Decoy', icon: ShieldCheck },
-          { id: 'storage', label: 'Local Storage', icon: Database },
-          { id: 'backups', label: 'Backups & Restore', icon: Download },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2.5 rounded-btn text-xs font-bold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-                isActive
-                  ? 'bg-pine text-white shadow-btn'
-                  : 'text-muted hover:text-ink hover:bg-card2'
-              }`}
-            >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-pine-text'}`} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+      {/* 5-Tab Navigation Bar with Sliding Pill & Mobile Scroll Cue */}
+      <div className="relative border-b border-line pb-2">
+        <div
+          ref={tabStripRef}
+          onScroll={updateTabScrollHints}
+          className="relative flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0.5 bottom-0.5 rounded-btn bg-pine shadow-btn transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={tabPillStyle}
+          />
+          {[
+            { id: 'general', label: 'General', icon: Settings },
+            { id: 'customize', label: 'Customize', icon: Sliders },
+            { id: 'security', label: 'Security', icon: ShieldCheck },
+            { id: 'backups', label: 'Backups', icon: Download },
+            { id: 'storage', label: 'Storage', icon: Database },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                ref={registerTabItem(tab.id)}
+                onClick={(e) => {
+                  setActiveTab(tab.id as 'general' | 'customize' | 'security' | 'backups' | 'storage');
+                  e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }}
+                className={`relative z-10 px-4 py-2.5 rounded-btn text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
+                  isActive
+                    ? 'text-on-accent'
+                    : 'text-muted hover:text-ink hover:bg-card2/60'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-on-accent' : 'text-pine-text'}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {canScrollLeft && (
+          <button
+            type="button"
+            aria-label="Scroll settings tabs left"
+            onClick={() => tabStripRef.current?.scrollBy({ left: -140, behavior: 'smooth' })}
+            className="sm:hidden absolute left-0 top-0 bottom-2 w-9 flex items-center justify-start pl-1 bg-gradient-to-r from-ground via-ground/85 to-transparent text-ink cursor-pointer z-20"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        )}
+        {canScrollRight && (
+          <button
+            type="button"
+            aria-label="Scroll settings tabs right"
+            onClick={() => tabStripRef.current?.scrollBy({ left: 140, behavior: 'smooth' })}
+            className="sm:hidden absolute right-0 top-0 bottom-2 w-9 flex items-center justify-end pr-1 bg-gradient-to-l from-ground via-ground/85 to-transparent text-ink cursor-pointer z-20"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* TAB 1: General & Preferences */}
@@ -220,7 +304,7 @@ export const SettingsView: React.FC = () => {
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-white text-xs font-bold shadow-xs cursor-pointer transition-all w-full sm:w-auto sm:shrink-0"
+                    className="px-4 py-2 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.97] text-on-accent text-xs font-bold shadow-xs cursor-pointer transition-all w-full sm:w-auto sm:shrink-0"
                   >
                     Rename Vault
                   </button>
@@ -474,34 +558,6 @@ export const SettingsView: React.FC = () => {
                   helperText="Defines the 'This FY' date range boundary"
                 />
               </div>
-
-              {/* Tab Switch Auto-Lock */}
-              <div className="rounded-card border border-line bg-card p-5 sm:p-6 space-y-2.5 shadow-card lift">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="block text-sm font-bold text-ink">
-                      {isNativeMobile
-                        ? 'Lock on App Switch or Closing App'
-                        : isElectron
-                        ? 'Lock on App Switch or Minimizing Window'
-                        : 'Lock on Tab Switch or Minimizing Browser'}
-                    </span>
-                    <span className="block text-sm text-muted mt-0.5">
-                      {isNativeMobile
-                        ? 'Instantly wipes the session key from memory whenever you switch apps or minimize GrowLedger.'
-                        : isElectron
-                        ? 'Instantly wipes the session key from memory whenever you switch apps or minimize the window.'
-                        : 'Instantly wipes session key from browser memory whenever you switch tabs or minimize the window.'}
-                    </span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={autoLockTab}
-                    onChange={(e) => handleToggleAutoLockTab(e.target.checked)}
-                    className="w-4 h-4 rounded text-pine-600 accent-pine-600 shrink-0"
-                  />
-                </div>
-              </div>
             </div>
 
             {/* Manual Multi-Currency Exchange Rates */}
@@ -590,27 +646,81 @@ export const SettingsView: React.FC = () => {
             <button
               type="button"
               onClick={openWelcomePage}
-              className="px-4 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.98] text-white text-xs font-bold shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all shrink-0 self-start sm:self-center"
+              className="px-4 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-600 active:scale-[0.98] text-on-accent text-xs font-bold shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all shrink-0 self-start sm:self-center"
             >
               <span>Open Welcome Page</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* ── CATEGORY MANAGEMENT ─────────────────────────────────── */}
-          <div className="[content-visibility:auto] [contain-intrinsic-size:auto_460px]">
-            <SettingsCategoryCard />
-          </div>
-
-          {/* ── KEYBOARD SHORTCUTS CUSTOMIZATION (Desktop only) ────────── */}
-          {!isTouchMobile && <SettingsShortcutsCard />}
         </div>
       )}
 
-      {/* TAB 2: Security & Camouflage */}
+      {/* TAB 2: Customize (Categories & Keyboard Shortcuts) */}
+      {activeTab === 'customize' && (
+        <div className="space-y-6 gl-skeleton-handoff">
+          <div
+            id="settings-categories"
+            className={`[content-visibility:auto] [contain-intrinsic-size:auto_460px] rounded-card transition-shadow ${
+              highlightedSectionId === 'settings-categories' ? 'ring-2 ring-pine' : ''
+            }`}
+          >
+            <SettingsCategoryCard />
+          </div>
+
+          {!isTouchMobile && (
+            <div
+              id="settings-shortcuts"
+              className={`rounded-card transition-shadow ${
+                highlightedSectionId === 'settings-shortcuts' ? 'ring-2 ring-pine' : ''
+              }`}
+            >
+              <SettingsShortcutsCard />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: Security & Auto-Lock */}
       {activeTab === 'security' && (
         <Suspense fallback={<TabLoadingFallback />}>
-          <div className="gl-skeleton-handoff">
+          <div className="gl-skeleton-handoff space-y-6">
+            {/* Auto-Lock on App/Tab Switch (Visible on Android, Desktop & Web) */}
+            <div
+              id="settings-autolock"
+              className={`rounded-card border border-line bg-card p-5 sm:p-6 space-y-2.5 shadow-card lift transition-shadow ${
+                highlightedSectionId === 'settings-autolock' ? 'ring-2 ring-pine' : ''
+              }`}
+            >
+              <label className="gl-toggle-label flex items-center justify-between gap-3 cursor-pointer">
+                <div className="min-w-0">
+                  <span className="block text-sm font-bold text-ink">
+                    {isNativeMobile
+                      ? 'Lock on App Switch'
+                      : isElectron
+                      ? 'Lock on App Switch or Minimizing Window'
+                      : 'Lock on Tab Switch or Minimizing Browser'}
+                  </span>
+                  <span className="block text-sm text-muted mt-0.5">
+                    {isNativeMobile
+                      ? 'Instantly wipes the session key from memory whenever you switch apps or minimize GrowLedger.'
+                      : isElectron
+                      ? 'Instantly wipes the session key from memory whenever you Alt+Tab, switch apps, or minimize the window.'
+                      : 'Instantly wipes session key from browser memory whenever you switch tabs or minimize the window.'}
+                  </span>
+                </div>
+                <span className="relative inline-flex items-center shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={autoLockTab}
+                    onChange={(e) => handleToggleAutoLockTab(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <span className="gl-toggle-track w-11 h-6 bg-line rounded-full peer peer-checked:bg-pine transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full" />
+                </span>
+              </label>
+            </div>
+
             <SettingsSecurityTab />
           </div>
         </Suspense>

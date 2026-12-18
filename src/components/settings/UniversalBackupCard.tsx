@@ -21,6 +21,7 @@ import { getStoredAutoBackupLimit, setStoredAutoBackupLimit } from '../../domain
 import { isPackagedNativeApp } from '../../utils/runtime';
 import { isElectron, isNativeMobile } from '../../utils/native';
 import { markFilePickerOpened, markFilePickerClosed } from '../../utils/filePickerGuard';
+import { isAllowedBackupFile } from '../../utils/backupValidation';
 import type { VaultData } from '../../types';
 import {
   Download,
@@ -236,6 +237,12 @@ export const UniversalBackupCard: React.FC = () => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!isAllowedBackupFile(file)) {
+      setImportError(
+        'Unsupported file selected. Please choose a .growledger, .khataghar, .json, or .sqlite backup file.'
+      );
+      return;
+    }
 
     setImportError('');
     setImportSuccess('');
@@ -460,7 +467,7 @@ export const UniversalBackupCard: React.FC = () => {
             <div className="space-y-0.5 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-ink">
-                  {isNativeDesktopOrAndroid ? 'Auto-Backup on App Close' : 'Auto-Backup on App / Tab Close'}
+                  {isNativeDesktopOrAndroid ? 'Auto-Backup on Lock & App Close' : 'Auto-Backup on Lock & Tab Close'}
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-pine-soft text-pine-text">
                   {autoBackupOnClose ? 'Active' : 'Paused'}

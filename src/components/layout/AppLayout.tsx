@@ -686,7 +686,7 @@ export const AppLayout: React.FC = () => {
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={() => setIsNewVaultOpen(true)}
-                className="px-2 sm:px-2.5 py-1 rounded-full bg-pine text-white font-bold text-xs cursor-pointer flex items-center gap-1 whitespace-nowrap"
+                className="px-2 sm:px-2.5 py-1 rounded-full bg-pine text-on-accent font-bold text-xs cursor-pointer flex items-center gap-1 whitespace-nowrap"
               >
                 <span>Create Vault</span>
                 <ArrowRight className="w-3 h-3" />
@@ -768,7 +768,7 @@ export const AppLayout: React.FC = () => {
               setIsQuickAddOpen(true);
             }}
             title="Quick Add Transaction"
-            className="h-12 px-4 rounded-full bg-pine-700 hover:bg-pine-600 text-white shadow-xl flex items-center gap-2 text-sm font-bold transition-all hover:scale-[1.04] active:scale-[0.96] cursor-pointer"
+            className="h-12 px-4 rounded-full bg-pine-700 hover:bg-pine-600 text-on-accent shadow-xl flex items-center gap-2 text-sm font-bold transition-all hover:scale-[1.04] active:scale-[0.96] cursor-pointer"
           >
             <Plus className="w-5 h-5 stroke-[2.5]" />
             <span>Quick Add</span>

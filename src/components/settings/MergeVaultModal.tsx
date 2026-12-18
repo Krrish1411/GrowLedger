@@ -169,9 +169,35 @@ export const MergeVaultModal: React.FC<MergeVaultModalProps> = ({
     setMergeError('');
     try {
       await mergeVaultData(mergePlan);
-      toast({
-        message: `Merged ${mergePlan.stats.txAdded} entries into "${activeVault.name}"`,
-      });
+      const s = mergePlan.stats;
+      const parts: string[] = [];
+      if (s.txAdded) parts.push(`${s.txAdded} ${s.txAdded === 1 ? 'entry' : 'entries'}`);
+      if (s.accountsCreated) parts.push(`${s.accountsCreated} ${s.accountsCreated === 1 ? 'account' : 'accounts'}`);
+      if (s.assetsAdded) parts.push(`${s.assetsAdded} ${s.assetsAdded === 1 ? 'holding' : 'holdings'}`);
+      if (s.liabilitiesAdded) parts.push(`${s.liabilitiesAdded} ${s.liabilitiesAdded === 1 ? 'loan' : 'loans'}`);
+      if (s.peopleAdded) parts.push(`${s.peopleAdded} ${s.peopleAdded === 1 ? 'person' : 'people'}`);
+      if (s.budgetsAdded) parts.push(`${s.budgetsAdded} ${s.budgetsAdded === 1 ? 'budget' : 'budgets'}`);
+      if (s.goalsAdded) parts.push(`${s.goalsAdded} ${s.goalsAdded === 1 ? 'goal' : 'goals'}`);
+      if (s.plansAdded) parts.push(`${s.plansAdded} ${s.plansAdded === 1 ? 'plan' : 'plans'}`);
+      if (s.notesAdded) parts.push(`${s.notesAdded} ${s.notesAdded === 1 ? 'note' : 'notes'}`);
+      if (s.docsAdded) parts.push(`${s.docsAdded} ${s.docsAdded === 1 ? 'document' : 'documents'}`);
+      const totalAdded =
+        (s.txAdded || 0) +
+        (s.accountsCreated || 0) +
+        (s.assetsAdded || 0) +
+        (s.liabilitiesAdded || 0) +
+        (s.peopleAdded || 0) +
+        (s.budgetsAdded || 0) +
+        (s.goalsAdded || 0) +
+        (s.plansAdded || 0) +
+        (s.notesAdded || 0) +
+        (s.docsAdded || 0);
+      const summary = parts.length > 0 ? parts.join(', ') : '0 new items (all records already up to date)';
+      const message =
+        totalAdded > 0
+          ? `Merged ${summary} into "${activeVault.name}"`
+          : `No new items to merge into "${activeVault.name}" (all records already exist)`;
+      toast({ message });
       onMerged?.();
       onClose();
     } catch (err: any) {

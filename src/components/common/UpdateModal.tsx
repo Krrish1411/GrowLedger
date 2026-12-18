@@ -160,7 +160,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
       <div className="space-y-4">
         {/* Header Ribbon */}
         <div className="p-4 rounded-2xl bg-pine-soft/70 border border-pine/25 flex items-start gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-pine text-white grid place-items-center shrink-0 shadow-sm">
+          <div className="w-10 h-10 rounded-2xl bg-pine text-on-accent grid place-items-center shrink-0 shadow-sm">
             <Sparkles className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -287,7 +287,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
                     }}
                     className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer ${
                       fmt.primary
-                        ? 'bg-pine-600 hover:bg-pine-700 text-white shadow-sm'
+                        ? 'bg-pine-600 hover:bg-pine-700 text-on-accent shadow-sm'
                         : 'border border-line bg-card2 hover:border-pine text-ink'
                     }`}
                   >
@@ -311,7 +311,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ open, onClose, data })
                   e.preventDefault();
                   if (targetDownloadUrl) openExternalLink(targetDownloadUrl);
                 }}
-                className="w-full py-2.5 px-4 rounded-xl bg-pine-600 hover:bg-pine-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-pine-600 hover:bg-pine-700 text-on-accent font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Update ({platformLabel})</span>

@@ -683,7 +683,7 @@ export const CalculatorsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
         <div>
           <h1 className="font-display font-black text-xl sm:text-2xl text-ink flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-pine-700 text-white shadow-xs">
+            <div className="p-2 rounded-xl bg-pine-700 text-on-accent shadow-xs">
               <ActiveHeaderIcon className="w-5 h-5" />
             </div>
             <span>{activeMeta.title}</span>
@@ -703,7 +703,7 @@ export const CalculatorsView: React.FC = () => {
               onClick={() => setActiveTab(t.id as CalcType)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
-                  ? 'bg-pine-700 text-white shadow-sm'
+                  ? 'bg-pine-700 text-on-accent shadow-sm'
                   : 'text-muted hover:text-ink hover:bg-moss'
               }`}
             >

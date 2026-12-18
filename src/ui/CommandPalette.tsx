@@ -15,6 +15,7 @@ interface PaletteItem {
   id: string;
   title: string;
   subtitle: string;
+  keywords?: string;
   kind: 'action' | 'route' | 'account' | 'person' | 'tx' | 'asset' | 'note';
   onSelect: () => void;
 }
@@ -89,6 +90,33 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
       { id: 'rt-notes', title: 'Notes & Scratchpad', subtitle: 'Financial notes & reminders', kind: 'route', onSelect: () => { navigate('/notes'); onClose(); } },
       { id: 'rt-drive', title: 'Document Drive', subtitle: 'Encrypted receipts & deeds', kind: 'route', onSelect: () => { navigate('/documents'); onClose(); } },
       { id: 'rt-settings', title: 'Settings', subtitle: 'Themes, backup & security', kind: 'route', onSelect: () => { navigate('/settings'); onClose(); } },
+      ...(
+        [
+          { id: 'set-decoy', title: 'Duress & Decoy PIN', subtitle: 'Settings → Security', tab: 'security', sectionId: 'settings-decoy', keywords: 'pin decoy duress fake vault emergency' },
+          { id: 'set-bio', title: 'Biometric Unlock & Amount Reveal', subtitle: 'Settings → Security', tab: 'security', sectionId: 'settings-biometrics', keywords: 'fingerprint faceid biometric strong reveal' },
+          { id: 'set-autolock', title: 'Auto-Lock & Lock on App/Tab Switch', subtitle: 'Settings → Security', tab: 'security', sectionId: 'settings-autolock', keywords: 'auto lock tab switch minimize background timeout' },
+          { id: 'set-password', title: 'Master Password & Vault Encryption', subtitle: 'Settings → Security', tab: 'security', sectionId: 'settings-password', keywords: 'password change encryption aes' },
+          { id: 'set-appearance', title: 'Appearance, Dark Mode & Custom Accent', subtitle: 'Settings → General', tab: 'general', sectionId: 'settings-appearance', keywords: 'theme dark light color accent contrast' },
+          { id: 'set-notifications', title: 'Notifications & Custom Sound', subtitle: 'Settings → General', tab: 'general', sectionId: 'settings-notifications', keywords: 'notification tone sound reminder evening cash' },
+          { id: 'set-categories', title: 'Categories Manager', subtitle: 'Settings → Customize', tab: 'customize', sectionId: 'settings-categories', keywords: 'category categories icon tag' },
+          { id: 'set-shortcuts', title: 'Keyboard Shortcuts', subtitle: 'Settings → Customize', tab: 'customize', sectionId: 'settings-shortcuts', keywords: 'shortcut hotkey keybind ctrl' },
+          { id: 'set-backups', title: 'Encrypted Backup, Restore & Merge Vault', subtitle: 'Settings → Backups', tab: 'backups', sectionId: 'settings-backups', keywords: 'backup restore import export merge growledger sqlite json' },
+          { id: 'set-updates', title: 'Updates & Developer Notice', subtitle: 'Settings → General', tab: 'general', sectionId: 'settings-updates', keywords: 'update version release notice changelog' },
+          { id: 'set-guide', title: 'Daily Life Guide & Power Tips', subtitle: 'Settings → General', tab: 'general', sectionId: 'settings-guide', keywords: 'tips guide help tutorial simple essentials pro how to' },
+        ] as const
+      ).map((item) => ({
+        id: item.id,
+        title: item.title,
+        subtitle: item.subtitle,
+        keywords: item.keywords,
+        kind: 'route' as const,
+        onSelect: () => {
+          navigate('/settings', {
+            state: { tab: item.tab, sectionId: item.sectionId, highlightNonce: Date.now() },
+          });
+          onClose();
+        },
+      })),
     ];
 
     accounts.forEach((a) => {
@@ -146,7 +174,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
     }
 
     const filtered = q
-      ? list.filter((it) => it.title.toLowerCase().includes(q) || it.subtitle.toLowerCase().includes(q))
+      ? list.filter((it) => it.title.toLowerCase().includes(q) || it.subtitle.toLowerCase().includes(q) || (it.keywords || '').toLowerCase().includes(q))
       : list.slice(0, 12);
     return filtered.slice(0, 14);
   }, [query, accounts, peopleLedger, assets, notes, transactions, cur, fmt, navigate, onClose, onQuickAdd]);
@@ -197,7 +225,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         {mathResult !== null && (
           <div className="mx-3 mt-3 p-3.5 rounded-2xl bg-pine-soft/70 border border-pine/30 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-xl bg-pine-700 text-white grid place-items-center shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-pine-700 text-on-accent grid place-items-center shrink-0">
                 <Calculator className="w-4 h-4" />
               </span>
               <div className="min-w-0">
@@ -226,7 +254,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
                   onClose();
                   onQuickAdd('expense');
                 }}
-                className="px-2.5 py-1.5 rounded-lg bg-pine-700 hover:bg-pine-600 text-white text-xs font-bold cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-pine-700 hover:bg-pine-600 text-on-accent text-xs font-bold cursor-pointer"
               >
                 + Log Expense
               </button>

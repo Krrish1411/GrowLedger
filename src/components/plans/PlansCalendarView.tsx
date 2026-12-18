@@ -224,7 +224,7 @@ export const PlansCalendarView: React.FC<PlansCalendarViewProps> = ({
               >
                 <span
                   className={`text-xs font-bold num leading-none px-1 py-0.5 rounded-md ${
-                    isToday ? 'bg-pine text-white' : 'text-ink'
+                    isToday ? 'bg-pine text-on-accent' : 'text-ink'
                   }`}
                 >
                   {cell.dayNum}
@@ -292,7 +292,7 @@ export const PlansCalendarView: React.FC<PlansCalendarViewProps> = ({
           <button
             type="button"
             onClick={() => onAddBillOnDate(selectedDate)}
-            className="px-2.5 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+            className="px-2.5 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Bill on this Date</span>
@@ -352,7 +352,7 @@ export const PlansCalendarView: React.FC<PlansCalendarViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onMarkPaid(plan)}
-                        className="px-2.5 py-1 rounded-lg bg-pine hover:bg-pine-strong text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Check className="w-3 h-3" />
                         <span>Mark Paid</span>

@@ -122,7 +122,7 @@ export const UpdateSettingsCard: React.FC = () => {
 
           <div className="p-3.5 rounded-xl bg-moss/50 border border-line space-y-1 min-w-0 overflow-hidden">
             <span className="text-sm font-medium text-muted block">Update Channel</span>
-            <span className="font-bold text-xs text-amber-500 block">Beta & Pre-Release</span>
+            <span className="font-bold text-xs text-pine-text block">{APP_CHANNEL}</span>
             <span className="text-sm text-muted block">Daily 24h Background Check</span>
           </div>
         </div>

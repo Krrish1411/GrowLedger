@@ -31,7 +31,7 @@
       "ctaUrl": "https://github.com/Krrish1411/GrowLedger/releases/latest"
     },
     {
-      "id": "v2.3.7-dev-note",
+      "id": "v2.3.8-release",
       "enabled": true,
       "type": "info",
       "platforms": ["all"],

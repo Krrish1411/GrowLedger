@@ -72,7 +72,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       case 'info':
       case 'primary':
       default:
-        return 'bg-pine-700 hover:bg-pine-600 active:bg-pine-800 text-white shadow-xs font-bold border border-pine-800/30';
+        return 'bg-pine-700 hover:bg-pine-600 active:bg-pine-800 text-on-accent shadow-xs font-bold border border-pine-800/30';
     }
   };
 

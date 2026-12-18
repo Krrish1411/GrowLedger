@@ -482,7 +482,7 @@ public class GrowLedgerBiometricPlugin extends Plugin {
                 BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
                     .setTitle("Unlock GrowLedger Vault")
                     .setSubtitle("Authenticate with fingerprint or face")
-                    .setNegativeButtonText("Use Master Password")
+                    .setNegativeButtonText("Password")
                     .setAllowedAuthenticators(AUTHENTICATORS)
                     .build();
 

@@ -791,7 +791,7 @@ export const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
             onClick={() => setType('income')}
             className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               type === 'income'
-                ? 'bg-pine-600 text-white shadow-xs'
+                ? 'bg-pine-600 text-on-accent shadow-xs'
                 : 'text-muted hover:text-ink'
             }`}
           >
