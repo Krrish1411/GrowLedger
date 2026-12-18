@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Modal } from '../common/Modal';
+import { markFilePickerOpened, markFilePickerClosed } from '../../utils/filePickerGuard';
 import { useVault } from '../../context/VaultContext';
 import { useConfirm } from '../../context/DialogContext';
 import { useToast } from '../../ui/Toast';
@@ -844,7 +845,9 @@ export const DocumentDetailModal: React.FC<DocumentDetailModalProps> = ({
                     <input
                       type="file"
                       className="hidden"
+                      onClick={() => markFilePickerOpened()}
                       onChange={async (e) => {
+                        markFilePickerClosed();
                         const file = e.target.files?.[0];
                         if (file) {
                           try {

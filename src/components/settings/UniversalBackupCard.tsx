@@ -20,6 +20,7 @@ import { MergeVaultModal } from './MergeVaultModal';
 import { getStoredAutoBackupLimit, setStoredAutoBackupLimit } from '../../domain/accountLifecycle';
 import { isPackagedNativeApp } from '../../utils/runtime';
 import { isElectron, isNativeMobile } from '../../utils/native';
+import { markFilePickerOpened, markFilePickerClosed } from '../../utils/filePickerGuard';
 import type { VaultData } from '../../types';
 import {
   Download,
@@ -231,7 +232,9 @@ export const UniversalBackupCard: React.FC = () => {
 
   // 3. File Selected for Import (.growledger / .khataghar / .json)
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    markFilePickerClosed();
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     setImportError('');
@@ -429,15 +432,18 @@ export const UniversalBackupCard: React.FC = () => {
 
           {/* Button 3: Import Backup */}
           <div className="w-full sm:w-auto">
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileSelect}
-              accept=".growledger,.khataghar,.json,.sqlite,.db"
-              className="hidden"
-            />
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileSelect}
+                accept={isNativeMobile ? undefined : '.growledger,.khataghar,.json,.sqlite,.db'}
+                className="hidden"
+              />
             <Button
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {
+                markFilePickerOpened();
+                fileInputRef.current?.click();
+              }}
               variant="outline"
               size="sm"
               className="w-full sm:w-auto"

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useVault } from '../context/VaultContext';
+import { markFilePickerOpened, markFilePickerClosed } from '../utils/filePickerGuard';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useToast } from '../ui/Toast';
 import { useHighlightNavigation } from '../hooks/useHighlightNavigation';
@@ -1267,7 +1268,11 @@ export const NotesView: React.FC = () => {
             <input
               type="file"
               ref={fileInputRef}
-              onChange={handleFileUpload}
+              onClick={() => markFilePickerOpened()}
+              onChange={(e) => {
+                markFilePickerClosed();
+                handleFileUpload(e);
+              }}
               multiple
               accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.txt"
               className="hidden"
@@ -1275,7 +1280,11 @@ export const NotesView: React.FC = () => {
             <input
               type="file"
               ref={cameraInputRef}
-              onChange={handleFileUpload}
+              onClick={() => markFilePickerOpened()}
+              onChange={(e) => {
+                markFilePickerClosed();
+                handleFileUpload(e);
+              }}
               accept="image/*"
               capture="environment"
               className="hidden"
@@ -1283,7 +1292,11 @@ export const NotesView: React.FC = () => {
             <input
               type="file"
               ref={videoInputRef}
-              onChange={handleFileUpload}
+              onClick={() => markFilePickerOpened()}
+              onChange={(e) => {
+                markFilePickerClosed();
+                handleFileUpload(e);
+              }}
               accept="video/*"
               capture="environment"
               className="hidden"

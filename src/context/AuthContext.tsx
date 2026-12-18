@@ -15,7 +15,8 @@ import { shouldAutoOpen } from '../utils/passwordless';
 import { saveRouteScrollPosition } from '../utils/scrollLock';
 import { autoMigrateVaultTo600k } from '../services/storage';
 import { App as CapApp } from '@capacitor/app';
-import { isNativeMobile } from '../utils/native';
+import { isNativeMobile, isElectron } from '../utils/native';
+import { isFilePickerActive } from '../utils/filePickerGuard';
 import { isNativeBiometricPromptActive } from '../utils/nativeBiometric';
 
 interface AuthContextType {
@@ -358,7 +359,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (Date.now() - lastUnlockTimeRef.current < 10000) {
         return;
       }
-      if (isNativeBiometricPromptActive()) {
+      if (isNativeBiometricPromptActive() || isFilePickerActive()) {
         return;
       }
 
@@ -377,6 +378,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
+    let blurTimer: number | null = null;
+    const handleWindowBlur = () => {
+      if (!isElectron) return;
+      if (blurTimer !== null) window.clearTimeout(blurTimer);
+      blurTimer = window.setTimeout(() => {
+        if (!document.hasFocus() && !isFilePickerActive()) {
+          triggerAutoLockIfEnabled();
+        }
+      }, 250);
+    };
+    const handleWindowFocus = () => {
+      if (blurTimer !== null) {
+        window.clearTimeout(blurTimer);
+        blurTimer = null;
+      }
+    };
+    if (isElectron) {
+      window.addEventListener('blur', handleWindowBlur);
+      window.addEventListener('focus', handleWindowFocus);
+    }
+
     let capListener: { remove: () => Promise<void> } | null = null;
     if (isNativeMobile) {
       CapApp.addListener('appStateChange', ({ isActive }) => {
@@ -392,6 +414,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (blurTimer !== null) window.clearTimeout(blurTimer);
+      if (isElectron) {
+        window.removeEventListener('blur', handleWindowBlur);
+        window.removeEventListener('focus', handleWindowFocus);
+      }
       if (capListener) {
         void capListener.remove();
       }

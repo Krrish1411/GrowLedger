@@ -1,24 +1,25 @@
 {
-  "version": "2.3.6",
-  "tagName": "v2.3.6",
-  "releaseDate": "2026-12-17",
+  "version": "2.3.7",
+  "tagName": "v2.3.7",
+  "releaseDate": "2026-12-18",
   "minRequiredVersion": "1.0.0",
   "requiresReinstall": true,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.6",
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.3.7",
   "changelog": [
-    "Android Notification Icon Fix: Kept ic_stat_growledger through R8 shrinking and wired default notification icon metadata so status-bar notifications show the GrowLedger icon cleanly.",
-    "Notice & Header Polish: Improved NoticeModal bullet contrast in light/dark themes and aligned Header quick-action buttons to uniform 36x36 geometry.",
-    "Welcome Page Mobile & Lock Flow: Fixed Welcome hero card overflow on narrow screens, locked the vault before opening Welcome, and restored your exact scroll position on return."
+    "Android Backup File Picker Fix: Removed restrictive MIME filters on Android so .growledger, .khataghar, and .csv files are always selectable, and reset file input values for reliable re-selection.",
+    "File-Picker Auto-Lock Guard & Instant Locked Close: Prevented App-Switch / Window-Blur auto-lock while OS file pickers are open, added Electron Alt+Tab blur lock, and eliminated the 2.5s Electron close delay when locked.",
+    "Tap-to-Confirm Presets & Today's Entries Edit: Tapping any Quick Expense chip now opens a minimal amount-confirm sheet with auto-selected input, and tapping any Today's Entry amount lets you edit typos in 1 tap.",
+    "Per-Category Account Memory: QuickAddModal now automatically selects the last account you used for each category."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Windows-Setup-2.3.6.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Windows-Portable-2.3.6.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Linux-2.3.6-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Linux-2.3.6-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Linux-2.3.6-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-macOS-2.3.6-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-macOS-2.3.6-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/GrowLedger-Android-v2.3.6.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.6/growledger-v2.3.6.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Windows-Setup-2.3.7.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Windows-Portable-2.3.7.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Linux-2.3.7-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Linux-2.3.7-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Linux-2.3.7-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-macOS-2.3.7-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-macOS-2.3.7-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/GrowLedger-Android-v2.3.7.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.3.7/growledger-v2.3.7.zip"
   }
 }

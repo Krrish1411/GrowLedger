@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { isNativeMobile } from '../../utils/native';
+import { markFilePickerOpened, markFilePickerClosed } from '../../utils/filePickerGuard';
 import { useTheme, type CuratedPalette } from '../../context/ThemeContext';
 import { TypewriterHeadline, AssembleBlock, ScrollProgressBar } from './AnimatedWelcomeEffects';
 import { createVault } from '../../services/storage';
@@ -308,7 +310,9 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
   };
 
   const handleRestoreFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    markFilePickerClosed();
     const f = e.target.files?.[0];
+    e.target.value = '';
     if (!f) return;
     setBackupFileName(f.name);
     setRestoreError('');
@@ -2118,7 +2122,8 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                 </label>
                 <input
                   type="file"
-                  accept=".growledger,.khataghar,.json,application/json"
+                  accept={isNativeMobile ? undefined : '.growledger,.khataghar,.json,application/json'}
+                  onClick={() => markFilePickerOpened()}
                   onChange={handleRestoreFileSelected}
                   className="block w-full text-xs text-muted file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-moss file:text-ink hover:file:bg-pine-50 cursor-pointer"
                   required

@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-18 — v2.3.7 Android Backup Picker, File-Picker Auto-Lock Guard, Tap-to-Confirm Presets & Per-Category Account Memory
+- Fixed unselectable `.growledger`/`.khataghar`/`.csv` files on Android SAF by omitting `accept` on `isNativeMobile` and resetting `e.target.value = ''` (`LockScreen.tsx`, `WelcomeLandingView.tsx`, `UniversalBackupCard.tsx`, `ImportView.tsx`, `DocumentUploadModal.tsx`).
+- Added `src/utils/filePickerGuard.ts` (`markFilePickerOpened`/`markFilePickerClosed`/`isFilePickerActive`) across all 8 file-picker components, guarded `triggerAutoLockIfEnabled` + added Electron `window.blur` Alt+Tab lock (`AuthContext.tsx`), and added 0ms locked Electron close (`App.tsx`).
+- Added minimal Tap-to-Confirm/Edit Amount modal with `~` cue (`PresetChips.tsx`), 1-tap amount editing in `TodayEntries.tsx` (`simple.ts` `en`/`hi`/`gu` keys), and automatic per-category account memory in `QuickAddModal.tsx`; bumped to `v2.3.7` (`versionCode 18`).
+
 ## 2026-12-17 — v2.3.6 UI Polish, Android Notification Icon R8 Fix & Welcome Lock/Scroll Restore
 - Kept `ic_stat_growledger` through Android R8 shrinking (`res/raw/keep.xml`, `MainActivity.java` compile-time reference, `AndroidManifest.xml` default notification icon metadata).
 - Improved `NoticeModal.tsx` bullet readability in light/dark themes, aligned `Header.tsx` quick-action buttons (`36x36`) & `.gl-icon-swap`, and fixed `WelcomeLandingView.tsx` hero card overflow on narrow mobile screens.

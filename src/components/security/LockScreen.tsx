@@ -1,5 +1,7 @@
 import React, { lazy, Suspense, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { isNativeMobile } from '../../utils/native';
+import { markFilePickerOpened, markFilePickerClosed } from '../../utils/filePickerGuard';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Modal } from '../common/Modal';
@@ -147,7 +149,9 @@ export const LockScreen: React.FC = () => {
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    markFilePickerClosed();
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setBackupFileName(file.name);
     setRestoreError('');
@@ -438,7 +442,8 @@ export const LockScreen: React.FC = () => {
               </label>
               <input
                 type="file"
-                accept=".growledger,.khataghar,.khata,.json,application/json"
+                accept={isNativeMobile ? undefined : '.growledger,.khataghar,.khata,.json,application/json'}
+                onClick={() => markFilePickerOpened()}
                 onChange={handleFileChange}
                 required
                 className="block w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 dark:file:bg-navy-800 file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-200 cursor-pointer"

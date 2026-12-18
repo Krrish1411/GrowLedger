@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { Account } from '../../types';
 import { useVault } from '../../context/VaultContext';
 import { useToast } from '../../ui/Toast';
@@ -12,7 +12,7 @@ import { tapFeedback } from '../../utils/haptics';
 import { SuccessTick } from '../../ui/SuccessTick';
 import { ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 
-import type { SimpleLang } from '../../i18n/simple';
+import { tSimple, type SimpleLang } from '../../i18n/simple';
 
 export interface HouseholdPreset {
   label: string;
@@ -125,6 +125,20 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
   const presets = getEffectivePresets(householdPrefs, vaultId);
   const [isSavingTx, setIsSavingTx] = useState(false);
 
+  // Confirm / Edit Amount Sheet State
+  const [confirmPreset, setConfirmPreset] = useState<HouseholdPreset | null>(null);
+  const [confirmAmount, setConfirmAmount] = useState('');
+  const amountInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!confirmPreset) return;
+    const raf = requestAnimationFrame(() => {
+      amountInputRef.current?.focus();
+      amountInputRef.current?.select();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [confirmPreset]);
+
   // Edit / Reorder Sheet State
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [draftPresets, setDraftPresets] = useState<HouseholdPreset[]>([]);
@@ -142,20 +156,22 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
     setIsEditOpen(true);
   };
 
-  const handleQuickExpense = async (preset: HouseholdPreset) => {
+  const handleQuickExpense = async (preset: HouseholdPreset, customAmount?: number) => {
     if (isSavingTx) return;
+    const finalAmount = round2(customAmount ?? preset.amount);
+    if (!Number.isFinite(finalAmount) || finalAmount <= 0) return;
     setIsSavingTx(true);
     try {
       const created = await addTransaction({
         date: formatDateISO(new Date()),
-        amount: preset.amount,
+        amount: finalAmount,
         type: 'expense',
         currency: account.currency,
         accountId: account.id,
         note: preset.label,
       });
 
-      const formatted = formatCurrency(preset.amount, account.currency, numberFormat);
+      const formatted = formatCurrency(finalAmount, account.currency, numberFormat);
       tapFeedback();
       toast({
         message: `Saved ${preset.label} ${formatted}`,
@@ -197,7 +213,18 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
       didLongPressRef.current = false;
       return;
     }
-    void handleQuickExpense(preset);
+    setConfirmPreset(preset);
+    setConfirmAmount(String(preset.amount));
+  };
+
+  const handleConfirmSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!confirmPreset) return;
+    const parsed = Number.parseFloat(confirmAmount);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    const targetPreset = confirmPreset;
+    setConfirmPreset(null);
+    await handleQuickExpense(targetPreset, parsed);
   };
 
   const handleMoveDraft = (idx: number, direction: -1 | 1) => {
@@ -251,9 +278,12 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className={`font-bold text-muted ${largeText ? 'text-base' : 'text-xs uppercase tracking-wider'}`}>
-          {labels?.title || 'Quick Expenses'}
-        </span>
+        <div>
+          <span className={`font-bold text-muted ${largeText ? 'text-base' : 'text-xs uppercase tracking-wider'}`}>
+            {labels?.title || 'Quick Expenses'}
+          </span>
+          <p className="text-xs text-muted">{tSimple(lang, 'presetsHint')}</p>
+        </div>
         <button
           type="button"
           onClick={() => openEditor(null)}
@@ -295,11 +325,73 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
             >
               <span>{getDisplayLabel(preset.label, lang)}</span>
               <span className="font-mono font-bold text-pine-text">
-                {formatCurrency(preset.amount, account.currency, numberFormat)}
+                ~{formatCurrency(preset.amount, account.currency, numberFormat)}
               </span>
             </button>
           ))}
         </div>
+      )}
+
+      {/* Minimal Tap-to-Confirm / Edit Amount Modal */}
+      {confirmPreset && (
+        <Modal
+          isOpen={Boolean(confirmPreset)}
+          onClose={() => setConfirmPreset(null)}
+          maxWidth="sm"
+          swipeToClose
+          title={tSimple(lang, 'confirmAmountTitle')}
+        >
+          <form onSubmit={handleConfirmSave} className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-base font-bold text-ink">
+                {getDisplayLabel(confirmPreset.label, lang)}
+              </span>
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-moss text-ink">
+                {account.name}
+              </span>
+            </div>
+
+            <input
+              ref={amountInputRef}
+              type="number"
+              inputMode="decimal"
+              step="any"
+              min="0.01"
+              required
+              value={confirmAmount}
+              onChange={(e) => setConfirmAmount(e.target.value)}
+              className="w-full rounded-2xl border border-line bg-card2 px-4 py-3 text-3xl font-mono font-extrabold text-center text-ink focus:outline-none focus:border-pine"
+            />
+
+            <div className="space-y-2">
+              <Button
+                type="submit"
+                size="touch"
+                className="w-full"
+                disabled={isSavingTx || !(Number.parseFloat(confirmAmount) > 0)}
+              >
+                {tSimple(lang, 'saveAmountBtn', {
+                  amount: formatCurrency(
+                    Number.isFinite(Number.parseFloat(confirmAmount)) && Number.parseFloat(confirmAmount) > 0
+                      ? Number.parseFloat(confirmAmount)
+                      : 0,
+                    account.currency,
+                    numberFormat
+                  ),
+                })}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="touch"
+                className="w-full"
+                onClick={() => setConfirmPreset(null)}
+              >
+                {labels?.cancel || 'Cancel'}
+              </Button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       {/* Dynamic Edit / Reorder / Add / Delete Modal */}

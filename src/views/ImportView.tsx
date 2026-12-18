@@ -2,6 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useVault } from '../context/VaultContext';
 import { usePrivacy } from '../context/PrivacyContext';
 import { useToast } from '../ui/Toast';
+import { isNativeMobile } from '../utils/native';
+import { markFilePickerOpened, markFilePickerClosed } from '../utils/filePickerGuard';
 import { useConfirmSheet } from '../ui/ConfirmSheet';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
@@ -947,8 +949,12 @@ export const ImportView: React.FC = () => {
                   </span>
                   <input
                     type="file"
-                    accept=".csv,.txt"
-                    onChange={handleCSVUpload}
+                    accept={isNativeMobile ? undefined : '.csv,.txt,text/csv,text/plain'}
+                    onClick={() => markFilePickerOpened()}
+                    onChange={(e) => {
+                      markFilePickerClosed();
+                      handleCSVUpload(e);
+                    }}
                     className="hidden"
                   />
                   <div className="mt-3">

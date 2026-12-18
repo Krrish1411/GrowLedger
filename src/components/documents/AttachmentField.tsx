@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { formatFileSize } from '../../utils/formatters';
+import { markFilePickerOpened, markFilePickerClosed } from '../../utils/filePickerGuard';
 import { processFileForVault } from '../../utils/imageCompressor';
 import { DocumentHubPickerModal } from './DocumentHubPickerModal';
 import { useToast } from '../../ui/Toast';
@@ -177,7 +178,11 @@ export const AttachmentField: React.FC<AttachmentFieldProps> = ({
           id="multi-attach-input"
           multiple
           accept="image/*,.pdf,.doc,.docx,.txt"
-          onChange={(e) => handleFiles(e.target.files)}
+          onClick={() => markFilePickerOpened()}
+          onChange={(e) => {
+            markFilePickerClosed();
+            handleFiles(e.target.files);
+          }}
           className="hidden"
         />
 

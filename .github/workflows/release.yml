@@ -50,6 +50,14 @@ jobs:
             # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.
 
             ### 🆕 What's New in ${{ github.ref_name }}
+            - **📂 Android Backup File Picker Fix:** Removed restrictive MIME filters on Android so `.growledger`, `.khataghar`, and `.csv` files are always selectable, and reset file input values for reliable re-selection.
+            - **🔒 File-Picker Auto-Lock Guard & Instant Locked Close:** Prevented App-Switch / Window-Blur auto-lock while OS file pickers are open, added Electron Alt+Tab blur lock, and eliminated the 2.5s Electron close delay when locked.
+            - **✅ Tap-to-Confirm Presets & Today's Entries Edit:** Tapping any Quick Expense chip now opens a minimal amount-confirm sheet with auto-selected input, and tapping any Today's Entry amount lets you edit typos in 1 tap.
+            - **🏦 Per-Category Account Memory:** QuickAddModal now automatically selects the last account you used for each category.
+
+            ---
+
+            ### 📦 Earlier in v2.3.5–v2.3.6
             - **🔐 Biometric-First Amount Reveal:** Revealing hidden balances now prompts Android `BIOMETRIC_STRONG` Fingerprint / Face Unlock first (zero device-PIN fallback) with Master Password fallback.
             - **🔔 Instant Android Notifications & Official Icon:** Added the monochrome GrowLedger `ic_stat_growledger` status-bar icon and 0ms immediate delivery for test notifications.
             - **📣 2-Way Smart Notice Board:** Automatically surfaces an Update Available notice first on older builds and the latest Developer Message when up to date.

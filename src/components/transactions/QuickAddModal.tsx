@@ -150,8 +150,36 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
     [liabilities, selectedLiabilityId]
   );
 
+  const userManuallySelectedAccountRef = React.useRef(false);
+
+  useEffect(() => {
+    if (!isOpen || !categoryId || initialAccountId || userManuallySelectedAccountRef.current) {
+      return;
+    }
+    if (entryMode !== 'expense' && entryMode !== 'income') return;
+
+    const matchingTx = transactions
+      .filter(
+        (t) =>
+          t.categoryId === categoryId &&
+          t.type === entryMode &&
+          Boolean(t.accountId) &&
+          accounts.some((a) => a.id === t.accountId)
+      )
+      .sort((a, b) => {
+        const dateCmp = (b.date || '').localeCompare(a.date || '');
+        if (dateCmp !== 0) return dateCmp;
+        return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+      })[0];
+
+    if (matchingTx?.accountId) {
+      setAccountId(matchingTx.accountId);
+    }
+  }, [isOpen, categoryId, entryMode, initialAccountId, transactions, accounts]);
+
   useEffect(() => {
     if (!isOpen) return;
+    userManuallySelectedAccountRef.current = false;
     setEntryMode(initialType);
     setAmount('');
     setDate(formatDateISO(new Date()));
@@ -948,6 +976,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   }
                   if (preset.accountId && accounts.some((a) => a.id === preset.accountId)) {
                     setAccountId(preset.accountId);
+                    userManuallySelectedAccountRef.current = true;
                   }
                 }}
               />
@@ -983,6 +1012,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                       setIsAccountModalOpen(true);
                     } else {
                       setAccountId(val);
+                  userManuallySelectedAccountRef.current = true;
                     }
                   }}
                   options={[
@@ -1818,6 +1848,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   setIsAccountModalOpen(true);
                 } else {
                   setAccountId(val);
+                  userManuallySelectedAccountRef.current = true;
                 }
               }}
               options={[
@@ -2034,6 +2065,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           setToAccountId(newAcc.id);
         } else {
           setAccountId(newAcc.id);
+          userManuallySelectedAccountRef.current = true;
         }
         setIsAccountModalOpen(false);
       }}

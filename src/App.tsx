@@ -46,6 +46,25 @@ const MonthlyReviewView = lazy(() => import('./views/MonthlyReviewView').then((m
 const AuthenticatedApp: React.FC = () => {
   const { isUnlocked, isLoading, isWelcomePreviewOpen, closeWelcomePage, allVaults } = useAuth();
 
+  React.useEffect(() => {
+    if (isUnlocked) return;
+    const electronAPI = (window as unknown as {
+      electronAPI?: {
+        app?: {
+          onPrepareClose?: (cb: () => void) => (() => void) | void;
+          notifyCloseReady?: () => void;
+        };
+      };
+    }).electronAPI;
+    if (!electronAPI?.app?.onPrepareClose || !electronAPI?.app?.notifyCloseReady) return;
+    const unsub = electronAPI.app.onPrepareClose(() => {
+      electronAPI.app?.notifyCloseReady?.();
+    });
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [isUnlocked]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-bg flex items-center justify-center">
