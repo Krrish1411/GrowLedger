@@ -147,7 +147,7 @@ export const DueTodayStrip: React.FC = () => {
     <>
       <section
         aria-label="Due Today"
-        className="rounded-2xl border border-amber-500/30 bg-amber-500/8 p-3 space-y-2.5"
+        className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-2.5"
       >
         <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2 min-w-0">

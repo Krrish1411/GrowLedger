@@ -185,6 +185,14 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    const activeTabEl = typeContainerRef.current?.querySelector<HTMLElement>(
+      `[data-mode-tab="${entryMode}"]`
+    );
+    activeTabEl?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [isOpen, entryMode, typeContainerRef]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     userManuallySelectedAccountRef.current = false;
     setEntryMode(initialType);
     setAmount('');
@@ -777,7 +785,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
       desc: 'Track everyday outflows, bills, or family shopping',
       icon: <ArrowUpRight className="w-4 h-4 text-rose-500" />,
       activeTab: 'bg-rose-500 text-white shadow-sm shadow-rose-900/20',
-      btnBg: 'bg-rose-600 hover:bg-rose-500 shadow-rose-900/20',
+      btnBg: 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-900/20',
       btnText: 'Add Expense',
     },
     income: {
@@ -785,15 +793,15 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
       desc: 'Record salary credits, dividends, freelance, or business revenue',
       icon: <ArrowDownLeft className="w-4 h-4 text-pine-600" />,
       activeTab: 'bg-pine text-on-accent shadow-sm shadow-pine-900/20',
-      btnBg: 'bg-pine hover:bg-pine-strong shadow-pine-900/25',
+      btnBg: 'bg-pine hover:bg-pine-strong text-on-accent shadow-pine/20',
       btnText: 'Add Income',
     },
     transfer: {
       title: 'Transfer Money',
       desc: 'Move funds between your own bank, cash, and wallet accounts',
       icon: <ArrowLeftRight className="w-4 h-4 text-sky-600" />,
-      activeTab: 'bg-sky-600 text-white shadow-sm shadow-sky-900/20',
-      btnBg: 'bg-sky-600 hover:bg-sky-500 shadow-sky-900/20',
+      activeTab: 'bg-pine text-on-accent shadow-sm shadow-pine-900/20',
+      btnBg: 'bg-pine hover:bg-pine-strong text-on-accent shadow-pine/20',
       btnText: 'Record Transfer',
     },
     invest: {
@@ -804,20 +812,16 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
       icon: investSubMode === 'sell'
         ? <TrendingDown className="w-4 h-4 text-flare-600" />
         : <TrendingUp className="w-4 h-4 text-emerald-600" />,
-      activeTab: investSubMode === 'sell'
-        ? 'bg-flare-600 text-white shadow-sm shadow-flare-900/20'
-        : 'bg-emerald-600 text-white shadow-sm shadow-emerald-900/20',
-      btnBg: investSubMode === 'sell'
-        ? 'bg-flare-600 hover:bg-flare-500 shadow-flare-900/25'
-        : 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-900/25',
+      activeTab: 'bg-pine text-on-accent shadow-sm shadow-pine-900/20',
+      btnBg: 'bg-pine hover:bg-pine-strong text-on-accent shadow-pine/20',
       btnText: investSubMode === 'sell' ? 'Record Asset Sale' : 'Record Investment',
     },
     redeem: {
       title: 'Redeem / Sell Asset',
       desc: 'Liquidate stocks, mutual funds, gold, or crypto and credit proceeds to bank/cash',
-      icon: <TrendingDown className="w-4 h-4 text-amber-500" />,
-      activeTab: 'bg-amber-600 text-white shadow-sm shadow-amber-900/20',
-      btnBg: 'bg-amber-600 hover:bg-amber-500 shadow-amber-900/25',
+      icon: <TrendingDown className="w-4 h-4 text-rose-500" />,
+      activeTab: 'bg-rose-500 text-white shadow-sm shadow-rose-900/20',
+      btnBg: 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-900/20',
       btnText: 'Record Asset Redemption',
     },
     debt_payment: {
@@ -834,8 +838,8 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           ? 'Debits bank and makes principal prepayment or full loan payoff'
           : 'Debits bank and fulfills scheduled monthly EMI installment',
       icon: <Landmark className="w-4 h-4 text-amber-600" />,
-      activeTab: 'bg-amber-600 text-white shadow-sm shadow-amber-900/20',
-      btnBg: 'bg-amber-600 hover:bg-amber-500 shadow-amber-900/20',
+      activeTab: 'bg-pine text-on-accent shadow-sm shadow-pine-900/20',
+      btnBg: 'bg-pine hover:bg-pine-strong text-on-accent shadow-pine/20',
       btnText:
         debtSubMode === 'received'
           ? 'Record Loan Received'
@@ -847,8 +851,8 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
       title: 'People Ledger (Udhar / Holding)',
       desc: 'Track lent loans, borrowed funds, or custodial holdings',
       icon: <Users className="w-4 h-4 text-violet-600" />,
-      activeTab: 'bg-violet-600 text-white shadow-sm shadow-violet-900/20',
-      btnBg: 'bg-violet-600 hover:bg-violet-500 shadow-violet-900/20',
+      activeTab: 'bg-pine text-on-accent shadow-sm shadow-pine-900/20',
+      btnBg: 'bg-pine hover:bg-pine-strong text-on-accent shadow-pine/20',
       btnText: 'Save People Entry',
     },
   }[entryMode];
@@ -910,6 +914,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
               <button
                 key={tab.id}
                 ref={registerTypeItem(tab.id)}
+                data-mode-tab={tab.id}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
@@ -951,7 +956,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
               required
             />
             {parsedAmountFormatted && (
-              <span className="ml-2 px-2.5 py-1 rounded-lg bg-pine-50 dark:bg-pine-950/60 text-pine-700 dark:text-pine-300 border border-pine-200/60 dark:border-pine-800/60 text-xs font-mono font-bold whitespace-nowrap shadow-xs">
+              <span className="ml-2 px-2.5 py-1 rounded-lg bg-pine-soft text-pine-text border border-pine/25 text-xs font-mono font-bold whitespace-nowrap shadow-xs">
                 = {curSymbol}{parsedAmountFormatted}
               </span>
             )}
@@ -1134,7 +1139,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsAssetModalOpen(true)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all cursor-pointer shrink-0"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold transition-all cursor-pointer shrink-0"
                   >
                     <Plus className="w-3 h-3" />
                     Add Asset
@@ -1250,7 +1255,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsLiabilityModalOpen(true)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all cursor-pointer shrink-0"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold transition-all cursor-pointer shrink-0"
                 >
                   <Plus className="w-3 h-3" />
                   Add Loan
@@ -1287,7 +1292,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setAmount(String(selectedLiability.outstandingBalance))}
-                      className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer transition active:scale-95"
+                      className="px-2.5 py-1 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold cursor-pointer transition active:scale-95"
                     >
                       Pay Full Balance
                     </button>
@@ -1303,7 +1308,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setAmount(String(selectedLiability.emiAmount))}
-                      className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer transition active:scale-95"
+                      className="px-2.5 py-1 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold cursor-pointer transition active:scale-95"
                     >
                       Fill EMI Amount
                     </button>
@@ -1429,7 +1434,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   }}
                   className={`text-xs font-semibold flex items-center gap-1.5 px-2.5 py-1 rounded-xl border transition-all cursor-pointer ${
                     isSplitMode
-                      ? 'bg-pine-100 dark:bg-pine-950/60 border-pine-300 dark:border-pine-800 text-pine-800 dark:text-pine-300 shadow-xs'
+                      ? 'bg-pine-soft text-pine-text border-pine/25 shadow-xs'
                       : 'bg-card border-line text-muted hover:text-ink hover:bg-moss'
                   }`}
                 >
@@ -1462,7 +1467,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                 {/* My Personal Share */}
                 <div className="p-2.5 rounded-xl bg-card border border-line flex flex-col sm:flex-row gap-2 items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-pine-100 dark:bg-pine-950/60 text-pine-700 dark:text-pine-300 font-bold text-xs grid place-items-center">
+                    <div className="w-7 h-7 rounded-lg bg-pine-soft text-pine-text border border-pine/25 font-bold text-xs grid place-items-center">
                       ME
                     </div>
                     <div>
@@ -2046,7 +2051,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           <button
             type="submit"
             disabled={isSubmitting || !amount}
-            className={`px-5 py-2.5 rounded-xl text-white text-xs font-bold shadow-md flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer active:scale-95 ${modeDetails.btnBg}`}
+            className={`px-5 py-2.5 rounded-xl text-xs font-bold shadow-md flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer active:scale-95 ${modeDetails.btnBg}`}
           >
             <Check className="w-4 h-4" />
             <span>{isSubmitting ? 'Recording…' : modeDetails.btnText}</span>

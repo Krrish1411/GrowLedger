@@ -1,9 +1,9 @@
 # Memory Changelog — GrowLedger
 
 ## 2026-12-18 — v2.4.0 Daily Speed, Smart Insights, Android Shortcuts & Desktop CI Serialization
-- Serialized Desktop release uploads (`publish-desktop-release` in `.github/workflows/desktop-build.yml`, removed duplicate `release/*.exe`), added `useSlidingPill` scrolling mode tabs to `QuickAddModal.tsx`, and added `isAllowedBackupFile` rejection in `MergeVaultModal.tsx`.
+- Serialized Desktop release uploads (`publish-desktop-release` in `.github/workflows/desktop-build.yml`, removed duplicate `release/*.exe`), added `useSlidingPill` + active-tab `scrollIntoView` centering to `QuickAddModal.tsx`, unified non-outflow Submit & inline Add/Fill buttons to `bg-pine hover:bg-pine-strong text-on-accent` (`bg-pine-soft text-pine-text` badges), fixed `bg-amber-500/10` in `DueTodayStrip.tsx`, and added `isAllowedBackupFile` rejection in `MergeVaultModal.tsx`.
 - Added 4 Android launcher shortcuts (`shortcuts.xml`, `keep.xml`, `shortcutsDeepLink.ts`, `PrivacyContext.tsx`, `AppLayout.tsx`), the 1-tap `DueTodayStrip.tsx` (`SimpleHomeView` & `DashboardView`), `MoneyPulseCard.tsx` (`DashboardView` & `ReportsView`), `smartSearch.ts` + live filtered totals (`TransactionsView.tsx`), and browser-only `Backup due` badge (`backupFreshness.ts`, `Header.tsx`).
-- Bumped version targets to `2.4.0` (`versionCode 22`), deleted attached prompt artifact from `public/assets/aistudio/`, and synced memory.
+- Kept version at `2.4.0` (`versionCode 22`), deleted attached prompt artifact from `public/assets/aistudio/`, and synced memory.
 
 ## 2026-12-18 — v2.3.10 Accent Unification, Platform-Aware Search & Smart Daily Auto-Backup
 - Unified all primary accent-filled controls (`bg-pine-700`/`bg-pine-600` -> `bg-pine`) across 47 files so custom accents match seamlessly in Dark Mode.
