@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from './Modal';
 import { BookOpen, Layers, Sparkles } from 'lucide-react';
 import { getSimpleLang, type SimpleLang } from '../../i18n/simple';
+import { useSlidingPill } from '../../hooks/useSlidingPill';
 
 interface DailyGuideModalProps {
   isOpen: boolean;
@@ -238,6 +239,10 @@ const GUIDE_COPY: Record<
 export const DailyGuideModal: React.FC<DailyGuideModalProps> = ({ isOpen, onClose }) => {
   const [lang, setLang] = useState<SimpleLang>(() => getSimpleLang());
   const [tab, setTab] = useState<GuideTab>('routine');
+  const { containerRef: tabRef, registerItem: registerTab, pillStyle: tabPillStyle } =
+    useSlidingPill(tab);
+  const { containerRef: langRef, registerItem: registerLang, pillStyle: langPillStyle } =
+    useSlidingPill(lang);
   const copy = GUIDE_COPY[lang];
   const currentSection = copy.sections[tab];
 
@@ -251,17 +256,26 @@ export const DailyGuideModal: React.FC<DailyGuideModalProps> = ({ isOpen, onClos
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1 rounded-xl bg-card2 border border-line p-1">
+          <div
+            ref={tabRef}
+            className="relative inline-flex items-center gap-1 rounded-xl bg-card2 border border-line p-1"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1 bottom-1 rounded-lg bg-pine shadow-xs transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={tabPillStyle}
+            />
             {copy.tabs.map((t) => {
               const Icon = t.id === 'routine' ? BookOpen : t.id === 'modes' ? Layers : Sparkles;
               const active = tab === t.id;
               return (
                 <button
                   key={t.id}
+                  ref={registerTab(t.id)}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                    active ? 'bg-pine text-on-accent shadow-xs' : 'text-muted hover:text-ink'
+                  className={`relative z-10 px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    active ? 'text-on-accent' : 'text-muted hover:text-ink'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -271,7 +285,15 @@ export const DailyGuideModal: React.FC<DailyGuideModalProps> = ({ isOpen, onClos
             })}
           </div>
 
-          <div className="inline-flex items-center gap-1 rounded-xl bg-card2 border border-line p-1">
+          <div
+            ref={langRef}
+            className="relative inline-flex items-center gap-1 rounded-xl bg-card2 border border-line p-1"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1 bottom-1 rounded-lg bg-pine shadow-xs transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={langPillStyle}
+            />
             {(
               [
                 { code: 'en', label: 'English' },
@@ -281,10 +303,11 @@ export const DailyGuideModal: React.FC<DailyGuideModalProps> = ({ isOpen, onClos
             ).map((opt) => (
               <button
                 key={opt.code}
+                ref={registerLang(opt.code)}
                 type="button"
                 onClick={() => setLang(opt.code)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                  lang === opt.code ? 'bg-pine text-on-accent' : 'text-muted hover:text-ink'
+                className={`relative z-10 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                  lang === opt.code ? 'text-on-accent' : 'text-muted hover:text-ink'
                 }`}
               >
                 {opt.label}

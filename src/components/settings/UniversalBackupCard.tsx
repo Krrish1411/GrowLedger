@@ -467,36 +467,30 @@ export const UniversalBackupCard: React.FC = () => {
           </div>
         )}
 
-        {/* Auto-Backup on Close Toggle & Retention Limit */}
-        <div className="pt-3 mt-1 border-t border-line space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-ink">
-                  {isNativeDesktopOrAndroid
-                    ? 'Smart Daily Auto-Backup (Lock & Close)'
-                    : 'Auto-Backup on Lock & Tab Close'}
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-pine-soft text-pine-text">
-                  {autoBackupOnClose ? 'Active' : 'Paused'}
-                </span>
-              </div>
-              <p className="text-sm text-muted break-words">
-                {isElectron ? (
-                  <>
-                    Silently updates today&apos;s <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file in <code className="font-mono font-bold text-ink break-all">Documents/GrowLedger Backups</code> and keeps the last 7 daily backups automatically.
-                  </>
-                ) : isNativeMobile ? (
-                  <>
-                    Silently updates today&apos;s <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file inside <code className="font-mono font-bold text-ink break-all">Downloads/GrowLedger</code> (same-day rewrite) and keeps the last 7 daily backups automatically.
-                  </>
-                ) : (
-                  <>
-                    Browser tab mode cannot silently write to disk folders on close — use <b className="text-ink">One-Tap Backup</b> or <b className="text-ink">Password-Protect</b> above to save an encrypted copy.
-                  </>
-                )}
-              </p>
-              {(isElectron || isNativeMobile) && (
+        {/* Auto-Backup on Close (Native Desktop / Android) OR Browser Storage Notice (Web) */}
+        <div className="pt-3 mt-1 border-t border-line">
+          {isNativeDesktopOrAndroid ? (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-bold text-ink">
+                    Smart Daily Auto-Backup (Lock &amp; Close)
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-pine-soft text-pine-text">
+                    {autoBackupOnClose ? 'Active' : 'Paused'}
+                  </span>
+                </div>
+                <p className="text-sm text-muted break-words">
+                  {isElectron ? (
+                    <>
+                      Silently updates today&apos;s <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file in <code className="font-mono font-bold text-ink break-all">Documents/GrowLedger Backups</code> and keeps the last 7 daily backups automatically.
+                    </>
+                  ) : (
+                    <>
+                      Silently updates today&apos;s <b className="text-ink">AES-256 encrypted</b> <code className="font-mono font-bold text-ink">.growledger</code> file inside <code className="font-mono font-bold text-ink break-all">Downloads/GrowLedger</code> (same-day rewrite) and keeps the last 7 daily backups automatically.
+                    </>
+                  )}
+                </p>
                 <div className="pt-1">
                   <Button
                     type="button"
@@ -520,22 +514,26 @@ export const UniversalBackupCard: React.FC = () => {
                     <span>Open Backup Folder</span>
                   </Button>
                 </div>
-              )}
+              </div>
+              <label className="gl-toggle-label relative inline-flex items-center cursor-pointer shrink-0 self-start sm:self-center">
+                <input
+                  type="checkbox"
+                  checked={autoBackupOnClose}
+                  onChange={(e) => handleToggleAutoBackupOnClose(e.target.checked)}
+                  className="sr-only peer"
+                />
+                <div className="gl-toggle-track w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine" />
+              </label>
             </div>
-            <label className="gl-toggle-label relative inline-flex items-center cursor-pointer shrink-0 self-start sm:self-center">
-              <input
-                type="checkbox"
-                checked={autoBackupOnClose}
-                onChange={(e) => handleToggleAutoBackupOnClose(e.target.checked)}
-                className="sr-only peer"
-              />
-              <div className="gl-toggle-track w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pine" />
-            </label>
-          </div>
-
-          {!isNativeDesktopOrAndroid && (
-            <div className="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-300/60 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200">
-              <b className="font-bold">Browser Storage Notice:</b> Your data is stored encrypted in browser IndexedDB, which can be cleared if browser cache/site data is wiped. Periodic manual <code className="font-mono font-bold">.growledger</code> downloads are recommended on Web.
+          ) : (
+            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/35 space-y-1.5">
+              <div className="text-sm font-bold text-ink flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                <span>Web Browser Storage Notice</span>
+              </div>
+              <p className="text-xs sm:text-sm text-ink/85 leading-relaxed">
+                In the web browser, your vault is stored encrypted in local IndexedDB. Clearing browser cache/site data or switching browsers can erase your local data, and browsers cannot run silent folder auto-backups. Please download an encrypted <code className="font-mono font-bold">.growledger</code> backup regularly using the button above—or install the <b>Desktop</b> or <b>Android</b> app for automatic daily backups.
+              </p>
             </div>
           )}
         </div>

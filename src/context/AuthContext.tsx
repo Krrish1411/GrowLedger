@@ -354,12 +354,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Tab switch / app switch / window blur auto-lock
   useEffect(() => {
-    if (!isUnlocked || activeVault?.passwordless) return;
+    if (!isUnlocked) return;
 
     const triggerAutoLockIfEnabled = () => {
-      // 10-second grace period prevents browser password autofill modals,
-      // soft keyboard dismiss on mobile, or initial focus switches from immediately locking
-      if (Date.now() - lastUnlockTimeRef.current < 10000) {
+      // 1.5-second grace period prevents browser password autofill modals
+      // or initial focus switches from immediately locking
+      if (Date.now() - lastUnlockTimeRef.current < 1500) {
         return;
       }
       if (isNativeBiometricPromptActive() || isFilePickerActive()) {
@@ -380,6 +380,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', triggerAutoLockIfEnabled);
 
     let blurTimer: number | null = null;
     const handleWindowBlur = () => {
@@ -417,6 +418,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', triggerAutoLockIfEnabled);
       if (blurTimer !== null) window.clearTimeout(blurTimer);
       if (isElectron) {
         window.removeEventListener('blur', handleWindowBlur);

@@ -90,7 +90,7 @@ export const SimpleHomeView: React.FC = () => {
             <button
               type="button"
               onClick={() => setLens('essentials')}
-              className="min-h-[40px] px-3 rounded-xl bg-card border border-line text-xs font-bold text-pine-text hover:bg-moss transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-sm transition-all active:scale-[0.97] cursor-pointer whitespace-nowrap"
             >
               Full App ↗
             </button>
