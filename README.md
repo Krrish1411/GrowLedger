@@ -1,30 +1,20 @@
-&lt;div align=&quot;center&quot;&gt;
-
-&lt;img src=&quot;docs/assets/growledger-banner.png&quot; alt=&quot;GrowLedger — Count it. Grow it.&quot; width=&quot;100%&quot; /&gt;
-
-&lt;br /&gt;
+[docs/assets/growledger-banner.png]
 
 # GrowLedger — Count it. Grow it.
 
 **The offline-first, zero-knowledge personal finance ledger that tracks every rupee and grows your wealth — accounts, household cash, investments, loans, and udhar, all in one private vault.**
 
-[](https://github.com/Krrish1411/GrowLedger/releases/latest)
-[GitHub Stars](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FKrrish1411%2FGrowLedger%2Fstargazers)
-[License: MIT](https://www.google.com/search?q=LICENSE)
-[](#security--zero-knowledge-architecture)
-[](#security--zero-knowledge-architecture)
+[[https://img.shields.io/github/v/release/Krrish1411/GrowLedger?style=for-the-badge&color=12855A&label=Release]](https://github.com/Krrish1411/GrowLedger/releases/latest)
+[[https://img.shields.io/github/stars/Krrish1411/GrowLedger?style=for-the-badge&color=E8940A]](https://github.com/Krrish1411/GrowLedger/stargazers)
+[[https://img.shields.io/badge/License-MIT-0E5138?style=for-the-badge]](LICENSE)
+[[https://img.shields.io/badge/100%25_Offline-Zero_Telemetry-12855A?style=for-the-badge]](#security--zero-knowledge-architecture)
+[[https://img.shields.io/badge/AES--256--GCM-PBKDF2_600k-0E4A2E?style=for-the-badge]](#security--zero-knowledge-architecture)
 
-&lt;br /&gt;
-
-[Launch Live Web App](https://www.google.com/search?q=https%3A%2F%2Fkrrish1411.github.io%2FGrowLedger%2F) · [**Download Desktop & Android**](https://github.com/Krrish1411/GrowLedger/releases/latest) · [**Report a Bug**](https://github.com/Krrish1411/GrowLedger/issues) · [Request a Feature](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FKrrish1411%2FGrowLedger%2Fissues%2Fnew)
-
-&lt;/div&gt;
+[**Launch Live Web App**](https://krrish1411.github.io/GrowLedger/) · [**Download Desktop & Android**](https://github.com/Krrish1411/GrowLedger/releases/latest) · [**Report a Bug**](https://github.com/Krrish1411/GrowLedger/issues) · [**Request a Feature**](https://github.com/Krrish1411/GrowLedger/issues/new)
 
 ---
 
-&lt;div align=&quot;center&quot;&gt;
-  &lt;img src=&quot;docs/assets/growledger-showcase.png&quot; alt=&quot;GrowLedger Desktop Dark Mode and Android Calm Money Light Mode&quot; width=&quot;100%&quot; /&gt;
-&lt;/div&gt;
+[docs/assets/growledger-showcase.png]
 
 ## Why GrowLedger?
 
@@ -83,7 +73,7 @@ Pre-built installers are published automatically on every release via GitHub Act
 
 | Platform | Available Packages | Download |
 | :--- | :--- | :--- |
-| **Web / PWA** | Installable offline Progressive Web App | [Launch Web App](https://www.google.com/search?q=https%3A%2F%2Fkrrish1411.github.io%2FGrowLedger%2F) |
+| **Web / PWA** | Installable offline Progressive Web App | [Launch Web App](https://krrish1411.github.io/GrowLedger/) |
 | **Android** | Signed Release `.apk` (R8 obfuscated) | [Download APK](https://github.com/Krrish1411/GrowLedger/releases/latest) |
 | **Windows** | Setup `.exe` & Portable `.exe` | [Download Windows](https://github.com/Krrish1411/GrowLedger/releases/latest) |
 | **Linux** | `.AppImage`, `.deb`, & `.tar.gz` | [Download Linux](https://github.com/Krrish1411/GrowLedger/releases/latest) |
@@ -104,7 +94,7 @@ Pre-built installers are published automatically on every release via GitHub Act
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/Krrish1411/GrowLedger.git
+git clone [https://github.com/Krrish1411/GrowLedger.git](https://github.com/Krrish1411/GrowLedger.git)
 cd GrowLedger
 
 # 2. Install dependencies
@@ -118,21 +108,3 @@ npx tsc -b --noEmit
 npm run lint
 npm run test:node
 npm run build
-```
-
----
-
-## Contributing & Feedback
-
-Contributions, bug reports, and feature ideas are always welcome!
-Open an issue on [GitHub Issues](https://github.com/Krrish1411/GrowLedger/issues) or submit a Pull Request.
-
-## License
-
-Released under the [MIT License](https://www.google.com/search?q=LICENSE) © 2026 **Krish Patel**.
-
----
-
-&lt;div align=&quot;center&quot;&gt;
-  &lt;b&gt;If GrowLedger helps you track your money privately, consider giving it a Star on GitHub!&lt;/b&gt;
-&lt;/div&gt;
