@@ -1,110 +1,182 @@
-[docs/assets/growledger-banner.png]
+<div align="center">
 
-# GrowLedger — Count it. Grow it.
+<img src="./docs/assets/growledger-banner.png" alt="GrowLedger — Count it. Grow it." width="100%" />
 
-**The offline-first, zero-knowledge personal finance ledger that tracks every rupee and grows your wealth — accounts, household cash, investments, loans, and udhar, all in one private vault.**
+<h1>GrowLedger</h1>
 
-[[https://img.shields.io/github/v/release/Krrish1411/GrowLedger?style=for-the-badge&color=12855A&label=Release]](https://github.com/Krrish1411/GrowLedger/releases/latest)
-[[https://img.shields.io/github/stars/Krrish1411/GrowLedger?style=for-the-badge&color=E8940A]](https://github.com/Krrish1411/GrowLedger/stargazers)
-[[https://img.shields.io/badge/License-MIT-0E5138?style=for-the-badge]](LICENSE)
-[[https://img.shields.io/badge/100%25_Offline-Zero_Telemetry-12855A?style=for-the-badge]](#security--zero-knowledge-architecture)
-[[https://img.shields.io/badge/AES--256--GCM-PBKDF2_600k-0E4A2E?style=for-the-badge]](#security--zero-knowledge-architecture)
+<p><b>Count it. Grow it.</b> — The offline-first, zero-knowledge personal finance ledger for Web, Android, Windows, Linux &amp; macOS.</p>
 
-[**Launch Live Web App**](https://krrish1411.github.io/GrowLedger/) · [**Download Desktop & Android**](https://github.com/Krrish1411/GrowLedger/releases/latest) · [**Report a Bug**](https://github.com/Krrish1411/GrowLedger/issues) · [**Request a Feature**](https://github.com/Krrish1411/GrowLedger/issues/new)
+<p>
+  <a href="https://github.com/Krrish1411/GrowLedger/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Krrish1411/GrowLedger?style=for-the-badge&color=12855A&label=Release" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/Krrish1411/GrowLedger/stargazers">
+    <img src="https://img.shields.io/github/stars/Krrish1411/GrowLedger?style=for-the-badge&color=D97706" alt="GitHub Stars" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-1E40AF?style=for-the-badge" alt="MIT License" />
+  </a>
+  <a href="#why-growledger">
+    <img src="https://img.shields.io/badge/100%25_Offline-Zero_Telemetry-0F766E?style=for-the-badge" alt="100% Offline · Zero Telemetry" />
+  </a>
+  <a href="#security-architecture">
+    <img src="https://img.shields.io/badge/AES--256--GCM-PBKDF2_600k-374151?style=for-the-badge" alt="AES-256-GCM · PBKDF2 600k" />
+  </a>
+</p>
+
+<p>
+  <b><a href="https://krrish1411.github.io/GrowLedger/">Live Web App</a></b> &nbsp;·&nbsp;
+  <b><a href="https://github.com/Krrish1411/GrowLedger/releases/latest">Download Installers &amp; APK</a></b> &nbsp;·&nbsp;
+  <b><a href="https://github.com/Krrish1411/GrowLedger/issues">Report Bug</a></b> &nbsp;·&nbsp;
+  <b><a href="https://github.com/Krrish1411/GrowLedger/issues/new">Request Feature</a></b>
+</p>
+
+</div>
 
 ---
 
-[docs/assets/growledger-showcase.png]
+<div align="center">
+
+<img src="./docs/assets/growledger-showcase.png" alt="GrowLedger Desktop Dark Mode and Android Calm Money Light Mode" width="100%" />
+
+<p><i>Desktop Dark Mode wealth cockpit paired with the Android Calm Money Light Mode daily experience.</i></p>
+
+</div>
+
+---
+
+## Core Capabilities
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Calm Money 3-Lens UI</h3>
+      <ul>
+        <li><b>Simple Mode:</b> Household Cash weekly envelope, 1-tap presets with instant amount confirmation, and 3x Retina Weekly Summary share cards.</li>
+        <li><b>Essentials &amp; Pro Lenses:</b> Track daily accounts and spending in Essentials, or unlock SIPs, Loans, Udhar, P&amp;L, and 16 Health Ratios in Pro.</li>
+        <li><b>Adaptive Themes:</b> Switch between Pine, Neel, Gulal, or Custom Accent palettes across Light, Dark, and High-Contrast modes.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Fast Daily Logging &amp; Discovery</h3>
+      <ul>
+        <li><b>Unified <code>+ Quick Add</code> &amp; <code>Ctrl+K</code>:</b> Inline math evaluation (<code>450+120</code>), animated sliding pills, per-category account memory, and instant Command Palette navigation.</li>
+        <li><b>Due Today &amp; Monthly Pulse:</b> 1-tap <code>Due Today</code> bill strip (zero auto-deduct) alongside the Monthly Money Pulse KPI summary.</li>
+        <li><b>Smart Search &amp; Launcher Shortcuts:</b> Query <code>>500 food</code> or <code>this month</code> with live Filtered Totals, plus 4 Android home-screen launcher shortcuts.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Crisp Custom SVG Charts &amp; Pro Exports</h3>
+      <ul>
+        <li><b>Responsive Custom SVG Charts:</b> Net Worth area, 6-Month Cashflow combo, and Category Spend donut charts with native Dark and Privacy sync.</li>
+        <li><b>Publication-Grade Exports:</b> Dual-Theme Visual Snapshot PDF, Selectable Vector Dossier PDF, and formula-safe ExcelJS (<code>.xlsx</code>) workbooks.</li>
+        <li><b>Custom Notification Tones:</b> Offline audio upload (IndexedDB) with 5s preview and native Android notification channel ringtone settings.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Zero-Knowledge Local Vault</h3>
+      <ul>
+        <li><b>100% Offline by Default:</b> No cloud servers, no accounts, and no analytics — only an optional GitHub update check.</li>
+        <li><b>Hardware-Grade Cryptography:</b> Client-side <code>PBKDF2 (600,000 iterations) + AES-256-GCM</code> in IndexedDB/SQLite with Android <code>BIOMETRIC_STRONG</code> KeyStore unlock.</li>
+        <li><b>Portable Backups &amp; Privacy:</b> Encrypted <code>.growledger</code> backups, Smart Daily Auto-Backup on lock/close, and 1-tap Privacy Mode (<code>••••</code>).</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+<a id="why-growledger"></a>
 
 ## Why GrowLedger?
 
-Most finance apps force you to choose between **privacy** and **power** — either upload your bank history to someone else's cloud, pay recurring subscriptions, or wrestle with fragile spreadsheets. **GrowLedger gives you a CA-grade financial cockpit that never leaves your device.**
-
 | Capability | GrowLedger | Cloud Finance Apps | Spreadsheets |
 | :--- | :---: | :---: | :---: |
-| **100% Offline & Zero Telemetry** | Yes | No (Cloud Sync) | Manual |
-| **Client-Side AES-256-GCM Encryption** | Yes (`PBKDF2 600k`) | Server-side only | No |
-| **Zero Subscriptions / Zero Ads** | Free Forever (MIT) | Paywalled | Free |
-| **Accounts + Investments + Loans + Udhar** | All-in-One | Fragmented | Manual Formulas |
-| **Android + Windows + Linux + macOS + PWA** | Native Builds | Usually Mobile-only | Desktop-heavy |
-| **Hardware Biometric Vault Lock** | `BIOMETRIC_STRONG` | App PIN | No |
+| 100% Offline & Zero Telemetry | ✅ Yes | ❌ No | ⚠️ Depends |
+| Client-Side AES-256-GCM Encryption | ✅ Yes | ❌ Server-held keys | ❌ Unencrypted |
+| Free Forever / Zero Ads (MIT) | ✅ Yes | ❌ Subscriptions / Ads | ✅ Yes |
+| Accounts + Investments + Loans + Udhar | ✅ All-in-one | ⚠️ Partial | ⚠️ Manual setup |
+| Cross-Platform Native (Web, Android, Win, Linux, Mac) | ✅ Yes | ⚠️ Web / Mobile only | ⚠️ Desktop-heavy |
+| Hardware Biometric Vault Lock | ✅ Android KeyStore | ⚠️ App lock only | ❌ No |
 
 ---
 
-## Key Features
+<a id="security-architecture"></a>
 
-### Calm Money Experience (3 Adaptive Lenses)
-- **Simple Mode:** Built for effortless daily household cash tracking — weekly envelope bar, 1-tap spend/income presets, Today's entries, and a clean 3x Retina Weekly Summary share card.
-- **Essentials Mode:** Everyday accounts, budgets, bills, and Monthly Money Pulse without overwhelming clutter.
-- **Pro Mode:** Full wealth cockpit with Investments (SIPs, tranches, dividends, redemptions), Loans & EMI simulators, People / Udhar & Custodial Holdings, 16 Financial Health Ratios, P&L Statements, and Tax/ITR reference schedules.
-- **3 Curated Palettes + Custom Accent:** *Pine*, *Neel (Indigo)*, *Gulal (Plum)*, or your own custom accent hex — with Light, Dark, and WCAG High-Contrast modes.
+## Architecture & Engineering
 
-### Fast Daily Logging & Smart Discovery
-- **Unified `+ Quick Add` & `Ctrl+K` Command Palette:** Log Spend, Income, Transfer, Invest (`Buy/Sell`), Debt (`EMI/Repayment/Received`), or People (`Lent/Borrowed/Holding`) with live inline math (`450+120`) and animated sliding tabs.
-- **Due Today 1-Tap Strip:** Pending recurring bills and EMIs due today appear right on Home & Dashboard for 1-tap Log (with editable amount) or Skip — zero surprise auto-deductions.
-- **Monthly Money Pulse Card:** Instant monthly snapshot of Spend, Income, Net Saved, Savings Rate, Cash vs Bank/UPI split, and Top 3 Categories.
-- **Smart Search & Live Filtered Totals:** Query your ledger naturally (`>500 food`, `this month`, `last week`) and watch Filtered Spent, Income, and Net totals recalculate live.
-- **Android Home-Screen Launcher Shortcuts:** Long-press the GrowLedger icon to jump straight into **Log Expense**, **Log Income**, **People / Udhar**, or **Privacy Open** (always respecting your Vault Lock).
+<details>
+<summary><b>Security &amp; Zero-Knowledge Encryption Architecture</b></summary>
+<br />
 
-### Crisp Custom SVG Charts & Multi-Format Exports
-- **Zero-Bloat Custom SVG Charts:** Responsive Net Worth area trajectory, 6-Month Cashflow combo chart, and interactive Category Spend donut — pixel-sharp on 360px phones and ultrawide monitors with native Dark Mode and Privacy (`••••`) masking.
-- **Two Dedicated PDF Engines:**
-  - **Visual Snapshot PDF:** High-fidelity look-alike capture in Clean White-Paper or Seamless Dark Theme.
-  - **Structured Vector Dossier PDF:** Selectable, copyable executive report (Summary, Balance Sheet, 16 Ratios, Upcoming Bills, and Transactions Ledger).
-- **Excel (`.xlsx`) & CSV Exports:** Formula-injection hardened spreadsheets powered by ExcelJS.
-- **Custom Notification Tones:** Upload your own offline `.mp3`/`.wav`/`.ogg`/`.m4a` alert chime or pick any native Android channel ringtone for scheduled reminders.
+```mermaid
+flowchart LR
+    A["Master Password / Android BIOMETRIC_STRONG"] --> B["Web Crypto PBKDF2 (600k SHA-256)"]
+    B --> C["AES-256-GCM Session Key (RAM Only)"]
+    C --> D["Dexie IndexedDB / SQLite (Encrypted Blobs)"]
+    C --> E["Encrypted .growledger Backup"]
+```
 
----
+- **Zero Cloud Servers:** All ledger computation, charts, PDF exports, and search execute strictly on your device.
+- **Zero Telemetry:** No analytics SDKs, crash reporters, or background trackers ever leave your device.
+- **Pre-Unlock Privacy Mode:** Balances can be masked (`••••`) by default on launch and revealed individually via hardware biometrics or Master Password.
 
-## Security & Zero-Knowledge Architecture
+</details>
 
-GrowLedger is **offline by default** — the only optional network request is checking for app updates.
+<details>
+<summary><b>Tech Stack &amp; Performance Engineering</b></summary>
+<br />
 
-- **Encryption at Rest:** Every vault record is encrypted locally in IndexedDB (Dexie) using the native Web Crypto API (**PBKDF2 with 600,000 iterations** + **AES-256-GCM**).
-- **Hardware-Bound Android Biometrics:** Uses `AndroidKeyStore` AES-256-GCM keys with `BIOMETRIC_STRONG` and `BiometricPrompt.CryptoObject` (invalidated automatically on new biometric enrollment).
-- **Encrypted Portable Backups:** Export/merge password-protected `.growledger` vault snapshots (with silent Save-on-Lock on Desktop & Android, and a subtle browser backup freshness reminder on Web).
-- **1-Tap Privacy Mode (`••••`):** Mask every balance, chart axis, and tooltip instantly — even before unlocking via the Android Privacy shortcut.
+<p>
+  <img src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite_6-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 6" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS_3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3" />
+  <img src="https://img.shields.io/badge/Dexie_IndexedDB-0F766E?style=for-the-badge" alt="Dexie" />
+  <img src="https://img.shields.io/badge/Electron-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron" />
+  <img src="https://img.shields.io/badge/Capacitor_8-119EFF?style=for-the-badge&logo=capacitor&logoColor=white" alt="Capacitor 8" />
+  <img src="https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA" />
+</p>
+
+GrowLedger is engineered for instant startup and smooth 60fps mobile interactions by using zero-bloat Custom SVG charts, subset Latin `.woff2` self-hosted fonts, and on-demand lazy-loaded PDF/Excel export engines.
+
+</details>
 
 ---
 
 ## Cross-Platform Downloads
 
-Pre-built installers are published automatically on every release via GitHub Actions:
-
-| Platform | Available Packages | Download |
+| Platform | Format / Target | Link |
 | :--- | :--- | :--- |
-| **Web / PWA** | Installable offline Progressive Web App | [Launch Web App](https://krrish1411.github.io/GrowLedger/) |
-| **Android** | Signed Release `.apk` (R8 obfuscated) | [Download APK](https://github.com/Krrish1411/GrowLedger/releases/latest) |
-| **Windows** | Setup `.exe` & Portable `.exe` | [Download Windows](https://github.com/Krrish1411/GrowLedger/releases/latest) |
-| **Linux** | `.AppImage`, `.deb`, & `.tar.gz` | [Download Linux](https://github.com/Krrish1411/GrowLedger/releases/latest) |
-| **macOS** | Apple Silicon `.dmg` & `.zip` | [Download macOS](https://github.com/Krrish1411/GrowLedger/releases/latest) |
+| **Web / PWA** | Instant offline-capable web app | [Launch Live Web App](https://krrish1411.github.io/GrowLedger/) |
+| **Android** | Signed `.apk` (Capacitor 8) | [Download Android APK](https://github.com/Krrish1411/GrowLedger/releases/latest) |
+| **Windows** | Setup `.exe` & Portable `.exe` | [Download Windows Installers](https://github.com/Krrish1411/GrowLedger/releases/latest) |
+| **Linux** | `.AppImage`, `.deb`, `.tar.gz` | [Download Linux Packages](https://github.com/Krrish1411/GrowLedger/releases/latest) |
+| **macOS** | Apple Silicon `.dmg` & `.zip` | [Download macOS Builds](https://github.com/Krrish1411/GrowLedger/releases/latest) |
 
 ---
 
-## Tech Stack
-
-- **Frontend:** React 19 · TypeScript · Vite 6 · Tailwind CSS 3 · Custom SVG Charts
-- **Local Storage & Crypto:** Dexie (IndexedDB) · Native Web Crypto API (`PBKDF2` + `AES-256-GCM`)
-- **Exports & Media:** `html-to-image` · `jsPDF` + `jspdf-autotable` · `ExcelJS` (all lazy-loaded)
-- **Native Packaging:** Electron (Windows / Linux / macOS) · Capacitor 8 (Android) · `vite-plugin-pwa`
-
----
-
-## Local Development
+## Quick Local Development
 
 ```bash
-# 1. Clone the repository
-git clone [https://github.com/Krrish1411/GrowLedger.git](https://github.com/Krrish1411/GrowLedger.git)
+git clone https://github.com/Krrish1411/GrowLedger.git
 cd GrowLedger
-
-# 2. Install dependencies
 npm install
+npm run dev            # Start local Vite dev server
+npx tsc -b --noEmit    # TypeScript verification
+npm run lint           # ESLint (--max-warnings 0)
+npm run test:node      # Domain logic Node tests
+npm run build          # Production + PWA bundle
+```
 
-# 3. Start development server
-npm run dev
+---
 
-# 4. Run checks & production build
-npx tsc -b --noEmit
-npm run lint
-npm run test:node
-npm run build
+<div align="center">
+
+<p>Released under the <a href="./LICENSE">MIT License</a> © 2026 <b>Krish Patel</b>.</p>
+
+<p>If GrowLedger helps you track your money privately, consider giving the repository a ⭐ on GitHub!</p>
+
+</div>
