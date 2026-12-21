@@ -50,3 +50,8 @@ android/keystore.properties
 
 # AI Studio prompt attachments
 public/assets/aistudio/
+
+# Graphify local cache & heavy interactive HTML (commit GRAPH_REPORT.md & graph.json only)
+graphify-out/cache/
+graphify-out/graph.html
+graphify-out/GRAPH_TREE.html

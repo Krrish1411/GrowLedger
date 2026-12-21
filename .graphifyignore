@@ -1,0 +1,30 @@
+# Dependencies & lockfiles
+node_modules/
+package-lock.json
+
+# Build outputs & caches
+dist/
+dist-ssr/
+release/
+build/
+*.tsbuildinfo
+
+# Capacitor Android generated/binary artifacts (keep custom Java plugins indexed)
+android/app/build/
+android/.gradle/
+android/build/
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+android/app/src/main/res/
+
+# Static assets, dumps & temp folders
+public/
+docs/assets/
+needful dump/
+temp/
+temp working/
+drive-desktop*/
+prompt 1&2.txt
+
+# Graphify's own output folder
+graphify-out/

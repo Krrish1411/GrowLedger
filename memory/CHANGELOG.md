@@ -1,5 +1,10 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-21 — Graphify AST Knowledge Graph & Graph-First AGENTS.md Setup
+- Added `.graphifyignore` and updated `.gitignore` to track only `graphify-out/GRAPH_REPORT.md` and `graphify-out/graph.json` while keeping `cache/` and interactive HTML local.
+- Generated zero-LLM tree-sitter AST knowledge graph using the pre-installed `graphify` (`0.9.132`) CLI with zero app code changes.
+- Upgraded `AGENTS.md` with Graph-First low-token navigation rules (`query`, `explain`, `path`, `affected`, `god-nodes`, and `graphify update .`).
+
 ## 2026-12-18 — v2.4.2 Notice Card Upgrade & Custom Notification Tone
 - Added offline IndexedDB custom notification audio store (`src/services/notificationTone.ts`) supporting `.mp3`/`.wav`/`.ogg`/`.m4a`/`.aac`/`.webm` uploads up to 1.5 MB, 5-second auto-stop preview with `URL.revokeObjectURL` cleanup, synthesized tone fallback, and `Custom Audio` upload/play/remove UI in `NotificationSettingsCard.tsx` protected by `markFilePickerOpened`/`markFilePickerClosed`.
 - Added native Android `openNotificationChannelSettings` in `GrowLedgerFilesPlugin.java` and `openAndroidNotificationSoundSettings()` in `src/utils/nativeNotification.ts` so Android users can set system/background ringtones on the `reminders` channel directly from Settings.
