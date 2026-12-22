@@ -180,7 +180,10 @@ export const SimpleHomeView: React.FC = () => {
         )}
 
         {/* Top Balance Display */}
-        <div className="rounded-3xl border border-line bg-card p-5 sm:p-6 shadow-card space-y-4">
+        <div
+          className="rounded-3xl border border-line bg-card p-5 sm:p-6 shadow-card space-y-4 gl-stagger-item"
+          style={{ '--i': 0 } as React.CSSProperties}
+        >
           <div className="flex items-center gap-2.5 text-muted">
             <Banknote className="w-6 h-6 text-pine-text shrink-0" />
             <span className="text-lg font-bold text-ink">{tSimple(lang, 'gharKaCash')}</span>
@@ -195,7 +198,7 @@ export const SimpleHomeView: React.FC = () => {
                 type="button"
                 onClick={handleSetup}
                 disabled={isCreating}
-                className="w-full min-h-[72px] px-5 rounded-2xl bg-pine hover:bg-pine-strong text-on-accent text-[22px] font-bold flex items-center justify-center gap-2.5 shadow-btn cursor-pointer active:scale-[0.99] transition-all"
+                className="w-full min-h-[72px] px-5 rounded-2xl bg-pine hover:bg-pine-strong text-on-accent text-[22px] font-bold flex items-center justify-center gap-2.5 shadow-btn cursor-pointer active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 ease-out"
               >
                 <PlusCircle className="w-6 h-6 shrink-0" />
                 <span>{tSimple(lang, 'setupButton')}</span>
@@ -250,7 +253,7 @@ export const SimpleHomeView: React.FC = () => {
             <button
               type="button"
               onClick={() => setQuickAddMode('expense')}
-              className="w-full min-h-[72px] px-5 rounded-2xl bg-card border-2 border-line hover:border-pine text-ink text-[22px] font-bold flex items-center justify-between shadow-card cursor-pointer gl-press transition-colors"
+              className="w-full min-h-[72px] px-5 rounded-2xl bg-card border-2 border-line hover:border-pine text-ink text-[22px] font-bold flex items-center justify-between shadow-card cursor-pointer active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 ease-out"
             >
               <span>{tSimple(lang, 'expenseBtn')}</span>
               <ArrowUpRight className="w-7 h-7 text-flare-text shrink-0" />
@@ -259,7 +262,7 @@ export const SimpleHomeView: React.FC = () => {
             <button
               type="button"
               onClick={() => setQuickAddMode('income')}
-              className="w-full min-h-[72px] px-5 rounded-2xl bg-card border-2 border-line hover:border-pine text-ink text-[22px] font-bold flex items-center justify-between shadow-card cursor-pointer gl-press transition-colors"
+              className="w-full min-h-[72px] px-5 rounded-2xl bg-card border-2 border-line hover:border-pine text-ink text-[22px] font-bold flex items-center justify-between shadow-card cursor-pointer active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 ease-out"
             >
               <span>{tSimple(lang, 'incomeBtn')}</span>
               <ArrowDownLeft className="w-7 h-7 text-pine-text shrink-0" />
@@ -268,7 +271,7 @@ export const SimpleHomeView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsCountOpen(true)}
-              className="w-full min-h-[72px] px-5 rounded-2xl bg-pine hover:bg-pine-strong text-on-accent text-[22px] font-bold flex items-center justify-between shadow-btn cursor-pointer gl-press transition-colors"
+              className="w-full min-h-[72px] px-5 rounded-2xl bg-pine hover:bg-pine-strong text-on-accent text-[22px] font-bold flex items-center justify-between shadow-btn cursor-pointer active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 ease-out"
             >
               <span>{tSimple(lang, 'countBtn')}</span>
               <Calculator className="w-7 h-7 shrink-0" />
