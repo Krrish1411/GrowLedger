@@ -53,9 +53,9 @@ export const WALLPAPER_PRESETS: WallpaperPresetMeta[] = [
     darkPreviewCss:
       'radial-gradient(circle at 18% 20%, rgba(18,133,90,0.34), transparent 55%), radial-gradient(circle at 82% 78%, rgba(16,95,70,0.30), transparent 52%), #0B1410',
     lightBgCss:
-      'radial-gradient(60% 50% at 15% 12%, rgba(18,133,90,0.16), transparent 70%), radial-gradient(50% 45% at 88% 82%, rgba(79,168,129,0.14), transparent 70%), radial-gradient(40% 40% at 55% 45%, rgba(217,238,226,0.32), transparent 72%)',
+      'radial-gradient(60% 50% at 15% 12%, rgba(18,133,90,0.28), transparent 70%), radial-gradient(50% 45% at 88% 82%, rgba(79,168,129,0.24), transparent 70%), radial-gradient(40% 40% at 55% 45%, rgba(217,238,226,0.44), transparent 72%)',
     darkBgCss:
-      'radial-gradient(60% 50% at 15% 12%, rgba(18,133,90,0.22), transparent 70%), radial-gradient(50% 45% at 88% 82%, rgba(16,185,129,0.12), transparent 70%), radial-gradient(40% 40% at 55% 45%, rgba(8,45,34,0.35), transparent 72%)',
+      'radial-gradient(60% 50% at 15% 12%, rgba(18,133,90,0.36), transparent 70%), radial-gradient(50% 45% at 88% 82%, rgba(16,185,129,0.22), transparent 70%), radial-gradient(40% 40% at 55% 45%, rgba(8,45,34,0.42), transparent 72%)',
   },
   {
     id: 'midnight-mesh',
@@ -66,9 +66,9 @@ export const WALLPAPER_PRESETS: WallpaperPresetMeta[] = [
     darkPreviewCss:
       'radial-gradient(circle at 20% 25%, rgba(79,70,229,0.30), transparent 55%), radial-gradient(circle at 80% 75%, rgba(15,118,110,0.28), transparent 55%), #090E17',
     lightBgCss:
-      'radial-gradient(55% 50% at 18% 15%, rgba(67,56,202,0.12), transparent 70%), radial-gradient(50% 48% at 85% 80%, rgba(15,118,110,0.12), transparent 70%), radial-gradient(42% 42% at 62% 28%, rgba(148,163,184,0.16), transparent 72%)',
+      'radial-gradient(55% 50% at 18% 15%, rgba(67,56,202,0.24), transparent 70%), radial-gradient(50% 48% at 85% 80%, rgba(15,118,110,0.24), transparent 70%), radial-gradient(42% 42% at 62% 28%, rgba(148,163,184,0.26), transparent 72%)',
     darkBgCss:
-      'radial-gradient(55% 50% at 18% 15%, rgba(79,70,229,0.18), transparent 70%), radial-gradient(50% 48% at 85% 80%, rgba(15,118,110,0.18), transparent 70%), radial-gradient(42% 42% at 62% 28%, rgba(30,41,59,0.40), transparent 72%)',
+      'radial-gradient(55% 50% at 18% 15%, rgba(79,70,229,0.32), transparent 70%), radial-gradient(50% 48% at 85% 80%, rgba(15,118,110,0.30), transparent 70%), radial-gradient(42% 42% at 62% 28%, rgba(30,41,59,0.42), transparent 72%)',
   },
   {
     id: 'warm-linen',
@@ -79,9 +79,9 @@ export const WALLPAPER_PRESETS: WallpaperPresetMeta[] = [
     darkPreviewCss:
       'radial-gradient(circle at 22% 18%, rgba(217,119,6,0.22), transparent 55%), radial-gradient(circle at 78% 82%, rgba(120,53,15,0.26), transparent 55%), #14110C',
     lightBgCss:
-      'radial-gradient(55% 50% at 20% 14%, rgba(217,119,6,0.10), transparent 70%), radial-gradient(52% 46% at 82% 84%, rgba(180,83,9,0.08), transparent 70%)',
+      'radial-gradient(55% 50% at 20% 14%, rgba(217,119,6,0.24), transparent 70%), radial-gradient(52% 46% at 82% 84%, rgba(180,83,9,0.20), transparent 70%)',
     darkBgCss:
-      'radial-gradient(55% 50% at 20% 14%, rgba(217,119,6,0.12), transparent 70%), radial-gradient(52% 46% at 82% 84%, rgba(120,53,15,0.16), transparent 70%)',
+      'radial-gradient(55% 50% at 20% 14%, rgba(217,119,6,0.28), transparent 70%), radial-gradient(52% 46% at 82% 84%, rgba(120,53,15,0.32), transparent 70%)',
   },
   {
     id: 'golden-horizon',
@@ -92,9 +92,9 @@ export const WALLPAPER_PRESETS: WallpaperPresetMeta[] = [
     darkPreviewCss:
       'radial-gradient(circle at 18% 82%, rgba(245,158,11,0.22), transparent 55%), radial-gradient(circle at 82% 18%, rgba(190,18,60,0.22), transparent 55%), #140F0E',
     lightBgCss:
-      'radial-gradient(58% 48% at 15% 85%, rgba(245,158,11,0.12), transparent 70%), radial-gradient(50% 45% at 85% 15%, rgba(225,29,72,0.08), transparent 70%)',
+      'radial-gradient(58% 48% at 15% 85%, rgba(245,158,11,0.26), transparent 70%), radial-gradient(50% 45% at 85% 15%, rgba(225,29,72,0.20), transparent 70%)',
     darkBgCss:
-      'radial-gradient(58% 48% at 15% 85%, rgba(245,158,11,0.12), transparent 70%), radial-gradient(50% 45% at 85% 15%, rgba(190,18,60,0.13), transparent 70%)',
+      'radial-gradient(58% 48% at 15% 85%, rgba(245,158,11,0.28), transparent 70%), radial-gradient(50% 45% at 85% 15%, rgba(190,18,60,0.30), transparent 70%)',
   },
   {
     id: 'ocean-glass',
@@ -105,9 +105,9 @@ export const WALLPAPER_PRESETS: WallpaperPresetMeta[] = [
     darkPreviewCss:
       'radial-gradient(circle at 20% 20%, rgba(14,165,233,0.24), transparent 55%), radial-gradient(circle at 80% 80%, rgba(20,184,166,0.22), transparent 55%), #091318',
     lightBgCss:
-      'radial-gradient(55% 50% at 18% 15%, rgba(14,165,233,0.11), transparent 70%), radial-gradient(52% 48% at 84% 82%, rgba(20,184,166,0.12), transparent 70%)',
+      'radial-gradient(55% 50% at 18% 15%, rgba(14,165,233,0.24), transparent 70%), radial-gradient(52% 48% at 84% 82%, rgba(20,184,166,0.26), transparent 70%)',
     darkBgCss:
-      'radial-gradient(55% 50% at 18% 15%, rgba(14,165,233,0.15), transparent 70%), radial-gradient(52% 48% at 84% 82%, rgba(20,184,166,0.14), transparent 70%)',
+      'radial-gradient(55% 50% at 18% 15%, rgba(14,165,233,0.30), transparent 70%), radial-gradient(52% 48% at 84% 82%, rgba(20,184,166,0.28), transparent 70%)',
   },
 ];
 
@@ -116,10 +116,10 @@ export function getWallpaperIntensityOpacity(intensity: WallpaperIntensity): num
     case 'rich':
       return 1;
     case 'balanced':
-      return 0.72;
+      return 0.88;
     case 'subtle':
     default:
-      return 0.48;
+      return 0.65;
   }
 }
 

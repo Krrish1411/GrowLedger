@@ -150,6 +150,7 @@ export const Modal: React.FC<ModalProps> = ({
       />
 
       <div
+        data-modal-panel="true"
         ref={modalContainerRef}
         style={
           swipeToClose && dragY !== 0

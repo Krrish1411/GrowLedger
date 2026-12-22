@@ -953,12 +953,12 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-muted font-bold uppercase tracking-wider">
             <span>Amount</span>
-            <span className="text-xs font-medium text-pine-600 dark:text-pine-400 lowercase">
+            <span className="text-xs font-medium text-pine-text lowercase">
               smart format: e.g. 500, 10k, 2.5L
             </span>
           </div>
 
-          <div className="relative flex items-center rounded-2xl border border-line bg-card focus-within:border-pine-500 focus-within:ring-2 focus-within:ring-pine-500/20 px-4 py-2.5 transition-all shadow-xs">
+          <div className="relative flex items-center rounded-2xl border border-line bg-card focus-within:border-pine focus-within:ring-2 focus-within:ring-pine/20 px-4 py-2.5 transition-all shadow-xs">
             <span className="text-2xl sm:text-3xl font-display font-extrabold text-ink/30 mr-2 select-none">
               {curSymbol}
             </span>
@@ -969,7 +969,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
               placeholder="0.00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full bg-transparent font-display font-extrabold text-2xl sm:text-3xl num text-ink placeholder:text-ink/20 outline-none"
+              className="w-full border-0 bg-transparent font-display font-extrabold text-2xl sm:text-3xl num text-ink placeholder:text-ink/20 outline-none focus:outline-none focus:ring-0 focus:border-0 shadow-none"
               required
             />
             {parsedAmountFormatted && (

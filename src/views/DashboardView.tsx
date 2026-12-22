@@ -695,7 +695,7 @@ export const DashboardView: React.FC = () => {
             </div>
           </Card>
         ) : (
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {visibleAccounts.map((acc) => {
               const held = accountHeldMap.get(acc.id) || 0;
               const isCredit = acc.type === 'credit_card';
@@ -704,10 +704,10 @@ export const DashboardView: React.FC = () => {
                 <div
                   key={acc.id}
                   onPointerMove={handleCardSpotlight}
-                  className="w-[215px] sm:w-auto sm:min-w-[185px] sm:flex-1 shrink-0 sm:shrink max-w-[82vw] overflow-hidden rounded-2xl border border-line bg-card p-3.5 shadow-sm lift gl-spotlight-card gl-card-hover"
+                  className="overflow-hidden rounded-2xl border border-line bg-card p-4 shadow-sm lift gl-spotlight-card gl-card-hover"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-8 h-8 rounded-lg bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600 shrink-0">
+                    <span className="w-8 h-8 rounded-lg bg-pine-soft border border-pine/20 grid place-items-center text-pine-text shrink-0">
                       {getAccountTypeIcon(acc.type)}
                     </span>
                     <span className="text-[12px] font-semibold text-muted truncate">{acc.name}</span>
