@@ -45,7 +45,7 @@ jobs:
           files: |
             growledger-${{ github.ref_name }}.zip
             SHA256SUMS.txt
-          prerelease: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
           body: |
             # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.
 

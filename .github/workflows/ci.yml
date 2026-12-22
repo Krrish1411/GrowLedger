@@ -2,7 +2,7 @@ name: CI — Type-check, Build & Deploy
 
 on:
   push:
-    branches: [main, master, develop]
+    branches: [main, master, develop, beta]
   pull_request:
     branches: [main, master]
 
