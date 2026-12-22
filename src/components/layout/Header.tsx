@@ -327,7 +327,9 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Toggle Privacy Mask"
           >
             <span key={isPrivacyMode ? 'hidden' : 'visible'} className="gl-icon-swap">
-              {isPrivacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span key={isPrivacyMode ? 'hidden' : 'visible'} className="gl-icon-swap">
+                {isPrivacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              </span>
             </span>
           </button>
 

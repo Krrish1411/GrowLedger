@@ -113,7 +113,9 @@ export const SimpleHomeView: React.FC = () => {
                   : 'bg-card border-line text-muted hover:text-ink hover:border-pine'
               }`}
             >
-              {isPrivacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              <span key={isPrivacyMode ? 'hidden' : 'visible'} className="gl-icon-swap">
+                {isPrivacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </span>
             </button>
 
             <button

@@ -200,7 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
                         }
                         className={({ isActive }) =>
                           cn(
-                            'flex items-center gap-3 px-3 py-2.5 rounded-btn text-[13.5px] transition-colors duration-150 group',
+                            'relative flex items-center gap-3 px-3 py-2.5 rounded-btn text-[13.5px] transition-colors duration-150 group',
                             isActive
                               ? 'bg-pine-soft text-pine-text font-bold'
                               : 'text-muted font-medium hover:text-ink hover:bg-card2'
@@ -209,9 +209,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
                       >
                         {({ isActive }) => (
                           <>
+                            {isActive && <span aria-hidden="true" className="gl-active-rail" />}
                             <Icon
                               className={cn(
-                                'w-[18px] h-[18px] shrink-0 transition-colors',
+                                'gl-nav-icon-motion w-[18px] h-[18px] shrink-0 transition-colors',
                                 isActive ? 'text-pine-text' : 'text-muted group-hover:text-ink'
                               )}
                               strokeWidth={isActive ? 2.3 : 1.9}
