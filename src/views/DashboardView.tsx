@@ -946,7 +946,7 @@ export const DashboardView: React.FC = () => {
             <div
               key={r.label}
               onPointerMove={handleCardSpotlight}
-              className="rounded-2xl border border-line bg-card p-3.5 hover:border-pine-300 transition-colors anim-tick lift gl-spotlight-card gl-card-hover gl-stagger-item"
+              className="rounded-2xl border border-line bg-card p-3.5 hover:border-pine/35 transition-colors anim-tick lift gl-spotlight-card gl-card-hover gl-stagger-item"
               style={{ animationDelay: `${i * 45}ms` }}
             >
               <div className="text-xs uppercase tracking-wider font-semibold text-muted">{r.label}</div>

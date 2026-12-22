@@ -722,10 +722,12 @@ html.gl-route-transition::view-transition-new(root) {
     transform: translateY(-1px);
     border-color: color-mix(in srgb, var(--pine) 35%, var(--line));
   }
-  .gl-spotlight-card {
+  .gl-spotlight-card,
+  main .bg-card:not([data-modal-panel='true']):not([data-no-spotlight='true']) {
     position: relative;
   }
-  .gl-spotlight-card::before {
+  .gl-spotlight-card::before,
+  main .bg-card:not([data-modal-panel='true']):not([data-no-spotlight='true'])::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -739,7 +741,8 @@ html.gl-route-transition::view-transition-new(root) {
       transparent 70%
     );
   }
-  .gl-spotlight-card:hover::before {
+  .gl-spotlight-card:hover::before,
+  main .bg-card:not([data-modal-panel='true']):not([data-no-spotlight='true']):hover::before {
     opacity: 1;
   }
 }
@@ -793,7 +796,9 @@ html.gl-route-transition::view-transition-new(root) {
 
 .pdf-capturing .gl-wallpaper-layer,
 .pdf-capturing .gl-wallpaper-grain,
-.pdf-capturing .gl-wallpaper-scrim {
+.pdf-capturing .gl-wallpaper-scrim,
+.pdf-capturing .gl-spotlight-card::before,
+.pdf-capturing main .bg-card::before {
   display: none !important;
 }
 

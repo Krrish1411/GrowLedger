@@ -747,6 +747,16 @@ export const AppLayout: React.FC = () => {
         )}
 
         <main
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'mouse') return;
+            const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(
+              '.gl-spotlight-card, .bg-card:not([data-modal-panel="true"]):not([data-no-spotlight="true"])'
+            );
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            target.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            target.style.setProperty('--my', `${e.clientY - rect.top}px`);
+          }}
           className={`flex-1 w-full min-w-0 min-h-0 ${
             isFitScreenView
               ? 'px-2 sm:px-4 lg:px-6 py-2 sm:py-3 flex flex-col overflow-hidden'

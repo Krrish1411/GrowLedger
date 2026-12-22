@@ -15,18 +15,18 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'transition-all duration-150',
+          'transition-[transform,border-color,box-shadow,background-color] duration-150 ease-out',
           variant === 'default' && [
             'bg-card',
             'border border-line',
             'rounded-2xl shadow-card',
-            hover && 'hover:-translate-y-0.5 hover:border-pine-300 hover:shadow-md cursor-pointer',
+            hover && 'hover:-translate-y-0.5 hover:border-pine/35 hover:shadow-md cursor-pointer',
           ],
           variant === 'flat' && [
             'bg-card',
             'border border-line',
             'rounded-xl',
-            hover && 'hover:border-pine-300 cursor-pointer',
+            hover && 'hover:border-pine/35 cursor-pointer',
           ],
           variant === 'ghost' && [
             'rounded-2xl',
