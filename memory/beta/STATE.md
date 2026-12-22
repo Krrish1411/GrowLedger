@@ -1,0 +1,21 @@
+# GrowLedger Beta State (`beta` Branch)
+
+**Last Updated:** 2026-12-22
+**Active Beta Version:** `2.5.0-beta.1` | **Branch:** `beta` | **Base (`main`):** `5a843ef` (`v2.4.2`)
+**Local Worktree Folder:** `.worktrees/beta/` (Original repo root is `main` — NEVER touch from beta!)
+
+## Beta Environment Rules
+- **Local PC Preview (Zero Push):** `cd .worktrees/beta && npm run dev` → `http://localhost:5173` (isolated `localhost` storage).
+- **GitHub Pages Safety:** `.github/workflows/ci.yml` runs lint/tsc/tests on `beta`; Pages deploy is locked strictly to `refs/heads/main`.
+- **Pre-Releases:** `.github/workflows/release.yml` sets `prerelease: ${{ contains(github.ref_name, '-') }}`. Push `v2.5.0-beta.1` tag ONLY when owner asks for beta APK/Desktop builds.
+- **Stable Version Guard:** NEVER edit `public/version.json` on `beta` until stable promotion.
+
+## Active Beta Track (`v2.5.0-beta.1`)
+- [x] `4da6311` — `ci.yml` beta CI + `release.yml` auto pre-release tagging.
+- [x] `ec29210` — Core Ambient Wallpaper Engine (`wallpaperPresets.ts`, `ThemeContext.tsx`, `AppLayout.tsx`, `SettingsView.tsx`).
+- [x] `938dc76` & `f5d3ccf` — Tactile Buttons, IME-safe Modal entrance, Sidebar icon nudge/active rail, Privacy icon crossfade.
+- [x] **Delta Phase 1:** Clean root `memory/`, create 5-file `memory/beta/`, branch-aware `AGENTS.md`, bump to `v2.5.0-beta.1` + visible `BETA` pill.
+- [x] **Delta Phase 2:** Studio-grade *Backgrounds Supply* `Aurora Pine` default wallpaper + frosted chrome (`Header`/`Sidebar`) + hairline elevated cards + `z-10` content stacking fix.
+- [x] **Delta Phase 3:** *Design Spells* + *Iconly* + *60fps* polish (layered squircle `.gl-brand-badge`, Dashboard desktop spotlight KPI cards & stagger, LockScreen `.gl-error-shake`).
+- [x] **Delta Phase 4:** `WelcomeLandingView.tsx` *60fps `/appsites`* hero ambient gradient, grain, staggered mask-rise, and GPU-only card hover.
+- [x] **Delta Phase 5:** Full verification (`tsc`, `eslint`, `vitest`, `vite build`) — `graphify` CLI not installed in this shell, run `graphify update .` locally if needed.

@@ -728,7 +728,7 @@ export const AppLayout: React.FC = () => {
 
       {/* Main Content Column (Native document scroll keeps fixed Sidebar & sticky Header rock-solid) */}
       <div
-        className={`flex-1 flex flex-col min-w-0 ${!isSimple ? 'md:pl-64' : ''} ${
+        className={`relative z-10 flex-1 flex flex-col min-w-0 ${!isSimple ? 'md:pl-64' : ''} ${
           isFitScreenView
             ? 'h-screen h-[100dvh] overflow-hidden pb-0'
             : isSimple

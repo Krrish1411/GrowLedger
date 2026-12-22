@@ -271,7 +271,7 @@ export const LockScreen: React.FC = () => {
         {/* Unlock Card */}
         <div
           className={`bg-card border border-line rounded-[28px] p-7 sm:p-9 shadow-card transition-transform lift ${
-            shake ? 'animate-shake' : ''
+            shake ? 'gl-error-shake' : ''
           }`}
         >
           {/* Vault Selector if multiple vaults */}

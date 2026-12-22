@@ -19,9 +19,9 @@ export interface WallpaperConfig {
 export const WALLPAPER_STORAGE_KEY = 'growledger_wallpaper_config';
 
 export const DEFAULT_WALLPAPER_CONFIG: WallpaperConfig = {
-  preset: 'solid',
-  intensity: 'subtle',
-  grain: false,
+  preset: 'aurora-pine',
+  intensity: 'balanced',
+  grain: true,
 };
 
 export interface WallpaperPresetMeta {

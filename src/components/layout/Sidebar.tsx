@@ -26,6 +26,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { APP_VERSION } from '../../types';
 
 interface SidebarProps {
   isMobileOpen?: boolean;
@@ -128,12 +129,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
       >
         {/* Brand Header */}
         <div className="flex items-center gap-3 px-4 h-[60px] border-b border-line shrink-0">
-          <div className="flex items-center justify-center w-9 h-9 rounded-btn bg-pine-strong text-[#F3C76F] shadow-btn shrink-0">
+          <div className="flex items-center justify-center w-9 h-9 rounded-btn gl-brand-badge text-[#F3C76F] shrink-0">
             <IndianRupee className="w-4 h-4 stroke-[2.5]" />
           </div>
           <div className="min-w-0">
-            <span className="text-[15px] font-extrabold font-display text-ink tracking-tight block truncate" translate="no">
+            <span className="text-[15px] font-extrabold font-display text-ink tracking-tight flex items-center truncate" translate="no">
               GrowLedger
+              {APP_VERSION.includes('beta') && (
+                <span className="ml-1.5 inline-flex items-center rounded-full border border-pine/30 bg-pine-soft px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase text-pine-text align-middle shrink-0">
+                  BETA
+                </span>
+              )}
             </span>
             <span className="text-xs text-muted block truncate font-medium">
               {isPro ? 'Pro Mode' : 'Essentials'}

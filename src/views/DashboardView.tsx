@@ -142,6 +142,13 @@ export const DashboardView: React.FC = () => {
     }
   });
 
+  const handleCardSpotlight = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   const dismissInsight = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setDismissedInsightIds((prev) => {
@@ -696,7 +703,8 @@ export const DashboardView: React.FC = () => {
               return (
                 <div
                   key={acc.id}
-                  className="w-[215px] sm:w-auto sm:min-w-[185px] sm:flex-1 shrink-0 sm:shrink max-w-[82vw] overflow-hidden rounded-2xl border border-line bg-card p-3.5 shadow-sm lift"
+                  onPointerMove={handleCardSpotlight}
+                  className="w-[215px] sm:w-auto sm:min-w-[185px] sm:flex-1 shrink-0 sm:shrink max-w-[82vw] overflow-hidden rounded-2xl border border-line bg-card p-3.5 shadow-sm lift gl-spotlight-card gl-card-hover"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="w-8 h-8 rounded-lg bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600 shrink-0">
@@ -787,7 +795,8 @@ export const DashboardView: React.FC = () => {
                 <button
                   key={f.id}
                   onClick={() => goTo('/people')}
-                  className="w-full text-left rounded-2xl border border-line bg-card p-3.5 flex flex-wrap sm:flex-nowrap items-center gap-3 lift cursor-pointer"
+                  onPointerMove={handleCardSpotlight}
+                  className="w-full text-left rounded-2xl border border-line bg-card p-3.5 flex flex-wrap sm:flex-nowrap items-center gap-3 lift cursor-pointer gl-spotlight-card gl-card-hover"
                 >
                   <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 border ${cfg.cls}`}>
                     <Icon className="w-4 h-4" />
@@ -845,7 +854,8 @@ export const DashboardView: React.FC = () => {
                 <div
                   key={g.id}
                   onClick={() => goTo('/budgets')}
-                  className="rounded-2xl border border-line bg-card p-4 space-y-2.5 shadow-sm lift cursor-pointer"
+                  onPointerMove={handleCardSpotlight}
+                  className="rounded-2xl border border-line bg-card p-4 space-y-2.5 shadow-sm lift cursor-pointer gl-spotlight-card gl-card-hover"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-display font-bold text-sm text-ink truncate">{g.name}</span>
@@ -935,8 +945,9 @@ export const DashboardView: React.FC = () => {
           ].map((r, i) => (
             <div
               key={r.label}
-              className="rounded-2xl border border-line bg-card p-3.5 hover:border-pine-300 transition-colors anim-tick lift"
-              style={{ animationDelay: `${i * 60}ms` }}
+              onPointerMove={handleCardSpotlight}
+              className="rounded-2xl border border-line bg-card p-3.5 hover:border-pine-300 transition-colors anim-tick lift gl-spotlight-card gl-card-hover gl-stagger-item"
+              style={{ animationDelay: `${i * 45}ms` }}
             >
               <div className="text-xs uppercase tracking-wider font-semibold text-muted">{r.label}</div>
               <div

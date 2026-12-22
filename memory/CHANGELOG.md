@@ -1,10 +1,5 @@
 # Memory Changelog — GrowLedger
 
-## 2026-12-22 — Beta UI Upgrade: Ambient Wallpaper Engine & 60fps Micro-Interactions
-- Set up isolated `beta` worktree at `.worktrees/beta` (leaving `main` untouched), enabled `beta` CI in `.github/workflows/ci.yml`, and switched `release.yml` to automatic pre-release tagging for hyphenated tags (`v2.5.0-beta.1`).
-- Added zero-bloat Ambient Wallpaper & Surface Engine (`src/utils/wallpaperPresets.ts`, `ThemeContext.tsx`, `index.css`, `AppLayout.tsx`, `SettingsView.tsx`) with 6 CSS presets, optional film grain, compressed custom photo upload (`<= 1280px`, `< 300 KB`), and `.pdf-capturing` / `highContrast` auto-disable.
-- Added 60fps GPU-only Design Spells micro-interactions (`.gl-btn-tactile`, `.gl-modal-enter`, `.gl-active-rail`, `.gl-nav-icon-motion`, `.gl-card-hover`) in `index.css`, `Button.tsx`, and `Modal.tsx`.
-
 ## 2026-12-21 — Graphify AST Knowledge Graph & Graph-First AGENTS.md Setup
 - Added `.graphifyignore` and updated `.gitignore` to track only `graphify-out/GRAPH_REPORT.md` and `graphify-out/graph.json` while keeping `cache/` and interactive HTML local.
 - Generated zero-LLM tree-sitter AST knowledge graph using the pre-installed `graphify` (`0.9.132`) CLI with zero app code changes.
