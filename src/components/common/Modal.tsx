@@ -164,7 +164,7 @@ export const Modal: React.FC<ModalProps> = ({
         }
         className={cn(
           'relative z-10 w-full flex flex-col text-left overflow-hidden',
-          'max-h-[96%] sm:max-h-[90%]',
+          'gl-modal-enter max-h-[96%] sm:max-h-[90%]',
           'rounded-t-3xl sm:rounded-2xl',
           'bg-card border border-line shadow-card',
           'p-4 sm:p-6',
