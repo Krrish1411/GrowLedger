@@ -4,6 +4,11 @@ import {
   generateThemeTokens,
   sanitizeHexColor,
 } from '../utils/themeColor';
+import {
+  DEFAULT_WALLPAPER_CONFIG,
+  WALLPAPER_STORAGE_KEY,
+  type WallpaperConfig,
+} from '../utils/wallpaperPresets';
 
 export type CuratedPalette = 'pine' | 'neel' | 'gulal' | 'custom';
 export type ColorMode = 'light' | 'dark' | 'system';
@@ -46,11 +51,14 @@ interface ThemeContextType {
   mode: ColorMode;
   customAccentHex: string;
   highContrast: boolean;
+  wallpaper: WallpaperConfig;
   setTheme: (theme: Theme) => void;
   setPalette: (palette: CuratedPalette) => void;
   setMode: (mode: ColorMode) => void;
   setCustomAccentHex: (hex: string) => void;
   setHighContrast: (enabled: boolean) => void;
+  setWallpaper: (next: WallpaperConfig) => void;
+  resetWallpaper: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -89,6 +97,22 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     sanitizeHexColor(localStorage.getItem(CUSTOM_ACCENT_STORAGE_KEY), DEFAULT_CUSTOM_ACCENT)
   );
 
+  const [wallpaper, setWallpaperState] = useState<WallpaperConfig>(() => {
+    try {
+      const raw = localStorage.getItem(WALLPAPER_STORAGE_KEY);
+      if (!raw) return DEFAULT_WALLPAPER_CONFIG;
+      const parsed = JSON.parse(raw) as Partial<WallpaperConfig>;
+      return {
+        preset: parsed.preset || 'solid',
+        intensity: parsed.intensity || 'subtle',
+        grain: Boolean(parsed.grain),
+        customDataUrl: typeof parsed.customDataUrl === 'string' ? parsed.customDataUrl : undefined,
+      };
+    } catch {
+      return DEFAULT_WALLPAPER_CONFIG;
+    }
+  });
+
   const [highContrast, setHighContrastState] = useState<boolean>(
     () => localStorage.getItem(HIGH_CONTRAST_STORAGE_KEY) === 'true'
   );
@@ -109,6 +133,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.setAttribute('data-mode', resolvedMode);
       root.setAttribute('data-theme', resolvedDark ? 'night' : palette);
       root.setAttribute('data-high-contrast', highContrast ? 'true' : 'false');
+      root.dataset.wallpaper = highContrast ? 'solid' : wallpaper.preset;
+      root.dataset.wallpaperGrain = highContrast ? 'off' : wallpaper.grain ? 'on' : 'off';
 
       if (palette === 'pine') {
         root.removeAttribute('data-ui');
@@ -156,7 +182,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       mq.addEventListener('change', apply);
       return () => mq.removeEventListener('change', apply);
     }
-  }, [palette, mode, customAccentHex, highContrast]);
+  }, [palette, mode, customAccentHex, highContrast, wallpaper.preset, wallpaper.grain]);
 
   const setPalette = (next: CuratedPalette) => {
     setPaletteState(next);
@@ -192,6 +218,19 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem(MODE_STORAGE_KEY, mapped.mode);
   };
 
+  const setWallpaper = (next: WallpaperConfig) => {
+    setWallpaperState(next);
+    try {
+      localStorage.setItem(WALLPAPER_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Gracefully ignore storage quota errors
+    }
+  };
+
+  const resetWallpaper = () => {
+    setWallpaper(DEFAULT_WALLPAPER_CONFIG);
+  };
+
   return (
     <ThemeContext.Provider
       value={{
@@ -202,11 +241,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         mode,
         customAccentHex,
         highContrast,
+        wallpaper,
         setTheme,
         setPalette,
         setMode,
         setCustomAccentHex,
         setHighContrast,
+        setWallpaper,
+        resetWallpaper,
       }}
     >
       {children}

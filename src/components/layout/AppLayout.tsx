@@ -30,6 +30,10 @@ import { useVault } from '../../context/VaultContext';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { useLens } from '../../context/LensContext';
 import { useTheme } from '../../context/ThemeContext';
+import {
+  WALLPAPER_PRESETS,
+  getWallpaperIntensityOpacity,
+} from '../../utils/wallpaperPresets';
 import { Sparkles, ArrowRight, Keyboard, Heart, X as CloseIcon, Plus, Search } from 'lucide-react';
 import { getEffectiveShortcuts, APP_SHORTCUTS, formatKeyDisplay } from '../../services/shortcuts';
 import type { TransactionEntryMode } from '../transactions/QuickAddModal';
@@ -72,7 +76,7 @@ export const AppLayout: React.FC = () => {
   } = useVault();
   const { togglePrivacy, setPrivacyMode } = usePrivacy();
   const { isSimple, setLens } = useLens();
-  const { effectiveTheme } = useTheme();
+  const { effectiveTheme, wallpaper, highContrast } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const currentOutlet = useOutlet();
@@ -660,14 +664,60 @@ export const AppLayout: React.FC = () => {
     );
   };
 
+  const activePresetMeta =
+    wallpaper.preset !== 'solid' && wallpaper.preset !== 'custom'
+      ? WALLPAPER_PRESETS.find((p) => p.id === wallpaper.preset)
+      : undefined;
+  const showWallpaper = !highContrast && (wallpaper.preset !== 'solid' || wallpaper.grain);
+  const wallpaperOpacity = getWallpaperIntensityOpacity(wallpaper.intensity);
+  const customScrimAlpha =
+    wallpaper.intensity === 'rich' ? 0.56 : wallpaper.intensity === 'balanced' ? 0.72 : 0.84;
+
   return (
     <div
       className={
         isFitScreenView
-          ? 'h-screen h-[100dvh] overflow-hidden flex bg-ground text-ink transition-colors'
-          : 'min-h-screen flex bg-ground text-ink transition-colors overflow-x-clip'
+          ? 'relative h-screen h-[100dvh] overflow-hidden flex bg-ground text-ink transition-colors'
+          : 'relative min-h-screen flex bg-ground text-ink transition-colors overflow-x-clip'
       }
     >
+      {showWallpaper && (
+        <>
+          {wallpaper.preset === 'custom' && wallpaper.customDataUrl ? (
+            <>
+              <div
+                aria-hidden="true"
+                className="gl-wallpaper-layer bg-cover bg-center bg-no-repeat"
+                style={{ backgroundImage: `url("${wallpaper.customDataUrl}")` }}
+              />
+              <div
+                aria-hidden="true"
+                className="gl-wallpaper-scrim"
+                style={{
+                  backgroundColor:
+                    effectiveTheme === 'dark'
+                      ? `rgba(10, 15, 12, ${customScrimAlpha})`
+                      : `rgba(248, 250, 249, ${customScrimAlpha})`,
+                }}
+              />
+            </>
+          ) : activePresetMeta ? (
+            <div
+              aria-hidden="true"
+              className="gl-wallpaper-layer"
+              style={{
+                backgroundImage:
+                  effectiveTheme === 'dark'
+                    ? activePresetMeta.darkBgCss
+                    : activePresetMeta.lightBgCss,
+                opacity: wallpaperOpacity,
+              }}
+            />
+          ) : null}
+          {wallpaper.grain && <div aria-hidden="true" className="gl-wallpaper-grain" />}
+        </>
+      )}
+
       {/* Desktop Fixed Sidebar + Mobile Drawer */}
       {!isSimple && (
         <Sidebar

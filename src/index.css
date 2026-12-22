@@ -643,6 +643,93 @@ html.gl-route-transition::view-transition-new(root) {
   transform: scaleX(1.22) scaleY(0.92);
 }
 
+/* Ambient Wallpaper & Surface Engine */
+.gl-wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.gl-wallpaper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark .gl-wallpaper-grain {
+  opacity: 0.045;
+}
+.gl-wallpaper-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Design Spells & 60fps Micro-Interactions */
+.gl-btn-tactile {
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, border-color 150ms ease;
+}
+.gl-btn-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@keyframes gl-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gl-modal-enter {
+  animation: gl-modal-enter 190ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.gl-modal-enter-done {
+  animation: none;
+  transform: none;
+}
+
+.gl-active-rail {
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 9999px;
+  background: var(--pine);
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gl-nav-icon-motion {
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .group:hover .gl-nav-icon-motion,
+  a:hover .gl-nav-icon-motion {
+    transform: scale(1.08) translateX(1px);
+  }
+  .gl-card-hover {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .gl-card-hover:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--pine) 35%, var(--line));
+  }
+}
+
+.pdf-capturing .gl-wallpaper-layer,
+.pdf-capturing .gl-wallpaper-grain,
+.pdf-capturing .gl-wallpaper-scrim {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gl-origin-menu,
   .gl-icon-swap,
@@ -650,10 +737,17 @@ html.gl-route-transition::view-transition-new(root) {
   .gl-stagger-item,
   .gl-mask-rise,
   .gl-pulse-confirm,
-  .gl-ambient-gradient {
+  .gl-ambient-gradient,
+  .gl-modal-enter {
     animation: none !important;
     clip-path: none !important;
     filter: none !important;
+  }
+  .gl-btn-tactile:active:not(:disabled),
+  .gl-card-hover:hover,
+  .group:hover .gl-nav-icon-motion,
+  a:hover .gl-nav-icon-motion {
+    transform: none !important;
   }
   .gl-toggle-label:active .gl-toggle-track::after,
   .gl-toggle-track:active::after {
