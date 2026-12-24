@@ -46,10 +46,21 @@ jobs:
             growledger-${{ github.ref_name }}.zip
             SHA256SUMS.txt
           prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ contains(github.ref_name, '-') && 'false' || 'true' }}
           body: |
-            # 🏛️ GrowLedger ${{ github.ref_name }} — Count it. Grow it.
+            # 🧪 GrowLedger ${{ github.ref_name }} — Beta Pre-Release
+
+            > **Beta Testing Build:** This pre-release is published strictly for testing the redesigned UI, mobile phone layouts, and animations. Production users on `v2.4.2` are unaffected. Always export a `.growledger` backup before testing a beta build.
 
             ### 🆕 What's New in ${{ github.ref_name }}
+            - **🍱 Collapsible Bento Terminal Dashboard:** New 3-Band Bento Dashboard with collapsible desktop Sidebar (`Ctrl+B`), Hero + Net Worth top band, compact Accounts Bento, and Money Pulse + Household Cash insights.
+            - **🗒️ Obsidian-Style Notes & Clean Vault Drive:** Nested branch-tree folders with smart collapsed icon rails, top-left `← Home` navigation, zero clutter default folders, and a 100% transparent Storage Meter.
+            - **✨ De-Jargonized Everyday UI & Dynamic Accent Sweep:** Replaced technical enclave/custodial jargon with plain-English labels across core screens and unified dynamic theme accent tokens across Notes, Drive, and Storage.
+            - **📱 Mobile & Android Usability Polish:** Fixed Android soft-keyboard (`dvh`) modal heights across key forms, fixed Quick Expense Preset auto-category mapping, and eliminated blank folder dropdowns & ghost note labels.
+
+            ---
+
+            ### 📦 Earlier in v2.4.0–v2.4.2
             - **📱 Android Home-Screen Shortcuts:** Long-press the GrowLedger icon to jump straight into **Log Expense**, **Log Income**, **People / Udhar**, or **Privacy Open** (always respecting your Vault Lock).
             - **⚡ Due Today 1-Tap Strip:** Pending recurring bills & EMIs due today appear cleanly on Simple Home and Dashboard for 1-tap **Log** (with editable amount) or **Skip**.
             - **📊 Monthly Money Pulse Card:** Track this month's Spend, Income, Net Saved, Savings Rate, Cash vs Bank/UPI split, and Top 3 Categories at a glance on Dashboard & Reports.

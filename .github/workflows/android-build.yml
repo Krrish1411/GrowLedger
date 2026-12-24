@@ -94,4 +94,5 @@ jobs:
         with:
           files: |
             release-apk/*.apk
-          prerelease: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ contains(github.ref_name, '-') && 'false' || 'true' }}
