@@ -365,27 +365,34 @@ export const DashboardView: React.FC = () => {
       {/* 0.5 DUE TODAY 1-TAP STRIP */}
       <DueTodayStrip />
 
-      {/* 1. HERO WEAVE CARD (PaisaBook Exact Signature) */}
-      <section className="hero-weave hero-sheen gl-ambient-gradient relative overflow-hidden rounded-2xl text-pine-50 px-5 py-5 anim-fade-up shadow-lg shadow-pine-900/25">
-        <div className="rupee-watermark">₹</div>
-        <div className="relative">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-pine-200 min-w-0">
-              <CalendarClock className="w-3.5 h-3.5 shrink-0" />
-              <span>{currentMonthLabel} · {showLiquidCash ? 'Total Liquid Cash' : 'Available to spend'}</span>
-            </div>
-            <button
-              type="button"
-              onClick={toggleShowLiquidCash}
-              className="min-h-[44px] text-xs font-bold px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-pine-100 transition-colors cursor-pointer border border-white/20 flex items-center gap-1.5 shrink-0"
-              title="Toggle between Available to spend and Total Liquid Cash"
-            >
-              <Wallet className="w-3 h-3 text-pine-200" />
-              <span>{showLiquidCash ? 'Show Spendable' : 'Show Liquid Cash'}</span>
-            </button>
-          </div>
+      {/* BAND 1: PRIMARY BENTO PAIR (HERO LIQUID CASH + NET WORTH 8M) */}
+      <div
+        data-bento-band="primary"
+        className="grid grid-cols-1 xl:grid-cols-12 group-data-[sidebar-collapsed=true]/shell:lg:grid-cols-12 gap-4 items-stretch"
+      >
+        <div className="xl:col-span-5 group-data-[sidebar-collapsed=true]/shell:lg:col-span-5 flex flex-col min-w-0">
+          {/* 1. HERO WEAVE CARD (PaisaBook Exact Signature) */}
+          <section className="hero-weave hero-sheen gl-ambient-gradient relative overflow-hidden rounded-2xl text-pine-50 p-4 sm:p-5 h-full flex flex-col justify-between anim-fade-up shadow-lg shadow-pine-900/25">
+            <div className="rupee-watermark">₹</div>
+            <div className="relative h-full flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-pine-200 min-w-0">
+                    <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+                    <span>{currentMonthLabel} · {showLiquidCash ? 'Total Liquid Cash' : 'Available to spend'}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleShowLiquidCash}
+                    className="min-h-[44px] text-xs font-bold px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-pine-100 transition-colors cursor-pointer border border-white/20 flex items-center gap-1.5 shrink-0"
+                    title="Toggle between Available to spend and Total Liquid Cash"
+                  >
+                    <Wallet className="w-3 h-3 text-pine-200" />
+                    <span>{showLiquidCash ? 'Show Spendable' : 'Show Liquid Cash'}</span>
+                  </button>
+                </div>
 
-          <div className="gl-mask-rise font-display font-extrabold num-hero num tracking-tight mt-1 text-white min-w-0">
+                <div className="gl-mask-rise font-display font-extrabold text-[clamp(1.65rem,2.6vw,2.35rem)] leading-tight num tracking-tight mt-1 text-white min-w-0 break-words">
             <AnimatedNumber
               value={showLiquidCash ? d.liquidBalance : d.availableToSpend}
               currency={baseCurrency}
@@ -491,9 +498,10 @@ export const DashboardView: React.FC = () => {
               </Badge>
             )}
           </div>
+          </div>
 
           {/* Action Trigger Bar */}
-          <div className="pt-3.5 mt-3.5 flex flex-wrap items-center gap-2 border-t border-white/10">
+          <div className="pt-3 mt-auto flex flex-wrap items-center gap-2 border-t border-white/10">
             <button
               onClick={() => {
                 setQuickAddType('expense');
@@ -535,9 +543,11 @@ export const DashboardView: React.FC = () => {
           </div>
         </div>
       </section>
+        </div>
 
+        <div className="xl:col-span-7 group-data-[sidebar-collapsed=true]/shell:lg:col-span-7 flex flex-col min-w-0">
       {/* 2. NET WORTH CARD & 8-MONTH TRAJECTORY */}
-      <Card className="p-4 sm:p-5 overflow-hidden relative lift">
+      <Card className="p-4 sm:p-5 overflow-hidden relative lift h-full flex flex-col justify-between">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -655,6 +665,8 @@ export const DashboardView: React.FC = () => {
           />
         </div>
       </Card>
+        </div>
+      </div>
 
       {/* 3. ACCOUNTS STRIP (Widget 1) */}
       <section className="space-y-2.5">
@@ -744,14 +756,15 @@ export const DashboardView: React.FC = () => {
           </div>
         )}
 
-        <div className="pt-1">
-          <HouseholdCashCard />
-        </div>
-
-        <div className="pt-1">
-          <MoneyPulseCard />
-        </div>
       </section>
+
+      {/* BAND 3: OPERATIONAL BENTO GRID */}
+      <div
+        data-bento-band="operational"
+        className="grid grid-cols-1 xl:grid-cols-12 group-data-[sidebar-collapsed=true]/shell:lg:grid-cols-12 gap-4 items-start"
+      >
+        <div className="xl:col-span-7 group-data-[sidebar-collapsed=true]/shell:lg:col-span-7 space-y-4 min-w-0">
+          <MoneyPulseCard />
 
       {/* 4. NOT YOUR MONEY (Custodial Funds) (Widget 2) */}
       {activePeopleEntries.length > 0 && (
@@ -830,6 +843,12 @@ export const DashboardView: React.FC = () => {
           </div>
         </section>
       )}
+        </div>
+
+        <div className="xl:col-span-5 group-data-[sidebar-collapsed=true]/shell:lg:col-span-5 space-y-4 min-w-0">
+          <HouseholdCashCard />
+        </div>
+      </div>
 
       {/* 5. SAVINGS MILESTONES & TARGET POTS (Decoupled from Available Cash) */}
       {goals.length > 0 && (
