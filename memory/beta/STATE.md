@@ -1,6 +1,6 @@
 # GrowLedger Beta State (`beta` Branch)
 
-**Last Updated:** 2026-12-22
+**Last Updated:** 2026-12-24
 **Active Beta Version:** `2.5.0-beta.1` | **Branch:** `beta` | **Base (`main`):** `5a843ef` (`v2.4.2`)
 **Local Worktree Folder:** `.worktrees/beta/` (Original repo root is `main` — NEVER touch from beta!)
 
@@ -19,3 +19,5 @@
 - [x] **Delta Phase 3:** *Design Spells* + *Iconly* + *60fps* polish (layered squircle `.gl-brand-badge`, Dashboard desktop spotlight KPI cards & stagger, LockScreen `.gl-error-shake`).
 - [x] **Delta Phase 4:** `WelcomeLandingView.tsx` *60fps `/appsites`* hero ambient gradient, grain, staggered mask-rise, and GPU-only card hover.
 - [x] **Delta Phase 5:** Full verification (`tsc`, `eslint`, `vitest`, `vite build`) — `graphify` CLI not installed in this shell, run `graphify update .` locally if needed.
+- [x] **Studio Cleanup (`9ff77c3`):** Flushed Drive & Notes edge-to-edge on desktop, hid expanded Drive items when collapsed, and added prominent **`← Home`** pills.
+- [x] **Obsidian Notes Tree & Clean Minimal Drive (`0c8a860`, `782a50b`, `6694fca`):** Removed hardcoded default Note & Document folders (hiding only empty legacy folders), added nested `parentId?: string`, rebuilt `NotesView` with recursive branch tree + smart folder-icon rail, and rebuilt `GoogleDriveView` with user-only `MY FOLDERS`, zero `FINANCIAL LINKS`, and smart collapsed Drive rail with bottom Storage icon.
