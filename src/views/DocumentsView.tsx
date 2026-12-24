@@ -80,7 +80,7 @@ export const DocumentsView: React.FC = () => {
   };
 
   return (
-    <div className="h-full flex flex-col min-h-0 overflow-hidden w-full max-w-[1750px] mx-auto px-1 sm:px-2 md:px-0 space-y-2.5 md:space-y-0 anim-fade select-none">
+    <div className="h-full flex flex-col min-h-0 overflow-hidden w-full max-w-[1750px] md:max-w-none mx-auto px-1 sm:px-2 md:px-0 space-y-2.5 md:space-y-0 anim-fade select-none">
       {/* ─────────────────────────────────────────────────────────────
           TOP APP BAR (Title + Action Buttons — mobile only; desktop uses full-height Drive sidebar)
       ───────────────────────────────────────────────────────────── */}

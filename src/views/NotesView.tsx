@@ -662,7 +662,7 @@ export const NotesView: React.FC = () => {
 
   return (
     <div
-      className={`flex gap-4.5 h-full w-full select-none overflow-hidden transition-all ${
+      className={`flex gap-3 md:gap-0 h-full w-full select-none overflow-hidden transition-all ${
         isFullscreen ? 'fixed inset-0 z-50 p-4 bg-ground' : ''
       }`}
     >
@@ -670,8 +670,8 @@ export const NotesView: React.FC = () => {
       {/* LEFT PANEL: FOLDERS & NOTES TREE NAVIGATOR           */}
       {/* ---------------------------------------------------- */}
       <div
-        className={`shrink-0 bg-card rounded-2xl border border-line flex flex-col shadow-xs overflow-hidden h-full transition-[width] duration-200 ease-out ${
-          isNotesSidebarCollapsed ? 'w-64 sm:w-72 md:w-[56px] md:p-2 p-3' : 'w-64 sm:w-72 p-3'
+        className={`shrink-0 bg-card/95 rounded-2xl md:rounded-none border border-line md:border-y-0 md:border-l-0 md:border-r flex flex-col overflow-hidden h-full transition-[width] duration-200 ease-out ${
+          isNotesSidebarCollapsed ? 'w-64 sm:w-72 md:w-[64px] md:px-2 md:py-3 p-3' : 'w-64 sm:w-72 md:w-64 p-3'
         } ${
           mobileView === 'editor' && !isFullscreen ? 'hidden lg:flex' : 'flex'
         }`}
@@ -679,46 +679,62 @@ export const NotesView: React.FC = () => {
         {/* Studio Navigation Header */}
         <div
           className={`flex items-center mb-2.5 pb-2 border-b border-line/70 shrink-0 ${
-            isNotesSidebarCollapsed ? 'md:flex-col md:gap-1.5 justify-between' : 'justify-between gap-2'
+            isNotesSidebarCollapsed ? 'md:hidden justify-between gap-2' : 'justify-between gap-2'
           }`}
         >
+          <span className="hidden md:inline text-xs font-extrabold uppercase tracking-wider text-ink px-1 truncate">
+            Notes
+          </span>
           <button
             type="button"
             onClick={() => navigate('/')}
             title="Back to GrowLedger"
             aria-label="Back to GrowLedger"
-            className={`rounded-xl border border-line bg-card2 hover:bg-pine-soft text-xs font-bold text-ink hover:text-pine-text flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-              isNotesSidebarCollapsed ? 'w-9 h-9 md:w-9 md:h-9 px-0' : 'px-2.5 py-1.5'
-            }`}
+            className="md:hidden rounded-xl border border-line bg-card2 hover:bg-pine-soft text-xs font-bold text-ink hover:text-pine-text flex items-center justify-center gap-1.5 px-2.5 py-1.5 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-            <span className={isNotesSidebarCollapsed ? 'md:hidden' : ''}>Back to App</span>
+            <span>Back to App</span>
           </button>
           <button
             type="button"
             onClick={toggleNotesSidebar}
-            title={isNotesSidebarCollapsed ? 'Expand notes sidebar' : 'Collapse notes sidebar'}
-            aria-label={isNotesSidebarCollapsed ? 'Expand notes sidebar' : 'Collapse notes sidebar'}
+            title="Collapse notes sidebar"
+            aria-label="Collapse notes sidebar"
             className="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-xl border border-transparent hover:border-line hover:bg-card2 text-muted hover:text-ink transition-colors cursor-pointer shrink-0"
           >
-            {isNotesSidebarCollapsed ? (
-              <PanelLeftOpen className="w-4 h-4" />
-            ) : (
-              <PanelLeftClose className="w-4 h-4" />
-            )}
+            <PanelLeftClose className="w-4 h-4" />
           </button>
         </div>
 
         {isNotesSidebarCollapsed && (
-          <div className="hidden md:flex flex-col items-center gap-2 pt-1">
+          <div className="hidden md:flex flex-col items-center gap-2.5 w-full">
+            <button
+              type="button"
+              onClick={toggleNotesSidebar}
+              title="Expand Notes sidebar"
+              aria-label="Expand Notes sidebar"
+              className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink hover:text-pine-text flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+            <div className="w-7 border-t border-line/70 my-0.5" />
             <button
               type="button"
               onClick={handleCreateNewNote}
               title="New Note"
               aria-label="New Note"
-              className="w-9 h-9 rounded-xl bg-pine hover:bg-pine-strong text-on-accent flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-xl bg-pine hover:bg-pine-strong text-on-accent flex items-center justify-center shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsNewFolderOpen(true)}
+              title="New Folder"
+              aria-label="New Folder"
+              className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink hover:text-pine-text flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <FolderPlus className="w-4 h-4" />
             </button>
           </div>
         )}
@@ -882,7 +898,7 @@ export const NotesView: React.FC = () => {
       {/* RIGHT PANEL: NOTE CANVAS & EDITOR (Exact Screenshot)  */}
       {/* ---------------------------------------------------- */}
       <div
-        className={`flex-1 flex flex-col min-w-0 bg-card rounded-2xl border border-line shadow-xs relative overflow-hidden ${
+        className={`flex-1 flex flex-col min-w-0 bg-card rounded-2xl md:rounded-none border border-line md:border-0 shadow-xs md:shadow-none relative overflow-hidden ${
           mobileView === 'list' && !isFullscreen ? 'hidden lg:flex' : 'flex'
         }`}
       >
@@ -890,6 +906,20 @@ export const NotesView: React.FC = () => {
         <div className="flex items-center justify-between px-3 sm:px-7 py-2.5 sm:py-3 border-b border-line/70 shrink-0 bg-card/60 backdrop-blur-xs gap-2">
           {/* Left: Scope title + badge + Saved status */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 truncate">
+            {/* Desktop Home Pill */}
+            <button
+              type="button"
+              onClick={() => {
+                flushSave();
+                navigate('/');
+              }}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pine-soft hover:bg-pine text-pine-text hover:text-on-accent border border-pine/30 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="Back to GrowLedger Home"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+              <span>Home</span>
+            </button>
+
             {/* Mobile Back Button */}
             <button
               onClick={() => {

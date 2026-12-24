@@ -1186,7 +1186,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="flex-1 min-h-0 flex flex-col bg-surface rounded-3xl border border-line/80 shadow-xs overflow-hidden relative select-none"
+      className="flex-1 min-h-0 flex flex-col bg-surface rounded-3xl md:rounded-none border border-line/80 md:border-0 shadow-xs md:shadow-none overflow-hidden relative select-none"
     >
       {/* ─────────────────────────────────────────────────────────────
           DRAG AND DROP OVERLAY (Internxt style)
@@ -1404,6 +1404,16 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 title="Open Folders and Financial Links"
               >
                 <PanelLeft className="w-4 h-4 text-brand-600" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pine-soft hover:bg-pine text-pine-text hover:text-on-accent border border-pine/30 text-xs font-bold transition-colors cursor-pointer shrink-0 mr-1"
+                title="Back to GrowLedger Home"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                <span>Home</span>
               </button>
 
               <button
@@ -1675,88 +1685,133 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
         ─────────────────────────────────────────────────────────── */}
         {/* Desktop Sidebar */}
         <div
-          className={`hidden md:flex shrink-0 border-r border-line bg-card/95 flex-col justify-between overflow-y-auto custom-scrollbar transition-[width] duration-200 ease-out ${
-            isDriveSidebarCollapsed ? 'md:w-[68px] p-2 items-center space-y-3' : 'w-64 p-3 space-y-4'
+          className={`hidden md:flex shrink-0 border-r border-line bg-card/95 flex-col overflow-y-auto custom-scrollbar transition-[width] duration-200 ease-out ${
+            isDriveSidebarCollapsed ? 'md:w-[64px] px-2 py-3 items-center' : 'w-64 p-3 justify-between space-y-4'
           }`}
         >
-          <div className={isDriveSidebarCollapsed ? 'flex flex-col items-center gap-2 w-full' : 'space-y-4'}>
-            {/* Studio Navigation Header */}
-            <div
-              className={`flex items-center pb-2 border-b border-line/70 ${
-                isDriveSidebarCollapsed ? 'flex-col gap-1.5 w-full' : 'justify-between gap-2'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => navigate('/')}
-                title="Back to GrowLedger"
-                aria-label="Back to GrowLedger"
-                className={`rounded-xl border border-line bg-card2 hover:bg-pine-soft text-xs font-bold text-ink hover:text-pine-text flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  isDriveSidebarCollapsed ? 'w-9 h-9 px-0' : 'px-2.5 py-1.5'
-                }`}
-              >
-                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-                {!isDriveSidebarCollapsed && <span>GrowLedger</span>}
-              </button>
+          {isDriveSidebarCollapsed ? (
+            <div className="flex flex-col items-center gap-2.5 w-full">
               <button
                 type="button"
                 onClick={toggleDriveSidebar}
-                title={isDriveSidebarCollapsed ? 'Expand Drive sidebar' : 'Collapse Drive sidebar'}
-                aria-label={isDriveSidebarCollapsed ? 'Expand Drive sidebar' : 'Collapse Drive sidebar'}
+                title="Expand Drive sidebar"
+                aria-label="Expand Drive sidebar"
+                className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink hover:text-pine-text flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <PanelLeftOpen className="w-4 h-4" />
+              </button>
+              <div className="w-7 border-t border-line/70 my-0.5" />
+              <button
+                type="button"
+                onClick={onUploadClick}
+                title="Upload Document"
+                aria-label="Upload Document"
+                className="w-10 h-10 rounded-xl bg-pine hover:bg-pine-strong text-on-accent flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+              >
+                <Upload className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onNewFolderClick}
+                title="New Folder"
+                aria-label="New Folder"
+                className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink hover:text-pine-text flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <FolderPlus className="w-4 h-4" />
+              </button>
+              <div className="w-7 border-t border-line/70 my-0.5" />
+              <button
+                type="button"
+                onClick={() => {
+                  setNavSection('files');
+                  onSelectFolder('all');
+                  onSelectEntityFilter('all');
+                }}
+                title="All Documents"
+                aria-label="All Documents"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                  navSection === 'files' && activeFolderId === 'all' && selectedEntityFilter === 'all'
+                    ? 'bg-pine-soft text-pine-text border border-pine/30'
+                    : 'text-muted hover:bg-card2 hover:text-ink'
+                }`}
+              >
+                <FolderLock className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNavSection('recent');
+                  onSelectFolder('all');
+                  onSelectEntityFilter('all');
+                }}
+                title="Recent Files"
+                aria-label="Recent Files"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                  navSection === 'recent'
+                    ? 'bg-pine-soft text-pine-text border border-pine/30'
+                    : 'text-muted hover:bg-card2 hover:text-ink'
+                }`}
+              >
+                <Clock className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNavSection('starred');
+                  onSelectFolder('all');
+                  onSelectEntityFilter('all');
+                }}
+                title="Starred Files"
+                aria-label="Starred Files"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                  navSection === 'starred'
+                    ? 'bg-pine-soft text-pine-text border border-pine/30'
+                    : 'text-muted hover:bg-card2 hover:text-ink'
+                }`}
+              >
+                <Star className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <>
+          <div className="space-y-4">
+            {/* Studio Navigation Header */}
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-line/70">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-ink px-1 truncate">
+                Document Drive
+              </span>
+              <button
+                type="button"
+                onClick={toggleDriveSidebar}
+                title="Collapse Drive sidebar"
+                aria-label="Collapse Drive sidebar"
                 className="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-transparent hover:border-line hover:bg-card2 text-muted hover:text-ink transition-colors cursor-pointer shrink-0"
               >
-                {isDriveSidebarCollapsed ? (
-                  <PanelLeftOpen className="w-4 h-4" />
-                ) : (
-                  <PanelLeftClose className="w-4 h-4" />
-                )}
+                <PanelLeftClose className="w-4 h-4" />
               </button>
             </div>
 
-            {isDriveSidebarCollapsed ? (
-              <div className="flex flex-col items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={onUploadClick}
-                  title="Upload Document"
-                  aria-label="Upload Document"
-                  className="w-9 h-9 rounded-xl bg-pine hover:bg-pine-strong text-on-accent flex items-center justify-center shadow-xs transition-colors cursor-pointer"
-                >
-                  <Upload className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onNewFolderClick}
-                  title="New Folder"
-                  aria-label="New Folder"
-                  className="w-9 h-9 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <FolderPlus className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={onUploadClick}
-                  className="px-2.5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Upload</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onNewFolderClick}
-                  className="px-2.5 py-2 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <FolderPlus className="w-3.5 h-3.5" />
-                  <span>Folder</span>
-                </button>
-              </div>
-            )}
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={onUploadClick}
+                className="px-2.5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload</span>
+              </button>
+              <button
+                type="button"
+                onClick={onNewFolderClick}
+                className="px-2.5 py-2 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <FolderPlus className="w-3.5 h-3.5" />
+                <span>Folder</span>
+              </button>
+            </div>
 
             {/* Primary navigation */}
-            <div className={isDriveSidebarCollapsed ? 'hidden' : 'space-y-1'}>
+            <div className="space-y-1">
               <button
                 type="button"
                 onClick={() => {
@@ -1994,6 +2049,8 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               }}
             />
           </div>
+            </>
+          )}
         </div>
 
         {/* Mobile Slide-Over Sidebar Drawer */}
