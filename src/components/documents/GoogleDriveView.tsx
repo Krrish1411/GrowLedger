@@ -1641,10 +1641,10 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsDesktopWidgetOpen((prev) => !prev)}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200 dark:border-pine-800 text-pine-700 dark:text-pine-300 text-xs font-bold shadow-2xs hover:bg-pine-100 transition-colors cursor-pointer"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-pine-soft border border-pine/25 text-pine-text text-xs font-bold shadow-2xs hover:bg-pine-soft/80 transition-colors cursor-pointer"
                 title="Open Sovereign Vault Status Tray (W)"
               >
-                <span className="w-2 h-2 rounded-full bg-pine-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-pine animate-pulse" />
                 <span>Vault Tray</span>
               </button>
 

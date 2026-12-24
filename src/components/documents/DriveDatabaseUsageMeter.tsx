@@ -145,7 +145,7 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
         className={`flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-surface-2/60 border border-line text-xs ${className}`}
         title={`Database Footprint: ${formatFileSize(totalDbBytes)} across ${totalAppRecords} total records`}
       >
-        <Database className="w-3.5 h-3.5 text-pine-600 shrink-0" />
+        <Database className="w-3.5 h-3.5 text-pine-text shrink-0" />
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-1.5 font-bold text-xs text-ink truncate">
             <span>{formatFileSize(totalDbBytes)} DB</span>
@@ -154,7 +154,7 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
           {/* Mini segmented bar */}
           <div className="w-20 sm:w-24 h-1 rounded-full bg-surface overflow-hidden flex mt-0.5">
             <div style={{ width: `${docPct}%` }} className="bg-sky-500 h-full" />
-            <div style={{ width: `${ledgerPct}%` }} className="bg-pine-500 h-full" />
+            <div style={{ width: `${ledgerPct}%` }} className="bg-pine h-full" />
             <div style={{ width: `${notesPct}%` }} className="bg-amber-500 h-full" />
             <div style={{ width: `${systemPct}%` }} className="bg-ink/20 h-full" />
           </div>
@@ -170,7 +170,7 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
       {/* Header with Title and Toggle */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-xl bg-pine-500/10 grid place-items-center text-pine-600">
+          <div className="w-7 h-7 rounded-xl bg-pine-soft grid place-items-center text-pine-text">
             <Database className="w-3.5 h-3.5" />
           </div>
           <div>
@@ -206,7 +206,7 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
           />
           <div
             style={{ width: `${ledgerPct}%` }}
-            className="bg-pine-500 h-full transition-all duration-500"
+            className="bg-pine h-full transition-all duration-500"
             title={`Financial Ledger: ${formatFileSize(estimatedLedgerTotalBytes)} (${ledgerPct}%)`}
           />
           <div
@@ -228,7 +228,7 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
             <span className="truncate">Files ({formatFileSize(estimatedEncryptedDocBytes)})</span>
           </div>
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-pine-500 shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-pine shrink-0" />
             <span className="truncate">Ledger ({formatFileSize(estimatedLedgerTotalBytes)})</span>
           </div>
           <div className="flex items-center gap-1.5 min-w-0">
@@ -260,7 +260,7 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
             {/* Transactions */}
             <div className="p-2 rounded-xl bg-surface-2/60 flex items-center justify-between">
               <div className="flex items-center gap-2 min-w-0">
-                <Receipt className="w-3.5 h-3.5 text-pine-600 shrink-0" />
+                <Receipt className="w-3.5 h-3.5 text-pine-text shrink-0" />
                 <span className="font-semibold text-ink truncate">Transactions</span>
               </div>
               <span className="font-mono text-xs font-bold text-muted shrink-0 ml-2">

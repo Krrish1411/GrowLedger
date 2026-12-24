@@ -1226,7 +1226,7 @@ export const NotesView: React.FC = () => {
             {/* + Note Button */}
             <button
               onClick={() => handleCreateNewNote()}
-              className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-pine hover:bg-pine-800 dark:bg-pine dark:hover:bg-pine-500 text-on-accent text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer transition-colors"
+              className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span className="hidden sm:inline">Note</span>
@@ -1313,7 +1313,7 @@ export const NotesView: React.FC = () => {
                             }}
                             className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-left transition-colors cursor-pointer ${
                               isFSelected
-                                ? 'bg-pine-50 dark:bg-pine-950/60 text-pine-900 dark:text-pine-200 font-bold'
+                                ? 'bg-pine-soft border border-pine/30 text-pine-text font-bold shadow-2xs'
                                 : 'text-ink/80 hover:bg-moss hover:text-ink'
                             }`}
                           >
@@ -1358,7 +1358,7 @@ export const NotesView: React.FC = () => {
               </div>
 
               {/* Security Pill */}
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine-50/90 dark:bg-pine-950/60 text-pine-800 dark:text-pine-300 border border-pine-200/60 dark:border-pine-800/60 text-xs font-bold">
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine-soft text-pine-text border border-pine/30 text-xs font-bold">
                 <Lock className="w-3 h-3 text-pine-600 dark:text-pine-400" />
                 <span>AES-256</span>
               </div>
