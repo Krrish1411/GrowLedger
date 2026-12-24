@@ -788,13 +788,15 @@ export const AppLayout: React.FC = () => {
         }`}
       >
         {!isSimple && (
-          <Header
-            onOpenQuickAdd={() => setIsQuickAddOpen(true)}
-            onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            onOpenWelcome={() => setIsWelcomeOpen(true)}
-            onOpenSearch={() => setIsSearchOpen(true)}
-            hasTopBanner={false}
-          />
+          <div className={isFitScreenView ? 'md:hidden' : ''}>
+            <Header
+              onOpenQuickAdd={() => setIsQuickAddOpen(true)}
+              onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              onOpenWelcome={() => setIsWelcomeOpen(true)}
+              onOpenSearch={() => setIsSearchOpen(true)}
+              hasTopBanner={false}
+            />
+          </div>
         )}
 
         <main
@@ -810,7 +812,7 @@ export const AppLayout: React.FC = () => {
           }}
           className={`flex-1 w-full min-w-0 min-h-0 ${
             isFitScreenView
-              ? 'px-2 sm:px-4 lg:px-6 py-2 sm:py-3 flex flex-col overflow-hidden'
+              ? 'px-2 py-2 md:p-0 flex flex-col overflow-hidden'
               : 'px-3 sm:px-6 lg:px-8 py-5'
           }`}
         >
