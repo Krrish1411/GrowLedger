@@ -98,15 +98,15 @@ export const FamilyOverviewView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
+            <span className="w-8 h-8 rounded-xl bg-pine-soft border border-pine/25 grid place-items-center text-pine-text">
               <Home className="w-4 h-4" />
             </span>
             <h1 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-ink">
-              Vault Hub & Multi-Enclave Manager
+              My Vaults &amp; Family Hub
             </h1>
           </div>
           <p className="text-sm text-muted mt-1">
-            Maintain independent encrypted vaults for personal, family, business, or joint accounts with distinct master passwords
+            Keep separate private books for Personal, Family, or Business — each locked with its own password.
           </p>
         </div>
 
@@ -114,10 +114,10 @@ export const FamilyOverviewView: React.FC = () => {
           <button
             onClick={() => setIsMergedModalOpen(true)}
             className="px-3.5 py-2 rounded-xl bg-mari-700 hover:bg-mari-600 active:scale-[0.97] text-white text-xs font-bold shadow-sm shadow-mari-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
-            title="Consolidate multiple vaults into a combined enclave with its own master password"
+            title="Create a combined view of 2 or more vaults to track total family net worth without mixing daily entries"
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Create Merged Vault</span>
+            <span>Combine Vaults (Summary)</span>
           </button>
 
           <button
@@ -125,20 +125,31 @@ export const FamilyOverviewView: React.FC = () => {
             className="px-3.5 py-2 rounded-xl bg-pine hover:bg-pine-strong active:scale-[0.97] text-on-accent text-xs font-bold shadow-sm shadow-pine-900/20 flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add Enclave Vault</span>
+            <span>New Separate Vault</span>
           </button>
         </div>
       </div>
 
-      {/* Architecture Info Banner */}
-      <div className="rounded-2xl border border-line bg-moss/70 p-4 space-y-1 lift">
+      {/* How Multiple Vaults Work Banner */}
+      <div className="rounded-2xl border border-line bg-moss/70 p-4 space-y-2 lift">
         <div className="flex items-center gap-2 text-xs font-bold text-ink">
-          <Sparkles className="w-4 h-4 text-pine-600" />
-          <span>Multi-Vault Architecture (Zero-Sync & 100% Cryptographic Segregation)</span>
+          <Sparkles className="w-4 h-4 text-pine-text" />
+          <span>How Multiple Vaults Work</span>
         </div>
         <p className="text-[12px] text-muted leading-relaxed">
-          Each vault (e.g. "Personal Finances", "Family Household", "Business Petty Cash") has its own unique master password and AES-256-GCM encryption key. They remain isolated on your device and can be seamlessly switched via the top header or unlocked below.
+          Each vault stays completely separate on your device with its own password. Switch anytime from the top bar, or use Combine Vaults to view total family net worth together.
         </p>
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span className="px-2.5 py-1 rounded-full border border-line bg-card text-[11px] font-semibold text-ink">
+            Own Password per Vault
+          </span>
+          <span className="px-2.5 py-1 rounded-full border border-line bg-card text-[11px] font-semibold text-ink">
+            100% Offline &amp; Private
+          </span>
+          <span className="px-2.5 py-1 rounded-full border border-line bg-card text-[11px] font-semibold text-ink">
+            1-Click Switch
+          </span>
+        </div>
       </div>
 
       {/* Hero Snapshot Card */}
