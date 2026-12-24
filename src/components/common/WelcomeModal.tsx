@@ -92,7 +92,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
       aria-modal="true"
       aria-label="GrowLedger Quick Tour"
     >
-      <div className="relative w-full max-w-2xl rounded-3xl bg-card border border-line shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] anim-pop">
+      <div className="relative w-full max-w-2xl rounded-3xl bg-card border border-line shadow-2xl overflow-hidden flex flex-col max-h-[90%] anim-pop">
         {/* Top Progress Bar */}
         <div className="h-1.5 w-full bg-card2">
           <div

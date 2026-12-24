@@ -83,12 +83,12 @@ export const NotesView: React.FC = () => {
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
 
   // Expanded folders in the tree
-  const [expandedFolderIds, setExpandedFolderIds] = useState<Set<string>>(new Set(['general', 'all']));
+  const [expandedFolderIds, setExpandedFolderIds] = useState<Set<string>>(new Set(['all']));
 
   // Editor states
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [folderId, setFolderId] = useState('general');
+  const [folderId, setFolderId] = useState('all');
   const [isPinned, setIsPinned] = useState(false);
   const [color, setColor] = useState('#64748b');
   const [icon, setIcon] = useState('📝');
@@ -160,7 +160,7 @@ export const NotesView: React.FC = () => {
 
   // Current folder object
   const currentFolder = useMemo(() => {
-    return allFolders.find((f) => f.id === folderId) || allFolders[0] || { id: 'general', name: 'Personal Memos', icon: 'Sparkles' };
+    return allFolders.find((f) => f.id === folderId) || { id: 'all', name: 'All Notes (No Folder)', icon: 'Layers' };
   }, [allFolders, folderId]);
 
   // Filter notes by search and selection
@@ -191,7 +191,7 @@ export const NotesView: React.FC = () => {
         lastSavedUpdatedAtRef.current = activeNote.updatedAt;
         setTitle(activeNote.title || '');
         setContent(activeNote.content || '');
-        setFolderId(activeNote.folderId || 'general');
+        setFolderId(activeNote.folderId || 'all');
         setIsPinned(activeNote.isPinned || false);
         setColor(activeNote.color || '#64748b');
         setIcon(activeNote.icon || '📝');
@@ -209,7 +209,7 @@ export const NotesView: React.FC = () => {
         lastSavedUpdatedAtRef.current = activeNote.updatedAt;
         setTitle(activeNote.title || '');
         setContent(activeNote.content || '');
-        setFolderId(activeNote.folderId || 'general');
+        setFolderId(activeNote.folderId || 'all');
         setIsPinned(activeNote.isPinned || false);
         setColor(activeNote.color || '#64748b');
         setIcon(activeNote.icon || '📝');
@@ -1300,6 +1300,24 @@ export const NotesView: React.FC = () => {
                       Assign Folder
                     </div>
                     <div className="max-h-56 overflow-y-auto py-0.5 space-y-0.5 custom-scrollbar">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFolderId('all');
+                          triggerSave({ folderId: 'all' });
+                          setIsFolderMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-left transition-colors cursor-pointer ${
+                          !folderId || folderId === 'all' || !allFolders.some((f) => f.id === folderId)
+                            ? 'bg-pine-soft border border-pine/30 text-pine-text font-bold shadow-2xs'
+                            : 'text-ink/80 hover:bg-moss hover:text-ink'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <IconRenderer name="Layers" className="w-3.5 h-3.5 text-pine-text shrink-0" />
+                          <span className="truncate">No Folder (All Notes)</span>
+                        </div>
+                      </button>
                       {allFolders.map((f) => {
                         const isFSelected = f.id === folderId;
                         return (

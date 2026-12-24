@@ -51,7 +51,9 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
   } = useVault();
 
   const [name, setName] = useState('');
-  const [folderId, setFolderId] = useState(defaultFolderId || 'unfiled');
+  const [folderId, setFolderId] = useState(
+    defaultFolderId && defaultFolderId !== 'all' && defaultFolderId !== 'unfiled' ? defaultFolderId : ''
+  );
   const [linkedType, setLinkedType] = useState<LinkedEntityType>(defaultLinkedType);
   const [linkedId, setLinkedId] = useState(defaultLinkedId || '');
   const [expiryDate, setExpiryDate] = useState('');
@@ -116,7 +118,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
           name: name.trim(),
           fileType,
           fileSize,
-          folderId,
+          folderId: folderId || undefined,
           thumbnailUrl,
           notes: notes.trim() || undefined,
           linkedType,
@@ -245,8 +247,9 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
             <select
               value={folderId}
               onChange={(e) => setFolderId(e.target.value)}
-              className="w-full rounded-xl border border-line bg-card px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-pine-500 cursor-pointer"
+              className="w-full rounded-xl border border-line bg-card px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-pine cursor-pointer"
             >
+              <option value="">No Folder (All Files)</option>
               {documentFolders.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.name}

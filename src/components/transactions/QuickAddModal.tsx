@@ -763,7 +763,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                 name: item.name,
                 fileType: item.fileType,
                 fileSize: item.fileSize,
-                folderId: 'receipts',
+                folderId: undefined,
                 thumbnailUrl: item.thumbnailUrl,
                 isUncompressed: item.isUncompressed,
                 linkedType: 'transaction',

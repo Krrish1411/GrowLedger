@@ -248,7 +248,7 @@ export const EditTransactionModal: React.FC<EditTransactionModalProps> = ({
               name: item.name,
               fileType: item.fileType,
               fileSize: item.fileSize,
-              folderId: 'receipts',
+              folderId: undefined,
               thumbnailUrl: item.thumbnailUrl,
               isUncompressed: item.isUncompressed,
               linkedType: 'transaction',

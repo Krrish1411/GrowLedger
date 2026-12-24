@@ -132,7 +132,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
               name: item.name,
               fileType: item.fileType,
               fileSize: item.fileSize,
-              folderId: 'unfiled',
+              folderId: undefined,
               thumbnailUrl: item.thumbnailUrl,
               isUncompressed: item.isUncompressed,
               linkedType: 'goal',
