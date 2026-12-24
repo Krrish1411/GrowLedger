@@ -119,6 +119,14 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
 
   const displayRecordCount = Math.max(totalAppRecords, dbStats?.recordCount || 0);
 
+  const activeAccountedBytes =
+    estimatedEncryptedDocBytes + estimatedLedgerTotalBytes + estimatedNotesBytes;
+  const encryptionAndOtherVaultsBytes = Math.max(0, totalDbBytes - activeAccountedBytes);
+  const appOfflineCacheBytes =
+    dbStats?.originStorageUsageBytes && dbStats.originStorageUsageBytes > totalDbBytes
+      ? dbStats.originStorageUsageBytes - totalDbBytes
+      : 0;
+
   // Percentage calculations for segmented bar
   const docPct = Math.min(100, Math.max(2, Math.round((estimatedEncryptedDocBytes / (totalDbBytes || 1)) * 100)));
   const ledgerPct = Math.min(
@@ -166,14 +174,14 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
             <Database className="w-3.5 h-3.5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-ink flex items-center gap-1.5">
-              <span>Encrypted SQLite Database</span>
-              <span className="px-1.5 py-0.2 rounded bg-pine-50 dark:bg-pine-950/60 border border-pine-200 dark:border-pine-800 text-xs font-mono font-bold text-pine-700 dark:text-pine-300">
-                {dbStats?.engine === 'sqlite-native' ? 'Node 22 SQLite' : 'IndexedDB'}
+            <h4 className="text-xs font-bold text-ink flex items-center gap-1.5 flex-wrap">
+              <span>{dbStats?.engine === 'sqlite-native' ? 'Encrypted SQLite Vault' : 'Encrypted Local Vault'}</span>
+              <span className="px-1.5 py-0.2 rounded bg-pine-soft border border-pine/25 text-xs font-mono font-bold text-pine-text">
+                {dbStats?.engine === 'sqlite-native' ? 'SQLite' : 'IndexedDB'}
               </span>
             </h4>
-            <p className="text-sm text-muted">
-              {formatFileSize(totalDbBytes)} used on disk • {totalAppRecords} encrypted records
+            <p className="text-xs text-muted">
+              {formatFileSize(totalDbBytes)} vault storage • {displayRecordCount} records
             </p>
           </div>
         </div>
@@ -213,23 +221,23 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
           />
         </div>
 
-        {/* Legend strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted font-medium pt-1">
-          <div className="flex items-center gap-1.5">
+        {/* Legend strip (2x2 clean grid — every byte accounted for) */}
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-muted font-medium pt-1">
+          <div className="flex items-center gap-1.5 min-w-0">
             <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" />
-            <span>Files ({formatFileSize(totalDocBytes)})</span>
+            <span className="truncate">Files ({formatFileSize(estimatedEncryptedDocBytes)})</span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0">
             <span className="w-2 h-2 rounded-full bg-pine-500 shrink-0" />
-            <span>Ledger ({formatFileSize(estimatedLedgerTotalBytes)})</span>
+            <span className="truncate">Ledger ({formatFileSize(estimatedLedgerTotalBytes)})</span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0">
             <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-            <span>Notes ({formatFileSize(estimatedNotesBytes)})</span>
+            <span className="truncate">Notes ({formatFileSize(estimatedNotesBytes)})</span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0">
             <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
-            <span>WAL Index</span>
+            <span className="truncate">Vault Overhead ({formatFileSize(encryptionAndOtherVaultsBytes)})</span>
           </div>
         </div>
       </div>
@@ -272,16 +280,36 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
             </div>
 
             {/* Encrypted Notes */}
-            <div className="p-2 rounded-xl bg-surface-2/60 flex items-center justify-between">
+            <div className="p-2 rounded-xl bg-surface-2/60 flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-2 min-w-0">
                 <StickyNote className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span className="font-semibold text-ink truncate">Encrypted Notes</span>
+                <span className="font-semibold text-ink">Notes</span>
               </div>
-              <span className="font-mono text-xs font-bold text-muted shrink-0 ml-2">
-                {notes.length} <span className="text-xs font-normal text-muted">({formatFileSize(estimatedNotesBytes)})</span>
+              <span className="font-mono text-xs font-bold text-muted shrink-0 whitespace-nowrap">
+                {notes.length} ({formatFileSize(estimatedNotesBytes)})
+              </span>
+            </div>
+
+            {/* Encryption & Other Vaults */}
+            <div
+              className="p-2 rounded-xl bg-surface-2/60 flex items-center justify-between gap-1.5"
+              title="AES-256-GCM ciphertext framing, categories/settings, WAL index, and any other vaults on this device"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldCheck className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                <span className="font-semibold text-ink">Encryption &amp; Other Vaults</span>
+              </div>
+              <span className="font-mono text-xs font-bold text-muted shrink-0 whitespace-nowrap">
+                {formatFileSize(encryptionAndOtherVaultsBytes)}
               </span>
             </div>
           </div>
+
+          {appOfflineCacheBytes > 256 * 1024 && (
+            <p className="text-[11px] text-muted px-1 pt-0.5">
+              Offline App Cache (PWA/WebView): <span className="font-semibold text-ink">{formatFileSize(appOfflineCacheBytes)}</span> — separate from vault data
+            </p>
+          )}
 
           <div className="pt-1.5 flex items-center justify-between gap-2 flex-wrap">
             <span className="text-xs text-muted">
