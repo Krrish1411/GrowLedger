@@ -695,7 +695,7 @@ export const DashboardView: React.FC = () => {
             </div>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 group-data-[sidebar-collapsed=true]/shell:lg:grid-cols-4 group-data-[sidebar-collapsed=true]/shell:xl:grid-cols-5 gap-3">
             {visibleAccounts.map((acc) => {
               const held = accountHeldMap.get(acc.id) || 0;
               const isCredit = acc.type === 'credit_card';
