@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { markFilePickerOpened, markFilePickerClosed } from '../utils/filePickerGuard';
 import { usePrivacy } from '../context/PrivacyContext';
@@ -12,6 +13,9 @@ import { processAttachmentFile } from '../utils/compression';
 import type { VaultNote, NoteFolder, NoteAttachment } from '../types';
 import {
   Search,
+  ArrowLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Folder,
   FolderPlus,
   ChevronRight,
@@ -50,6 +54,25 @@ import { renderMarkdown } from '../utils/markdown';
 const EMOJI_OPTIONS = ['📝', '💡', '📌', '📑', '📊', '💰', '🛡️', '⚡', '🎯', '🏦', '📜', '⚖️'];
 
 export const NotesView: React.FC = () => {
+  const navigate = useNavigate();
+  const [isNotesSidebarCollapsed, setIsNotesSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('growledger_notes_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const toggleNotesSidebar = () => {
+    setIsNotesSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('growledger_notes_sidebar_collapsed', String(next));
+      } catch {
+        // ignore storage error
+      }
+      return next;
+    });
+  };
   const { notes, folders, addNote, updateNote, deleteNote, addFolder, deleteFolder } = useVault();
   const { isPrivacyMode } = usePrivacy();
   const { toast } = useToast();
@@ -647,12 +670,61 @@ export const NotesView: React.FC = () => {
       {/* LEFT PANEL: FOLDERS & NOTES TREE NAVIGATOR           */}
       {/* ---------------------------------------------------- */}
       <div
-        className={`w-64 sm:w-72 shrink-0 bg-card rounded-2xl border border-line p-3 flex flex-col shadow-xs overflow-hidden h-full ${
+        className={`shrink-0 bg-card rounded-2xl border border-line flex flex-col shadow-xs overflow-hidden h-full transition-[width] duration-200 ease-out ${
+          isNotesSidebarCollapsed ? 'w-64 sm:w-72 md:w-[56px] md:p-2 p-3' : 'w-64 sm:w-72 p-3'
+        } ${
           mobileView === 'editor' && !isFullscreen ? 'hidden lg:flex' : 'flex'
         }`}
       >
+        {/* Studio Navigation Header */}
+        <div
+          className={`flex items-center mb-2.5 pb-2 border-b border-line/70 shrink-0 ${
+            isNotesSidebarCollapsed ? 'md:flex-col md:gap-1.5 justify-between' : 'justify-between gap-2'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            title="Back to GrowLedger"
+            aria-label="Back to GrowLedger"
+            className={`rounded-xl border border-line bg-card2 hover:bg-pine-soft text-xs font-bold text-ink hover:text-pine-text flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              isNotesSidebarCollapsed ? 'w-9 h-9 md:w-9 md:h-9 px-0' : 'px-2.5 py-1.5'
+            }`}
+          >
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span className={isNotesSidebarCollapsed ? 'md:hidden' : ''}>Back to App</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleNotesSidebar}
+            title={isNotesSidebarCollapsed ? 'Expand notes sidebar' : 'Collapse notes sidebar'}
+            aria-label={isNotesSidebarCollapsed ? 'Expand notes sidebar' : 'Collapse notes sidebar'}
+            className="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-xl border border-transparent hover:border-line hover:bg-card2 text-muted hover:text-ink transition-colors cursor-pointer shrink-0"
+          >
+            {isNotesSidebarCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
+          </button>
+        </div>
+
+        {isNotesSidebarCollapsed && (
+          <div className="hidden md:flex flex-col items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleCreateNewNote}
+              title="New Note"
+              aria-label="New Note"
+              className="w-9 h-9 rounded-xl bg-pine hover:bg-pine-strong text-on-accent flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* Search Notes Bar */}
-        <div className="relative mb-3">
+        <div className={`relative mb-3 ${isNotesSidebarCollapsed ? 'md:hidden' : ''}`}>
           <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -664,7 +736,7 @@ export const NotesView: React.FC = () => {
         </div>
 
         {/* Header Label: FOLDERS & NOTES */}
-        <div className="flex items-center justify-between px-1.5 pb-2 text-xs font-bold text-muted uppercase tracking-wider">
+        <div className={`flex items-center justify-between px-1.5 pb-2 text-xs font-bold text-muted uppercase tracking-wider ${isNotesSidebarCollapsed ? 'md:hidden' : ''}`}>
           <span>Folders & Notes</span>
           <div className="flex items-center gap-1">
             <button
@@ -684,7 +756,7 @@ export const NotesView: React.FC = () => {
         </div>
 
         {/* Tree List Container */}
-        <div className="flex-1 overflow-y-auto space-y-1 pr-0.5 custom-scrollbar">
+        <div className={`flex-1 overflow-y-auto space-y-1 pr-0.5 custom-scrollbar ${isNotesSidebarCollapsed ? 'md:hidden' : ''}`}>
           {/* Item 1: All Notes root */}
           <button
             onClick={() => setSelectedFolderId('all')}
