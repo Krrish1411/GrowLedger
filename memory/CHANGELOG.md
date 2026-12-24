@@ -1,5 +1,9 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-24 — Quick Expense Preset Auto-Category Fix (`main` `c280393`)
+- Added pure category resolver (`src/domain/presetCategoryResolver.ts`) + unit tests (`src/domain/__tests__/presetCategoryResolver.test.ts`, 4/4 passing) with case-insensitive & singular/plural matching (`hidden`/`income` ignored) and automatic expense category creation with inferred icon/color/essential meta.
+- Wired `resolveOrCreateExpenseCategoryId` into `PresetChips.tsx` (`handleQuickExpense`) and `QuickAddModal.tsx` (`ExpensePresetChips` `onSelectPreset`) so quick presets never log as `Uncategorized`.
+
 ## 2026-12-21 — Graphify AST Knowledge Graph & Graph-First AGENTS.md Setup
 - Added `.graphifyignore` and updated `.gitignore` to track only `graphify-out/GRAPH_REPORT.md` and `graphify-out/graph.json` while keeping `cache/` and interactive HTML local.
 - Generated zero-LLM tree-sitter AST knowledge graph using the pre-installed `graphify` (`0.9.132`) CLI with zero app code changes.
