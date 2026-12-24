@@ -8,6 +8,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { formatDateISO } from '../../utils/dates';
 import { round2 } from '../../domain/fx';
 import { getEffectivePresets } from '../../domain/householdPrefs';
+import { resolveOrCreateExpenseCategoryId } from '../../domain/presetCategoryResolver';
 import { tapFeedback } from '../../utils/haptics';
 import { SuccessTick } from '../../ui/SuccessTick';
 import { ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
@@ -119,7 +120,14 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
   lang = 'en',
   labels,
 }) => {
-  const { addTransaction, deleteTransaction, householdPrefs, updateHouseholdPrefs } = useVault();
+  const {
+    addTransaction,
+    deleteTransaction,
+    categories,
+    addCategory,
+    householdPrefs,
+    updateHouseholdPrefs,
+  } = useVault();
   const { toast } = useToast();
 
   const presets = getEffectivePresets(householdPrefs, vaultId);
@@ -162,12 +170,19 @@ export const PresetChips: React.FC<PresetChipsProps> = ({
     if (!Number.isFinite(finalAmount) || finalAmount <= 0) return;
     setIsSavingTx(true);
     try {
+      const resolvedCategoryId = await resolveOrCreateExpenseCategoryId(
+        preset.label,
+        categories,
+        addCategory
+      );
+
       const created = await addTransaction({
         date: formatDateISO(new Date()),
         amount: finalAmount,
         type: 'expense',
         currency: account.currency,
         accountId: account.id,
+        categoryId: resolvedCategoryId,
         note: preset.label,
       });
 

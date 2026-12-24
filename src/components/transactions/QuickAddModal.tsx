@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Modal } from '../common/Modal';
 import { useVault } from '../../context/VaultContext';
 import { formatDateISO } from '../../utils/dates';
+import { resolveOrCreateExpenseCategoryId } from '../../domain/presetCategoryResolver';
 import type { TransactionType, RecurringFrequency, TransactionSplit } from '../../types';
 import { AssetModal } from '../assets/AssetModal';
 import { LiabilityModal } from '../liabilities/LiabilityModal';
@@ -1008,12 +1009,21 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                 categories={categories}
                 currency={activeVault.currency || 'INR'}
                 numberFormat={activeVault.numberFormat || 'indian'}
-                onSelectPreset={(preset) => {
+                onSelectPreset={async (preset) => {
                   setAmount(String(preset.amount));
                   setNote(preset.label);
                   setShowNoteTag(true);
                   if (preset.categoryId && cats.some((c) => c.id === preset.categoryId)) {
                     setCategoryId(preset.categoryId);
+                  } else if (preset.label.trim()) {
+                    const resolvedId = await resolveOrCreateExpenseCategoryId(
+                      preset.label,
+                      categories,
+                      addCategory
+                    );
+                    if (resolvedId) {
+                      setCategoryId(resolvedId);
+                    }
                   }
                   if (preset.accountId && accounts.some((a) => a.id === preset.accountId)) {
                     setAccountId(preset.accountId);
