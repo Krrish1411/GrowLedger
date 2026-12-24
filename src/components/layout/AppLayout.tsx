@@ -175,7 +175,48 @@ export const AppLayout: React.FC = () => {
   }, [isSimple, navigate, setLens, setPrivacyMode]);
 
   const isFitScreenView = location.pathname === '/notes' || location.pathname === '/documents';
+  const hideMainDesktopSidebar = isSimple || isFitScreenView;
   const isDemoMode = Boolean(activeVault?.isDemo);
+
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('growledger_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleSidebarCollapsed = () => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('growledger_sidebar_collapsed', String(next));
+      } catch {
+        // ignore storage error
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'b') return;
+      const el = e.target as HTMLElement | null;
+      if (
+        el &&
+        (el.tagName === 'INPUT' ||
+          el.tagName === 'TEXTAREA' ||
+          el.tagName === 'SELECT' ||
+          el.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      toggleSidebarCollapsed();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Restore saved scroll position (e.g. after returning from Welcome/Lock) or reset to top on route switch
   useEffect(() => {
@@ -675,10 +716,11 @@ export const AppLayout: React.FC = () => {
 
   return (
     <div
+      data-sidebar-collapsed={isSidebarCollapsed ? 'true' : 'false'}
       className={
         isFitScreenView
-          ? 'relative h-screen h-[100dvh] overflow-hidden flex bg-ground text-ink transition-colors'
-          : 'relative min-h-screen flex bg-ground text-ink transition-colors overflow-x-clip'
+          ? 'group/shell relative h-screen h-[100dvh] overflow-hidden flex bg-ground text-ink transition-colors'
+          : 'group/shell relative min-h-screen flex bg-ground text-ink transition-colors overflow-x-clip'
       }
     >
       {showWallpaper && (
@@ -723,12 +765,21 @@ export const AppLayout: React.FC = () => {
         <Sidebar
           isMobileOpen={isMobileMenuOpen}
           onCloseMobile={() => setIsMobileMenuOpen(false)}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={toggleSidebarCollapsed}
+          hideOnDesktop={isFitScreenView}
         />
       )}
 
       {/* Main Content Column (Native document scroll keeps fixed Sidebar & sticky Header rock-solid) */}
       <div
-        className={`relative z-10 flex-1 flex flex-col min-w-0 ${!isSimple ? 'md:pl-64' : ''} ${
+        className={`relative z-10 flex-1 flex flex-col min-w-0 ${
+          !hideMainDesktopSidebar
+            ? isSidebarCollapsed
+              ? 'md:pl-[72px] transition-[padding] duration-200 ease-out'
+              : 'md:pl-64 transition-[padding] duration-200 ease-out'
+            : ''
+        } ${
           isFitScreenView
             ? 'h-screen h-[100dvh] overflow-hidden pb-0'
             : isSimple
