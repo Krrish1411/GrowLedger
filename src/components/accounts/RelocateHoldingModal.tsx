@@ -119,7 +119,7 @@ export const RelocateHoldingModal: React.FC<RelocateHoldingModalProps> = ({
       title={
         <div className="flex items-center gap-2">
           <ArrowRightLeft className="w-5 h-5 text-mari-600" />
-          <span>Relocate Custodial Funds</span>
+          <span>Move Reserved Funds</span>
         </div>
       }
       description={`Move held money currently accounted under ${sourceAccount.name} to another account or asset`}
@@ -134,14 +134,14 @@ export const RelocateHoldingModal: React.FC<RelocateHoldingModalProps> = ({
 
         {accountHoldingEntries.length === 0 ? (
           <div className="p-4 text-center text-xs text-muted">
-            No active custodial holdings found under this account.
+            No active reserved funds found under this account.
           </div>
         ) : (
           <>
             {/* Step 1: Select which holding to move */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-ink">
-                Select Custodial Holding to Move ({accountHoldingEntries.length} Active)
+                Select Reserved Amount to Move ({accountHoldingEntries.length} Active)
               </label>
               <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                 {accountHoldingEntries.map((entry) => {

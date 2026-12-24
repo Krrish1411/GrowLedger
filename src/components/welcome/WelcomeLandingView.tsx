@@ -255,7 +255,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
         return;
       }
 
-      const demoVaultName = 'Demo Enclave (Krish Patel)';
+      const demoVaultName = 'Demo Vault (Krish Patel)';
 
       const { vault, key } = await createVault({
         name: demoVaultName,
@@ -1562,7 +1562,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                           ? 'Hide Safety & APK'
                           : 'Safety Proof & Download'
                         : isWeb
-                        ? 'Launch Enclave'
+                        ? 'Open Vault'
                         : `Download ${pl.ext}`}
                     </span>
                     {isIos || isAndroid ? (

@@ -142,7 +142,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           </div>
           <div>
             <span className="text-base sm:text-lg font-bold">
-              {isInitialSetup ? 'Initialize Secure Vault' : 'Create Enclave Vault'}
+              {isInitialSetup ? 'Initialize Secure Vault' : 'Create New Vault'}
             </span>
           </div>
         </div>
@@ -304,7 +304,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         <Surface className="p-3 text-xs text-slate-600 dark:text-slate-400 space-y-1">
           <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
             <Sparkles className="w-4 h-4 text-amber-500" />
-            <span>Zero-Server Cryptographic Isolation</span>
+            <span>100% Offline & Encrypted on This Device</span>
           </div>
           <p className="leading-relaxed text-xs">
             {skipPassword
@@ -324,7 +324,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             className="w-full sm:w-auto"
             isLoading={isCreating}
           >
-            {isInitialSetup ? 'Initialize Vault' : 'Create Enclave'}
+            {isInitialSetup ? 'Initialize Vault' : 'Create Vault'}
           </Button>
         </div>
       </form>

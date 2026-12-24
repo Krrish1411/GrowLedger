@@ -101,10 +101,10 @@ export const Header: React.FC<HeaderProps> = ({
         setSwitchPassword('');
         setSwitchError('');
       } else {
-        setSwitchError('Incorrect master password for this vault enclave. Please try again.');
+        setSwitchError('Incorrect password for this vault. Please try again.');
       }
     } catch (err: any) {
-      setSwitchError(err?.message || 'Failed to unlock vault enclave.');
+      setSwitchError(err?.message || 'Failed to unlock vault.');
     } finally {
       setIsSwitching(false);
     }
@@ -136,7 +136,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl bg-card hover:border-pine-400 border border-line text-xs font-bold text-ink transition-all cursor-pointer shadow-xs max-w-full"
               aria-haspopup="true"
               aria-expanded={vaultDropdownOpen}
-              aria-label="Select active vault enclave"
+              aria-label="Select active vault"
             >
               <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-pine text-on-accent shrink-0 shadow-sm shadow-pine-900/30">
                 <IndianRupee className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -157,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
                 />
                 <div className="origin-top-left gl-origin-menu absolute left-0 mt-1.5 w-64 max-w-[calc(100vw-24px)] rounded-2xl bg-card border border-line shadow-card py-1.5 z-50">
                   <div className="px-3 py-1 text-xs font-bold text-muted uppercase tracking-wider">
-                    Enclaves & Vaults
+                    My Vaults
                   </div>
                   <div className="max-h-52 overflow-y-auto custom-scrollbar px-1 space-y-0.5">
                     {allVaults.map((vault) => {
@@ -212,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl bg-moss hover:bg-pine-50 dark:hover:bg-pine-950/40 text-ink text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Create New Enclave Vault</span>
+                      <span>Create New Vault</span>
                     </button>
                     <button
                       type="button"

@@ -264,7 +264,7 @@ export const LockScreen: React.FC = () => {
             GrowLedger
           </h1>
           <p className="text-[15px] sm:text-base text-muted font-medium">
-            Encrypted On-Device Financial Enclave
+            Private Offline Money Ledger
           </p>
         </div>
 
@@ -278,7 +278,7 @@ export const LockScreen: React.FC = () => {
           {allVaults.length > 1 && (
             <div className="mb-5">
               <label className="block text-[13px] font-bold text-muted uppercase tracking-wider mb-2">
-                Select Enclave Vault
+                Select Vault
               </label>
               <div className="grid grid-cols-1 gap-2">
                 {allVaults.map((vault) => {

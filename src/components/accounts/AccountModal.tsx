@@ -216,7 +216,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           <div className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
             {type === 'bank' ? <Landmark className="w-4 h-4" /> : <Wallet className="w-4 h-4" />}
           </div>
-          <span>{accountToEdit ? 'Edit Account Enclave' : 'Create New Account'}</span>
+          <span>{accountToEdit ? 'Edit Account' : 'Create New Account'}</span>
         </div>
       }
       description={

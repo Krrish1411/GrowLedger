@@ -673,7 +673,7 @@ export const DashboardView: React.FC = () => {
         <div className="flex items-center justify-between px-1">
           <h2 className="font-display font-bold text-[15px] tracking-tight text-ink flex items-center gap-2">
             <Landmark className="w-4 h-4 text-pine-600" />
-            <span>Accounts & Enclaves</span>
+            <span>Accounts & Wallets</span>
           </h2>
           <button
             onClick={() => goTo('/accounts')}
