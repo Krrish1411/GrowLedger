@@ -397,6 +397,7 @@ export interface DocumentFolder {
   name: string;
   icon?: string;
   color?: string;
+  parentId?: string;
   isSystem?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -436,6 +437,7 @@ export interface NoteFolder {
   name: string;
   icon?: string;
   color?: string;
+  parentId?: string;
   isDefault?: boolean;
   updatedAt: string;
 }

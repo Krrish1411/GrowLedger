@@ -38,8 +38,8 @@ import {
   bulkSaveEncryptedRecords,
   deleteRecord,
   generateUUID,
-  DEFAULT_NOTE_FOLDERS,
-  DEFAULT_DOCUMENT_FOLDERS,
+  LEGACY_DEFAULT_NOTE_FOLDER_IDS,
+  LEGACY_DEFAULT_DOCUMENT_FOLDER_IDS,
   autoMigrateVaultTo600k,
 } from '../services/storage';
 import { generateThumbnail } from '../utils/imageCompressor';
@@ -260,7 +260,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [notes, setNotes] = useState<VaultNote[]>([]);
   const [folders, setFolders] = useState<NoteFolder[]>([]);
   const [householdPrefs, setHouseholdPrefs] = useState<HouseholdPrefsRecord | undefined>(undefined);
-  const [documentFolders, setDocumentFolders] = useState<DocumentFolder[]>(DEFAULT_DOCUMENT_FOLDERS);
+  const [documentFolders, setDocumentFolders] = useState<DocumentFolder[]>([]);
   const [isDecrypting, setIsDecrypting] = useState<boolean>(false);
   const [needsMigrationRecovery, setNeedsMigrationRecovery] = useState<boolean>(false);
 
@@ -777,20 +777,12 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
       setDocuments(sanitizedDocs);
       documentsRef.current = sanitizedDocs;
-      const mergedDocFolders: DocumentFolder[] = [
-        ...DEFAULT_DOCUMENT_FOLDERS.map((df) => ({
-          id: df.id,
-          vaultId: activeVault.id,
-          name: df.name,
-          icon: df.icon,
-          color: df.color,
-          isSystem: true,
-          updatedAt: new Date().toISOString(),
-        })),
-        ...docFldrs.filter((f) => !DEFAULT_DOCUMENT_FOLDERS.some((df) => df.id === f.id)),
-      ];
-      documentFoldersRef.current = mergedDocFolders;
-      setDocumentFolders(mergedDocFolders);
+      const usedDocFolderIds = new Set(sanitizedDocs.map((d) => d.folderId).filter(Boolean));
+      const cleanDocFolders: DocumentFolder[] = docFldrs.filter(
+        (f) => !LEGACY_DEFAULT_DOCUMENT_FOLDER_IDS.has(f.id) || usedDocFolderIds.has(f.id)
+      );
+      documentFoldersRef.current = cleanDocFolders;
+      setDocumentFolders(cleanDocFolders);
 
       // Sync derived Dues (EMIs, Document Expiry, IOU due dates)
       const { upserted: upsertedDues, allPlans: syncedPlans } = syncDerivedDues({
@@ -810,22 +802,14 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       checkAndNotifyUpcomingReminders(syncedPlans, gls, currencySymbol).catch(() => {});
 
       const loadedNotes = nts;
-      let loadedFolders = fldrs;
-      if (loadedFolders.length === 0) {
-        loadedFolders = DEFAULT_NOTE_FOLDERS.map((df) => ({
-          id: df.id,
-          vaultId: activeVault.id,
-          name: df.name,
-          icon: df.icon,
-          color: df.color,
-          updatedAt: new Date().toISOString(),
-        }));
-        await bulkSaveEncryptedRecords('folder', loadedFolders, sessionKey);
-      }
+      const usedNoteFolderIds = new Set(loadedNotes.map((n) => n.folderId).filter(Boolean));
+      const cleanNoteFolders = fldrs.filter(
+        (f) => !LEGACY_DEFAULT_NOTE_FOLDER_IDS.has(f.id) || usedNoteFolderIds.has(f.id)
+      );
       notesRef.current = loadedNotes;
-      foldersRef.current = loadedFolders;
+      foldersRef.current = cleanNoteFolders;
       setNotes(loadedNotes);
-      setFolders(loadedFolders);
+      setFolders(cleanNoteFolders);
 
       sGroups.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       splitGroupsRef.current = sGroups;
