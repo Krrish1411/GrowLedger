@@ -1401,7 +1401,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 type="button"
                 onClick={() => setIsMobileSidebarOpen(true)}
                 className="md:hidden p-1.5 rounded-xl border border-line bg-surface hover:bg-surface-2 text-muted hover:text-ink shadow-2xs mr-0.5 cursor-pointer shrink-0"
-                title="Open Folders and Financial Links"
+                title="Open Folders"
               >
                 <PanelLeft className="w-4 h-4 text-brand-600" />
               </button>
@@ -1771,6 +1771,48 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               >
                 <Star className="w-4 h-4" />
               </button>
+              <div className="w-7 border-t border-line/70 my-0.5 shrink-0" />
+              <div className="flex-1 overflow-y-auto flex flex-col items-center gap-1.5 w-full custom-scrollbar">
+                {folders.map((f) => {
+                  const count = documents.filter((d) => d.folderId === f.id).length;
+                  const isActive = activeFolderId === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => {
+                        setNavSection('files');
+                        onSelectEntityFilter('all');
+                        onSelectFolder(f.id);
+                      }}
+                      title={`${f.name} (${count} files)`}
+                      aria-label={`${f.name} (${count} files)`}
+                      className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                        isActive
+                          ? 'bg-pine-soft text-pine-text border border-pine/30 ring-1 ring-pine/30'
+                          : 'text-muted hover:bg-card2 hover:text-ink'
+                      }`}
+                    >
+                      <Folder className="w-4 h-4" style={f.color ? { color: f.color } : undefined} />
+                      {count > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-card2 border border-line text-ink text-[9px] font-bold flex items-center justify-center leading-none">
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="w-7 border-t border-line/70 my-0.5 shrink-0" />
+              <button
+                type="button"
+                onClick={toggleDriveSidebar}
+                title="Vault Storage — click to expand details"
+                aria-label="Vault Storage — click to expand details"
+                className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-pine-text flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <Database className="w-4 h-4" />
+              </button>
             </div>
           ) : (
             <>
@@ -1872,170 +1914,74 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               </button>
             </div>
 
-            {/* Financial Link Filters (Where & What Is Linked) */}
+            {/* MY FOLDERS (User-Created Folders Only) */}
             <div className="space-y-1 pt-2 border-t border-line/60">
-              <span className="px-3 py-1 text-xs font-bold text-muted uppercase tracking-wider block">
-                Financial Links
-              </span>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('all')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'all'
-                    ? 'bg-brand-500/10 text-brand-600 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <span>All Documents</span>
-                <span className="text-xs font-mono text-muted">{documents.length}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('transaction')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'transaction'
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Receipt className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Receipts (Txs)</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'transaction' || d.links?.some((l) => l.entityType === 'transaction')).length}
+              <div className="flex items-center justify-between px-3 py-1">
+                <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
+                  MY FOLDERS
                 </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={onNewFolderClick}
+                  title="New Folder"
+                  aria-label="New Folder"
+                  className="p-0.5 rounded hover:bg-card2 text-muted hover:text-pine-text cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('asset')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'asset'
-                    ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Landmark className="w-3.5 h-3.5 text-blue-500" />
-                  <span>Deeds (Assets)</span>
+              {folders.length === 0 ? (
+                <div className="px-3 py-2 text-xs text-muted">
+                  No folders yet.{' '}
+                  <button
+                    type="button"
+                    onClick={onNewFolderClick}
+                    className="font-bold text-pine-text hover:underline cursor-pointer"
+                  >
+                    + New Folder
+                  </button>
                 </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'asset' || d.links?.some((l) => l.entityType === 'asset')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('liability')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'liability'
-                    ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="w-3.5 h-3.5 text-rose-500" />
-                  <span>Loans (Debts)</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'liability' || d.links?.some((l) => l.entityType === 'liability')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('account')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'account'
-                    ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Landmark className="w-3.5 h-3.5 text-indigo-500" />
-                  <span>Bank KYC</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'account' || d.links?.some((l) => l.entityType === 'account')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('note')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'note'
-                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <StickyNote className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Vault Notes</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'note' || d.links?.some((l) => l.entityType === 'note')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('people')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'people'
-                    ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Users className="w-3.5 h-3.5 text-purple-500" />
-                  <span>People Ledger</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'people' || d.links?.some((l) => l.entityType === 'people')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('goal')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'goal'
-                    ? 'bg-teal-500/10 text-teal-700 dark:text-teal-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Target className="w-3.5 h-3.5 text-teal-500" />
-                  <span>Savings Goals</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'goal' || d.links?.some((l) => l.entityType === 'goal')).length}
-                </span>
-              </button>
-
-              {/* Unlinked / Orphaned Documents Filter */}
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('unlinked')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'unlinked'
-                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-                title="Documents not linked to any financial transaction or asset"
-              >
-                <div className="flex items-center gap-2">
-                  <Unlink className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Unlinked Files</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => (!d.linkedType || d.linkedType === 'none') && (!d.links || d.links.length === 0)).length}
-                </span>
-              </button>
+              ) : (
+                folders.map((f) => {
+                  const count = documents.filter((d) => d.folderId === f.id).length;
+                  const isActive = activeFolderId === f.id;
+                  return (
+                    <div
+                      key={f.id}
+                      onClick={() => {
+                        setNavSection('files');
+                        onSelectEntityFilter('all');
+                        onSelectFolder(f.id);
+                      }}
+                      className={`group w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-pine-soft text-pine-text font-bold border border-pine/30'
+                          : 'text-muted hover:bg-surface-2 hover:text-ink border border-transparent'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0 truncate">
+                        <Folder className="w-3.5 h-3.5 shrink-0" style={f.color ? { color: f.color } : undefined} />
+                        <span className="truncate">{f.name}</span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-xs font-mono text-muted tabular-nums">{count}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteFolder?.(f.id);
+                          }}
+                          title="Delete folder"
+                          className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted hover:text-rose-500 transition-opacity cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
 
@@ -2140,195 +2086,68 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   </button>
                 </div>
 
-                {/* Financial Link Filters */}
+                {/* MY FOLDERS (User-Created Folders Only) */}
                 <div className="space-y-1 pt-2 border-t border-line/60">
-                  <span className="px-3 py-1 text-xs font-bold text-muted uppercase tracking-wider block">
-                    Financial Links
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('all');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'all'
-                        ? 'bg-brand-500/10 text-brand-600 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <span>All Documents</span>
-                    <span className="text-xs font-mono text-muted">{documents.length}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('transaction');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'transaction'
-                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Receipt className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Receipts (Txs)</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'transaction' || d.links?.some((l) => l.entityType === 'transaction')).length}
+                  <div className="flex items-center justify-between px-3 py-1">
+                    <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
+                      MY FOLDERS
                     </span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileSidebarOpen(false);
+                        onNewFolderClick();
+                      }}
+                      title="New Folder"
+                      className="p-0.5 rounded hover:bg-card2 text-muted hover:text-pine-text cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('asset');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'asset'
-                        ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Landmark className="w-3.5 h-3.5 text-blue-500" />
-                      <span>Deeds (Assets)</span>
+                  {folders.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-muted">
+                      No folders yet.{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMobileSidebarOpen(false);
+                          onNewFolderClick();
+                        }}
+                        className="font-bold text-pine-text hover:underline cursor-pointer"
+                      >
+                        + New Folder
+                      </button>
                     </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'asset' || d.links?.some((l) => l.entityType === 'asset')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('liability');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'liability'
-                        ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="w-3.5 h-3.5 text-rose-500" />
-                      <span>Loans (Debts)</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'liability' || d.links?.some((l) => l.entityType === 'liability')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('account');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'account'
-                        ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Landmark className="w-3.5 h-3.5 text-indigo-500" />
-                      <span>Bank KYC</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'account' || d.links?.some((l) => l.entityType === 'account')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('note');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'note'
-                        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <StickyNote className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Vault Notes</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'note' || d.links?.some((l) => l.entityType === 'note')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('people');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'people'
-                        ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Users className="w-3.5 h-3.5 text-purple-500" />
-                      <span>People Ledger</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'people' || d.links?.some((l) => l.entityType === 'people')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('goal');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'goal'
-                        ? 'bg-teal-500/10 text-teal-700 dark:text-teal-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Target className="w-3.5 h-3.5 text-teal-500" />
-                      <span>Savings Goals</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'goal' || d.links?.some((l) => l.entityType === 'goal')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('unlinked');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'unlinked'
-                        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Unlink className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Unlinked Files</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => (!d.linkedType || d.linkedType === 'none') && (!d.links || d.links.length === 0)).length}
-                    </span>
-                  </button>
+                  ) : (
+                    folders.map((f) => {
+                      const count = documents.filter((d) => d.folderId === f.id).length;
+                      const isActive = activeFolderId === f.id;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => {
+                            setNavSection('files');
+                            onSelectEntityFilter('all');
+                            onSelectFolder(f.id);
+                            setIsMobileSidebarOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
+                            isActive
+                              ? 'bg-pine-soft text-pine-text font-bold border border-pine/30'
+                              : 'text-muted hover:bg-surface-2 hover:text-ink border border-transparent'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0 truncate">
+                            <Folder className="w-3.5 h-3.5 shrink-0" style={f.color ? { color: f.color } : undefined} />
+                            <span className="truncate">{f.name}</span>
+                          </div>
+                          <span className="text-xs font-mono text-muted tabular-nums">{count}</span>
+                        </button>
+                      );
+                    })
+                  )}
                 </div>
               </div>
 
