@@ -843,14 +843,14 @@ export const NotesView: React.FC = () => {
           <div className="flex items-center gap-1">
             <button
               onClick={() => setIsNewFolderOpen(true)}
-              className="p-1 rounded-md text-muted hover:text-pine-600 hover:bg-moss transition-colors cursor-pointer"
+              className="p-1 rounded-md text-muted hover:text-pine-text hover:bg-moss transition-colors cursor-pointer"
               title="New Folder"
             >
               <FolderPlus className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => handleCreateNewNote()}
-              className="text-xs font-bold text-pine-700 dark:text-pine-400 hover:text-pine-800 dark:hover:text-pine-300 hover:underline cursor-pointer ml-1"
+              className="text-xs font-bold text-pine-text hover:text-pine-800 dark:hover:text-pine-300 hover:underline cursor-pointer ml-1"
             >
               + Note
             </button>
@@ -1155,7 +1155,7 @@ export const NotesView: React.FC = () => {
             </span>
 
             <span className="hidden sm:flex items-center gap-1 text-xs font-mono text-muted ml-1 shrink-0">
-              <Lock className="w-3 h-3 text-pine-600 dark:text-pine-400" />
+              <Lock className="w-3 h-3 text-pine-text" />
               <span>{isSaved ? 'Saved' : 'Saving…'}</span>
             </span>
           </div>
@@ -1289,7 +1289,7 @@ export const NotesView: React.FC = () => {
                   onClick={() => setIsFolderMenuOpen(!isFolderMenuOpen)}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-moss/80 dark:bg-navy-900/60 hover:bg-moss dark:hover:bg-navy-800 text-xs font-semibold text-ink cursor-pointer transition-colors border border-line/50"
                 >
-                  <IconRenderer name={currentFolder.icon || 'Folder'} className="w-3.5 h-3.5 text-pine-600 dark:text-pine-400 shrink-0" />
+                  <IconRenderer name={currentFolder.icon || 'Folder'} className="w-3.5 h-3.5 text-pine-text shrink-0" />
                   <span className="truncate">{currentFolder.name}</span>
                   <ChevronDown className="w-3 h-3 text-muted shrink-0 ml-0.5" />
                 </button>
@@ -1336,11 +1336,11 @@ export const NotesView: React.FC = () => {
                             }`}
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <IconRenderer name={f.icon || 'Folder'} className="w-3.5 h-3.5 text-pine-600 dark:text-pine-400 shrink-0" />
+                              <IconRenderer name={f.icon || 'Folder'} className="w-3.5 h-3.5 text-pine-text shrink-0" />
                               <span className="truncate">{f.name}</span>
                             </div>
                             {isFSelected && (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-pine-600 dark:text-pine-400 shrink-0 ml-2" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-pine-text shrink-0 ml-2" />
                             )}
                           </button>
                         );
@@ -1353,7 +1353,7 @@ export const NotesView: React.FC = () => {
                           setIsFolderMenuOpen(false);
                           setIsNewFolderOpen(true);
                         }}
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-pine-700 dark:text-pine-400 hover:bg-moss transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-pine-text hover:bg-moss transition-colors cursor-pointer"
                       >
                         <FolderPlus className="w-3.5 h-3.5" />
                         <span>New Folder…</span>
@@ -1377,7 +1377,7 @@ export const NotesView: React.FC = () => {
 
               {/* Security Pill */}
               <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine-soft text-pine-text border border-pine/30 text-xs font-bold">
-                <Lock className="w-3 h-3 text-pine-600 dark:text-pine-400" />
+                <Lock className="w-3 h-3 text-pine-text" />
                 <span>AES-256</span>
               </div>
             </div>
@@ -1642,7 +1642,7 @@ export const NotesView: React.FC = () => {
               className="px-2.5 py-1 rounded-lg bg-moss/80 dark:bg-navy-900/60 hover:bg-moss dark:hover:bg-navy-800 text-ink text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors border border-line/40"
               title="Take a photo with device camera"
             >
-              <ImageIcon className="w-3.5 h-3.5 text-pine-600 dark:text-pine-400" />
+              <ImageIcon className="w-3.5 h-3.5 text-pine-text" />
               <span>Camera</span>
             </button>
             <button
@@ -1688,7 +1688,7 @@ export const NotesView: React.FC = () => {
           </div>
 
           {/* Far Right Status */}
-          <div className="flex items-center gap-1 text-xs font-bold text-pine-700 dark:text-pine-400 shrink-0 ml-3">
+          <div className="flex items-center gap-1 text-xs font-bold text-pine-text shrink-0 ml-3">
             <Lock className="w-3.5 h-3.5" />
             <span>AES-256</span>
           </div>
@@ -1843,7 +1843,7 @@ export const NotesView: React.FC = () => {
           folderToDelete ? (
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <IconRenderer name={folderToDelete.icon || 'Folder'} className="w-4 h-4 text-pine-600 dark:text-pine-400 shrink-0" />
+                <IconRenderer name={folderToDelete.icon || 'Folder'} className="w-4 h-4 text-pine-text shrink-0" />
                 <span className="font-bold text-xs text-ink truncate">{folderToDelete.name}</span>
               </div>
               <span className="text-xs font-mono text-muted tabular-nums shrink-0">

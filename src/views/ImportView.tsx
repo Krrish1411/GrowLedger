@@ -851,7 +851,7 @@ export const ImportView: React.FC = () => {
     <div className="space-y-6 w-full max-w-[1600px] mx-auto px-1 sm:px-2 pb-16 anim-fade">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
+        <span className="w-8 h-8 rounded-xl bg-pine-soft border border-pine/25 grid place-items-center text-pine-text">
           <FileSpreadsheet className="w-4 h-4" />
         </span>
         <div>
@@ -865,8 +865,8 @@ export const ImportView: React.FC = () => {
       </div>
 
       {importSuccessMessage && (
-        <div className="p-3.5 rounded-2xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 text-pine-800 dark:text-pine-200 text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-pine-600 flex-shrink-0" />
+        <div className="p-3.5 rounded-2xl bg-pine-soft border border-pine/25 text-pine-800 dark:text-pine-200 text-xs font-semibold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-pine-text flex-shrink-0" />
           <span>{importSuccessMessage}</span>
         </div>
       )}
@@ -940,7 +940,7 @@ export const ImportView: React.FC = () => {
             <div className="rounded-2xl border border-line bg-card text-center p-8 space-y-4 shadow-sm lift">
               <div className="max-w-md mx-auto space-y-2">
                 <label className="border-2 border-dashed border-line hover:border-pine-300 rounded-2xl p-8 flex flex-col items-center justify-center cursor-pointer transition-all bg-moss/40">
-                  <Upload className="w-10 h-10 text-pine-600 mb-2" />
+                  <Upload className="w-10 h-10 text-pine-text mb-2" />
                   <span className="font-display font-bold text-sm text-ink">
                     Select Bank Statement CSV
                   </span>
@@ -967,7 +967,7 @@ export const ImportView: React.FC = () => {
 
               <div className="text-left bg-moss/70 p-4 rounded-2xl text-xs text-muted space-y-1 max-w-xl mx-auto border border-line">
                 <div className="flex items-center gap-1.5 font-bold text-ink">
-                  <ShieldCheck className="w-4 h-4 text-pine-600" />
+                  <ShieldCheck className="w-4 h-4 text-pine-text" />
                   <span>Zero-Cloud Processing Guarantee</span>
                 </div>
                 <p className="leading-relaxed">
@@ -1109,7 +1109,7 @@ export const ImportView: React.FC = () => {
                 />
                 {selectedAccount && (
                   <p className="text-sm text-muted mt-2 flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-pine-600 shrink-0" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-pine-text shrink-0" />
                     <span>
                       Fixed Opening Balance: <strong className="text-ink">{formatCurrency(selectedAccount.initialBalance ?? 0, selectedAccount.currency, numberFormat)}</strong> as of <strong className="text-ink">{selectedAccount.balanceAsOfDate ? formatReadableDate(selectedAccount.balanceAsOfDate) : 'Creation'}</strong>. Transactions on or before this date will not alter this baseline balance.
                     </span>
@@ -1234,9 +1234,9 @@ export const ImportView: React.FC = () => {
 
               {/* Batch Selection Action Bar */}
               {stagedTxs.filter((t) => t.selected).length > 0 && (
-                <div className="px-4 py-2.5 bg-pine-50/70 dark:bg-pine-950/40 border-b border-pine-200/60 dark:border-pine-800/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="px-4 py-2.5 bg-pine-soft border-b border-pine/25 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2 font-bold text-pine-900 dark:text-pine-200">
-                    <Layers className="w-4 h-4 text-pine-600" />
+                    <Layers className="w-4 h-4 text-pine-text" />
                     <span>Batch Actions for {stagedTxs.filter((t) => t.selected).length} selected rows:</span>
                   </div>
 
@@ -1334,7 +1334,7 @@ export const ImportView: React.FC = () => {
                             checked={t.selected}
                             disabled={Boolean(t.invalidDate)}
                             onChange={() => toggleStagedSelection(t.id)}
-                            className="rounded text-pine-600 focus:ring-pine-500 w-4 h-4 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="rounded text-pine-text focus:ring-pine-500 w-4 h-4 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                           />
                         </td>
                         <td className="py-2.5 px-3 font-mono whitespace-nowrap text-muted">
@@ -1351,7 +1351,7 @@ export const ImportView: React.FC = () => {
                         </td>
                         <td className="py-2.5 px-3 text-right font-bold tabular-nums font-mono num whitespace-nowrap text-ink">
                           <div className="flex items-center justify-end gap-1.5">
-                            <span className={t.rawFlow === 'inflow' ? 'text-pine-600' : 'text-flare-600'}>
+                            <span className={t.rawFlow === 'inflow' ? 'text-pine-text' : 'text-flare-600'}>
                               {t.rawFlow === 'inflow' ? '+' : '-'}{formatCurrency(t.amount, baseCurrency, numberFormat, isPrivacyMode)}
                             </span>
                             <button
@@ -1359,7 +1359,7 @@ export const ImportView: React.FC = () => {
                               onClick={() => toggleStagedFlow(t.id)}
                               className={`text-xs px-1.5 py-0.5 rounded font-bold uppercase transition-all cursor-pointer ${
                                 t.rawFlow === 'inflow'
-                                  ? 'bg-pine-50 dark:bg-pine-950/60 text-pine-600 hover:bg-pine-100 dark:hover:bg-pine-900 border border-pine-200/60 dark:border-pine-800'
+                                  ? 'bg-pine-soft text-pine-text hover:bg-pine-100 dark:hover:bg-pine-900 border border-pine-200/60 dark:border-pine-800'
                                   : 'bg-flare-50 dark:bg-flare-950/60 text-flare-600 hover:bg-flare-100 dark:hover:bg-flare-900 border border-flare-200/60 dark:border-flare-800'
                               }`}
                               title={`Currently: ${t.rawFlow === 'inflow' ? 'Inflow (Credit)' : 'Outflow (Debit)'}. Click to switch flow direction.`}
@@ -1472,7 +1472,7 @@ export const ImportView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleOpenSplitModal(t)}
-                              className="p-1 rounded-lg border border-line bg-card hover:bg-moss text-muted hover:text-pine-600 transition-colors cursor-pointer"
+                              className="p-1 rounded-lg border border-line bg-card hover:bg-moss text-muted hover:text-pine-text transition-colors cursor-pointer"
                               title="Split transaction into two categories/allocations"
                             >
                               <Split className="w-3.5 h-3.5" />
@@ -1494,7 +1494,7 @@ export const ImportView: React.FC = () => {
               onClose={() => setSplitTargetTx(null)}
               title={
                 <div className="flex items-center gap-2">
-                  <Split className="w-5 h-5 text-pine-600" />
+                  <Split className="w-5 h-5 text-pine-text" />
                   <span>Split Imported Transaction</span>
                 </div>
               }
@@ -1563,7 +1563,7 @@ export const ImportView: React.FC = () => {
                 <div className="p-3 bg-card rounded-xl border border-line space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-bold text-muted uppercase tracking-wider block">Part 2 (Remainder)</span>
-                    <span className="font-mono font-bold text-xs text-pine-600">
+                    <span className="font-mono font-bold text-xs text-pine-text">
                       {formatCurrency(
                         Math.max(0, Math.round((splitTargetTx.amount - (parseFloat(splitPart1Amount) || 0)) * 100) / 100),
                         baseCurrency,
@@ -1622,7 +1622,7 @@ export const ImportView: React.FC = () => {
           <div className="rounded-2xl border border-line bg-card p-5 sm:p-6 space-y-4 shadow-sm lift">
             <div className="space-y-1">
               <h3 className="font-display font-bold text-sm text-ink flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-pine-600" />
+                <MessageSquare className="w-4 h-4 text-pine-text" />
                 <span>Paste SMS Notification Texts</span>
               </h3>
               <p className="text-sm text-muted">
@@ -1710,7 +1710,7 @@ Sent Rs.450.00 from HDFC Bank AC **1234 to Swiggy on 02-09-26 Ref 4245678912`}
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => {}} // Handled by parent div
-                          className="mt-1 rounded text-pine-600 focus:ring-pine-500 w-4 h-4 cursor-pointer"
+                          className="mt-1 rounded text-pine-text focus:ring-pine-500 w-4 h-4 cursor-pointer"
                         />
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
@@ -1752,7 +1752,7 @@ Sent Rs.450.00 from HDFC Bank AC **1234 to Swiggy on 02-09-26 Ref 4245678912`}
               onClose={() => setSplitTargetTx(null)}
               title={
                 <div className="flex items-center gap-2">
-                  <Split className="w-5 h-5 text-pine-600" />
+                  <Split className="w-5 h-5 text-pine-text" />
                   <span>Split Imported Transaction</span>
                 </div>
               }
@@ -1821,7 +1821,7 @@ Sent Rs.450.00 from HDFC Bank AC **1234 to Swiggy on 02-09-26 Ref 4245678912`}
                 <div className="p-3 bg-card rounded-xl border border-line space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-bold text-muted uppercase tracking-wider block">Part 2 (Remainder)</span>
-                    <span className="font-mono font-bold text-xs text-pine-600">
+                    <span className="font-mono font-bold text-xs text-pine-text">
                       {formatCurrency(
                         Math.max(0, Math.round((splitTargetTx.amount - (parseFloat(splitPart1Amount) || 0)) * 100) / 100),
                         baseCurrency,
