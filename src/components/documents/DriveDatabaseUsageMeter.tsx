@@ -283,10 +283,24 @@ export const DriveDatabaseUsageMeter: React.FC<DriveDatabaseUsageMeterProps> = (
             </div>
           </div>
 
-          <div className="pt-1.5 flex items-center justify-between">
+          <div className="pt-1.5 flex items-center justify-between gap-2 flex-wrap">
             <span className="text-xs text-muted">
               Encrypted with device-bound AES-256-GCM
+              {dbStats?.originStorageUsageBytes && dbStats.originStorageUsageBytes > (dbStats.fileSizeBytes || 0) + 1024 * 1024
+                ? ` · App cache: ${formatFileSize(dbStats.originStorageUsageBytes - (dbStats.fileSizeBytes || 0))}`
+                : ''}
             </span>
+            <button
+              type="button"
+              onClick={async () => {
+                await db.purgeStorage();
+                const updated = await db.getStats();
+                setDbStats(updated);
+              }}
+              className="text-xs font-bold text-pine-text hover:underline cursor-pointer"
+            >
+              Compact DB
+            </button>
           </div>
         </div>
       )}
