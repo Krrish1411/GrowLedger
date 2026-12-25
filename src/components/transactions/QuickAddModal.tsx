@@ -267,7 +267,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
     if (liabilities.length > 0) {
       setSelectedLiabilityId(liabilities[0].id);
     }
-  }, [isOpen, initialType, initialAccountId, accounts, assets, liabilities]);
+  }, [isOpen, initialType, initialAccountId, accounts, assets, liabilities, vaultPrefs?.lastAccountId]);
 
   const [categorySearch, setCategorySearch] = useState('');
 
