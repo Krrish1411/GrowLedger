@@ -87,7 +87,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6 bg-black/65 backdrop-blur-md anim-fade"
+      className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6 bg-black/65 md:backdrop-blur-md anim-fade"
       role="dialog"
       aria-modal="true"
       aria-label="GrowLedger Quick Tour"

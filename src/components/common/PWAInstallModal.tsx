@@ -20,7 +20,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md anim-fade overflow-y-auto" role="dialog">
+    <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4 bg-black/75 md:backdrop-blur-md anim-fade overflow-y-auto" role="dialog">
       <div className="relative w-full max-w-lg rounded-3xl bg-card border border-line shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92%]">
         {/* Top Accent */}
         <div className="h-1.5 w-full bg-gradient-to-r from-pine-600 via-pine-500 to-pine-700 shrink-0" />

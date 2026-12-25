@@ -2003,7 +2003,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
         {isMobileSidebarOpen && (
           <div className="fixed inset-0 z-50 md:hidden flex">
             <div
-              className="fixed inset-0 bg-black/50 backdrop-blur-xs animate-in fade-in"
+              className="fixed inset-0 bg-black/60 md:bg-black/50 md:backdrop-blur-xs animate-in fade-in"
               onClick={() => setIsMobileSidebarOpen(false)}
             />
             <div className="relative w-72 max-w-[85vw] bg-surface h-full z-10 flex flex-col justify-between overflow-y-auto custom-scrollbar p-4 space-y-4 shadow-2xl border-r border-line animate-in slide-in-from-left duration-200">

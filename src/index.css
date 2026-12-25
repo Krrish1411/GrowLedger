@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    touch-action: manipulation;
+  }
+
   :root {
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -858,4 +862,72 @@ html.gl-route-transition::view-transition-new(root) {
 
 .pdf-capturing [data-pdf-hide] {
   display: none !important;
+}
+
+/* ── Android / Touch High-Refresh-Rate (90Hz–120Hz) Compositor Fast-Path ── */
+@media (hover: none), (pointer: coarse) {
+  .gl-wallpaper-grain {
+    display: none !important;
+  }
+
+  .gl-ambient-gradient {
+    animation: none !important;
+    background-size: 100% 100%;
+  }
+
+  [data-wallpaper]:not([data-wallpaper='solid']) .bg-card:not([data-modal-panel='true']) {
+    background-color: var(--card) !important;
+    border-color: var(--line) !important;
+    box-shadow: none !important;
+  }
+
+  [data-wallpaper]:not([data-wallpaper='solid']) aside,
+  [data-wallpaper]:not([data-wallpaper='solid']) header,
+  [data-wallpaper]:not([data-wallpaper='solid']) nav[data-bottom-nav='true'] {
+    background-color: var(--card) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  main .bg-card:not([data-modal-panel='true']) {
+    contain: layout style;
+  }
+
+  @keyframes gl-modal-enter-mobile {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .gl-modal-enter {
+    animation: gl-modal-enter-mobile 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+html.gl-native-mobile .gl-wallpaper-grain {
+  display: none !important;
+}
+
+html.gl-native-mobile .gl-ambient-gradient {
+  animation: none !important;
+  background-size: 100% 100%;
+}
+
+html.gl-native-mobile [data-wallpaper]:not([data-wallpaper='solid']) .bg-card:not([data-modal-panel='true']) {
+  background-color: var(--card) !important;
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+}
+
+html.gl-native-mobile [data-wallpaper]:not([data-wallpaper='solid']) aside,
+html.gl-native-mobile [data-wallpaper]:not([data-wallpaper='solid']) header,
+html.gl-native-mobile [data-wallpaper]:not([data-wallpaper='solid']) nav[data-bottom-nav='true'] {
+  background-color: var(--card) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }

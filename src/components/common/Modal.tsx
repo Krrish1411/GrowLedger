@@ -144,7 +144,7 @@ export const Modal: React.FC<ModalProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-150"
+        className="fixed inset-0 bg-black/60 md:backdrop-blur-sm transition-opacity animate-in fade-in duration-150"
         onClick={preventBackdropClose ? undefined : onClose}
         aria-hidden="true"
       />

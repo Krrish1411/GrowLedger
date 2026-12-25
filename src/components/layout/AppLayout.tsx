@@ -135,6 +135,23 @@ export const AppLayout: React.FC = () => {
       ricIds.forEach((id) => win.cancelIdleCallback?.(id));
     };
   }, []);
+
+  // Idle-preload QuickAddModal chunk so tapping + opens instantaneously
+  useEffect(() => {
+    const preload = () => {
+      void import('../transactions/QuickAddModal');
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(preload, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(preload, 1000);
+    return () => window.clearTimeout(timer);
+  }, []);
   // Simple Mode hides sidebar/header/bottom nav and lives strictly at '/' (SimpleHomeView)
   useEffect(() => {
     if (isSimple && location.pathname !== '/') {

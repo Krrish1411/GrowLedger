@@ -959,7 +959,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
             </span>
           </div>
 
-          <div className="relative flex items-center rounded-2xl border border-line bg-card focus-within:border-pine focus-within:ring-2 focus-within:ring-pine/20 px-4 py-2.5 transition-all shadow-xs">
+          <div className="relative flex items-center rounded-2xl border border-line bg-card focus-within:border-pine focus-within:ring-2 focus-within:ring-pine/20 px-4 py-2.5 transition-colors shadow-xs">
             <span className="text-2xl sm:text-3xl font-display font-extrabold text-ink/30 mr-2 select-none">
               {curSymbol}
             </span>
@@ -993,7 +993,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                 key={chip.label}
                 type="button"
                 onClick={() => handleQuickAddAmount(chip.val)}
-                className="px-2.5 py-1 rounded-lg border border-line bg-moss hover:bg-card text-xs font-mono font-bold text-muted hover:text-ink transition-all cursor-pointer active:scale-95"
+                className="px-2.5 py-1 rounded-lg border border-line bg-moss hover:bg-card text-xs font-mono font-bold text-muted hover:text-ink transition-colors cursor-pointer active:scale-95"
               >
                 {chip.label}
               </button>
@@ -1186,7 +1186,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsAssetModalOpen(true)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold transition-all cursor-pointer shrink-0"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold transition-colors cursor-pointer shrink-0"
                   >
                     <Plus className="w-3 h-3" />
                     Add Asset
@@ -1316,7 +1316,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsLiabilityModalOpen(true)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold transition-all cursor-pointer shrink-0"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold transition-colors cursor-pointer shrink-0"
                 >
                   <Plus className="w-3 h-3" />
                   Add Loan
@@ -1487,7 +1487,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                         setGroupMembers([{ id: 'gm_1', contactName: '', amount: String(Math.round((totalNum - half) * 100) / 100) }]);
                       }
                     }}
-                    className={`text-xs font-semibold flex items-center gap-1.5 px-2.5 py-1 rounded-xl border transition-all cursor-pointer ${
+                    className={`text-xs font-semibold flex items-center gap-1.5 px-2.5 py-1 rounded-xl border transition-colors cursor-pointer ${
                       isGroupSplitMode
                         ? 'bg-mari-100 dark:bg-mari-950/60 border-mari-300 dark:border-mari-800 text-mari-800 dark:text-mari-300 shadow-xs'
                         : 'bg-card border-line text-muted hover:text-ink hover:bg-moss'
@@ -1504,7 +1504,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                     handleToggleSplit();
                     if (!isSplitMode) setIsGroupSplitMode(false);
                   }}
-                  className={`text-xs font-semibold flex items-center gap-1.5 px-2.5 py-1 rounded-xl border transition-all cursor-pointer ${
+                  className={`text-xs font-semibold flex items-center gap-1.5 px-2.5 py-1 rounded-xl border transition-colors cursor-pointer ${
                     isSplitMode
                       ? 'bg-pine-soft text-pine-text border-pine/25 shadow-xs'
                       : 'bg-card border-line text-muted hover:text-ink hover:bg-moss'
@@ -1631,7 +1631,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                         prev.map((m) => ({ ...m, amount: String(equalShare) }))
                       );
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-mari-100 hover:bg-mari-200 dark:bg-mari-950/80 text-mari-800 dark:text-mari-200 text-xs font-bold border border-mari-300 dark:border-mari-800 transition-all cursor-pointer shadow-2xs active:scale-95"
+                    className="px-2.5 py-1 rounded-lg bg-mari-100 hover:bg-mari-200 dark:bg-mari-950/80 text-mari-800 dark:text-mari-200 text-xs font-bold border border-mari-300 dark:border-mari-800 transition-colors cursor-pointer shadow-2xs active:scale-95"
                   >
                     Split Equally ({1 + groupMembers.length} People)
                   </button>
@@ -1757,7 +1757,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                         setCategoryId(categoryId === c.id ? '' : c.id);
                         setShowCategoryDropdown(false);
                       }}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors active:scale-95 cursor-pointer ${
                         categoryId === c.id
                           ? 'bg-pine border-pine-700 text-on-accent font-bold shadow-sm'
                           : 'bg-card border-line text-ink hover:border-pine-300 hover:bg-moss'
@@ -1772,7 +1772,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowCategoryDropdown((prev) => !prev)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                       showCategoryDropdown
                         ? 'border-pine-500 bg-pine-soft text-pine-text'
                         : 'border-line bg-card2 text-muted hover:text-ink'
@@ -1971,7 +1971,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           <button
             type="button"
             onClick={() => setShowNoteTag((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
               showNoteTag || note || tagInput
                 ? 'border-pine/50 bg-pine-soft text-pine-text'
                 : 'border-line bg-card2 text-muted hover:text-ink'
@@ -1984,7 +1984,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           <button
             type="button"
             onClick={() => setShowAttachment((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
               showAttachment || attachments.length > 0
                 ? 'border-pine/50 bg-pine-soft text-pine-text'
                 : 'border-line bg-card2 text-muted hover:text-ink'
@@ -1997,7 +1997,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           <button
             type="button"
             onClick={() => setShowRecurring((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
               showRecurring || isRecurring
                 ? 'border-pine/50 bg-pine-soft text-pine-text'
                 : 'border-line bg-card2 text-muted hover:text-ink'
@@ -2014,7 +2014,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                 setShowPaidByOther((v) => !v);
                 if (!showPaidByOther && !isPaidByContact) setIsPaidByContact(true);
               }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                 showPaidByOther || isPaidByContact
                   ? 'border-mari/50 bg-mari-soft text-mari-text'
                   : 'border-line bg-card2 text-muted hover:text-ink'
@@ -2123,7 +2123,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
           <button
             type="submit"
             disabled={isSubmitting || !amount}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold shadow-md flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer active:scale-95 ${modeDetails.btnBg}`}
+            className={`px-5 py-2.5 rounded-xl text-xs font-bold shadow-md flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95 ${modeDetails.btnBg}`}
           >
             <Check className="w-4 h-4" />
             <span>{isSubmitting ? 'Recording…' : modeDetails.btnText}</span>

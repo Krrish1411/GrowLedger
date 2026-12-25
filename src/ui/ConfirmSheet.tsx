@@ -39,7 +39,7 @@ export const ConfirmSheetProvider: React.FC<{ children: React.ReactNode }> = ({ 
       {children}
       {options && (
         <div
-          className="fixed inset-0 z-[170] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-[170] bg-black/60 md:backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           onClick={() => handleClose(false)}

@@ -639,7 +639,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
 
       {/* Top Header Navigation Bar (Mobile Native Optimized with Safe Area) */}
       <header
-        className="sticky top-0 z-50 w-full border-b border-line bg-card/95 backdrop-blur-xl select-none transition-colors shadow-xs"
+        className="sticky top-0 z-50 w-full border-b border-line bg-card md:bg-card/95 md:backdrop-blur-xl select-none transition-colors shadow-xs"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <ScrollProgressBar containerRef={containerRef} />
@@ -2094,7 +2094,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
       {/* Restore Backup Modal */}
       {isRestoreOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm anim-fade"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 md:backdrop-blur-sm anim-fade"
           role="dialog"
           onClick={() => {
             if (!isRestoring) setIsRestoreOpen(false);

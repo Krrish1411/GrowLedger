@@ -48,7 +48,7 @@ export const SupportCoffeeModal: React.FC<SupportCoffeeModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150 select-none bg-black/75 backdrop-blur-md"
+      className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150 select-none bg-black/75 md:backdrop-blur-md"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
