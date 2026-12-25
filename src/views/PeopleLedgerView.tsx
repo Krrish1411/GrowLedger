@@ -50,7 +50,7 @@ const isEntryActive = (entry: PeopleLedgerEntry) => {
 };
 
 export const PeopleLedgerView: React.FC = () => {
-  const { peopleLedger, splitGroups, activeVault, deletePeopleEntry } = useVault();
+  const { peopleLedger, splitGroups, activeVault, deletePeopleEntry, vaultPrefs, updateVaultPrefs } = useVault();
   const { isPrivacyMode } = usePrivacy();
   const confirm = useConfirm();
 
@@ -59,7 +59,7 @@ export const PeopleLedgerView: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'active' | 'settled'>('active');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>(() => {
     try {
-      const saved = localStorage.getItem('growledger_people_view_mode');
+      const saved = vaultPrefs?.peopleViewMode || localStorage.getItem('growledger_people_view_mode');
       return saved === 'table' ? 'table' : 'cards';
     } catch {
       return 'cards';
@@ -78,6 +78,7 @@ export const PeopleLedgerView: React.FC = () => {
 
   const handleViewModeChange = (mode: 'cards' | 'table') => {
     setViewMode(mode);
+    void updateVaultPrefs({ peopleViewMode: mode });
     try {
       localStorage.setItem('growledger_people_view_mode', mode);
     } catch {
@@ -355,7 +356,7 @@ export const PeopleLedgerView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
+            <span className="w-8 h-8 rounded-xl bg-pine-soft border border-pine/25 grid place-items-center text-pine-text">
               <Users2 className="w-4 h-4" />
             </span>
             <h1 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-ink">
@@ -377,7 +378,7 @@ export const PeopleLedgerView: React.FC = () => {
                 }}
                 className="px-3.5 py-2 rounded-xl bg-card hover:bg-moss text-ink border border-line text-xs font-bold shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all"
               >
-                <UserPlus className="w-3.5 h-3.5 text-pine-600" />
+                <UserPlus className="w-3.5 h-3.5 text-pine-text" />
                 <span>Add Contact</span>
               </button>
 
@@ -464,12 +465,12 @@ export const PeopleLedgerView: React.FC = () => {
       <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
           <div className="flex justify-between items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-pine-700 dark:text-pine-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-pine-text ">
               You Are Owed (Lent)
             </span>
-            <ArrowUpRight className="w-4 h-4 text-pine-600 shrink-0" />
+            <ArrowUpRight className="w-4 h-4 text-pine-text shrink-0" />
           </div>
-          <div className="font-display font-extrabold num-kpi num text-pine-700 dark:text-pine-400 mt-1">
+          <div className="font-display font-extrabold num-kpi num text-pine-text mt-1">
             <AnimatedNumber
               value={summary.totalLent}
               currency={baseCurrency}
@@ -513,7 +514,7 @@ export const PeopleLedgerView: React.FC = () => {
               isPrivacyMode={isPrivacyMode}
             />
           </div>
-          <span className="text-xs text-muted block mt-0.5">Custodial deposits in accounts</span>
+          <span className="text-xs text-muted block mt-0.5">Money held for others in accounts</span>
         </div>
 
         <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
@@ -521,12 +522,12 @@ export const PeopleLedgerView: React.FC = () => {
             <span className="text-xs font-bold uppercase tracking-wider text-ink">
               Net Position
             </span>
-            <TrendingUp className="w-4 h-4 text-pine-600 shrink-0" />
+            <TrendingUp className="w-4 h-4 text-pine-text shrink-0" />
           </div>
           <div
             className={`font-display font-extrabold num-kpi num mt-1 ${
               summary.netReceivable >= 0
-                ? 'text-pine-700 dark:text-pine-400'
+                ? 'text-pine-text '
                 : 'text-flare-600'
             }`}
           >
@@ -667,7 +668,7 @@ export const PeopleLedgerView: React.FC = () => {
 
           {filteredEntries.length === 0 ? (
             <Card className="text-center py-12 text-xs space-y-3 lift">
-              <div className="w-12 h-12 rounded-2xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center mx-auto text-pine-600">
+              <div className="w-12 h-12 rounded-2xl bg-pine-soft border border-pine/25 grid place-items-center mx-auto text-pine-text">
                 <Users2 className="w-6 h-6" />
               </div>
               <div>
@@ -745,9 +746,9 @@ export const PeopleLedgerView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setSelectedContactForDetail(entry.contactName)}
-                              className="hover:text-pine-600 hover:underline flex items-center gap-2 cursor-pointer text-left"
+                              className="hover:text-pine-text hover:underline flex items-center gap-2 cursor-pointer text-left"
                             >
-                              <span className="w-6 h-6 rounded-lg bg-pine-50 dark:bg-pine-950/40 text-pine-600 border border-pine-200/60 dark:border-pine-800/40 flex items-center justify-center font-bold text-xs shrink-0">
+                              <span className="w-6 h-6 rounded-lg bg-pine-soft text-pine-text border border-pine/25 flex items-center justify-center font-bold text-xs shrink-0">
                                 {getInitials(entry.contactName)}
                               </span>
                               <span className="truncate">{entry.contactName}</span>
@@ -759,7 +760,7 @@ export const PeopleLedgerView: React.FC = () => {
                           <td className="py-3 px-4 font-mono font-medium text-muted num">
                             {formatCurrency(entry.amount, entry.currency, numberFormat, isPrivacyMode)}
                           </td>
-                          <td className="py-3 px-4 font-mono font-bold text-pine-700 dark:text-pine-400 num">
+                          <td className="py-3 px-4 font-mono font-bold text-pine-text num">
                             {formatCurrency(totalSettled, entry.currency, numberFormat, isPrivacyMode)}
                           </td>
                           <td className="py-3 px-4">
@@ -872,9 +873,9 @@ export const PeopleLedgerView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setSelectedContactForDetail(entry.contactName)}
-                              className="hover:text-pine-600 flex items-center gap-2.5 cursor-pointer text-left min-w-0"
+                              className="hover:text-pine-text flex items-center gap-2.5 cursor-pointer text-left min-w-0"
                             >
-                              <span className="w-7 h-7 rounded-lg bg-pine-50 dark:bg-pine-950/40 text-pine-600 border border-pine-200/60 dark:border-pine-800/40 flex items-center justify-center font-bold text-xs shrink-0">
+                              <span className="w-7 h-7 rounded-lg bg-pine-soft text-pine-text border border-pine/25 flex items-center justify-center font-bold text-xs shrink-0">
                                 {getInitials(entry.contactName)}
                               </span>
                               <div className="min-w-0">
@@ -893,7 +894,7 @@ export const PeopleLedgerView: React.FC = () => {
                             <div
                               className={`font-mono font-bold text-sm num ${
                                 entry.type === 'lent'
-                                  ? 'text-pine-700 dark:text-pine-400'
+                                  ? 'text-pine-text '
                                   : entry.type === 'borrowed'
                                   ? 'text-flare-600'
                                   : 'text-ink'
@@ -936,7 +937,7 @@ export const PeopleLedgerView: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => setSelectedEntryForSettlement(entry)}
-                                  className="px-2.5 py-1 rounded-lg bg-pine-50 dark:bg-pine-950/40 hover:bg-pine-100 dark:hover:bg-pine-900/60 text-pine-700 dark:text-pine-300 border border-pine-200/60 dark:border-pine-800/40 font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors"
+                                  className="px-2.5 py-1 rounded-lg bg-pine-soft hover:bg-pine-100 dark:hover:bg-pine-900/60 text-pine-text dark:text-pine-300 border border-pine/25 font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors"
                                   title="Record Settlement"
                                 >
                                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1025,7 +1026,7 @@ export const PeopleLedgerView: React.FC = () => {
                       data-record-id={entry.id}
                       className={`rounded-2xl border p-4 sm:p-5 space-y-3.5 shadow-sm lift flex flex-col justify-between min-w-0 overflow-hidden transition-all ${
                         highlightedId === entry.id
-                          ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-soft/45'
+                          ? 'border-pine ring-2 ring-pine-500 bg-pine-soft/45'
                           : 'border-line bg-card'
                       }`}
                     >
@@ -1036,7 +1037,7 @@ export const PeopleLedgerView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setSelectedContactForDetail(entry.contactName)}
-                              className="w-9 h-9 rounded-xl bg-pine-50 dark:bg-pine-950/40 text-pine-600 border border-pine-200/60 dark:border-pine-800/40 flex items-center justify-center font-bold text-xs flex-shrink-0 cursor-pointer hover:scale-105 transition-transform"
+                              className="w-9 h-9 rounded-xl bg-pine-soft text-pine-text border border-pine/25 flex items-center justify-center font-bold text-xs flex-shrink-0 cursor-pointer hover:scale-105 transition-transform"
                               title="View contact detail & full history"
                             >
                               {getInitials(entry.contactName)}
@@ -1046,7 +1047,7 @@ export const PeopleLedgerView: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => setSelectedContactForDetail(entry.contactName)}
-                                  className="font-display font-bold text-sm text-ink hover:text-pine-600 dark:hover:text-pine-400 truncate text-left cursor-pointer transition-colors"
+                                  className="font-display font-bold text-sm text-ink hover:text-pine-text dark:hover:text-pine-400 truncate text-left cursor-pointer transition-colors"
                                   title="View contact detail & full history"
                                 >
                                   {entry.contactName}
@@ -1110,7 +1111,7 @@ export const PeopleLedgerView: React.FC = () => {
                                 isClosed
                                   ? 'text-muted line-through'
                                   : entry.type === 'lent'
-                                  ? 'text-pine-700 dark:text-pine-400'
+                                  ? 'text-pine-text '
                                   : entry.type === 'borrowed'
                                   ? 'text-flare-600'
                                   : 'text-ink'
@@ -1193,7 +1194,7 @@ export const PeopleLedgerView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSelectedContactForDetail(entry.contactName)}
-                            className="text-xs text-pine-700 dark:text-pine-400 hover:underline font-semibold cursor-pointer"
+                            className="text-xs text-pine-text hover:underline font-semibold cursor-pointer"
                             title="View settlements & contact history"
                           >
                             {settlementsCount} settlement(s) logged →
@@ -1207,9 +1208,9 @@ export const PeopleLedgerView: React.FC = () => {
                         {!isClosed && (
                           <button
                             onClick={() => setSelectedEntryForSettlement(entry)}
-                            className="px-2.5 py-1 rounded-lg bg-moss hover:bg-pine-50 text-pine-700 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded-lg bg-moss hover:bg-pine-soft text-pine-text text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5 text-pine-600" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-pine-text" />
                             <span>Record Settlement</span>
                           </button>
                         )}
@@ -1353,7 +1354,7 @@ export const PeopleLedgerView: React.FC = () => {
 
           {filteredContacts.length === 0 ? (
             <Card className="text-center py-12 text-xs space-y-3 lift">
-              <Users2 className="w-10 h-10 mx-auto text-pine-600" />
+              <Users2 className="w-10 h-10 mx-auto text-pine-text" />
               <p className="font-display font-bold text-sm text-ink">
                 {contactSearch
                   ? `No contacts matching "${contactSearch}"`
@@ -1396,9 +1397,9 @@ export const PeopleLedgerView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setSelectedContactForDetail(contact.name)}
-                              className="hover:text-pine-600 flex items-center gap-2.5 cursor-pointer text-left min-w-0"
+                              className="hover:text-pine-text flex items-center gap-2.5 cursor-pointer text-left min-w-0"
                             >
-                              <span className="w-7 h-7 rounded-lg bg-pine-50 dark:bg-pine-950/40 text-pine-600 border border-pine-200/60 dark:border-pine-800/40 flex items-center justify-center font-bold text-xs shrink-0">
+                              <span className="w-7 h-7 rounded-lg bg-pine-soft text-pine-text border border-pine/25 flex items-center justify-center font-bold text-xs shrink-0">
                                 {getInitials(contact.name)}
                               </span>
                               <div className="min-w-0">
@@ -1416,7 +1417,7 @@ export const PeopleLedgerView: React.FC = () => {
                           </td>
                           <td className="py-3 px-4 font-mono font-bold num whitespace-nowrap">
                             {contact.lent > 0 ? (
-                              <span className="text-pine-700 dark:text-pine-400">
+                              <span className="text-pine-text ">
                                 {formatCurrency(contact.lent, baseCurrency, numberFormat, isPrivacyMode)}
                               </span>
                             ) : (
@@ -1448,7 +1449,7 @@ export const PeopleLedgerView: React.FC = () => {
                               <span
                                 className={
                                   net > 0
-                                    ? 'text-pine-700 dark:text-pine-400'
+                                    ? 'text-pine-text '
                                     : net < 0
                                     ? 'text-flare-600'
                                     : 'text-muted'
@@ -1469,7 +1470,7 @@ export const PeopleLedgerView: React.FC = () => {
                                   setInitialEntryType('lent');
                                   setIsEntryModalOpen(true);
                                 }}
-                                className="px-2 py-1 rounded-lg bg-pine-50 dark:bg-pine-950/40 hover:bg-pine-100 dark:hover:bg-pine-900/60 text-pine-700 dark:text-pine-300 border border-pine-200/60 dark:border-pine-800/40 font-bold text-xs cursor-pointer transition-colors"
+                                className="px-2 py-1 rounded-lg bg-pine-soft hover:bg-pine-100 dark:hover:bg-pine-900/60 text-pine-text dark:text-pine-300 border border-pine/25 font-bold text-xs cursor-pointer transition-colors"
                                 title="Log new entry for this contact"
                               >
                                 + Log
@@ -1576,7 +1577,7 @@ export const PeopleLedgerView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSelectedContactForDetail(contact.name)}
-                            className="w-10 h-10 rounded-xl bg-pine-50 dark:bg-pine-950/40 text-pine-600 border border-pine-200/60 dark:border-pine-800/40 flex items-center justify-center font-bold text-sm shrink-0 cursor-pointer hover:scale-105 transition-transform"
+                            className="w-10 h-10 rounded-xl bg-pine-soft text-pine-text border border-pine/25 flex items-center justify-center font-bold text-sm shrink-0 cursor-pointer hover:scale-105 transition-transform"
                             title="View full history & ledger"
                           >
                             {getInitials(contact.name)}
@@ -1585,7 +1586,7 @@ export const PeopleLedgerView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setSelectedContactForDetail(contact.name)}
-                              className="font-display font-bold text-sm text-ink hover:text-pine-600 dark:hover:text-pine-400 text-left truncate block cursor-pointer transition-colors"
+                              className="font-display font-bold text-sm text-ink hover:text-pine-text dark:hover:text-pine-400 text-left truncate block cursor-pointer transition-colors"
                               title="View full history & ledger"
                             >
                               {contact.name}
@@ -1658,7 +1659,7 @@ export const PeopleLedgerView: React.FC = () => {
                         {contact.lent > 0 && (
                           <div className="flex flex-wrap justify-between items-center gap-1.5">
                             <span className="text-muted">Owed to you:</span>
-                            <span className="font-display font-extrabold text-pine-700 dark:text-pine-400 num break-words text-right">
+                            <span className="font-display font-extrabold text-pine-text num break-words text-right">
                               {formatCurrency(contact.lent, baseCurrency, numberFormat, isPrivacyMode)}
                             </span>
                           </div>
@@ -1695,7 +1696,7 @@ export const PeopleLedgerView: React.FC = () => {
                         onClick={() => setSelectedContactForDetail(contact.name)}
                         className="w-full py-1.5 px-3 rounded-xl bg-moss/70 hover:bg-card text-ink border border-line text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-2xs hover:shadow-xs mt-1"
                       >
-                        <Clock className="w-3.5 h-3.5 text-pine-600" />
+                        <Clock className="w-3.5 h-3.5 text-pine-text" />
                         <span>View History & Full Ledger</span>
                       </button>
                     </div>
@@ -1713,7 +1714,7 @@ export const PeopleLedgerView: React.FC = () => {
                             setInitialEntryType('lent');
                             setIsEntryModalOpen(true);
                           }}
-                          className="px-2 py-1 rounded-lg bg-pine-50 dark:bg-pine-950/40 text-pine-700 dark:text-pine-300 hover:bg-pine-100 dark:hover:bg-pine-900 text-xs font-bold border border-pine-200/60 dark:border-pine-800/40 cursor-pointer transition-colors"
+                          className="px-2 py-1 rounded-lg bg-pine-soft text-pine-text dark:text-pine-300 hover:bg-pine-100 dark:hover:bg-pine-900 text-xs font-bold border border-pine/25 cursor-pointer transition-colors"
                         >
                           + Lent
                         </button>

@@ -18,9 +18,9 @@ const WelcomeLandingView = lazy(() =>
   import('./components/welcome/WelcomeLandingView').then((m) => ({ default: m.WelcomeLandingView }))
 );
 
-// Eager Home view for instant unlock; lazy-load all secondary views
-import { DashboardView } from './views/DashboardView';
-import { SimpleHomeView } from './views/SimpleHomeView';
+// Lazy-load Home views to trim cold-start index.js bundle; idle-prefetched in AppLayout
+const DashboardView = lazy(() => import('./views/DashboardView').then((m) => ({ default: m.DashboardView })));
+const SimpleHomeView = lazy(() => import('./views/SimpleHomeView').then((m) => ({ default: m.SimpleHomeView })));
 
 const HomeRoute: React.FC = () => {
   const { lens } = useLens();

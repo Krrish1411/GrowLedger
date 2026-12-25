@@ -11,6 +11,9 @@ import { Capacitor } from '@capacitor/core';
 // Only register SW for actual Web / PWA environments.
 if (typeof window !== 'undefined') {
   const isNative = Capacitor.isNativePlatform() || (window as any).Capacitor?.isNativePlatform?.() || navigator.userAgent.includes('wv');
+  if (isNative) {
+    document.documentElement.classList.add('gl-native-mobile');
+  }
   const isElectron = Boolean((window as any).electronAPI);
 
   if (isNative || isElectron) {

@@ -22,6 +22,7 @@ import type {
   NoteFolder,
   VaultData,
   HouseholdPrefsRecord,
+  VaultPreferences,
   SplitGroup,
   EncryptedRecord,
   RecordType,
@@ -32,14 +33,16 @@ import { FEATURES } from '../config/features';
 import { syncDerivedDues, buildDuePayTransaction, advanceDueDate } from '../domain/dues';
 import { computeAccountLedgerDeltas } from '../domain/ledger';
 import { round2 } from '../domain/fx';
+import { scheduleUndoableDelete, cancelUndoableDelete } from '../utils/undoQueue';
+import { sortAccountsByOrder } from './vault/vaultLedgerHandlers';
 import { db } from '../db';
 import {
   saveEncryptedRecord,
   bulkSaveEncryptedRecords,
   deleteRecord,
   generateUUID,
-  DEFAULT_NOTE_FOLDERS,
-  DEFAULT_DOCUMENT_FOLDERS,
+  LEGACY_DEFAULT_NOTE_FOLDER_IDS,
+  LEGACY_DEFAULT_DOCUMENT_FOLDER_IDS,
   autoMigrateVaultTo600k,
 } from '../services/storage';
 import { generateThumbnail } from '../utils/imageCompressor';
@@ -53,7 +56,6 @@ import {
 import {
   applyAccountOrder,
   buildAccountDeletionPlan,
-  sortAccountsByOrder,
   type AccountDeleteStrategy,
 } from '../domain/accountLifecycle';
 import { isTxAfterBaseline, formatDateISO, parseSafeDate } from '../utils/dates';
@@ -86,6 +88,7 @@ interface VaultContextType {
   notes: VaultNote[];
   folders: NoteFolder[];
   householdPrefs?: HouseholdPrefsRecord;
+  vaultPrefs?: VaultPreferences;
   isDecrypting: boolean;
 
   // Account Operations
@@ -234,6 +237,7 @@ interface VaultContextType {
   // Vault Settings Operations
   updateVaultSettings: (updatedSettings: Partial<VaultMeta>) => Promise<void>;
   updateHouseholdPrefs: (patch: HouseholdPrefsPatch) => Promise<HouseholdPrefsRecord>;
+  updateVaultPrefs: (patch: Partial<Omit<VaultPreferences, 'id' | 'vaultId' | 'updatedAt'>>) => Promise<VaultPreferences>;
 
   // Data Migration Recovery
   needsMigrationRecovery: boolean;
@@ -260,7 +264,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [notes, setNotes] = useState<VaultNote[]>([]);
   const [folders, setFolders] = useState<NoteFolder[]>([]);
   const [householdPrefs, setHouseholdPrefs] = useState<HouseholdPrefsRecord | undefined>(undefined);
-  const [documentFolders, setDocumentFolders] = useState<DocumentFolder[]>(DEFAULT_DOCUMENT_FOLDERS);
+  const [vaultPrefs, setVaultPrefs] = useState<VaultPreferences | undefined>(undefined);
+  const [documentFolders, setDocumentFolders] = useState<DocumentFolder[]>([]);
   const [isDecrypting, setIsDecrypting] = useState<boolean>(false);
   const [needsMigrationRecovery, setNeedsMigrationRecovery] = useState<boolean>(false);
 
@@ -295,6 +300,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   foldersRef.current = folders;
   const householdPrefsRef = useRef<HouseholdPrefsRecord | undefined>(householdPrefs);
   householdPrefsRef.current = householdPrefs;
+  const vaultPrefsRef = useRef<VaultPreferences | undefined>(vaultPrefs);
+  vaultPrefsRef.current = vaultPrefs;
 
   // Self-heal and auto-rebalance unbalanced settlements (e.g. 2k + 2k holding vs 4k return)
   const rebalancePeopleSettlements = async (
@@ -530,6 +537,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const nts: VaultNote[] = [];
       const fldrs: NoteFolder[] = [];
       let loadedHouseholdPrefs: HouseholdPrefsRecord | undefined;
+      let loadedVaultPrefs: VaultPreferences | undefined;
 
       let failedDecryptionCount = 0;
       await Promise.all(
@@ -580,6 +588,13 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 break;
               case 'household_prefs':
                 loadedHouseholdPrefs = await decryptData<HouseholdPrefsRecord>(
+                  row.iv,
+                  row.ciphertext,
+                  sessionKey
+                );
+                break;
+              case 'vault_prefs':
+                loadedVaultPrefs = await decryptData<VaultPreferences>(
                   row.iv,
                   row.ciphertext,
                   sessionKey
@@ -777,20 +792,12 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
       setDocuments(sanitizedDocs);
       documentsRef.current = sanitizedDocs;
-      const mergedDocFolders: DocumentFolder[] = [
-        ...DEFAULT_DOCUMENT_FOLDERS.map((df) => ({
-          id: df.id,
-          vaultId: activeVault.id,
-          name: df.name,
-          icon: df.icon,
-          color: df.color,
-          isSystem: true,
-          updatedAt: new Date().toISOString(),
-        })),
-        ...docFldrs.filter((f) => !DEFAULT_DOCUMENT_FOLDERS.some((df) => df.id === f.id)),
-      ];
-      documentFoldersRef.current = mergedDocFolders;
-      setDocumentFolders(mergedDocFolders);
+      const usedDocFolderIds = new Set(sanitizedDocs.map((d) => d.folderId).filter(Boolean));
+      const cleanDocFolders: DocumentFolder[] = docFldrs.filter(
+        (f) => !LEGACY_DEFAULT_DOCUMENT_FOLDER_IDS.has(f.id) || usedDocFolderIds.has(f.id)
+      );
+      documentFoldersRef.current = cleanDocFolders;
+      setDocumentFolders(cleanDocFolders);
 
       // Sync derived Dues (EMIs, Document Expiry, IOU due dates)
       const { upserted: upsertedDues, allPlans: syncedPlans } = syncDerivedDues({
@@ -810,22 +817,14 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       checkAndNotifyUpcomingReminders(syncedPlans, gls, currencySymbol).catch(() => {});
 
       const loadedNotes = nts;
-      let loadedFolders = fldrs;
-      if (loadedFolders.length === 0) {
-        loadedFolders = DEFAULT_NOTE_FOLDERS.map((df) => ({
-          id: df.id,
-          vaultId: activeVault.id,
-          name: df.name,
-          icon: df.icon,
-          color: df.color,
-          updatedAt: new Date().toISOString(),
-        }));
-        await bulkSaveEncryptedRecords('folder', loadedFolders, sessionKey);
-      }
+      const usedNoteFolderIds = new Set(loadedNotes.map((n) => n.folderId).filter(Boolean));
+      const cleanNoteFolders = fldrs.filter(
+        (f) => !LEGACY_DEFAULT_NOTE_FOLDER_IDS.has(f.id) || usedNoteFolderIds.has(f.id)
+      );
       notesRef.current = loadedNotes;
-      foldersRef.current = loadedFolders;
+      foldersRef.current = cleanNoteFolders;
       setNotes(loadedNotes);
-      setFolders(loadedFolders);
+      setFolders(cleanNoteFolders);
 
       sGroups.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       splitGroupsRef.current = sGroups;
@@ -840,6 +839,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       householdPrefsRef.current = loadedHouseholdPrefs;
       setHouseholdPrefs(loadedHouseholdPrefs);
+      vaultPrefsRef.current = loadedVaultPrefs;
+      setVaultPrefs(loadedVaultPrefs);
     } catch (err) {
       console.error('Error loading vault data:', err);
     } finally {
@@ -1232,7 +1233,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             await saveEncryptedRecord('asset', updatedAsset, sessionKey);
           } else {
             // Asset Purchase / Investment: ADD to currentValue and purchasePrice
-            const isInitial = Boolean((newTx as any).isInitialPurchase);
+            const isInitial = Boolean(newTx.isInitialPurchase);
 
             const newTranche: AssetTranche = {
               id: trancheId,
@@ -1286,7 +1287,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (targetLiab) {
         const isLoanReceived =
           newTx.type === 'income' ||
-          (newTx as any).subType === 'loan_received' ||
+          newTx.subType === 'loan_received' ||
           (newTx.tags && newTx.tags.includes('loan-disbursement'));
 
         const newOutstanding = isLoanReceived
@@ -1423,7 +1424,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           }
           return acc;
         });
-        setAccounts(accountsRef.current);
+        accountsRef.current = sortAccountsByOrder(accountsRef.current);
+    setAccounts(accountsRef.current);
         if (accountsToPersist.length > 0) {
           await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
         }
@@ -1438,7 +1440,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (oldAsset && oldAsset.tranches) {
           const oldIsSale =
             oldTx.type === 'income' ||
-            (oldTx as any).subType === 'asset_sale' ||
+            oldTx.subType === 'asset_sale' ||
             (oldTx.tags && oldTx.tags.includes('asset-sale'));
           const trancheToRemove = oldAsset.tranches.find(
             (t) => t.id === oldTx.trancheId || t.transactionId === oldTx.id
@@ -1491,13 +1493,13 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (targetAsset) {
           const isSale =
             updated.type === 'income' ||
-            (updated as any).subType === 'asset_sale' ||
+            updated.subType === 'asset_sale' ||
             (updated.tags && updated.tags.includes('asset-sale'));
 
           const trancheId = updated.trancheId || generateUUID();
           updated.trancheId = trancheId;
-          const trancheUnits = updated.units || (updated as any).units || undefined;
-          const trancheUnitPrice = updated.unitPrice || (updated as any).unitPrice || undefined;
+          const trancheUnits = updated.units || undefined;
+          const trancheUnitPrice = updated.unitPrice || undefined;
 
           if (isSale) {
             const unitsSold = trancheUnits || 0;
@@ -1592,7 +1594,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (oldLiab) {
           const oldIsLoanReceived =
             oldTx.type === 'income' ||
-            (oldTx as any).subType === 'loan_received' ||
+            oldTx.subType === 'loan_received' ||
             (oldTx.tags && oldTx.tags.includes('loan-disbursement'));
           const restoredBalance = oldIsLoanReceived
             ? Math.max(0, round2(oldLiab.outstandingBalance - oldTx.amount))
@@ -1614,7 +1616,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (newLiab) {
           const newIsLoanReceived =
             updated.type === 'income' ||
-            (updated as any).subType === 'loan_received' ||
+            updated.subType === 'loan_received' ||
             (updated.tags && updated.tags.includes('loan-disbursement'));
           const adjustedBalance = newIsLoanReceived
             ? round2(newLiab.outstandingBalance + updated.amount)
@@ -1723,6 +1725,12 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deleteTransaction = async (id: string): Promise<void> => {
     if (!activeVault || !sessionKey) throw new Error('Vault is locked');
     const txToDel = transactionsRef.current.find((t) => t.id === id);
+    if (!txToDel) return;
+    const prevTransactions = [...transactionsRef.current];
+    const prevAccounts = [...accountsRef.current];
+    const prevAssets = [...assetsRef.current];
+    const prevLiabilities = [...liabilitiesRef.current];
+    const prevPeople = [...peopleLedgerRef.current];
 
     if (txToDel) {
       const balanceDeltas: Record<string, number> = {};
@@ -1804,7 +1812,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           }
           return acc;
         });
-        setAccounts(accountsRef.current);
+        accountsRef.current = sortAccountsByOrder(accountsRef.current);
+    setAccounts(accountsRef.current);
         if (accountsToPersist.length > 0) {
           await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
         }
@@ -1816,7 +1825,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (targetAsset && targetAsset.tranches) {
           const isSale =
             txToDel.type === 'income' ||
-            (txToDel as any).subType === 'asset_sale' ||
+            txToDel.subType === 'asset_sale' ||
             (txToDel.tags && txToDel.tags.includes('asset-sale'));
           const trancheToRemove = targetAsset.tranches.find(
             (t) => t.id === txToDel.trancheId || t.transactionId === txToDel.id
@@ -1872,7 +1881,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (targetLiab) {
           const isLoanReceived =
             txToDel.type === 'income' ||
-            (txToDel as any).subType === 'loan_received' ||
+            txToDel.subType === 'loan_received' ||
             (txToDel.tags && txToDel.tags.includes('loan-disbursement'));
 
           const updatedLiab: Liability = {
@@ -1931,8 +1940,44 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     transactionsRef.current = transactionsRef.current.filter((t) => t.id !== id);
     setTransactions(transactionsRef.current);
-    await deleteRecord(id);
-    scheduleBroadcast();
+
+    const undoKey = `tx_${id}`;
+    scheduleUndoableDelete({
+      key: undoKey,
+      delayMs: 5500,
+      commit: async () => {
+        await deleteRecord(id);
+        scheduleBroadcast();
+      },
+      rollback: () => {
+        transactionsRef.current = prevTransactions;
+        setTransactions(prevTransactions);
+        accountsRef.current = sortAccountsByOrder(prevAccounts);
+        setAccounts(accountsRef.current);
+        assetsRef.current = prevAssets;
+        setAssets(prevAssets);
+        liabilitiesRef.current = prevLiabilities;
+        setLiabilities(prevLiabilities);
+        peopleLedgerRef.current = prevPeople;
+        setPeopleLedger(prevPeople);
+        void bulkSaveEncryptedRecords('account', prevAccounts, sessionKey);
+      },
+    });
+
+    window.dispatchEvent(
+      new CustomEvent('growledger-toast', {
+        detail: {
+          message: 'Deleted transaction',
+          duration: 5500,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              cancelUndoableDelete(undoKey);
+            },
+          },
+        },
+      })
+    );
   };
 
   const bulkAddTransactions = async (
@@ -1988,7 +2033,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
         return acc;
       });
-      setAccounts(accountsRef.current);
+      accountsRef.current = sortAccountsByOrder(accountsRef.current);
+    setAccounts(accountsRef.current);
       if (accountsToPersist.length > 0) {
         await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
       }
@@ -2037,7 +2083,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (asset && asset.tranches) {
           const isSale =
             tx.type === 'income' ||
-            (tx as any).subType === 'asset_sale' ||
+            tx.subType === 'asset_sale' ||
             (tx.tags && tx.tags.includes('asset-sale'));
           const trancheToRemove = asset.tranches.find(
             (tr) => tr.transactionId === tx.id || tr.id === tx.trancheId
@@ -2085,7 +2131,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (liab) {
           const isLoanReceived =
             tx.type === 'income' ||
-            (tx as any).subType === 'loan_received' ||
+            tx.subType === 'loan_received' ||
             (tx.tags && tx.tags.includes('loan-disbursement'));
 
           const updatedBalance = isLoanReceived
@@ -2173,7 +2219,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
         return acc;
       });
-      setAccounts(accountsRef.current);
+      accountsRef.current = sortAccountsByOrder(accountsRef.current);
+    setAccounts(accountsRef.current);
       if (accountsToPersist.length > 0) {
         await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
       }
@@ -2288,7 +2335,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const delta = data.type === 'lent' ? -validAmount : validAmount;
         const updatedAcc = { ...acc, balance: round2(acc.balance + delta), updatedAt: new Date().toISOString() };
         accountsRef.current = accountsRef.current.map((a) => (a.id === updatedAcc.id ? updatedAcc : a));
-        setAccounts(accountsRef.current);
+        accountsRef.current = sortAccountsByOrder(accountsRef.current);
+    setAccounts(accountsRef.current);
         await saveEncryptedRecord('account', updatedAcc, sessionKey);
       }
     }
@@ -2345,7 +2393,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
     if (accountsChanged) {
-      setAccounts(accountsRef.current);
+      accountsRef.current = sortAccountsByOrder(accountsRef.current);
+    setAccounts(accountsRef.current);
     }
 
     const updated: PeopleLedgerEntry = {
@@ -2573,7 +2622,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     }
     if (accountsChanged) {
-      setAccounts(accountsRef.current);
+      accountsRef.current = sortAccountsByOrder(accountsRef.current);
+    setAccounts(accountsRef.current);
     }
 
     // 3. Update settlement in target entry and recalculate status
@@ -2681,7 +2731,8 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const revDelta = target.type === 'lent' ? -settlementToDelete.amount : settlementToDelete.amount;
         const updatedAcc = { ...acc, balance: round2(acc.balance + revDelta), updatedAt: new Date().toISOString() };
         accountsRef.current = accountsRef.current.map((a) => (a.id === updatedAcc.id ? updatedAcc : a));
-        setAccounts(accountsRef.current);
+        accountsRef.current = sortAccountsByOrder(accountsRef.current);
+    setAccounts(accountsRef.current);
         await saveEncryptedRecord('account', updatedAcc, sessionKey);
       }
     }
@@ -2709,69 +2760,105 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deletePeopleEntry = async (id: string): Promise<void> => {
     if (!activeVault || !sessionKey) throw new Error('Vault is locked');
     const target = peopleLedgerRef.current.find((p) => p.id === id);
+    if (!target) return;
 
-    if (target) {
-      const balanceDeltas: Record<string, number> = {};
+    const prevPeople = [...peopleLedgerRef.current];
+    const prevAccounts = [...accountsRef.current];
+    const prevTransactions = [...transactionsRef.current];
+    const accountsToPersist: Account[] = [];
 
-      // 1. Reverse initial principal if linked to an account (and after baseline)
-      if (target.accountId) {
-        const acc = accountsRef.current.find((a) => a.id === target.accountId);
-        if (acc && isTxAfterBaseline(target.date, acc.balanceAsOfDate)) {
-          const revDelta = target.type === 'lent' ? target.amount : -target.amount;
-          balanceDeltas[target.accountId] = (balanceDeltas[target.accountId] || 0) + revDelta;
-        }
-      }
+    const balanceDeltas: Record<string, number> = {};
 
-      // 2. Reverse each settlement (if after baseline)
-      (target.settlements || []).forEach((s) => {
-        if (s.accountId) {
-          const acc = accountsRef.current.find((a) => a.id === s.accountId);
-          if (acc && isTxAfterBaseline(s.date, acc.balanceAsOfDate)) {
-            const sRevDelta = target.type === 'lent' ? -s.amount : s.amount;
-            balanceDeltas[s.accountId] = (balanceDeltas[s.accountId] || 0) + sRevDelta;
-          }
-        }
-      });
-
-      // Apply deltas to accounts atomically
-      const changedIds = Object.keys(balanceDeltas).filter((aId) => Math.abs(balanceDeltas[aId]) > 0.0001);
-      if (changedIds.length > 0) {
-        const accountsToPersist: Account[] = [];
-        accountsRef.current = accountsRef.current.map((acc) => {
-          if (balanceDeltas[acc.id]) {
-            const updatedAcc = {
-              ...acc,
-              balance: round2(acc.balance + balanceDeltas[acc.id]),
-              updatedAt: new Date().toISOString(),
-            };
-            accountsToPersist.push(updatedAcc);
-            return updatedAcc;
-          }
-          return acc;
-        });
-        setAccounts(accountsRef.current);
-        if (accountsToPersist.length > 0) {
-          await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
-        }
+    // 1. Reverse initial principal if linked to an account (and after baseline)
+    if (target.accountId) {
+      const acc = accountsRef.current.find((a) => a.id === target.accountId);
+      if (acc && isTxAfterBaseline(target.date, acc.balanceAsOfDate)) {
+        const revDelta = target.type === 'lent' ? target.amount : -target.amount;
+        balanceDeltas[target.accountId] = (balanceDeltas[target.accountId] || 0) + revDelta;
       }
     }
 
-    // Delete any linked people_settlement transactions directly (balance already reversed once above)
+    // 2. Reverse each settlement (if after baseline)
+    (target.settlements || []).forEach((s) => {
+      if (s.accountId) {
+        const acc = accountsRef.current.find((a) => a.id === s.accountId);
+        if (acc && isTxAfterBaseline(s.date, acc.balanceAsOfDate)) {
+          const sRevDelta = target.type === 'lent' ? -s.amount : s.amount;
+          balanceDeltas[s.accountId] = (balanceDeltas[s.accountId] || 0) + sRevDelta;
+        }
+      }
+    });
+
+    // Apply deltas to accounts optimistically
+    const changedIds = Object.keys(balanceDeltas).filter((aId) => Math.abs(balanceDeltas[aId]) > 0.0001);
+    if (changedIds.length > 0) {
+      accountsRef.current = accountsRef.current.map((acc) => {
+        if (balanceDeltas[acc.id]) {
+          const updatedAcc = {
+            ...acc,
+            balance: round2(acc.balance + balanceDeltas[acc.id]),
+            updatedAt: new Date().toISOString(),
+          };
+          accountsToPersist.push(updatedAcc);
+          return updatedAcc;
+        }
+        return acc;
+      });
+      accountsRef.current = sortAccountsByOrder(accountsRef.current);
+      setAccounts(accountsRef.current);
+    }
+
+    // Remove linked people_settlement transactions optimistically
     const linkedSettlementTxs = transactionsRef.current.filter(
       (t) => t.linkedPeopleEntryId === id && (t.subType === 'people_settlement' || Boolean(t.linkedSettlementId))
     );
-    if (linkedSettlementTxs.length > 0) {
-      const linkedIds = new Set(linkedSettlementTxs.map((t) => t.id));
+    const linkedIds = new Set(linkedSettlementTxs.map((t) => t.id));
+    if (linkedIds.size > 0) {
       transactionsRef.current = transactionsRef.current.filter((t) => !linkedIds.has(t.id));
       setTransactions(transactionsRef.current);
-      for (const txId of linkedIds) {
-        await deleteRecord(txId);
-      }
     }
 
     peopleLedgerRef.current = peopleLedgerRef.current.filter((p) => p.id !== id);
     setPeopleLedger(peopleLedgerRef.current);
-    await deleteRecord(id);
+
+    const undoKey = `people_${id}`;
+    scheduleUndoableDelete({
+      key: undoKey,
+      delayMs: 5500,
+      commit: async () => {
+        if (accountsToPersist.length > 0) {
+          await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
+        }
+        for (const txId of linkedIds) {
+          await deleteRecord(txId);
+        }
+        await deleteRecord(id);
+        scheduleBroadcast();
+      },
+      rollback: () => {
+        peopleLedgerRef.current = prevPeople;
+        setPeopleLedger(prevPeople);
+        accountsRef.current = sortAccountsByOrder(prevAccounts);
+        setAccounts(accountsRef.current);
+        transactionsRef.current = prevTransactions;
+        setTransactions(prevTransactions);
+      },
+    });
+
+    window.dispatchEvent(
+      new CustomEvent('growledger-toast', {
+        detail: {
+          message: `Deleted Udhar entry (${target.contactName})`,
+          duration: 5500,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              cancelUndoableDelete(undoKey);
+            },
+          },
+        },
+      })
+    );
   };
 
   // Budget & Goal Operations
@@ -2889,8 +2976,37 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const deletePlannedExpense = async (id: string): Promise<void> => {
-    setPlannedExpenses((prev) => prev.filter((p) => p.id !== id));
-    await deleteRecord(id);
+    const planToDel = plannedExpensesRef.current.find((p) => p.id === id);
+    if (!planToDel) return;
+    const undoKey = `plan_${id}`;
+    plannedExpensesRef.current = plannedExpensesRef.current.filter((p) => p.id !== id);
+    setPlannedExpenses(plannedExpensesRef.current);
+    scheduleUndoableDelete({
+      key: undoKey,
+      delayMs: 5500,
+      commit: async () => {
+        await deleteRecord(id);
+        scheduleBroadcast();
+      },
+      rollback: () => {
+        plannedExpensesRef.current = [planToDel, ...plannedExpensesRef.current.filter((p) => p.id !== id)];
+        setPlannedExpenses(plannedExpensesRef.current);
+      },
+    });
+    window.dispatchEvent(
+      new CustomEvent('growledger-toast', {
+        detail: {
+          message: 'Deleted planned bill',
+          duration: 5500,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              cancelUndoableDelete(undoKey);
+            },
+          },
+        },
+      })
+    );
   };
 
   const markPlanPaid = async (
@@ -3189,7 +3305,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       unitPrice: params.salePricePerUnit,
       tags: ['asset-sale', 'redemption'],
       isSaleTrancheHandled: true,
-    } as any);
+    });
   };
 
   const recordDividend = async (
@@ -3226,7 +3342,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       linkedAssetId: targetAsset.id,
       subType: 'regular',
       tags: ['dividend', 'investment-income'],
-    } as any);
+    });
   };
 
   const addLiability = async (
@@ -3272,11 +3388,11 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         row = await db.records.get(docId);
       }
       if (row) {
-        if ((row.type as any) === 'doc_payload') {
+        if (row.type === 'doc_payload') {
           const payload = await decryptData<DocumentPayload>(row.iv, row.ciphertext, sessionKey);
           if (memDoc) memDoc.dataUrl = payload.dataUrl;
           return payload.dataUrl;
-        } else if ((row.type as any) === 'document') {
+        } else if (row.type === 'document') {
           const fullDoc = await decryptData<DocumentRecord>(row.iv, row.ciphertext, sessionKey);
           if (fullDoc.dataUrl) {
             if (memDoc) memDoc.dataUrl = fullDoc.dataUrl;
@@ -3293,7 +3409,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const getAllDocPayloads = useCallback(async (): Promise<NonNullable<VaultData['docPayloads']>> => {
     if (!activeVault || !sessionKey) return [];
     const allRows = await db.records.where('vaultId').equals(activeVault.id).toArray();
-    const payloadRows = allRows.filter((row) => (row.type as any) === 'doc_payload');
+    const payloadRows = allRows.filter((row) => row.type === 'doc_payload');
     const decryptedPayloads: NonNullable<VaultData['docPayloads']> = [];
     for (const row of payloadRows) {
       try {
@@ -3355,7 +3471,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         dataUrl: actualDataUrl,
         updatedAt: now,
       };
-      await saveEncryptedRecord('doc_payload' as any, payload, sessionKey);
+      await saveEncryptedRecord('doc_payload', payload, sessionKey);
     }
 
     // 2. Save DocumentRecord metadata (ultra-light, low RAM!)
@@ -3404,7 +3520,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         dataUrl: updates.dataUrl,
         updatedAt: new Date().toISOString(),
       };
-      await saveEncryptedRecord('doc_payload' as any, payload, sessionKey);
+      await saveEncryptedRecord('doc_payload', payload, sessionKey);
     }
 
     documentsRef.current = documentsRef.current.map((d) => (d.id === id ? updatedDoc : d));
@@ -3501,7 +3617,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
     documentFoldersRef.current = [...documentFoldersRef.current, newFolder];
     setDocumentFolders(documentFoldersRef.current);
-    await saveEncryptedRecord('doc_folder' as any, newFolder, sessionKey);
+    await saveEncryptedRecord('doc_folder', newFolder, sessionKey);
     return newFolder;
   };
 
@@ -3520,7 +3636,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
     documentFoldersRef.current = documentFoldersRef.current.map((f) => (f.id === id ? updated : f));
     setDocumentFolders(documentFoldersRef.current);
-    await saveEncryptedRecord('doc_folder' as any, { ...updated, vaultId: updated.vaultId || activeVault.id }, sessionKey);
+    await saveEncryptedRecord('doc_folder', { ...updated, vaultId: updated.vaultId || activeVault.id }, sessionKey);
     return updated;
   };
 
@@ -3562,10 +3678,37 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const deleteNote = async (id: string): Promise<void> => {
+    const noteToDel = notesRef.current.find((n) => n.id === id);
+    if (!noteToDel) return;
+    const undoKey = `note_${id}`;
     notesRef.current = notesRef.current.filter((n) => n.id !== id);
     setNotes(notesRef.current);
-    await deleteRecord(id);
-    scheduleBroadcast();
+    scheduleUndoableDelete({
+      key: undoKey,
+      delayMs: 5500,
+      commit: async () => {
+        await deleteRecord(id);
+        scheduleBroadcast();
+      },
+      rollback: () => {
+        notesRef.current = [noteToDel, ...notesRef.current.filter((n) => n.id !== id)];
+        setNotes(notesRef.current);
+      },
+    });
+    window.dispatchEvent(
+      new CustomEvent('growledger-toast', {
+        detail: {
+          message: 'Deleted note',
+          duration: 5500,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              cancelUndoableDelete(undoKey);
+            },
+          },
+        },
+      })
+    );
   };
 
   const addFolder = async (
@@ -3644,6 +3787,27 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     householdPrefsRef.current = nextRecord;
     setHouseholdPrefs(nextRecord);
     await saveEncryptedRecord('household_prefs', nextRecord, sessionKey);
+    scheduleBroadcast();
+    return nextRecord;
+  };
+
+  const updateVaultPrefs = async (
+    patch: Partial<Omit<VaultPreferences, 'id' | 'vaultId' | 'updatedAt'>>
+  ): Promise<VaultPreferences> => {
+    if (!activeVault || !sessionKey) throw new Error('Vault is locked');
+    const prev = vaultPrefsRef.current;
+    const nextRecord: VaultPreferences = {
+      id: 'vault_prefs',
+      vaultId: activeVault.id,
+      starredDocIds: prev?.starredDocIds ?? [],
+      showShareBranding: prev?.showShareBranding ?? true,
+      ...prev,
+      ...patch,
+      updatedAt: new Date().toISOString(),
+    };
+    vaultPrefsRef.current = nextRecord;
+    setVaultPrefs(nextRecord);
+    await saveEncryptedRecord('vault_prefs', { ...nextRecord, vaultId: activeVault.id }, sessionKey);
     scheduleBroadcast();
     return nextRecord;
   };
@@ -3800,6 +3964,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     deleteSplitGroup,
     updateVaultSettings,
     updateHouseholdPrefs,
+    updateVaultPrefs,
     recoverVaultData,
     dismissMigrationRecovery,
   };
@@ -3877,6 +4042,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       deleteSplitGroup: (...args) => latestActionsRef.current.deleteSplitGroup(...args),
       updateVaultSettings: (...args) => latestActionsRef.current.updateVaultSettings(...args),
       updateHouseholdPrefs: (...args) => latestActionsRef.current.updateHouseholdPrefs(...args),
+      updateVaultPrefs: (...args) => latestActionsRef.current.updateVaultPrefs(...args),
       recoverVaultData: (...args) => latestActionsRef.current.recoverVaultData(...args),
       dismissMigrationRecovery: (...args) => latestActionsRef.current.dismissMigrationRecovery(...args),
     }),
@@ -3900,6 +4066,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       notes,
       folders,
       householdPrefs,
+      vaultPrefs,
       isDecrypting,
       documentFolders,
       needsMigrationRecovery,
@@ -3921,6 +4088,7 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       notes,
       folders,
       householdPrefs,
+      vaultPrefs,
       isDecrypting,
       documentFolders,
       needsMigrationRecovery,

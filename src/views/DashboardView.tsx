@@ -142,6 +142,13 @@ export const DashboardView: React.FC = () => {
     }
   });
 
+  const handleCardSpotlight = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   const dismissInsight = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setDismissedInsightIds((prev) => {
@@ -334,7 +341,7 @@ export const DashboardView: React.FC = () => {
                 >
                   <button
                     onClick={() => goTo(item.targetRoute)}
-                    className="inline-flex items-center gap-1.5 cursor-pointer hover:text-pine-700"
+                    className="inline-flex items-center gap-1.5 cursor-pointer hover:text-pine-text"
                     title={item.description}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-mari-600" />
@@ -358,27 +365,34 @@ export const DashboardView: React.FC = () => {
       {/* 0.5 DUE TODAY 1-TAP STRIP */}
       <DueTodayStrip />
 
-      {/* 1. HERO WEAVE CARD (PaisaBook Exact Signature) */}
-      <section className="hero-weave hero-sheen gl-ambient-gradient relative overflow-hidden rounded-2xl text-pine-50 px-5 py-5 anim-fade-up shadow-lg shadow-pine-900/25">
-        <div className="rupee-watermark">₹</div>
-        <div className="relative">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-pine-200 min-w-0">
-              <CalendarClock className="w-3.5 h-3.5 shrink-0" />
-              <span>{currentMonthLabel} · {showLiquidCash ? 'Total Liquid Cash' : 'Available to spend'}</span>
-            </div>
-            <button
-              type="button"
-              onClick={toggleShowLiquidCash}
-              className="min-h-[44px] text-xs font-bold px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-pine-100 transition-colors cursor-pointer border border-white/20 flex items-center gap-1.5 shrink-0"
-              title="Toggle between Available to spend and Total Liquid Cash"
-            >
-              <Wallet className="w-3 h-3 text-pine-200" />
-              <span>{showLiquidCash ? 'Show Spendable' : 'Show Liquid Cash'}</span>
-            </button>
-          </div>
+      {/* BAND 1: PRIMARY BENTO PAIR (HERO LIQUID CASH + NET WORTH 8M) */}
+      <div
+        data-bento-band="primary"
+        className="grid grid-cols-1 xl:grid-cols-12 group-data-[sidebar-collapsed=true]/shell:lg:grid-cols-12 gap-4 items-stretch"
+      >
+        <div className="xl:col-span-5 group-data-[sidebar-collapsed=true]/shell:lg:col-span-5 flex flex-col min-w-0">
+          {/* 1. HERO WEAVE CARD (PaisaBook Exact Signature) */}
+          <section className="hero-weave hero-sheen gl-ambient-gradient relative overflow-hidden rounded-2xl text-pine-50 p-4 sm:p-5 h-full flex flex-col justify-between anim-fade-up shadow-lg shadow-pine-900/25">
+            <div className="rupee-watermark">₹</div>
+            <div className="relative h-full flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-pine-200 min-w-0">
+                    <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+                    <span>{currentMonthLabel} · {showLiquidCash ? 'Total Liquid Cash' : 'Available to spend'}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleShowLiquidCash}
+                    className="min-h-[44px] text-xs font-bold px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-pine-100 transition-colors cursor-pointer border border-white/20 flex items-center gap-1.5 shrink-0"
+                    title="Toggle between Available to spend and Total Liquid Cash"
+                  >
+                    <Wallet className="w-3 h-3 text-pine-200" />
+                    <span>{showLiquidCash ? 'Show Spendable' : 'Show Liquid Cash'}</span>
+                  </button>
+                </div>
 
-          <div className="gl-mask-rise font-display font-extrabold num-hero num tracking-tight mt-1 text-white min-w-0">
+                <div className="gl-mask-rise font-display font-extrabold text-[clamp(1.65rem,2.6vw,2.35rem)] leading-tight num tracking-tight mt-1 text-white min-w-0 break-words">
             <AnimatedNumber
               value={showLiquidCash ? d.liquidBalance : d.availableToSpend}
               currency={baseCurrency}
@@ -484,15 +498,16 @@ export const DashboardView: React.FC = () => {
               </Badge>
             )}
           </div>
+          </div>
 
           {/* Action Trigger Bar */}
-          <div className="pt-3.5 mt-3.5 flex flex-wrap items-center gap-2 border-t border-white/10">
+          <div className="pt-3 mt-auto flex flex-wrap items-center gap-2 border-t border-white/10">
             <button
               onClick={() => {
                 setQuickAddType('expense');
                 setIsQuickAddOpen(true);
               }}
-              className="px-4 py-2 rounded-xl bg-white text-pine-900 hover:bg-pine-50 active:scale-[0.97] transition-all text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white text-pine-900 hover:bg-pine-soft active:scale-[0.97] transition-all text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Record Entry</span>
@@ -528,15 +543,17 @@ export const DashboardView: React.FC = () => {
           </div>
         </div>
       </section>
+        </div>
 
+        <div className="xl:col-span-7 group-data-[sidebar-collapsed=true]/shell:lg:col-span-7 flex flex-col min-w-0">
       {/* 2. NET WORTH CARD & 8-MONTH TRAJECTORY */}
-      <Card className="p-4 sm:p-5 overflow-hidden relative lift">
+      <Card className="p-4 sm:p-5 overflow-hidden relative lift h-full flex flex-col justify-between">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <div className="text-xs uppercase tracking-[0.14em] font-bold text-muted flex items-center gap-1.5">
                 {deltaNW >= 0 ? (
-                  <TrendingUp className="w-3.5 h-3.5 text-pine-600" />
+                  <TrendingUp className="w-3.5 h-3.5 text-pine-text" />
                 ) : (
                   <TrendingDown className="w-3.5 h-3.5 text-flare-600" />
                 )}
@@ -550,7 +567,7 @@ export const DashboardView: React.FC = () => {
                   onClick={() => setNetWorthMode('total')}
                   className={`px-2 py-0.5 rounded-md font-bold transition-all cursor-pointer ${
                     netWorthMode === 'total'
-                      ? 'bg-card text-pine-700 dark:text-pine-300 shadow-xs border border-line'
+                      ? 'bg-card text-pine-text shadow-xs border border-line'
                       : 'text-muted hover:text-ink'
                   }`}
                 >
@@ -561,7 +578,7 @@ export const DashboardView: React.FC = () => {
                   onClick={() => setNetWorthMode('liquid')}
                   className={`px-2 py-0.5 rounded-md font-bold transition-all cursor-pointer ${
                     netWorthMode === 'liquid'
-                      ? 'bg-card text-pine-700 dark:text-pine-300 shadow-xs border border-line'
+                      ? 'bg-card text-pine-text shadow-xs border border-line'
                       : 'text-muted hover:text-ink'
                   }`}
                 >
@@ -581,14 +598,14 @@ export const DashboardView: React.FC = () => {
 
             {netWorthMode === 'total' ? (
               <>
-                <div className={`text-xs font-bold num mt-0.5 ${deltaNW >= 0 ? 'text-pine-600' : 'text-flare-600'}`}>
+                <div className={`text-xs font-bold num mt-0.5 ${deltaNW >= 0 ? 'text-pine-text' : 'text-flare-600'}`}>
                   {deltaNW >= 0 ? '▲' : '▼'}{' '}
                   {formatCompactCurrency(Math.abs(deltaNW), baseCurrency, numberFormat, isPrivacyMode)} vs last month
                 </div>
 
                 {/* The exact PaisaBook formula breakdown (pureDebtTotal separates debt from Others' Money) */}
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs num">
-                  <span className="font-bold text-pine-700 dark:text-pine-400">
+                  <span className="font-bold text-pine-text">
                     +{formatCompactCurrency(d.totalAssets, baseCurrency, numberFormat, isPrivacyMode)} assets
                   </span>
                   <span className="text-muted">−</span>
@@ -648,17 +665,19 @@ export const DashboardView: React.FC = () => {
           />
         </div>
       </Card>
+        </div>
+      </div>
 
       {/* 3. ACCOUNTS STRIP (Widget 1) */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <h2 className="font-display font-bold text-[15px] tracking-tight text-ink flex items-center gap-2">
-            <Landmark className="w-4 h-4 text-pine-600" />
-            <span>Accounts & Enclaves</span>
+            <Landmark className="w-4 h-4 text-pine-text" />
+            <span>Accounts & Wallets</span>
           </h2>
           <button
             onClick={() => goTo('/accounts')}
-            className="text-xs font-semibold text-pine-700 dark:text-pine-400 hover:underline flex items-center gap-1 cursor-pointer"
+            className="text-xs font-semibold text-pine-text hover:underline flex items-center gap-1 cursor-pointer"
           >
             all accounts →
           </button>
@@ -666,7 +685,7 @@ export const DashboardView: React.FC = () => {
 
         {visibleAccounts.length === 0 ? (
           <Card className="p-6 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center mx-auto text-pine-600">
+            <div className="w-12 h-12 rounded-2xl bg-pine-soft border border-pine/25 grid place-items-center mx-auto text-pine-text">
               <Landmark className="w-6 h-6" />
             </div>
             <div>
@@ -688,7 +707,7 @@ export const DashboardView: React.FC = () => {
             </div>
           </Card>
         ) : (
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 group-data-[sidebar-collapsed=true]/shell:lg:grid-cols-4 group-data-[sidebar-collapsed=true]/shell:xl:grid-cols-5 gap-3">
             {visibleAccounts.map((acc) => {
               const held = accountHeldMap.get(acc.id) || 0;
               const isCredit = acc.type === 'credit_card';
@@ -696,10 +715,11 @@ export const DashboardView: React.FC = () => {
               return (
                 <div
                   key={acc.id}
-                  className="w-[215px] sm:w-auto sm:min-w-[185px] sm:flex-1 shrink-0 sm:shrink max-w-[82vw] overflow-hidden rounded-2xl border border-line bg-card p-3.5 shadow-sm lift"
+                  onPointerMove={handleCardSpotlight}
+                  className="overflow-hidden rounded-2xl border border-line bg-card p-4 shadow-sm lift gl-spotlight-card gl-card-hover"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-8 h-8 rounded-lg bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600 shrink-0">
+                    <span className="w-8 h-8 rounded-lg bg-pine-soft border border-pine/20 grid place-items-center text-pine-text shrink-0">
                       {getAccountTypeIcon(acc.type)}
                     </span>
                     <span className="text-[12px] font-semibold text-muted truncate">{acc.name}</span>
@@ -736,14 +756,15 @@ export const DashboardView: React.FC = () => {
           </div>
         )}
 
-        <div className="pt-1">
-          <HouseholdCashCard />
-        </div>
-
-        <div className="pt-1">
-          <MoneyPulseCard />
-        </div>
       </section>
+
+      {/* BAND 3: OPERATIONAL BENTO GRID */}
+      <div
+        data-bento-band="operational"
+        className="grid grid-cols-1 xl:grid-cols-12 group-data-[sidebar-collapsed=true]/shell:lg:grid-cols-12 gap-4 items-start"
+      >
+        <div className="xl:col-span-7 group-data-[sidebar-collapsed=true]/shell:lg:col-span-7 space-y-4 min-w-0">
+          <MoneyPulseCard />
 
       {/* 4. NOT YOUR MONEY (Custodial Funds) (Widget 2) */}
       {activePeopleEntries.length > 0 && (
@@ -778,7 +799,7 @@ export const DashboardView: React.FC = () => {
                   : {
                       icon: Send,
                       label: 'yours, with them',
-                      cls: 'bg-pine-50 dark:bg-pine-950/50 text-pine-600 border-pine-200/70',
+                      cls: 'bg-pine-soft text-pine-text border-pine-200/70',
                       badge: 'pine' as const,
                     };
               const Icon = cfg.icon;
@@ -787,7 +808,8 @@ export const DashboardView: React.FC = () => {
                 <button
                   key={f.id}
                   onClick={() => goTo('/people')}
-                  className="w-full text-left rounded-2xl border border-line bg-card p-3.5 flex flex-wrap sm:flex-nowrap items-center gap-3 lift cursor-pointer"
+                  onPointerMove={handleCardSpotlight}
+                  className="w-full text-left rounded-2xl border border-line bg-card p-3.5 flex flex-wrap sm:flex-nowrap items-center gap-3 lift cursor-pointer gl-spotlight-card gl-card-hover"
                 >
                   <span className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 border ${cfg.cls}`}>
                     <Icon className="w-4 h-4" />
@@ -821,18 +843,24 @@ export const DashboardView: React.FC = () => {
           </div>
         </section>
       )}
+        </div>
+
+        <div className="xl:col-span-5 group-data-[sidebar-collapsed=true]/shell:lg:col-span-5 space-y-4 min-w-0">
+          <HouseholdCashCard />
+        </div>
+      </div>
 
       {/* 5. SAVINGS MILESTONES & TARGET POTS (Decoupled from Available Cash) */}
       {goals.length > 0 && (
         <section className="space-y-2.5">
           <div className="flex items-center justify-between px-1">
             <h2 className="font-display font-bold text-[15px] tracking-tight text-ink flex items-center gap-2">
-              <Target className="w-4 h-4 text-pine-600" />
+              <Target className="w-4 h-4 text-pine-text" />
               <span>Savings Goals & Milestones</span>
             </h2>
             <button
               onClick={() => goTo('/budgets')}
-              className="text-xs font-semibold text-pine-700 dark:text-pine-400 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-pine-text hover:underline cursor-pointer"
             >
               manage goals →
             </button>
@@ -845,13 +873,14 @@ export const DashboardView: React.FC = () => {
                 <div
                   key={g.id}
                   onClick={() => goTo('/budgets')}
-                  className="rounded-2xl border border-line bg-card p-4 space-y-2.5 shadow-sm lift cursor-pointer"
+                  onPointerMove={handleCardSpotlight}
+                  className="rounded-2xl border border-line bg-card p-4 space-y-2.5 shadow-sm lift cursor-pointer gl-spotlight-card gl-card-hover"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-display font-bold text-sm text-ink truncate">{g.name}</span>
                     <div className="flex items-center gap-1">
                       {g.deductFromAvailableToSpend && (
-                        <span className="text-xs bg-pine-500/10 text-pine-700 dark:text-pine-300 font-semibold px-1.5 py-0.5 rounded">
+                        <span className="text-xs bg-pine/10 text-pine-text font-semibold px-1.5 py-0.5 rounded">
                           Deducted
                         </span>
                       )}
@@ -885,21 +914,21 @@ export const DashboardView: React.FC = () => {
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <h2 className="font-display font-bold text-[15px] tracking-tight text-ink flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-pine-600" />
+            <SlidersHorizontal className="w-4 h-4 text-pine-text" />
             <span>Money vitals</span>
           </h2>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => goTo('/health-score')}
-              className="text-xs font-semibold text-pine-700 dark:text-pine-400 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-pine-text hover:underline cursor-pointer"
             >
               Health Score →
             </button>
             <button
               type="button"
               onClick={() => goTo('/reports')}
-              className="text-xs font-semibold text-pine-700 dark:text-pine-400 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-pine-text hover:underline cursor-pointer"
             >
               full reports →
             </button>
@@ -935,13 +964,14 @@ export const DashboardView: React.FC = () => {
           ].map((r, i) => (
             <div
               key={r.label}
-              className="rounded-2xl border border-line bg-card p-3.5 hover:border-pine-300 transition-colors anim-tick lift"
-              style={{ animationDelay: `${i * 60}ms` }}
+              onPointerMove={handleCardSpotlight}
+              className="rounded-2xl border border-line bg-card p-3.5 hover:border-pine/35 transition-colors anim-tick lift gl-spotlight-card gl-card-hover gl-stagger-item"
+              style={{ animationDelay: `${i * 45}ms` }}
             >
               <div className="text-xs uppercase tracking-wider font-semibold text-muted">{r.label}</div>
               <div
                 className={`font-display font-extrabold text-[22px] num mt-0.5 ${
-                  r.ok ? 'text-pine-700 dark:text-pine-400' : 'text-mari-600'
+                  r.ok ? 'text-pine-text' : 'text-mari-600'
                 }`}
               >
                 {r.val}
@@ -956,12 +986,12 @@ export const DashboardView: React.FC = () => {
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <h2 className="font-display font-bold text-[15px] tracking-tight text-ink flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-pine-600" />
+            <Calendar className="w-4 h-4 text-pine-text" />
             <span>Recent Entries</span>
           </h2>
           <button
             onClick={() => goTo('/transactions')}
-            className="text-xs font-semibold text-pine-700 dark:text-pine-400 hover:underline cursor-pointer"
+            className="text-xs font-semibold text-pine-text hover:underline cursor-pointer"
           >
             all entries →
           </button>
@@ -1032,10 +1062,10 @@ export const DashboardView: React.FC = () => {
                   <span
                     className={`w-9 h-9 rounded-xl grid place-items-center shrink-0 border ${
                       isIncome
-                        ? 'bg-pine-50 dark:bg-pine-950/40 text-pine-600 border-pine-200/60 dark:border-pine-800/40'
+                        ? 'bg-pine-soft text-pine-text border-pine/25'
                         : tx.type === 'transfer'
                         ? 'bg-moss text-muted border-line'
-                        : 'bg-moss text-pine-700 dark:text-pine-400 border-line'
+                        : 'bg-moss text-pine-text border-line'
                     }`}
                   >
                     {tx.type === 'transfer' ? (
@@ -1059,7 +1089,7 @@ export const DashboardView: React.FC = () => {
 
                   <span
                     className={`num font-bold text-[13.5px] sm:text-[14px] shrink-0 max-w-[46%] sm:max-w-none text-right break-words ${
-                      isIncome ? 'text-pine-600' : tx.type === 'transfer' ? 'text-muted' : 'text-ink'
+                      isIncome ? 'text-pine-text' : tx.type === 'transfer' ? 'text-muted' : 'text-ink'
                     }`}
                   >
                     {isIncome ? '+' : tx.type === 'transfer' ? '' : '−'}

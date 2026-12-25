@@ -282,7 +282,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
+            <span className="w-8 h-8 rounded-xl bg-pine-soft border border-pine/25 grid place-items-center text-pine-text">
               <Landmark className="w-4 h-4" />
             </span>
             <h1 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-ink">
@@ -310,7 +310,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
             }}
             className="px-3.5 py-2 rounded-xl border border-line bg-card hover:bg-moss active:scale-[0.97] text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer transition-all"
           >
-            <Plus className="w-3.5 h-3.5 text-pine-600" />
+            <Plus className="w-3.5 h-3.5 text-pine-text" />
             <span>Add Asset</span>
           </button>
 
@@ -331,16 +331,16 @@ export const AssetsLiabilitiesView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-pine-700 dark:text-pine-400">
+            <div className="text-xs font-bold uppercase tracking-wider text-pine-text">
               Total Asset Portfolio
             </div>
             {totalCustodialAssets > 0 && (
               <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 rounded-md">
-                🛡️ {formatCompactCurrency(totalCustodialAssets, baseCurrency, numberFormat, isPrivacyMode)} Custodial
+                🛡️ {formatCompactCurrency(totalCustodialAssets, baseCurrency, numberFormat, isPrivacyMode)} Held for Others
               </span>
             )}
           </div>
-          <div className="font-display font-extrabold num-kpi num text-pine-700 dark:text-pine-400 mt-1">
+          <div className="font-display font-extrabold num-kpi num text-pine-text mt-1">
             <AnimatedNumber
               value={totalAssetsValue}
               currency={baseCurrency}
@@ -351,7 +351,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
           <div className="text-xs text-muted mt-0.5 flex flex-wrap items-center justify-between gap-1">
             <span>{assets.length} Assets Registered</span>
             {totalCustodialAssets > 0 && (
-              <span className="text-xs font-bold text-pine-600 dark:text-pine-400">
+              <span className="text-xs font-bold text-pine-text">
                 Your Equity: {formatCompactCurrency(Math.max(0, totalAssetsValue - totalCustodialAssets), baseCurrency, numberFormat, isPrivacyMode)}
               </span>
             )}
@@ -445,7 +445,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
             {assetStatusFilter === 'active' && settledAssets.length > 0 && (
               <button
                 onClick={() => setAssetStatusFilter('settled')}
-                className="text-xs text-pine-700 dark:text-pine-400 hover:underline flex items-center gap-1 font-medium cursor-pointer self-start sm:self-auto"
+                className="text-xs text-pine-text hover:underline flex items-center gap-1 font-medium cursor-pointer self-start sm:self-auto"
               >
                 <span>Hiding {settledAssets.length} liquidated asset(s) to reduce clutter</span>
                 <ArrowRight className="w-3 h-3" />
@@ -458,7 +458,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
             <>
               {activeAssets.length === 0 ? (
                 <Card className="text-center py-12 text-xs space-y-3 lift">
-                  <div className="w-12 h-12 rounded-2xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center mx-auto text-pine-600">
+                  <div className="w-12 h-12 rounded-2xl bg-pine-soft border border-pine/25 grid place-items-center mx-auto text-pine-text">
                     <Landmark className="w-6 h-6" />
                   </div>
                   <div>
@@ -479,7 +479,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                         onClick={() => setAssetStatusFilter('settled')}
                         className="px-3.5 py-2 rounded-xl border border-line bg-card hover:bg-moss text-ink text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
-                        <Archive className="w-3.5 h-3.5 text-pine-600" />
+                        <Archive className="w-3.5 h-3.5 text-pine-text" />
                         <span>View Settled Archive ({settledAssets.length})</span>
                       </button>
                     )}
@@ -582,7 +582,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                             highlightedId === asset.id
                               ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-soft/45 shadow-md scale-[1.01]'
                               : selectedAssetId === asset.id || assetToEdit?.id === asset.id || detailAsset?.id === asset.id
-                              ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-50/20 dark:bg-pine-950/20 shadow-md scale-[1.01]'
+                              ? 'border-pine-500 ring-2 ring-pine-500 bg-pine-soft shadow-md scale-[1.01]'
                               : 'border-line bg-card hover:border-pine-300'
                           }`}
                         >
@@ -591,7 +591,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                               <div className="min-w-0">
                                 <h3
                                   onClick={() => setDetailAsset(asset)}
-                                  className="font-display font-bold text-sm text-ink truncate cursor-pointer hover:text-pine-600 transition-colors"
+                                  className="font-display font-bold text-sm text-ink truncate cursor-pointer hover:text-pine-text transition-colors"
                                   title="Click to view SIP installments and unit details"
                                 >
                                   {asset.name}
@@ -651,7 +651,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                                 <div className="flex items-center gap-1.5 text-xs pt-1 flex-wrap">
                                   <span
                                     className={`font-semibold flex items-center ${
-                                      gain >= 0 ? 'text-pine-600' : 'text-flare-600'
+                                      gain >= 0 ? 'text-pine-text' : 'text-flare-600'
                                     }`}
                                   >
                                     {gain >= 0 ? (
@@ -679,7 +679,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                                   <div className="flex flex-wrap items-center justify-between gap-1 text-sky-800 dark:text-sky-300 font-bold">
                                     <span className="flex items-center gap-1">
                                       <ShieldCheck className="w-3.5 h-3.5 text-sky-500 shrink-0" />
-                                      <span>Custodial Holding</span>
+                                      <span>Held for Others</span>
                                     </span>
                                     <span className="font-mono break-words">
                                       {formatCurrency(heldAmount, asset.currency, numberFormat)}
@@ -690,7 +690,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                                   </div>
                                   <div className="pt-1.5 border-t border-sky-200/60 dark:border-sky-800/40 flex flex-wrap items-center justify-between gap-1 text-ink font-semibold">
                                     <span className="text-xs text-muted">Your True Equity:</span>
-                                    <span className="font-mono font-bold text-pine-600 dark:text-pine-400 break-words">
+                                    <span className="font-mono font-bold text-pine-text break-words">
                                       {formatCurrency(trueEquity, asset.currency, numberFormat)}
                                     </span>
                                   </div>
@@ -707,7 +707,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                                 e.stopPropagation();
                                 setDetailAsset(asset);
                               }}
-                              className="text-xs text-pine-600 font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                              className="text-xs text-pine-text font-bold hover:underline flex items-center gap-1 cursor-pointer"
                             >
                               <Layers className="w-3 h-3" />
                               <span>{asset.tranches && asset.tranches.length > 0 ? `${asset.tranches.length} Lots & Tranches` : 'Lots & Details'}</span>
@@ -725,16 +725,16 @@ export const AssetsLiabilitiesView: React.FC = () => {
                                 title={asset.isSip ? 'Simulate SIP growth' : 'Project return in Calculator'}
                                 className="px-2 py-1 rounded-lg border border-line bg-card hover:bg-moss text-muted hover:text-ink text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                               >
-                                <Calculator className="w-3 h-3 text-pine-600" />
+                                <Calculator className="w-3 h-3 text-pine-text" />
                                 <span>Project</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => setValuationAsset(asset)}
-                                className="px-2.5 py-1 rounded-lg bg-moss hover:bg-pine-50 text-pine-700 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                                className="px-2.5 py-1 rounded-lg bg-moss hover:bg-pine-soft text-pine-text text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                               >
-                                <History className="w-3 h-3 text-pine-600" />
+                                <History className="w-3 h-3 text-pine-text" />
                                 <span>Update Value</span>
                               </button>
                             </div>
@@ -797,7 +797,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                             <div className="min-w-0">
                               <h3
                                 onClick={() => setDetailAsset(asset)}
-                                className="font-display font-bold text-sm text-ink truncate cursor-pointer hover:text-pine-600 transition-colors"
+                                className="font-display font-bold text-sm text-ink truncate cursor-pointer hover:text-pine-text transition-colors"
                                 title="Click to view liquidation tranches and tax records"
                               >
                                 {asset.name}
@@ -840,7 +840,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                               </span>
                               <span
                                 className={`font-mono font-bold text-sm block mt-0.5 break-words ${
-                                  totalRealizedGain >= 0 ? 'text-pine-600' : 'text-flare-600'
+                                  totalRealizedGain >= 0 ? 'text-pine-text' : 'text-flare-600'
                                 }`}
                               >
                                 {totalRealizedGain >= 0 ? '+' : ''}
@@ -863,7 +863,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                         <div className="pt-2.5 border-t border-line flex items-center justify-between">
                           <button
                             onClick={() => setDetailAsset(asset)}
-                            className="text-xs text-pine-600 font-bold hover:underline flex items-center gap-1 cursor-pointer"
+                            className="text-xs text-pine-text font-bold hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             <History className="w-3 h-3" />
                             <span>View Redemption History</span>
@@ -1039,7 +1039,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                   {/* Amortization Schedule & Benchmark CTA */}
                   <div className="pt-2 border-t border-line/60 flex flex-wrap items-center justify-between gap-2">
                     {loan.interestType === 'floating' ? (
-                      <span className="text-xs text-pine-600 font-semibold flex items-center gap-1 truncate">
+                      <span className="text-xs text-pine-text font-semibold flex items-center gap-1 truncate">
                         <Zap className="w-3 h-3 shrink-0" />
                         <span>Repo {loan.benchmarkRate || 6.5}% + {loan.spread || 2.05}%</span>
                       </span>
@@ -1058,7 +1058,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                         className="px-2.5 py-1 rounded-xl bg-card border border-line hover:border-pine-300 hover:bg-moss text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors cursor-pointer"
                         title="Open in EMI & Prepayment Calculator"
                       >
-                        <Calculator className="w-3 h-3 text-pine-600" />
+                        <Calculator className="w-3 h-3 text-pine-text" />
                         <span>EMI Calc</span>
                       </button>
                       <button
@@ -1066,7 +1066,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                         onClick={() => setSelectedLoanForSchedule(loan)}
                         className="px-2.5 py-1 rounded-xl bg-card border border-line hover:border-pine-300 hover:bg-moss text-xs font-semibold text-ink flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <Calendar className="w-3 h-3 text-pine-600" />
+                        <Calendar className="w-3 h-3 text-pine-text" />
                         <span>Repayment Schedule</span>
                       </button>
                     </div>

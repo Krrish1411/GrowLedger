@@ -30,6 +30,10 @@ import { useVault } from '../../context/VaultContext';
 import { usePrivacy } from '../../context/PrivacyContext';
 import { useLens } from '../../context/LensContext';
 import { useTheme } from '../../context/ThemeContext';
+import {
+  WALLPAPER_PRESETS,
+  getWallpaperIntensityOpacity,
+} from '../../utils/wallpaperPresets';
 import { Sparkles, ArrowRight, Keyboard, Heart, X as CloseIcon, Plus, Search } from 'lucide-react';
 import { getEffectiveShortcuts, APP_SHORTCUTS, formatKeyDisplay } from '../../services/shortcuts';
 import type { TransactionEntryMode } from '../transactions/QuickAddModal';
@@ -72,7 +76,7 @@ export const AppLayout: React.FC = () => {
   } = useVault();
   const { togglePrivacy, setPrivacyMode } = usePrivacy();
   const { isSimple, setLens } = useLens();
-  const { effectiveTheme } = useTheme();
+  const { effectiveTheme, wallpaper, highContrast } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const currentOutlet = useOutlet();
@@ -131,6 +135,25 @@ export const AppLayout: React.FC = () => {
       ricIds.forEach((id) => win.cancelIdleCallback?.(id));
     };
   }, []);
+
+  // Idle-preload home view & QuickAddModal chunks so navigation and + open instantaneously
+  useEffect(() => {
+    const preload = () => {
+      void import('../../views/DashboardView');
+      void import('../../views/SimpleHomeView');
+      void import('../transactions/QuickAddModal');
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(preload, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(preload, 1000);
+    return () => window.clearTimeout(timer);
+  }, []);
   // Simple Mode hides sidebar/header/bottom nav and lives strictly at '/' (SimpleHomeView)
   useEffect(() => {
     if (isSimple && location.pathname !== '/') {
@@ -171,7 +194,48 @@ export const AppLayout: React.FC = () => {
   }, [isSimple, navigate, setLens, setPrivacyMode]);
 
   const isFitScreenView = location.pathname === '/notes' || location.pathname === '/documents';
+  const hideMainDesktopSidebar = isSimple || isFitScreenView;
   const isDemoMode = Boolean(activeVault?.isDemo);
+
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('growledger_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleSidebarCollapsed = () => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('growledger_sidebar_collapsed', String(next));
+      } catch {
+        // ignore storage error
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'b') return;
+      const el = e.target as HTMLElement | null;
+      if (
+        el &&
+        (el.tagName === 'INPUT' ||
+          el.tagName === 'TEXTAREA' ||
+          el.tagName === 'SELECT' ||
+          el.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      toggleSidebarCollapsed();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Restore saved scroll position (e.g. after returning from Welcome/Lock) or reset to top on route switch
   useEffect(() => {
@@ -660,25 +724,81 @@ export const AppLayout: React.FC = () => {
     );
   };
 
+  const activePresetMeta =
+    wallpaper.preset !== 'solid' && wallpaper.preset !== 'custom'
+      ? WALLPAPER_PRESETS.find((p) => p.id === wallpaper.preset)
+      : undefined;
+  const showWallpaper = !highContrast && (wallpaper.preset !== 'solid' || wallpaper.grain);
+  const wallpaperOpacity = getWallpaperIntensityOpacity(wallpaper.intensity);
+  const customScrimAlpha =
+    wallpaper.intensity === 'rich' ? 0.56 : wallpaper.intensity === 'balanced' ? 0.72 : 0.84;
+
   return (
     <div
+      data-sidebar-collapsed={isSidebarCollapsed ? 'true' : 'false'}
       className={
         isFitScreenView
-          ? 'h-screen h-[100dvh] overflow-hidden flex bg-ground text-ink transition-colors'
-          : 'min-h-screen flex bg-ground text-ink transition-colors overflow-x-clip'
+          ? 'group/shell relative h-screen h-[100dvh] overflow-hidden flex bg-ground text-ink transition-colors'
+          : 'group/shell relative min-h-screen flex bg-ground text-ink transition-colors overflow-x-clip'
       }
     >
+      {showWallpaper && (
+        <>
+          {wallpaper.preset === 'custom' && wallpaper.customDataUrl ? (
+            <>
+              <div
+                aria-hidden="true"
+                className="gl-wallpaper-layer bg-cover bg-center bg-no-repeat"
+                style={{ backgroundImage: `url("${wallpaper.customDataUrl}")` }}
+              />
+              <div
+                aria-hidden="true"
+                className="gl-wallpaper-scrim"
+                style={{
+                  backgroundColor:
+                    effectiveTheme === 'dark'
+                      ? `rgba(10, 15, 12, ${customScrimAlpha})`
+                      : `rgba(248, 250, 249, ${customScrimAlpha})`,
+                }}
+              />
+            </>
+          ) : activePresetMeta ? (
+            <div
+              aria-hidden="true"
+              className="gl-wallpaper-layer"
+              style={{
+                backgroundImage:
+                  effectiveTheme === 'dark'
+                    ? activePresetMeta.darkBgCss
+                    : activePresetMeta.lightBgCss,
+                opacity: wallpaperOpacity,
+              }}
+            />
+          ) : null}
+          {wallpaper.grain && <div aria-hidden="true" className="gl-wallpaper-grain" />}
+        </>
+      )}
+
       {/* Desktop Fixed Sidebar + Mobile Drawer */}
       {!isSimple && (
         <Sidebar
           isMobileOpen={isMobileMenuOpen}
           onCloseMobile={() => setIsMobileMenuOpen(false)}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={toggleSidebarCollapsed}
+          hideOnDesktop={isFitScreenView}
         />
       )}
 
       {/* Main Content Column (Native document scroll keeps fixed Sidebar & sticky Header rock-solid) */}
       <div
-        className={`flex-1 flex flex-col min-w-0 ${!isSimple ? 'md:pl-64' : ''} ${
+        className={`relative z-10 flex-1 flex flex-col min-w-0 ${
+          !hideMainDesktopSidebar
+            ? isSidebarCollapsed
+              ? 'md:pl-[72px] transition-[padding] duration-200 ease-out'
+              : 'md:pl-64 transition-[padding] duration-200 ease-out'
+            : ''
+        } ${
           isFitScreenView
             ? 'h-screen h-[100dvh] overflow-hidden pb-0'
             : isSimple
@@ -686,49 +806,69 @@ export const AppLayout: React.FC = () => {
             : 'pb-24 md:pb-8'
         }`}
       >
-        {/* Compact Demo Mode Strip (respects top safe-area inset) */}
-        {isDemoMode && (
-          <div className="shrink-0 bg-pine-soft/70 border-b border-line px-3 sm:px-4 pt-[calc(0.375rem+env(safe-area-inset-top,0px))] pb-1.5 text-xs flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 font-semibold text-pine-text truncate min-w-0">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Demo book · Try adding or editing entries</span>
-            </span>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={() => setIsNewVaultOpen(true)}
-                className="px-2 sm:px-2.5 py-1 rounded-full bg-pine text-on-accent font-bold text-xs cursor-pointer flex items-center gap-1 whitespace-nowrap"
-              >
-                <span>Create Vault</span>
-                <ArrowRight className="w-3 h-3" />
-              </button>
-              <button
-                onClick={exitDemoVault}
-                className="px-2 py-1 rounded-full bg-card border border-line text-muted hover:text-ink font-semibold text-xs cursor-pointer"
-                title="Exit Demo"
-              >
-                Exit
-              </button>
-            </div>
-          </div>
-        )}
+        {/* Solid Mobile Status-Bar Safe-Area Shield (prevents routine scroll from bleeding into Android notification bar) */}
+        <div
+          aria-hidden="true"
+          className="md:hidden fixed top-0 inset-x-0 h-[env(safe-area-inset-top,0px)] bg-moss z-[45] pointer-events-none"
+        />
 
         {!isSimple && (
           <Header
+            className={isFitScreenView ? 'md:hidden' : ''}
             onOpenQuickAdd={() => setIsQuickAddOpen(true)}
             onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             onOpenWelcome={() => setIsWelcomeOpen(true)}
             onOpenSearch={() => setIsSearchOpen(true)}
-            hasTopBanner={isDemoMode}
+            hasTopBanner={false}
           />
         )}
 
         <main
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'mouse') return;
+            const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(
+              '.gl-spotlight-card, .bg-card:not([data-modal-panel="true"]):not([data-no-spotlight="true"])'
+            );
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            target.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            target.style.setProperty('--my', `${e.clientY - rect.top}px`);
+          }}
           className={`flex-1 w-full min-w-0 min-h-0 ${
             isFitScreenView
-              ? 'px-2 sm:px-4 lg:px-6 py-2 sm:py-3 flex flex-col overflow-hidden'
+              ? 'px-2 py-2 md:p-0 flex flex-col overflow-hidden'
               : 'px-3 sm:px-6 lg:px-8 py-5'
           }`}
         >
+          {isDemoMode && (
+            <div
+              className={`mb-4 rounded-2xl bg-pine-soft/85 border border-pine/25 px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2 shadow-xs ${
+                isSimple ? 'mt-[env(safe-area-inset-top,0px)]' : ''
+              }`}
+            >
+              <span className="flex items-center gap-1.5 font-semibold text-pine-text min-w-0">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Demo book · Try adding or editing entries</span>
+              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  onClick={() => setIsNewVaultOpen(true)}
+                  className="px-2.5 py-1 rounded-full bg-pine hover:bg-pine-strong text-on-accent font-bold text-xs cursor-pointer flex items-center gap-1 whitespace-nowrap gl-btn-tactile"
+                >
+                  <span>Create Vault</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+                <button
+                  onClick={exitDemoVault}
+                  className="px-2.5 py-1 rounded-full bg-card border border-line text-muted hover:text-ink font-semibold text-xs cursor-pointer gl-btn-tactile"
+                  title="Exit Demo"
+                >
+                  Exit
+                </button>
+              </div>
+            </div>
+          )}
+
           <Suspense fallback={<PageSkeleton />}>
             <div
               key={location.pathname}

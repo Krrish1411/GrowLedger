@@ -12,6 +12,7 @@ export interface DatabaseStats {
   engine: 'sqlite-native' | 'sqlite-wasm' | 'indexeddb-legacy';
   filePath?: string;
   fileSizeBytes?: number;
+  originStorageUsageBytes?: number;
   vaultCount: number;
   recordCount: number;
   tableCounts?: Record<string, number>;

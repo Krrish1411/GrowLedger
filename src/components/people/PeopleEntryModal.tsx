@@ -339,7 +339,7 @@ export const PeopleEntryModal: React.FC<PeopleEntryModalProps> = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-sky-900 dark:text-sky-300">
                   <ShieldCheck className="w-4 h-4 text-sky-500" />
-                  <span>Custodial Holding Location</span>
+                  <span>Where This Money Is Kept</span>
                 </div>
                 <span className="text-xs font-semibold text-sky-700/80 dark:text-sky-400 bg-sky-100 dark:bg-sky-900/50 px-2 py-0.5 rounded-md">
                   Safekeeping

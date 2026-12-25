@@ -10,21 +10,33 @@ interface BottomNavProps {
 
 export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd }) => {
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-card backdrop-blur-md border-t border-line px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-around shadow-card select-none">
+    <nav
+      data-bottom-nav="true"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-card border-t border-line px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-around shadow-card select-none"
+    >
       {/* 1. Home */}
       <NavLink
         to="/"
         end
         className={({ isActive }) =>
           cn(
-            'flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold transition-colors relative',
+            'flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold active:scale-[0.94] transition-[transform,color] duration-150 ease-out relative',
             isActive ? 'text-pine-text font-bold' : 'text-muted hover:text-ink'
           )
         }
       >
         {({ isActive }) => (
           <>
-            <Home className="w-5 h-5 mb-0.5" strokeWidth={isActive ? 2.3 : 1.8} />
+            {isActive && (
+              <span
+                aria-hidden="true"
+                className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2.5px] rounded-full bg-pine"
+              />
+            )}
+            <Home
+              className={cn('w-5 h-5 mb-0.5 transition-transform duration-150 ease-out', isActive ? 'scale-[1.08]' : 'scale-100')}
+              strokeWidth={isActive ? 2.3 : 1.8}
+            />
             <span>Home</span>
           </>
         )}
@@ -35,14 +47,23 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
         to="/transactions"
         className={({ isActive }) =>
           cn(
-            'flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold transition-colors relative',
+            'flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold active:scale-[0.94] transition-[transform,color] duration-150 ease-out relative',
             isActive ? 'text-pine-text font-bold' : 'text-muted hover:text-ink'
           )
         }
       >
         {({ isActive }) => (
           <>
-            <Wallet className="w-5 h-5 mb-0.5" strokeWidth={isActive ? 2.3 : 1.8} />
+            {isActive && (
+              <span
+                aria-hidden="true"
+                className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2.5px] rounded-full bg-pine"
+              />
+            )}
+            <Wallet
+              className={cn('w-5 h-5 mb-0.5 transition-transform duration-150 ease-out', isActive ? 'scale-[1.08]' : 'scale-100')}
+              strokeWidth={isActive ? 2.3 : 1.8}
+            />
             <span>Money</span>
           </>
         )}
@@ -52,7 +73,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
       {onOpenQuickAdd && (
         <button
           onClick={onOpenQuickAdd}
-          className="flex items-center justify-center w-14 h-14 -mt-5 rounded-[18px] bg-pine hover:bg-pine-strong text-on-accent font-bold shadow-hero border-2 border-card gl-press transition-colors cursor-pointer"
+          className="flex items-center justify-center w-14 h-14 -mt-5 rounded-[18px] gl-brand-badge text-on-accent font-bold shadow-hero border-2 border-card active:scale-[0.93] transition-transform duration-150 ease-out cursor-pointer"
           aria-label="Add Entry"
         >
           <Plus className="w-6 h-6 stroke-[2.5]" />
@@ -64,14 +85,23 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
         to="/people"
         className={({ isActive }) =>
           cn(
-            'flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold transition-colors relative',
+            'flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold active:scale-[0.94] transition-[transform,color] duration-150 ease-out relative',
             isActive ? 'text-pine-text font-bold' : 'text-muted hover:text-ink'
           )
         }
       >
         {({ isActive }) => (
           <>
-            <Users2 className="w-5 h-5 mb-0.5" strokeWidth={isActive ? 2.3 : 1.8} />
+            {isActive && (
+              <span
+                aria-hidden="true"
+                className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2.5px] rounded-full bg-pine"
+              />
+            )}
+            <Users2
+              className={cn('w-5 h-5 mb-0.5 transition-transform duration-150 ease-out', isActive ? 'scale-[1.08]' : 'scale-100')}
+              strokeWidth={isActive ? 2.3 : 1.8}
+            />
             <span>People</span>
           </>
         )}
@@ -80,7 +110,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
       {/* 5. More */}
       <button
         onClick={onOpenMore}
-        className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold text-muted hover:text-ink transition-colors cursor-pointer"
+        className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold text-muted hover:text-ink active:scale-[0.94] transition-[transform,color] duration-150 ease-out cursor-pointer"
         aria-label="Open Navigation Menu"
       >
         <Menu className="w-5 h-5 mb-0.5" strokeWidth={1.8} />

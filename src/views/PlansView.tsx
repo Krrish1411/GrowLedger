@@ -210,7 +210,7 @@ export const PlansView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
+            <span className="w-8 h-8 rounded-xl bg-pine-soft border border-pine/25 grid place-items-center text-pine-text">
               <CalendarClock className="w-4 h-4" />
             </span>
             <h1 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-ink">
@@ -367,7 +367,7 @@ export const PlansView: React.FC = () => {
         />
       ) : activePlans.length === 0 ? (
         <Card className="p-8 text-center space-y-3 lift">
-          <div className="w-12 h-12 rounded-2xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center mx-auto text-pine-600">
+          <div className="w-12 h-12 rounded-2xl bg-pine-soft border border-pine/25 grid place-items-center mx-auto text-pine-text">
             <CalendarClock className="w-6 h-6" />
           </div>
           <div>
@@ -577,7 +577,7 @@ export const PlansView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsAccountModalOpen(true)}
-                  className="text-pine-600 hover:text-pine-700 flex items-center gap-1 font-semibold cursor-pointer lowercase"
+                  className="text-pine-text hover:text-pine-text flex items-center gap-1 font-semibold cursor-pointer lowercase"
                 >
                   <Plus className="w-3 h-3" />
                   <span>+ new account</span>
@@ -586,7 +586,7 @@ export const PlansView: React.FC = () => {
               <select
                 value={payAccountId}
                 onChange={(e) => setPayAccountId(e.target.value)}
-                className="w-full rounded-xl border border-line bg-card px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-pine-500 cursor-pointer"
+                className="w-full rounded-xl border border-line bg-card px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-pine cursor-pointer"
                 required
               >
                 {accounts.map((a) => (
@@ -605,7 +605,7 @@ export const PlansView: React.FC = () => {
                 type="date"
                 value={payDate}
                 onChange={(e) => setPayDate(e.target.value)}
-                className="w-full rounded-xl border border-line bg-card px-3 py-2 text-xs font-mono font-semibold text-ink outline-none focus:border-pine-500 cursor-pointer"
+                className="w-full rounded-xl border border-line bg-card px-3 py-2 text-xs font-mono font-semibold text-ink outline-none focus:border-pine cursor-pointer"
                 required
               />
             </div>
@@ -859,7 +859,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
             placeholder="e.g. House Rent, Zerodha SIP, Jio Fiber, Netflix…"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-xs text-ink placeholder:text-ink/30 outline-none focus:border-pine-500 focus:ring-2 focus:ring-pine-500/20"
+            className="w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-xs text-ink placeholder:text-ink/30 outline-none focus:border-pine focus:ring-2 focus:ring-pine/20"
             required
             autoFocus
           />
@@ -876,7 +876,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
               placeholder="0"
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))}
-              className="w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-xs font-display font-extrabold text-[18px] num text-ink placeholder:text-ink/30 outline-none focus:border-pine-500"
+              className="w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-xs font-display font-extrabold text-[18px] num text-ink placeholder:text-ink/30 outline-none focus:border-pine"
               required
             />
           </div>
@@ -889,7 +889,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full rounded-xl border border-line bg-card px-3 py-2.5 text-xs font-mono font-semibold text-ink outline-none focus:border-pine-500 cursor-pointer"
+              className="w-full rounded-xl border border-line bg-card px-3 py-2.5 text-xs font-mono font-semibold text-ink outline-none focus:border-pine cursor-pointer"
               required
             />
           </div>
@@ -928,7 +928,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
             <button
               type="button"
               onClick={() => setIsCategoryModalOpen(true)}
-              className="text-pine-600 hover:text-pine-700 flex items-center gap-1 font-semibold cursor-pointer lowercase"
+              className="text-pine-text hover:text-pine-text flex items-center gap-1 font-semibold cursor-pointer lowercase"
             >
               <Plus className="w-3 h-3" />
               <span>+ new category</span>
@@ -937,7 +937,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
           <select
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full rounded-xl border border-line bg-card px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-pine-500 cursor-pointer"
+            className="w-full rounded-xl border border-line bg-card px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-pine cursor-pointer"
           >
             <option value="">Select category (optional)…</option>
             {expenseCategories.map((c) => (
@@ -957,7 +957,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
             placeholder="e.g. Due to landlord via NEFT, auto-debit on 5th…"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-xl border border-line bg-card px-3.5 py-2 text-xs text-ink placeholder:text-ink/30 outline-none focus:border-pine-500"
+            className="w-full rounded-xl border border-line bg-card px-3.5 py-2 text-xs text-ink placeholder:text-ink/30 outline-none focus:border-pine"
           />
         </div>
 
@@ -965,7 +965,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
         <div className="p-3.5 rounded-xl border border-line bg-moss/50 space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-lg bg-pine-100 dark:bg-pine-950/60 border border-pine-300/40 grid place-items-center text-pine-600 shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-pine-100 dark:bg-pine-950/60 border border-pine/25/40 grid place-items-center text-pine-text shrink-0">
                 <Bell className="w-3.5 h-3.5" />
               </span>
               <div>
@@ -995,7 +995,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
                     value={reminderTime}
                     onChange={(e) => setReminderTime(e.target.value || '09:00')}
                     aria-label="Bill reminder time"
-                    className="rounded-lg border border-line bg-card px-2 py-1 text-xs font-mono font-bold text-ink outline-none focus:border-pine-500"
+                    className="rounded-lg border border-line bg-card px-2 py-1 text-xs font-mono font-bold text-ink outline-none focus:border-pine"
                   />
                 </div>
               </div>

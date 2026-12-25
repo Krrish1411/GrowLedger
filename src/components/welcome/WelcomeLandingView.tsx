@@ -255,7 +255,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
         return;
       }
 
-      const demoVaultName = 'Demo Enclave (Krish Patel)';
+      const demoVaultName = 'Demo Vault (Krish Patel)';
 
       const { vault, key } = await createVault({
         name: demoVaultName,
@@ -472,7 +472,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
     },
     {
       icon: Users,
-      title: 'Custodial Funds ("Not Your Money")',
+      title: 'Money Held for Others ("Not Your Money")',
       tag: 'Trust Ledger',
       color: '#388dcb',
       desc: 'Track money held in trust for parents, siblings, or friends, emergency borrowings, and shared group balances so you never accidentally spend custodial capital.',
@@ -639,7 +639,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
 
       {/* Top Header Navigation Bar (Mobile Native Optimized with Safe Area) */}
       <header
-        className="sticky top-0 z-50 w-full border-b border-line bg-card/95 backdrop-blur-xl select-none transition-colors shadow-xs"
+        className="sticky top-0 z-50 w-full border-b border-line bg-card md:bg-card/95 md:backdrop-blur-xl select-none transition-colors shadow-xs"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <ScrollProgressBar containerRef={containerRef} />
@@ -647,7 +647,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
           {/* Brand Logo & Version Badge */}
           <div className="flex items-center gap-2 min-w-0 shrink">
             <div className="relative flex items-center justify-center shrink-0">
-              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-pine text-on-accent shadow-xs">
+              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl gl-brand-badge text-on-accent">
                 <IndianRupee className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.5]" />
               </div>
               <div className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-card animate-pulse" />
@@ -657,11 +657,21 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               <span className="font-display text-sm sm:text-base font-black tracking-tight text-ink truncate">
                 GrowLedger
               </span>
-              <span className="hidden sm:inline-flex rounded-full border border-line bg-moss px-2 py-0.5 text-xs font-mono font-bold tracking-wide text-pine-600 dark:text-pine-400 whitespace-nowrap">
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-line bg-moss px-2 py-0.5 text-xs font-mono font-bold tracking-wide text-pine-600 dark:text-pine-400 whitespace-nowrap">
                 v{APP_VERSION}
+                {APP_VERSION.includes('beta') && (
+                  <span className="rounded-full bg-pine-soft border border-pine/30 px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider text-pine-text">
+                    BETA
+                  </span>
+                )}
               </span>
-              <span className="sm:hidden rounded-full border border-line bg-moss px-1.5 py-0.5 text-xs font-mono font-bold text-pine-600 dark:text-pine-400">
+              <span className="sm:hidden inline-flex items-center gap-1 rounded-full border border-line bg-moss px-1.5 py-0.5 text-xs font-mono font-bold text-pine-600 dark:text-pine-400">
                 v{APP_VERSION}
+                {APP_VERSION.includes('beta') && (
+                  <span className="rounded-full bg-pine-soft border border-pine/30 px-1 text-[8px] font-bold uppercase tracking-wider text-pine-text">
+                    BETA
+                  </span>
+                )}
               </span>
             </div>
           </div>
@@ -841,7 +851,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
           <AssembleBlock direction="left" className="lg:col-span-6 space-y-4 sm:space-y-5 text-left">
 
             {/* Trust Pill */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-line bg-card px-3 py-1 sm:px-3.5 sm:py-1.5 shadow-xs max-w-full">
+            <div className="gl-mask-rise inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-line bg-card px-3 py-1 sm:px-3.5 sm:py-1.5 shadow-xs max-w-full">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="sm:hidden text-xs font-bold tracking-tight text-ink truncate">
@@ -868,7 +878,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             </p>
 
             {/* Psychological Reassurance Banner (Overwhelm Mitigation) */}
-            <div className="rounded-2xl border border-line bg-card p-3.5 sm:p-4 shadow-sm transition-all duration-300 hover:border-pine-500 group">
+            <div className="rounded-2xl border border-line bg-card p-3.5 sm:p-4 shadow-sm gl-card-hover gl-spotlight-card hover:border-pine-500 group">
               <div className="flex items-start gap-2.5 sm:gap-3">
                 <div className="p-2 sm:p-2.5 rounded-xl bg-pine-50 dark:bg-pine-950/60 text-pine-600 dark:text-pine-400 shrink-0 group-hover:scale-105 transition-transform">
                   <Sparkles size={18} className="sm:w-5 sm:h-5" />
@@ -891,7 +901,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             )}
 
             {/* Call to Actions (Full Width Stack on Mobile, Inline on Desktop) */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 flex-wrap">
+            <div className="gl-mask-rise flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 flex-wrap" style={{ animationDelay: '120ms' }}>
               <button
                 onClick={() => setIsCreateOpen(true)}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-pine hover:bg-pine-strong px-6 sm:px-7 py-3 text-sm sm:text-base font-bold text-on-accent shadow-lg shadow-pine-900/25 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
@@ -1330,7 +1340,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             <div className="rounded-2xl border border-emerald-500/35 bg-card p-4 sm:p-7 shadow-sm space-y-3.5 sm:space-y-4 transition-all duration-300 hover:shadow-lg hover:border-emerald-500/60">
               <div className="flex items-center justify-between">
                 <span className="text-xs sm:text-base font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  GrowLedger Sovereign Financial Enclave
+                  GrowLedger Private Financial Vault
                 </span>
                 <span className="text-lg sm:text-xl">🛡️</span>
               </div>
@@ -1552,7 +1562,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                           ? 'Hide Safety & APK'
                           : 'Safety Proof & Download'
                         : isWeb
-                        ? 'Launch Enclave'
+                        ? 'Open Vault'
                         : `Download ${pl.ext}`}
                     </span>
                     {isIos || isAndroid ? (
@@ -2084,7 +2094,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
       {/* Restore Backup Modal */}
       {isRestoreOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm anim-fade"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 md:backdrop-blur-sm anim-fade"
           role="dialog"
           onClick={() => {
             if (!isRestoring) setIsRestoreOpen(false);

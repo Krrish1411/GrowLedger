@@ -26,7 +26,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const baseStyles =
       'inline-flex items-center justify-center max-w-full whitespace-normal text-center leading-snug font-semibold rounded-xl transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-out select-none cursor-pointer ' +
       'focus-visible:outline-none disabled:opacity-45 disabled:pointer-events-none ' +
-      'active:scale-[0.97]';
+      'gl-btn-tactile';
 
     const variants = {
       primary:

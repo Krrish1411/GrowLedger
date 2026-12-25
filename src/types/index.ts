@@ -97,7 +97,7 @@ export interface Transaction {
   linkedPeopleEntryId?: string;
   linkedSettlementId?: string;
   trancheId?: string;
-  subType?: 'investment' | 'debt_payment' | 'regular' | 'asset_sale' | 'loan_received' | 'people_settlement';
+  subType?: 'investment' | 'debt_payment' | 'regular' | 'asset_sale' | 'loan_received' | 'people_settlement' | string;
   isInitialPurchase?: boolean;
   isSaleTrancheHandled?: boolean;
   // Split Transaction Support
@@ -397,6 +397,7 @@ export interface DocumentFolder {
   name: string;
   icon?: string;
   color?: string;
+  parentId?: string;
   isSystem?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -436,6 +437,7 @@ export interface NoteFolder {
   name: string;
   icon?: string;
   color?: string;
+  parentId?: string;
   isDefault?: boolean;
   updatedAt: string;
 }
@@ -481,8 +483,27 @@ export type RecordType =
   | 'plan'
   | 'note'
   | 'folder'
+  | 'doc_payload'
+  | 'doc_folder'
   | 'household_prefs'
+  | 'vault_prefs'
   | 'split_group';
+
+export interface VaultPreferences {
+  id: 'vault_prefs' | string;
+  vaultId?: string;
+  starredDocIds: string[];
+  lastAccountId?: string;
+  lastAccountByCategory?: Record<string, string>;
+  peopleViewMode?: 'cards' | 'table';
+  expensePresets?: unknown[];
+  customReminders?: unknown[];
+  weeklyBudget?: number;
+  upiId?: string; // Optional user UPI ID (e.g., "name@bank") for Udhar Share Cards
+  upiDisplayName?: string; // Optional display name on Udhar Share Cards
+  showShareBranding?: boolean; // Default true — subtle GrowLedger footer on share cards
+  updatedAt: string;
+}
 
 export interface HouseholdPresetItem {
   label: string;
@@ -532,6 +553,7 @@ export interface VaultData {
   notes?: VaultNote[];
   folders?: NoteFolder[];
   householdPrefs?: HouseholdPrefsRecord;
+  vaultPrefs?: VaultPreferences;
   docPayloads?: Array<{
     id: string;
     vaultId?: string;

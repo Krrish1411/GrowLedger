@@ -13,6 +13,7 @@ import {
 } from '../services/crypto';
 import { shouldAutoOpen } from '../utils/passwordless';
 import { saveRouteScrollPosition } from '../utils/scrollLock';
+import { flushAllPendingDeletes } from '../utils/undoQueue';
 import { autoMigrateVaultTo600k } from '../services/storage';
 import { App as CapApp } from '@capacitor/app';
 import { isNativeMobile, isElectron } from '../utils/native';
@@ -130,6 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Lock the active session: wipe sessionKey and reset state (works for both protected and passwordless vaults)
   const lockVault = useCallback(() => {
+    void flushAllPendingDeletes();
     void flushPendingAutoBackup('lock');
     saveRouteScrollPosition();
     autoOpenTriedRef.current = true;

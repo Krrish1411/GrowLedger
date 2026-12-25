@@ -736,7 +736,7 @@ export const ReportsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
+            <span className="w-8 h-8 rounded-xl bg-pine-soft border border-pine/25 grid place-items-center text-pine-text">
               <BarChart3 className="w-4 h-4" />
             </span>
             <h1 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-ink">
@@ -753,7 +753,7 @@ export const ReportsView: React.FC = () => {
             onClick={handleExportCSV}
             className="px-3.5 py-2 rounded-xl border border-line bg-card hover:bg-moss active:scale-[0.97] text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer transition-all"
           >
-            <Download className="w-3.5 h-3.5 text-pine-600" />
+            <Download className="w-3.5 h-3.5 text-pine-text" />
             <span>Export CSV</span>
           </button>
 
@@ -761,7 +761,7 @@ export const ReportsView: React.FC = () => {
             onClick={handleExportExcel}
             className="px-3.5 py-2 rounded-xl border border-line bg-card hover:bg-moss active:scale-[0.97] text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer transition-all"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-pine-600" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-pine-text" />
             <span>Export Excel</span>
           </button>
 
@@ -796,7 +796,7 @@ export const ReportsView: React.FC = () => {
               onClick={() => setReportViewMode(tab.id as typeof reportViewMode)}
               className={`px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer max-w-full ${
                 active
-                  ? 'bg-card text-pine-700 dark:text-pine-300 shadow-xs border border-line'
+                  ? 'bg-card text-pine-text dark:text-pine-300 shadow-xs border border-line'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -840,7 +840,7 @@ export const ReportsView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5 text-xs text-muted font-medium px-2.5 py-1.5 rounded-xl bg-moss border border-line">
-            <Calendar className="w-3.5 h-3.5 text-pine-600" />
+            <Calendar className="w-3.5 h-3.5 text-pine-text" />
             <span>Active: {selectedRange.label}</span>
           </div>
         </div>
@@ -1241,7 +1241,7 @@ export const ReportsView: React.FC = () => {
                         <div className="flex items-center gap-2 flex-wrap">
                           {insight.severity === 'critical' && <AlertTriangle className="w-4 h-4 text-flare-600 shrink-0" />}
                           {insight.severity === 'warning' && <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />}
-                          {insight.severity === 'positive' && <CheckCircle className="w-4 h-4 text-pine-600 shrink-0" />}
+                          {insight.severity === 'positive' && <CheckCircle className="w-4 h-4 text-pine-text shrink-0" />}
                           {insight.severity === 'info' && <Info className="w-4 h-4 text-sky-600 shrink-0" />}
                           <span className="font-bold text-sm text-ink">{insight.title}</span>
                           {insight.metric && (

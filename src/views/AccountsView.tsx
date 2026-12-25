@@ -337,7 +337,7 @@ export const AccountsView: React.FC = () => {
             <span>Liquid Accounts & Wallets</span>
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage your bank accounts, cash reserves, credit cards, and custodial holdings
+            Manage your bank accounts, cash, credit cards, and money held for others
           </p>
         </div>
 
@@ -406,7 +406,7 @@ export const AccountsView: React.FC = () => {
             />
           </div>
           <span className="text-xs text-skyx-600/70 dark:text-skyx-400/70 mt-1 block">
-            Custodial funds in your accounts
+            Money held for others in your accounts
           </span>
         </Surface>
 

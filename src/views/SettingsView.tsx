@@ -4,6 +4,12 @@ import { isNativeMobile, isElectron } from '../utils/native';
 import { useAuth } from '../context/AuthContext';
 import { useVault } from '../context/VaultContext';
 import { useTheme } from '../context/ThemeContext';
+import {
+  WALLPAPER_PRESETS,
+  compressWallpaperImage,
+  type WallpaperIntensity,
+} from '../utils/wallpaperPresets';
+import { markFilePickerOpened, markFilePickerClosed } from '../utils/filePickerGuard';
 import { useLens, type InterfaceLens } from '../context/LensContext';
 import { Input } from '../components/common/Input';
 import { Select } from '../components/common/Select';
@@ -81,15 +87,52 @@ const TabLoadingFallback: React.FC = () => (
 
 export const SettingsView: React.FC = () => {
   const { activeVault, openWelcomePage } = useAuth();
-  const { accounts, transactions, updateVaultSettings } = useVault();
-  const { palette, setPalette, mode, setMode, customAccentHex, highContrast, effectiveTheme } =
-    useTheme();
+  const { accounts, transactions, updateVaultSettings, vaultPrefs, updateVaultPrefs } = useVault();
+  const {
+    palette,
+    setPalette,
+    mode,
+    setMode,
+    customAccentHex,
+    highContrast,
+    effectiveTheme,
+    wallpaper,
+    setWallpaper,
+  } = useTheme();
+  const [wallpaperError, setWallpaperError] = useState('');
   const { lens, setLens } = useLens();
   const isTouchMobile = isTouchOrMobileViewport();
 
   const [isAccentModalOpen, setIsAccentModalOpen] = useState(false);
   const [vaultNameInput, setVaultNameInput] = useState(activeVault?.name || '');
   const [vaultNameSuccess, setVaultNameSuccess] = useState('');
+  const [upiIdInput, setUpiIdInput] = useState(vaultPrefs?.upiId || '');
+  const [upiNameInput, setUpiNameInput] = useState(vaultPrefs?.upiDisplayName || '');
+  const [upiError, setUpiError] = useState('');
+  const [upiSavedMsg, setUpiSavedMsg] = useState('');
+  const [showShareBranding, setShowShareBranding] = useState(vaultPrefs?.showShareBranding ?? true);
+
+  useEffect(() => {
+    setUpiIdInput(vaultPrefs?.upiId || '');
+    setUpiNameInput(vaultPrefs?.upiDisplayName || '');
+    setShowShareBranding(vaultPrefs?.showShareBranding ?? true);
+  }, [vaultPrefs]);
+
+  const handleSaveSharePrefs = async () => {
+    const trimmed = upiIdInput.trim();
+    if (trimmed && !/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(trimmed)) {
+      setUpiError('Please enter a valid UPI ID (e.g., yourname@okaxis).');
+      return;
+    }
+    setUpiError('');
+    await updateVaultPrefs({
+      upiId: trimmed || undefined,
+      upiDisplayName: upiNameInput.trim() || undefined,
+      showShareBranding,
+    });
+    setUpiSavedMsg('Saved encrypted UPI & share preferences.');
+    setTimeout(() => setUpiSavedMsg(''), 2500);
+  };
   const [activeTab, setActiveTab] = useState<
     'general' | 'customize' | 'security' | 'storage' | 'backups'
   >('general');
@@ -331,7 +374,7 @@ export const SettingsView: React.FC = () => {
                           <Layers className="w-3.5 h-3.5" />
                         </span>
                         <span className="text-sm font-bold text-ink">
-                          Merged Enclave Synchronization
+                          Combined Vault Sync
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-mari-100 dark:bg-mari-900/50 text-mari-700 dark:text-mari-300 text-xs font-bold">
                           Multi-Source
@@ -358,6 +401,50 @@ export const SettingsView: React.FC = () => {
               <div className="lg:col-span-2 space-y-4">
                 <NotificationSettingsCard />
                 <HouseholdReminderCard />
+              </div>
+
+              {/* UPI & Share Preferences (Encrypted in vault_prefs) */}
+              <div className="rounded-card border border-line bg-card p-5 sm:p-6 space-y-4 shadow-card lift lg:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-sm font-display font-bold text-ink">
+                      UPI &amp; Share Preferences
+                    </span>
+                    <span className="block text-xs text-muted mt-0.5">
+                      Stored encrypted inside your vault and included in backups. Used only on Udhar / Trip Split share cards.
+                    </span>
+                  </div>
+                  <Button type="button" size="sm" onClick={handleSaveSharePrefs}>
+                    Save
+                  </Button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Input
+                    label="Your UPI ID (optional)"
+                    placeholder="yourname@okaxis"
+                    value={upiIdInput}
+                    onChange={(e) => setUpiIdInput(e.target.value)}
+                    error={upiError || undefined}
+                  />
+                  <Input
+                    label="Display Name on Share Cards"
+                    placeholder={activeVault?.name || 'Your Name'}
+                    value={upiNameInput}
+                    onChange={(e) => setUpiNameInput(e.target.value)}
+                  />
+                </div>
+                <label className="flex items-center gap-2.5 text-xs text-ink cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showShareBranding}
+                    onChange={(e) => setShowShareBranding(e.target.checked)}
+                    className="rounded border-line text-pine focus:ring-pine/30"
+                  />
+                  <span>Show &ldquo;Tracked with GrowLedger&rdquo; footer on shared cards</span>
+                </label>
+                {upiSavedMsg && (
+                  <p className="text-xs font-semibold text-pine-text">{upiSavedMsg}</p>
+                )}
               </div>
 
               {/* Default Startup / Interface Mode */}
@@ -514,6 +601,162 @@ export const SettingsView: React.FC = () => {
                         <span>Customize Accent &amp; Contrast</span>
                       </Button>
                     </div>
+                  </div>
+
+                  {/* Ambient Background & Wallpaper */}
+                  <div className="pt-4 border-t border-line space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="block text-sm font-bold text-ink">
+                          Ambient Background &amp; Wallpaper
+                        </span>
+                        <span className="block text-xs text-muted">
+                          {highContrast
+                            ? 'High-Contrast Mode keeps backgrounds solid for maximum readability.'
+                            : 'Zero-bloat CSS mesh gradients, optional film grain, or a compressed custom photo.'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                      {WALLPAPER_PRESETS.map((preset) => {
+                        const isSelected = wallpaper.preset === preset.id;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            disabled={highContrast}
+                            onClick={() => {
+                              setWallpaperError('');
+                              setWallpaper({ ...wallpaper, preset: preset.id });
+                            }}
+                            className={`text-left rounded-xl border p-2 transition-all cursor-pointer disabled:opacity-50 ${
+                              isSelected
+                                ? 'border-pine ring-2 ring-pine/30 bg-pine-soft/40'
+                                : 'border-line bg-card2 hover:border-pine/50'
+                            }`}
+                          >
+                            <div
+                              className="h-9 w-full rounded-lg border border-line/70 mb-1.5"
+                              style={{
+                                background:
+                                  effectiveTheme === 'dark'
+                                    ? preset.darkPreviewCss
+                                    : preset.lightPreviewCss,
+                              }}
+                            />
+                            <span className="block text-xs font-bold text-ink truncate">
+                              {preset.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+
+                      <label
+                        className={`text-left rounded-xl border p-2 transition-all cursor-pointer flex flex-col justify-between ${
+                          highContrast ? 'opacity-50 pointer-events-none' : ''
+                        } ${
+                          wallpaper.preset === 'custom'
+                            ? 'border-pine ring-2 ring-pine/30 bg-pine-soft/40'
+                            : 'border-dashed border-line bg-card2 hover:border-pine/50'
+                        }`}
+                      >
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onClick={() => markFilePickerOpened()}
+                          onChange={async (e) => {
+                            markFilePickerClosed();
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            try {
+                              setWallpaperError('');
+                              const dataUrl = await compressWallpaperImage(file);
+                              setWallpaper({
+                                ...wallpaper,
+                                preset: 'custom',
+                                customDataUrl: dataUrl,
+                              });
+                            } catch (err) {
+                              setWallpaperError(
+                                err instanceof Error ? err.message : 'Could not load image.'
+                              );
+                            }
+                          }}
+                        />
+                        <div
+                          className="h-9 w-full rounded-lg border border-line/70 mb-1.5 bg-cover bg-center grid place-items-center text-[10px] font-bold text-muted"
+                          style={
+                            wallpaper.customDataUrl
+                              ? { backgroundImage: `url("${wallpaper.customDataUrl}")` }
+                              : undefined
+                          }
+                        >
+                          {!wallpaper.customDataUrl && '+ Photo'}
+                        </div>
+                        <span className="block text-xs font-bold text-ink truncate">
+                          Custom Photo
+                        </span>
+                      </label>
+                    </div>
+
+                    {wallpaperError && (
+                      <p className="text-xs font-semibold text-flare-text">{wallpaperError}</p>
+                    )}
+
+                    {wallpaper.preset !== 'solid' && !highContrast && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <div className="flex items-center gap-1 rounded-xl bg-card2 border border-line p-1">
+                          {(['subtle', 'balanced', 'rich'] as WallpaperIntensity[]).map((level) => (
+                            <button
+                              key={level}
+                              type="button"
+                              onClick={() => setWallpaper({ ...wallpaper, intensity: level })}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-bold capitalize cursor-pointer transition-colors ${
+                                wallpaper.intensity === level
+                                  ? 'bg-pine text-on-accent'
+                                  : 'text-muted hover:text-ink'
+                              }`}
+                            >
+                              {level}
+                            </button>
+                          ))}
+                        </div>
+
+                        <label className="gl-toggle-label flex items-center gap-2 cursor-pointer text-xs font-bold text-ink">
+                          <span>Subtle Film Grain</span>
+                          <span className="relative inline-flex items-center">
+                            <input
+                              type="checkbox"
+                              checked={wallpaper.grain}
+                              onChange={(e) =>
+                                setWallpaper({ ...wallpaper, grain: e.target.checked })
+                              }
+                              className="sr-only peer"
+                            />
+                            <span className="gl-toggle-track w-9 h-5 bg-line rounded-full peer peer-checked:bg-pine transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+                          </span>
+                        </label>
+
+                        {wallpaper.preset === 'custom' && wallpaper.customDataUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWallpaper({
+                                ...wallpaper,
+                                preset: 'solid',
+                                customDataUrl: undefined,
+                              })
+                            }
+                            className="text-xs font-bold text-flare-text hover:underline cursor-pointer"
+                          >
+                            Remove Photo
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

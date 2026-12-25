@@ -178,7 +178,7 @@ export const HealthScoreView: React.FC = () => {
 
   const ratingColor =
     health.score >= 80
-      ? 'text-pine-700 dark:text-pine-400'
+      ? 'text-pine-text'
       : health.score >= 60
       ? 'text-mari-600'
       : health.score >= 40
@@ -253,7 +253,7 @@ export const HealthScoreView: React.FC = () => {
     <div className="space-y-6 w-full max-w-[1600px] mx-auto px-1 sm:px-2 pb-16 anim-fade">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
+        <span className="w-8 h-8 rounded-xl bg-pine-soft border border-pine/25 grid place-items-center text-pine-text">
           <Activity className="w-4 h-4" />
         </span>
         <div>
@@ -330,7 +330,7 @@ export const HealthScoreView: React.FC = () => {
           <div className="flex-1 min-w-0 w-full space-y-4">
             <div>
               <h2 className="font-display font-bold text-sm text-ink flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-pine-600" />
+                <Sparkles className="w-4 h-4 text-pine-text" />
                 <span>Diagnostic Assessment & Key Indicators</span>
               </h2>
               <p className="text-sm text-muted mt-0.5">
@@ -340,15 +340,15 @@ export const HealthScoreView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {/* Strengths */}
-              <div className="rounded-2xl p-4 bg-pine-50/50 dark:bg-pine-950/30 border border-pine-200/60 dark:border-pine-800/40 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-pine-700 dark:text-pine-400">
-                  <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0 text-pine-600" />
+              <div className="rounded-2xl p-4 bg-pine-soft border border-pine/25 space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-pine-text">
+                  <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0 text-pine-text" />
                   <span>Key Strengths</span>
                 </div>
                 <ul className="text-sm text-muted space-y-1.5">
                   {health.keyStrengths.map((s, idx) => (
                     <li key={idx} className="flex items-start gap-1.5 leading-snug">
-                      <span className="text-pine-600 font-bold mt-0.5">•</span>
+                      <span className="text-pine-text font-bold mt-0.5">•</span>
                       <span>{s}</span>
                     </li>
                   ))}
@@ -386,7 +386,7 @@ export const HealthScoreView: React.FC = () => {
             const normalizedScore = Math.min(100, Math.round((dim.score / dim.maxScore) * 100));
             const scoreColor =
               normalizedScore >= 80
-                ? 'text-pine-700 dark:text-pine-400'
+                ? 'text-pine-text'
                 : normalizedScore >= 60
                 ? 'text-mari-600'
                 : 'text-flare-600';
@@ -465,10 +465,10 @@ export const HealthScoreView: React.FC = () => {
                 <span className="text-xs uppercase font-bold text-muted block">Current Score</span>
                 <span className="font-display font-extrabold text-xl text-ink num">{health.score}</span>
               </div>
-              <ArrowRight className="w-4 h-4 text-pine-600" />
+              <ArrowRight className="w-4 h-4 text-pine-text" />
               <div className="text-left">
-                <span className="text-xs uppercase font-bold text-pine-700 dark:text-pine-400 block">Projected Score</span>
-                <span className="font-display font-extrabold text-2xl text-pine-700 dark:text-pine-400 num">{projectedScore}</span>
+                <span className="text-xs uppercase font-bold text-pine-text block">Projected Score</span>
+                <span className="font-display font-extrabold text-2xl text-pine-text num">{projectedScore}</span>
               </div>
             </div>
           </div>
@@ -478,7 +478,7 @@ export const HealthScoreView: React.FC = () => {
             <div className="p-4 rounded-xl border border-line bg-card space-y-2 min-w-0">
               <div className="flex flex-wrap justify-between items-center gap-1 text-xs">
                 <span className="font-bold text-ink">Trim Discretionary Outlays</span>
-                <span className="font-bold text-pine-700 dark:text-pine-400 num">
+                <span className="font-bold text-pine-text num">
                   +{formatCurrency(simReduceSpend, baseCurrency, numberFormat, false)}/mo
                 </span>
               </div>
@@ -561,7 +561,7 @@ export const HealthScoreView: React.FC = () => {
       {/* Industry Financial Benchmarks Comparison */}
       <div className="space-y-3">
         <h2 className="font-display font-bold text-xs uppercase tracking-wider text-muted px-1 flex items-center gap-1.5">
-          <Scale className="w-4 h-4 text-pine-600" />
+          <Scale className="w-4 h-4 text-pine-text" />
           <span>Golden Rule Financial Benchmarks</span>
         </h2>
 
@@ -587,8 +587,8 @@ export const HealthScoreView: React.FC = () => {
                   <span className="text-xs text-amber-700 dark:text-amber-300 block">Wants</span>
                   <span className="text-ink text-xs num">{health.rule503020?.wantsPercent ?? 30}%</span>
                 </div>
-                <div className="p-1.5 rounded-lg bg-pine-50/60 dark:bg-pine-950/40 border border-pine-200/50 dark:border-pine-800/40">
-                  <span className="text-xs text-pine-700 dark:text-pine-300 block">Savings</span>
+                <div className="p-1.5 rounded-lg bg-pine-soft border border-pine/25">
+                  <span className="text-xs text-pine-text block">Savings</span>
                   <span className="text-ink text-xs num">{health.rule503020?.savingsPercent ?? 20}%</span>
                 </div>
               </div>

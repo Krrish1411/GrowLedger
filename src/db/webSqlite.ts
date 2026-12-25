@@ -109,9 +109,19 @@ export class WebSqliteAdapter implements IDatabase {
       } catch {}
     }
 
+    const actualRecordBytes =
+      records.reduce((sum, r) => {
+        const payloadLen =
+          typeof r.ciphertext === 'string'
+            ? r.ciphertext.length
+            : JSON.stringify(r).length;
+        return sum + payloadLen + 128;
+      }, 0) + vaults.reduce((sum, v) => sum + JSON.stringify(v).length, 0);
+
     return {
       engine: 'sqlite-wasm',
-      fileSizeBytes: storageEstimate?.usage,
+      fileSizeBytes: actualRecordBytes,
+      originStorageUsageBytes: storageEstimate?.usage,
       vaultCount: vaults.length,
       recordCount: records.length,
       journalMode: 'MEMORY',

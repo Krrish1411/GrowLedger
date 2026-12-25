@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { useConfirm } from '../context/DialogContext';
 import { DocumentUploadModal } from '../components/documents/DocumentUploadModal';
@@ -7,6 +8,7 @@ import { DocumentFolderModal } from '../components/documents/DocumentFolderModal
 import { GoogleDriveView } from '../components/documents/GoogleDriveView';
 import type { DocumentRecord, LinkedEntityType } from '../types';
 import {
+  ArrowLeft,
   FolderLock,
   FolderPlus,
   Upload,
@@ -15,6 +17,7 @@ import {
 import { DriveToolsModal } from '../components/documents/DriveToolsModal';
 
 export const DocumentsView: React.FC = () => {
+  const navigate = useNavigate();
   const {
     documents,
     documentFolders,
@@ -77,13 +80,23 @@ export const DocumentsView: React.FC = () => {
   };
 
   return (
-    <div className="h-full flex flex-col min-h-0 overflow-hidden w-full max-w-[1750px] mx-auto px-1 sm:px-2 space-y-2.5 anim-fade select-none">
+    <div className="h-full flex flex-col min-h-0 overflow-hidden w-full max-w-[1750px] md:max-w-none mx-auto px-1 sm:px-2 md:px-0 space-y-2.5 md:space-y-0 anim-fade select-none">
       {/* ─────────────────────────────────────────────────────────────
-          TOP APP BAR (Title + Action Buttons)
+          TOP APP BAR (Title + Action Buttons — mobile only; desktop uses full-height Drive sidebar)
       ───────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-3 pt-0.5 shrink-0">
+      <div className="flex md:hidden items-center justify-between gap-3 pt-0.5 shrink-0">
         <div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              title="Back to GrowLedger"
+              aria-label="Back to GrowLedger"
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-xs font-bold text-ink hover:text-pine-text transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-btn bg-pine-soft border border-line grid place-items-center text-pine-text">
               <FolderLock className="w-4 h-4" />
             </span>

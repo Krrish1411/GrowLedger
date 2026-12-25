@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
+import { HoldToConfirmButton } from '../common/HoldToConfirmButton';
 import type { Account, AccountType, PeopleLedgerEntry, Transaction } from '../../types';
 import { getAccountDeleteImpact } from '../../domain/accountLifecycle';
 import { formatCurrency } from '../../utils/formatters';
@@ -324,20 +325,25 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
           <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button
-            type="button"
-            variant={effectiveMode === 'delete_all' || !hasLinkedRecords ? 'danger' : 'primary'}
-            onClick={handleConfirm}
-            disabled={!canSubmit}
-          >
-            {isSubmitting
-              ? 'Processing…'
-              : effectiveMode === 'move'
-              ? 'Move & Delete Account'
-              : effectiveMode === 'delete_all'
-              ? 'Delete Account & Entries'
-              : 'Delete Account'}
-          </Button>
+          {effectiveMode === 'delete_all' || !hasLinkedRecords ? (
+            <HoldToConfirmButton
+              onConfirm={handleConfirm}
+              disabled={!canSubmit || isSubmitting}
+              isLoading={isSubmitting}
+              durationMs={1100}
+              label={effectiveMode === 'delete_all' ? 'Hold to Delete All' : 'Hold to Delete Account'}
+              holdingLabel="Keep holding to delete…"
+            />
+          ) : (
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleConfirm}
+              disabled={!canSubmit}
+            >
+              {isSubmitting ? 'Processing…' : 'Move & Delete Account'}
+            </Button>
+          )}
         </div>
       </div>
     </Modal>

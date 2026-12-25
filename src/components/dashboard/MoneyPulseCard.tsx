@@ -55,6 +55,27 @@ export const MoneyPulseCard: React.FC = () => {
     );
   })();
 
+  const pace = useMemo(() => {
+    const now = new Date();
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const dayOfMonth = Math.max(1, now.getDate());
+    const daysLeft = Math.max(0, daysInMonth - dayOfMonth);
+    const dailyAvgSpend = pulse.thisMonthSpend / dayOfMonth;
+    const projectedMonthSpend = dailyAvgSpend * daysInMonth;
+    const pacePercent = Math.min(100, Math.round((dayOfMonth / daysInMonth) * 100));
+    const overPct =
+      pulse.lastMonthSpend > 0
+        ? Math.round(((projectedMonthSpend - pulse.lastMonthSpend) / pulse.lastMonthSpend) * 100)
+        : 0;
+    const barColor =
+      pulse.lastMonthSpend <= 0 || overPct <= 0
+        ? 'bg-pine'
+        : overPct <= 15
+        ? 'bg-amber-500'
+        : 'bg-flare-500';
+    return { dayOfMonth, daysInMonth, daysLeft, dailyAvgSpend, projectedMonthSpend, pacePercent, barColor };
+  }, [pulse.thisMonthSpend, pulse.lastMonthSpend]);
+
   return (
     <section
       aria-label="Monthly Money Pulse"
@@ -128,6 +149,26 @@ export const MoneyPulseCard: React.FC = () => {
           ))}
         </div>
       )}
+
+      {/* Monthly Daily Burn-Rate & Pace Strip */}
+      <div className="pt-2 border-t border-line/70 space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-semibold">
+          <span className="text-muted">
+            Day {pace.dayOfMonth} of {pace.daysInMonth} · {pace.daysLeft}d left
+          </span>
+          <span className="text-ink num">
+            Avg {formatCompactCurrency(pace.dailyAvgSpend, baseCurrency, numberFormat, isPrivacyMode)}/day
+            {' · '}
+            Est. {formatCompactCurrency(pace.projectedMonthSpend, baseCurrency, numberFormat, isPrivacyMode)}
+          </span>
+        </div>
+        <div className="h-1.5 w-full rounded-full bg-moss overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-[width] duration-300 ease-out ${pace.barColor}`}
+            style={{ width: `${pace.pacePercent}%` }}
+          />
+        </div>
+      </div>
     </section>
   );
 };

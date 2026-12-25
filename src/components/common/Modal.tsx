@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -28,8 +28,10 @@ export const Modal: React.FC<ModalProps> = ({
   preventBackdropClose = false,
   swipeToClose = false,
 }) => {
+  const titleId = useId();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const modalContainerRef = useRef<HTMLDivElement>(null);
+  const previousActiveElementRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -48,11 +50,37 @@ export const Modal: React.FC<ModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
+    previousActiveElementRef.current = document.activeElement as HTMLElement | null;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
         onCloseRef.current();
+        return;
+      }
+
+      if (e.key === 'Tab' && modalContainerRef.current) {
+        const focusable = Array.from(
+          modalContainerRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (e.shiftKey) {
+          if (!active || active === first || !modalContainerRef.current.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !modalContainerRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -81,6 +109,7 @@ export const Modal: React.FC<ModalProps> = ({
     return () => {
       clearTimeout(timer);
       window.removeEventListener('keydown', handleKeyDown, true);
+      previousActiveElementRef.current?.focus();
     };
   }, [isOpen]); // Only depends on isOpen, NOT onClose, preventing focus stealing on re-renders
 
@@ -139,17 +168,18 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby={title ? 'modal-title' : undefined}
+      aria-labelledby={title ? titleId : undefined}
       className="fixed inset-0 z-[100] flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 overflow-hidden modal-contain"
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-150"
+        className="fixed inset-0 bg-black/60 md:backdrop-blur-sm transition-opacity animate-in fade-in duration-150"
         onClick={preventBackdropClose ? undefined : onClose}
         aria-hidden="true"
       />
 
       <div
+        data-modal-panel="true"
         ref={modalContainerRef}
         style={
           swipeToClose && dragY !== 0
@@ -164,7 +194,7 @@ export const Modal: React.FC<ModalProps> = ({
         }
         className={cn(
           'relative z-10 w-full flex flex-col text-left overflow-hidden',
-          'max-h-[96%] sm:max-h-[90%]',
+          'gl-modal-enter max-h-[96%] sm:max-h-[90%]',
           'rounded-t-3xl sm:rounded-2xl',
           'bg-card border border-line shadow-card',
           'p-4 sm:p-6',
@@ -193,7 +223,7 @@ export const Modal: React.FC<ModalProps> = ({
             <div className="pr-4">
               {title && (
                 <h3
-                  id="modal-title"
+                  id={titleId}
                   className="text-base font-bold font-display text-ink tracking-tight"
                 >
                   {title}

@@ -11,6 +11,8 @@ import {
   Folder,
   FolderOpen,
   FolderPlus,
+  PanelLeftClose,
+  PanelLeftOpen,
   Upload,
   Search,
   Grid,
@@ -62,6 +64,7 @@ import { DriveShortcutsModal } from './DriveShortcutsModal';
 import { DriveDesktopWidget } from './DriveDesktopWidget';
 import { DriveToolsModal } from './DriveToolsModal';
 import { DocumentFolderModal } from './DocumentFolderModal';
+import { DriveSidebarTree } from './DriveSidebarTree';
 
 // Helper to render beautiful native Drive folder icons with custom color or Internxt folder SVG
 export const FolderIconBadge: React.FC<{
@@ -165,6 +168,8 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
     updateDocument,
     loadDocumentDataUrl,
     addDocumentFolder,
+    vaultPrefs,
+    updateVaultPrefs,
     transactions,
     accounts,
     assets,
@@ -179,6 +184,24 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
 
   // Navigation section: 'files' | 'recent' | 'starred'
   const [navSection, setNavSection] = useState<'files' | 'recent' | 'starred'>('files');
+  const [isDriveSidebarCollapsed, setIsDriveSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('growledger_drive_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const toggleDriveSidebar = () => {
+    setIsDriveSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('growledger_drive_sidebar_collapsed', String(next));
+      } catch {
+        // ignore storage error
+      }
+      return next;
+    });
+  };
 
   // Multi-selection state (Files & Folders)
   const [selectedDocIds, setSelectedDocIds] = useState<Set<string>>(new Set());
@@ -251,8 +274,11 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
     folder?: DocumentFolder;
   } | null>(null);
 
-  // Starred IDs persisted in localStorage
+  // Starred IDs synced via encrypted vaultPrefs (with localStorage fallback)
   const [starredIds, setStarredIds] = useState<Set<string>>(() => {
+    if (vaultPrefs?.starredDocIds && vaultPrefs.starredDocIds.length > 0) {
+      return new Set(vaultPrefs.starredDocIds);
+    }
     try {
       const saved = localStorage.getItem('khata_starred_docs');
       return saved ? new Set(JSON.parse(saved)) : new Set();
@@ -270,12 +296,14 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
       } else {
         next.add(docId);
       }
+      const nextArr = Array.from(next);
+      void updateVaultPrefs({ starredDocIds: nextArr });
       try {
-        localStorage.setItem('khata_starred_docs', JSON.stringify(Array.from(next)));
+        localStorage.setItem('khata_starred_docs', JSON.stringify(nextArr));
       } catch {}
       return next;
     });
-  }, []);
+  }, [updateVaultPrefs]);
 
   // Map of linked entities for fast O(1) lookup
   const txMap = useMemo(() => new Map(transactions.map((t) => [t.id, t])), [transactions]);
@@ -1166,13 +1194,13 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="flex-1 min-h-0 flex flex-col bg-surface rounded-3xl border border-line/80 shadow-xs overflow-hidden relative select-none"
+      className="flex-1 min-h-0 flex flex-col bg-surface rounded-3xl md:rounded-none border border-line/80 md:border-0 shadow-xs md:shadow-none overflow-hidden relative select-none"
     >
       {/* ─────────────────────────────────────────────────────────────
           DRAG AND DROP OVERLAY (Internxt style)
       ───────────────────────────────────────────────────────────── */}
       {isDraggingOver && (
-        <div className="absolute inset-0 z-50 bg-brand-500/10 backdrop-blur-xs border-2 border-dashed border-brand-500 rounded-3xl flex flex-col items-center justify-center gap-3 anim-fade pointer-events-none">
+        <div className="absolute inset-0 z-50 bg-pine-soft backdrop-blur-xs border-2 border-dashed border-brand-500 rounded-3xl flex flex-col items-center justify-center gap-3 anim-fade pointer-events-none">
           <div className="w-16 h-16 rounded-3xl bg-brand-500 text-white grid place-items-center shadow-lg animate-bounce">
             <Upload className="w-8 h-8" />
           </div>
@@ -1203,7 +1231,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
 
-              <span className="text-xs font-bold text-brand-700 dark:text-brand-300 truncate max-w-[110px] xs:max-w-[150px] sm:max-w-[260px] bg-brand-500/10 border border-brand-500/20 px-2.5 py-1 rounded-xl">
+              <span className="text-xs font-bold text-pine-text truncate max-w-[110px] xs:max-w-[150px] sm:max-w-[260px] bg-pine-soft border border-brand-500/20 px-2.5 py-1 rounded-xl">
                 {selectedFolderIds.size > 0 && selectedDocIds.size === 0
                   ? selectedFolderIds.size === 1 && selectedFolderObj
                     ? selectedFolderObj.name
@@ -1224,7 +1252,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleOpenFolder(selectedFolderId)}
-                    className="p-1.5 rounded-xl hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 rounded-xl hover:bg-pine/20 text-pine-text transition-colors cursor-pointer shrink-0"
                     title="Open Folder (Enter)"
                   >
                     <FolderOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1232,7 +1260,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setFolderToEdit(selectedFolderObj)}
-                    className="p-1.5 rounded-xl hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 rounded-xl hover:bg-pine/20 text-pine-text transition-colors cursor-pointer shrink-0"
                     title="Customize Folder Icon & Color"
                   >
                     <Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1246,7 +1274,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenDoc(primarySelectedDoc.id)}
-                    className="p-1.5 rounded-xl hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 rounded-xl hover:bg-pine/20 text-pine-text transition-colors cursor-pointer shrink-0"
                     title="Attach to Financial Record / View Details"
                   >
                     <Link2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1254,7 +1282,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStartRename(primarySelectedDoc)}
-                    className="p-1.5 rounded-xl hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 rounded-xl hover:bg-pine/20 text-pine-text transition-colors cursor-pointer shrink-0"
                     title="Rename file (F2 / R)"
                   >
                     <Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1267,7 +1295,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadSelected}
-                  className="p-1.5 rounded-xl hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors cursor-pointer shrink-0"
+                  className="p-1.5 rounded-xl hover:bg-pine/20 text-pine-text transition-colors cursor-pointer shrink-0"
                   title="Download selected unencrypted to disk"
                 >
                   <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1281,7 +1309,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   onClick={() => {
                     Array.from(selectedDocIds).forEach((id) => toggleStar(id));
                   }}
-                  className="p-1.5 rounded-xl hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors cursor-pointer shrink-0"
+                  className="p-1.5 rounded-xl hover:bg-pine/20 text-pine-text transition-colors cursor-pointer shrink-0"
                   title="Star / Unstar (S)"
                 >
                   <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1294,7 +1322,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsMoveMenuOpen((prev) => !prev)}
-                    className="p-1.5 rounded-xl hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 rounded-xl hover:bg-pine/20 text-pine-text transition-colors cursor-pointer shrink-0"
                     title="Move to folder"
                   >
                     <Folder className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1332,7 +1360,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopySelected()}
-                className="p-1.5 rounded-xl hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors cursor-pointer shrink-0"
+                className="p-1.5 rounded-xl hover:bg-pine/20 text-pine-text transition-colors cursor-pointer shrink-0"
                 title="Copy selected (Ctrl+C)"
               >
                 <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1342,7 +1370,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleCutSelected()}
-                className="p-1.5 rounded-xl hover:bg-brand-500/20 text-brand-700 dark:text-brand-300 transition-colors cursor-pointer shrink-0"
+                className="p-1.5 rounded-xl hover:bg-pine/20 text-pine-text transition-colors cursor-pointer shrink-0"
                 title="Cut / Move selected (Ctrl+X)"
               >
                 <Scissors className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1381,9 +1409,19 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 type="button"
                 onClick={() => setIsMobileSidebarOpen(true)}
                 className="md:hidden p-1.5 rounded-xl border border-line bg-surface hover:bg-surface-2 text-muted hover:text-ink shadow-2xs mr-0.5 cursor-pointer shrink-0"
-                title="Open Folders and Financial Links"
+                title="Open Folders"
               >
                 <PanelLeft className="w-4 h-4 text-brand-600" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pine-soft hover:bg-pine text-pine-text hover:text-on-accent border border-pine/30 text-xs font-bold transition-colors cursor-pointer shrink-0 mr-1"
+                title="Back to GrowLedger Home"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                <span>Home</span>
               </button>
 
               <button
@@ -1395,7 +1433,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 }}
                 className={`px-2.5 sm:px-3 py-1.5 rounded-xl transition-all shrink-0 ${
                   navSection === 'files' && activeFolderId === 'all' && selectedEntityFilter === 'all'
-                    ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold shadow-2xs'
+                    ? 'bg-pine-soft text-brand-600 dark:text-brand-400 font-bold shadow-2xs'
                     : 'hover:bg-surface-2 text-muted hover:text-ink'
                 }`}
               >
@@ -1433,7 +1471,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               {selectedEntityFilter !== 'all' && (
                 <>
                   <ChevronRight className="w-3.5 h-3.5 text-ink/30 shrink-0" />
-                  <span className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-brand-500/10 text-brand-600 font-bold capitalize border border-brand-500/20 shrink-0">
+                  <span className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-pine-soft text-brand-600 font-bold capitalize border border-brand-500/20 shrink-0">
                     {selectedEntityFilter === 'unlinked' ? 'Unlinked Files' : `${selectedEntityFilter}s`}
                   </span>
                 </>
@@ -1470,11 +1508,11 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
             <div className="flex items-center gap-1.5 shrink-0">
               {/* Explorer Clipboard Paste Button when items copied/cut */}
               {clipboard && (clipboard.docIds.length > 0 || clipboard.folderIds.length > 0) && (
-                <div className="flex items-center gap-1 bg-brand-500/10 border border-brand-500/20 px-2.5 py-1 rounded-xl anim-fade">
+                <div className="flex items-center gap-1 bg-pine-soft border border-brand-500/20 px-2.5 py-1 rounded-xl anim-fade">
                   <button
                     type="button"
                     onClick={() => handlePaste()}
-                    className="flex items-center gap-1.5 text-xs font-bold text-brand-700 dark:text-brand-300 hover:text-brand-800 cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-bold text-pine-text hover:text-brand-800 cursor-pointer"
                     title="Paste into current folder (Ctrl+V)"
                   >
                     <Clipboard className="w-3.5 h-3.5" />
@@ -1483,7 +1521,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setClipboard(null)}
-                    className="p-0.5 rounded text-brand-700/60 hover:text-brand-800 cursor-pointer"
+                    className="p-0.5 rounded text-pine-text/60 hover:text-brand-800 cursor-pointer"
                     title="Clear clipboard"
                   >
                     <X className="w-3 h-3" />
@@ -1611,10 +1649,10 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsDesktopWidgetOpen((prev) => !prev)}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200 dark:border-pine-800 text-pine-700 dark:text-pine-300 text-xs font-bold shadow-2xs hover:bg-pine-100 transition-colors cursor-pointer"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-pine-soft border border-pine/25 text-pine-text text-xs font-bold shadow-2xs hover:bg-pine-soft/80 transition-colors cursor-pointer"
                 title="Open Sovereign Vault Status Tray (W)"
               >
-                <span className="w-2 h-2 rounded-full bg-pine-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-pine animate-pulse" />
                 <span>Vault Tray</span>
               </button>
 
@@ -1624,7 +1662,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 onClick={() => setIsInspectorOpen((prev) => !prev)}
                 className={`p-2 rounded-xl border transition-all shadow-2xs cursor-pointer ${
                   isInspectorOpen
-                    ? 'border-brand-500 bg-brand-500/10 text-brand-600'
+                    ? 'border-brand-500 bg-pine-soft text-brand-600'
                     : 'border-line bg-surface hover:bg-surface-2 text-muted hover:text-ink'
                 }`}
                 title="Toggle Details Inspector (I)"
@@ -1654,8 +1692,174 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
             LEFT SIDEBAR (Internxt Drive Nav & Financial Link Filters)
         ─────────────────────────────────────────────────────────── */}
         {/* Desktop Sidebar */}
-        <div className="hidden md:flex w-60 xl:w-64 shrink-0 border-r border-line bg-surface flex-col justify-between overflow-y-auto custom-scrollbar p-3 space-y-4">
+        <div
+          className={`hidden md:flex shrink-0 border-r border-line bg-card/95 flex-col overflow-y-auto custom-scrollbar transition-[width] duration-200 ease-out ${
+            isDriveSidebarCollapsed ? 'md:w-[64px] px-2 py-3 items-center' : 'w-64 p-3 justify-between space-y-4'
+          }`}
+        >
+          {isDriveSidebarCollapsed ? (
+            <div className="flex flex-col items-center gap-2.5 w-full">
+              <button
+                type="button"
+                onClick={toggleDriveSidebar}
+                title="Expand Drive sidebar"
+                aria-label="Expand Drive sidebar"
+                className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink hover:text-pine-text flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <PanelLeftOpen className="w-4 h-4" />
+              </button>
+              <div className="w-7 border-t border-line/70 my-0.5" />
+              <button
+                type="button"
+                onClick={onUploadClick}
+                title="Upload Document"
+                aria-label="Upload Document"
+                className="w-10 h-10 rounded-xl bg-pine hover:bg-pine-strong text-on-accent flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+              >
+                <Upload className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onNewFolderClick}
+                title="New Folder"
+                aria-label="New Folder"
+                className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink hover:text-pine-text flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <FolderPlus className="w-4 h-4" />
+              </button>
+              <div className="w-7 border-t border-line/70 my-0.5" />
+              <button
+                type="button"
+                onClick={() => {
+                  setNavSection('files');
+                  onSelectFolder('all');
+                  onSelectEntityFilter('all');
+                }}
+                title="All Documents"
+                aria-label="All Documents"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                  navSection === 'files' && activeFolderId === 'all' && selectedEntityFilter === 'all'
+                    ? 'bg-pine-soft text-pine-text border border-pine/30'
+                    : 'text-muted hover:bg-card2 hover:text-ink'
+                }`}
+              >
+                <FolderLock className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNavSection('recent');
+                  onSelectFolder('all');
+                  onSelectEntityFilter('all');
+                }}
+                title="Recent Files"
+                aria-label="Recent Files"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                  navSection === 'recent'
+                    ? 'bg-pine-soft text-pine-text border border-pine/30'
+                    : 'text-muted hover:bg-card2 hover:text-ink'
+                }`}
+              >
+                <Clock className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNavSection('starred');
+                  onSelectFolder('all');
+                  onSelectEntityFilter('all');
+                }}
+                title="Starred Files"
+                aria-label="Starred Files"
+                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                  navSection === 'starred'
+                    ? 'bg-pine-soft text-pine-text border border-pine/30'
+                    : 'text-muted hover:bg-card2 hover:text-ink'
+                }`}
+              >
+                <Star className="w-4 h-4" />
+              </button>
+              <div className="w-7 border-t border-line/70 my-0.5 shrink-0" />
+              <div className="flex-1 overflow-y-auto flex flex-col items-center gap-1.5 w-full custom-scrollbar">
+                {folders.map((f) => {
+                  const count = documents.filter((d) => d.folderId === f.id).length;
+                  const isActive = activeFolderId === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => {
+                        setNavSection('files');
+                        onSelectEntityFilter('all');
+                        onSelectFolder(f.id);
+                      }}
+                      title={`${f.name} (${count} files)`}
+                      aria-label={`${f.name} (${count} files)`}
+                      className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                        isActive
+                          ? 'bg-pine-soft text-pine-text border border-pine/30 ring-1 ring-pine/30'
+                          : 'text-muted hover:bg-card2 hover:text-ink'
+                      }`}
+                    >
+                      <Folder className="w-4 h-4" style={f.color ? { color: f.color } : undefined} />
+                      {count > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-card2 border border-line text-ink text-[9px] font-bold flex items-center justify-center leading-none">
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="w-7 border-t border-line/70 my-0.5 shrink-0" />
+              <button
+                type="button"
+                onClick={toggleDriveSidebar}
+                title="Vault Storage — click to expand details"
+                aria-label="Vault Storage — click to expand details"
+                className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-pine-text flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                <Database className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <>
           <div className="space-y-4">
+            {/* Studio Navigation Header */}
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-line/70">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-ink px-1 truncate">
+                Document Drive
+              </span>
+              <button
+                type="button"
+                onClick={toggleDriveSidebar}
+                title="Collapse Drive sidebar"
+                aria-label="Collapse Drive sidebar"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-transparent hover:border-line hover:bg-card2 text-muted hover:text-ink transition-colors cursor-pointer shrink-0"
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={onUploadClick}
+                className="px-2.5 py-2 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload</span>
+              </button>
+              <button
+                type="button"
+                onClick={onNewFolderClick}
+                className="px-2.5 py-2 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <FolderPlus className="w-3.5 h-3.5" />
+                <span>Folder</span>
+              </button>
+            </div>
+
             {/* Primary navigation */}
             <div className="space-y-1">
               <button
@@ -1667,7 +1871,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   navSection === 'files' && activeFolderId === 'all' && selectedEntityFilter === 'all'
-                    ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold'
+                    ? 'bg-pine-soft text-brand-600 dark:text-brand-400 font-bold'
                     : 'text-muted hover:bg-surface-2 hover:text-ink'
                 }`}
               >
@@ -1687,7 +1891,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   navSection === 'recent'
-                    ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold'
+                    ? 'bg-pine-soft text-brand-600 dark:text-brand-400 font-bold'
                     : 'text-muted hover:bg-surface-2 hover:text-ink'
                 }`}
               >
@@ -1706,7 +1910,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 }}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   navSection === 'starred'
-                    ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold'
+                    ? 'bg-pine-soft text-brand-600 dark:text-brand-400 font-bold'
                     : 'text-muted hover:bg-surface-2 hover:text-ink'
                 }`}
               >
@@ -1718,170 +1922,74 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               </button>
             </div>
 
-            {/* Financial Link Filters (Where & What Is Linked) */}
+            {/* MY FOLDERS (User-Created Folders Only) */}
             <div className="space-y-1 pt-2 border-t border-line/60">
-              <span className="px-3 py-1 text-xs font-bold text-muted uppercase tracking-wider block">
-                Financial Links
-              </span>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('all')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'all'
-                    ? 'bg-brand-500/10 text-brand-600 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <span>All Documents</span>
-                <span className="text-xs font-mono text-muted">{documents.length}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('transaction')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'transaction'
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Receipt className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Receipts (Txs)</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'transaction' || d.links?.some((l) => l.entityType === 'transaction')).length}
+              <div className="flex items-center justify-between px-3 py-1">
+                <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
+                  MY FOLDERS
                 </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={onNewFolderClick}
+                  title="New Folder"
+                  aria-label="New Folder"
+                  className="p-0.5 rounded hover:bg-card2 text-muted hover:text-pine-text cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('asset')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'asset'
-                    ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Landmark className="w-3.5 h-3.5 text-blue-500" />
-                  <span>Deeds (Assets)</span>
+              {folders.length === 0 ? (
+                <div className="px-3 py-2 text-xs text-muted">
+                  No folders yet.{' '}
+                  <button
+                    type="button"
+                    onClick={onNewFolderClick}
+                    className="font-bold text-pine-text hover:underline cursor-pointer"
+                  >
+                    + New Folder
+                  </button>
                 </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'asset' || d.links?.some((l) => l.entityType === 'asset')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('liability')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'liability'
-                    ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="w-3.5 h-3.5 text-rose-500" />
-                  <span>Loans (Debts)</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'liability' || d.links?.some((l) => l.entityType === 'liability')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('account')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'account'
-                    ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Landmark className="w-3.5 h-3.5 text-indigo-500" />
-                  <span>Bank KYC</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'account' || d.links?.some((l) => l.entityType === 'account')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('note')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'note'
-                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <StickyNote className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Vault Notes</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'note' || d.links?.some((l) => l.entityType === 'note')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('people')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'people'
-                    ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Users className="w-3.5 h-3.5 text-purple-500" />
-                  <span>People Ledger</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'people' || d.links?.some((l) => l.entityType === 'people')).length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('goal')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'goal'
-                    ? 'bg-teal-500/10 text-teal-700 dark:text-teal-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Target className="w-3.5 h-3.5 text-teal-500" />
-                  <span>Savings Goals</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => d.linkedType === 'goal' || d.links?.some((l) => l.entityType === 'goal')).length}
-                </span>
-              </button>
-
-              {/* Unlinked / Orphaned Documents Filter */}
-              <button
-                type="button"
-                onClick={() => onSelectEntityFilter('unlinked')}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                  selectedEntityFilter === 'unlinked'
-                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold'
-                    : 'text-muted hover:bg-surface-2 hover:text-ink'
-                }`}
-                title="Documents not linked to any financial transaction or asset"
-              >
-                <div className="flex items-center gap-2">
-                  <Unlink className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Unlinked Files</span>
-                </div>
-                <span className="text-xs font-mono text-muted">
-                  {documents.filter((d) => (!d.linkedType || d.linkedType === 'none') && (!d.links || d.links.length === 0)).length}
-                </span>
-              </button>
+              ) : (
+                folders.map((f) => {
+                  const count = documents.filter((d) => d.folderId === f.id).length;
+                  const isActive = activeFolderId === f.id;
+                  return (
+                    <div
+                      key={f.id}
+                      onClick={() => {
+                        setNavSection('files');
+                        onSelectEntityFilter('all');
+                        onSelectFolder(f.id);
+                      }}
+                      className={`group w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-pine-soft text-pine-text font-bold border border-pine/30'
+                          : 'text-muted hover:bg-surface-2 hover:text-ink border border-transparent'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0 truncate">
+                        <Folder className="w-3.5 h-3.5 shrink-0" style={f.color ? { color: f.color } : undefined} />
+                        <span className="truncate">{f.name}</span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-xs font-mono text-muted tabular-nums">{count}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteFolder?.(f.id);
+                          }}
+                          title="Delete folder"
+                          className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted hover:text-rose-500 transition-opacity cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
 
@@ -1895,13 +2003,15 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
               }}
             />
           </div>
+            </>
+          )}
         </div>
 
         {/* Mobile Slide-Over Sidebar Drawer */}
         {isMobileSidebarOpen && (
           <div className="fixed inset-0 z-50 md:hidden flex">
             <div
-              className="fixed inset-0 bg-black/50 backdrop-blur-xs animate-in fade-in"
+              className="fixed inset-0 bg-black/60 md:bg-black/50 md:backdrop-blur-xs animate-in fade-in"
               onClick={() => setIsMobileSidebarOpen(false)}
             />
             <div className="relative w-72 max-w-[85vw] bg-surface h-full z-10 flex flex-col justify-between overflow-y-auto custom-scrollbar p-4 space-y-4 shadow-2xl border-r border-line animate-in slide-in-from-left duration-200">
@@ -1931,7 +2041,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                     }}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       navSection === 'files' && activeFolderId === 'all' && selectedEntityFilter === 'all'
-                        ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold'
+                        ? 'bg-pine-soft text-brand-600 dark:text-brand-400 font-bold'
                         : 'text-muted hover:bg-surface-2 hover:text-ink'
                     }`}
                   >
@@ -1952,7 +2062,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                     }}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       navSection === 'recent'
-                        ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold'
+                        ? 'bg-pine-soft text-brand-600 dark:text-brand-400 font-bold'
                         : 'text-muted hover:bg-surface-2 hover:text-ink'
                     }`}
                   >
@@ -1972,7 +2082,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                     }}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                       navSection === 'starred'
-                        ? 'bg-brand-500/10 text-brand-600 dark:text-brand-400 font-bold'
+                        ? 'bg-pine-soft text-brand-600 dark:text-brand-400 font-bold'
                         : 'text-muted hover:bg-surface-2 hover:text-ink'
                     }`}
                   >
@@ -1984,195 +2094,68 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   </button>
                 </div>
 
-                {/* Financial Link Filters */}
+                {/* MY FOLDERS (User-Created Folders Only) */}
                 <div className="space-y-1 pt-2 border-t border-line/60">
-                  <span className="px-3 py-1 text-xs font-bold text-muted uppercase tracking-wider block">
-                    Financial Links
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('all');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'all'
-                        ? 'bg-brand-500/10 text-brand-600 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <span>All Documents</span>
-                    <span className="text-xs font-mono text-muted">{documents.length}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('transaction');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'transaction'
-                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Receipt className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Receipts (Txs)</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'transaction' || d.links?.some((l) => l.entityType === 'transaction')).length}
+                  <div className="flex items-center justify-between px-3 py-1">
+                    <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
+                      MY FOLDERS
                     </span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileSidebarOpen(false);
+                        onNewFolderClick();
+                      }}
+                      title="New Folder"
+                      className="p-0.5 rounded hover:bg-card2 text-muted hover:text-pine-text cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('asset');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'asset'
-                        ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Landmark className="w-3.5 h-3.5 text-blue-500" />
-                      <span>Deeds (Assets)</span>
+                  {folders.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-muted">
+                      No folders yet.{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMobileSidebarOpen(false);
+                          onNewFolderClick();
+                        }}
+                        className="font-bold text-pine-text hover:underline cursor-pointer"
+                      >
+                        + New Folder
+                      </button>
                     </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'asset' || d.links?.some((l) => l.entityType === 'asset')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('liability');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'liability'
-                        ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="w-3.5 h-3.5 text-rose-500" />
-                      <span>Loans (Debts)</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'liability' || d.links?.some((l) => l.entityType === 'liability')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('account');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'account'
-                        ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Landmark className="w-3.5 h-3.5 text-indigo-500" />
-                      <span>Bank KYC</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'account' || d.links?.some((l) => l.entityType === 'account')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('note');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'note'
-                        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <StickyNote className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Vault Notes</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'note' || d.links?.some((l) => l.entityType === 'note')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('people');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'people'
-                        ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Users className="w-3.5 h-3.5 text-purple-500" />
-                      <span>People Ledger</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'people' || d.links?.some((l) => l.entityType === 'people')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('goal');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'goal'
-                        ? 'bg-teal-500/10 text-teal-700 dark:text-teal-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Target className="w-3.5 h-3.5 text-teal-500" />
-                      <span>Savings Goals</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => d.linkedType === 'goal' || d.links?.some((l) => l.entityType === 'goal')).length}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectEntityFilter('unlinked');
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                      selectedEntityFilter === 'unlinked'
-                        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold'
-                        : 'text-muted hover:bg-surface-2 hover:text-ink'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Unlink className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Unlinked Files</span>
-                    </div>
-                    <span className="text-xs font-mono text-muted">
-                      {documents.filter((d) => (!d.linkedType || d.linkedType === 'none') && (!d.links || d.links.length === 0)).length}
-                    </span>
-                  </button>
+                  ) : (
+                    folders.map((f) => {
+                      const count = documents.filter((d) => d.folderId === f.id).length;
+                      const isActive = activeFolderId === f.id;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => {
+                            setNavSection('files');
+                            onSelectEntityFilter('all');
+                            onSelectFolder(f.id);
+                            setIsMobileSidebarOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
+                            isActive
+                              ? 'bg-pine-soft text-pine-text font-bold border border-pine/30'
+                              : 'text-muted hover:bg-surface-2 hover:text-ink border border-transparent'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0 truncate">
+                            <Folder className="w-3.5 h-3.5 shrink-0" style={f.color ? { color: f.color } : undefined} />
+                            <span className="truncate">{f.name}</span>
+                          </div>
+                          <span className="text-xs font-mono text-muted tabular-nums">{count}</span>
+                        </button>
+                      );
+                    })
+                  )}
                 </div>
               </div>
 
@@ -2296,7 +2279,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                 <button
                   type="button"
                   onClick={onNewFolderClick}
-                  className="text-xs text-brand-600 hover:text-brand-700 font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-xs text-brand-600 hover:text-pine-strong font-bold flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>New Folder</span>
@@ -2337,7 +2320,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                         isDropTarget
                           ? 'border-brand-500 bg-brand-500/20 ring-2 ring-brand-500 scale-[1.02] shadow-md'
                           : isSelected
-                          ? 'border-brand-500 bg-brand-500/10 ring-2 ring-brand-500/40 shadow-xs'
+                          ? 'border-brand-500 bg-pine-soft ring-2 ring-brand-500/40 shadow-xs'
                           : 'border-line bg-card hover:border-brand-500/50 hover:shadow-xs'
                       } ${isCut ? 'opacity-50 border-dashed border-brand-500/60' : ''}`}
                       title={`Double-click or press Enter to open: ${folder.name}`}
@@ -2402,7 +2385,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   className="p-3.5 rounded-2xl border border-dashed border-line hover:border-brand-500/60 bg-card/50 hover:bg-brand-500/5 transition-all cursor-pointer flex items-center gap-3 text-muted hover:text-brand-600 group text-left min-h-[68px]"
                   title="Create a new folder"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-surface-2 group-hover:bg-brand-500/10 grid place-items-center text-muted group-hover:text-brand-600 transition-colors shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-surface-2 group-hover:bg-pine-soft grid place-items-center text-muted group-hover:text-brand-600 transition-colors shrink-0">
                     <Plus className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -2503,7 +2486,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                         }}
                         className={`p-1 rounded-lg bg-surface/90 backdrop-blur-xs shadow-2xs transition-all pointer-events-auto cursor-pointer ${
                           isSelected
-                            ? 'opacity-100 text-brand-600 bg-brand-500/10'
+                            ? 'opacity-100 text-brand-600 bg-pine-soft'
                             : 'opacity-0 group-hover:opacity-100 text-muted hover:text-ink'
                         }`}
                         title="Select (Ctrl+Click)"
@@ -2692,7 +2675,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                             isDropTarget
                               ? 'bg-brand-500/20 ring-1 ring-brand-500'
                               : isSelected
-                              ? 'bg-brand-500/10'
+                              ? 'bg-pine-soft'
                               : 'hover:bg-surface-2/60'
                           } ${isCut ? 'opacity-50' : ''}`}
                           title={`Double-click or press Enter to open: ${folder.name}`}
@@ -2784,7 +2767,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                           setContextMenu({ x: e.clientX, y: e.clientY, doc });
                         }}
                         className={`group transition-colors cursor-pointer ${
-                          isSelected ? 'bg-brand-500/10' : 'hover:bg-surface-2/60'
+                          isSelected ? 'bg-pine-soft' : 'hover:bg-surface-2/60'
                         } ${isCut ? 'opacity-50' : ''}`}
                       >
                         {/* Checkbox column */}
@@ -3068,7 +3051,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenDoc(primarySelectedDoc.id)}
-                            className="px-2.5 py-1 rounded-lg bg-brand-500/10 hover:bg-brand-500/20 text-brand-600 dark:text-brand-400 font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-pine-soft hover:bg-pine/20 text-brand-600 dark:text-brand-400 font-bold flex items-center gap-1 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                             <span>Attach</span>
@@ -3469,7 +3452,7 @@ export const GoogleDriveView: React.FC<GoogleDriveViewProps> = ({
                   <span>
                     {clipboard.action === 'cut' ? 'Ready to move' : 'Copied to clipboard'}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-brand-500/10 text-brand-700 dark:text-brand-300 text-xs font-mono font-semibold">
+                  <span className="px-1.5 py-0.5 rounded-md bg-pine-soft text-pine-text text-xs font-mono font-semibold">
                     {clipboard.docIds.length + clipboard.folderIds.length}{' '}
                     {clipboard.docIds.length + clipboard.folderIds.length === 1 ? 'item' : 'items'}
                   </span>

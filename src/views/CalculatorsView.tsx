@@ -1171,7 +1171,7 @@ export const CalculatorsView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 space-y-5 p-5 rounded-2xl bg-card border border-line shadow-xs">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted border-b border-line pb-2 flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4 text-pine-600" />
+              <TrendingUp className="w-4 h-4 text-pine-text" />
               <span>SIP Parameters</span>
             </h3>
 
@@ -1204,7 +1204,7 @@ export const CalculatorsView: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-semibold">
                 <span className="text-muted">Expected Rate of Return (p.a.)</span>
-                <span className="font-mono text-pine-700 dark:text-pine-400 font-bold">{sipRate}%</span>
+                <span className="font-mono text-pine-text font-bold">{sipRate}%</span>
               </div>
               <input
                 type="range"
@@ -1244,7 +1244,7 @@ export const CalculatorsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 space-y-4 p-5 sm:p-6 rounded-2xl bg-pine-50/60 dark:bg-pine-950/20 border border-pine-200 dark:border-pine-800/60 flex flex-col justify-between min-w-0 overflow-hidden">
+          <div className="lg:col-span-7 space-y-4 p-5 sm:p-6 rounded-2xl bg-pine-soft border border-pine/25 flex flex-col justify-between min-w-0 overflow-hidden">
             <div className="min-w-0">
               <span className="text-xs font-bold uppercase tracking-wider text-pine-800 dark:text-pine-300 block">
                 Projected Maturity Wealth
@@ -1263,8 +1263,8 @@ export const CalculatorsView: React.FC = () => {
                 </div>
               </div>
               <div className="p-4 rounded-xl bg-card border border-line min-w-0 overflow-hidden">
-                <span className="text-xs text-pine-700 dark:text-pine-400 font-medium block">Estimated Returns</span>
-                <div className="font-display font-extrabold num-card num text-pine-700 dark:text-pine-400 mt-0.5">
+                <span className="text-xs text-pine-text font-medium block">Estimated Returns</span>
+                <div className="font-display font-extrabold num-card num text-pine-text mt-0.5">
                   +{formatCurrency(sipResults.wealthGain, baseCurrency, numberFormat, isPrivacyMode)}
                 </div>
               </div>
@@ -1300,7 +1300,7 @@ export const CalculatorsView: React.FC = () => {
             {/* Input Parameters */}
             <div className="lg:col-span-5 space-y-4 p-5 rounded-2xl bg-card border border-line shadow-xs">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted border-b border-line pb-2 flex items-center gap-1.5">
-                <CreditCard className="w-4 h-4 text-pine-600" />
+                <CreditCard className="w-4 h-4 text-pine-text" />
                 <span>Loan &amp; Prepayment Setup</span>
               </h3>
 
@@ -1364,7 +1364,7 @@ export const CalculatorsView: React.FC = () => {
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                     <span>Extra Monthly Prepayment</span>
                   </span>
-                  <span className="font-mono text-pine-700 dark:text-pine-400 font-bold">
+                  <span className="font-mono text-pine-text font-bold">
                     {formatCurrency(loanPrepaymentMonthly, baseCurrency, numberFormat, isPrivacyMode)}
                   </span>
                 </div>
@@ -1446,7 +1446,7 @@ export const CalculatorsView: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
               <div>
                 <h3 className="font-display font-extrabold text-sm text-ink flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-pine-600" />
+                  <Calendar className="w-4 h-4 text-pine-text" />
                   <span>Amortization Repayment Schedule</span>
                 </h3>
                 <span className="text-xs text-muted">
@@ -1504,7 +1504,7 @@ export const CalculatorsView: React.FC = () => {
                           <td className="py-2 px-3 text-right text-ink">
                             {formatCurrency(row.emiPaid, baseCurrency, numberFormat, isPrivacyMode)}
                           </td>
-                          <td className="py-2 px-3 text-right text-pine-700 dark:text-pine-400 font-semibold">
+                          <td className="py-2 px-3 text-right text-pine-text font-semibold">
                             {formatCurrency(row.principalPaid, baseCurrency, numberFormat, isPrivacyMode)}
                           </td>
                           <td className="py-2 px-3 text-right text-flare-600">
@@ -1529,7 +1529,7 @@ export const CalculatorsView: React.FC = () => {
                           <td className="py-2 px-3 text-right text-ink">
                             {formatCurrency(row.emi, baseCurrency, numberFormat, isPrivacyMode)}
                           </td>
-                          <td className="py-2 px-3 text-right text-pine-700 dark:text-pine-400 font-semibold">
+                          <td className="py-2 px-3 text-right text-pine-text font-semibold">
                             {formatCurrency(row.principal, baseCurrency, numberFormat, isPrivacyMode)}
                           </td>
                           <td className="py-2 px-3 text-right text-flare-600">
@@ -1559,7 +1559,7 @@ export const CalculatorsView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 space-y-4 p-5 rounded-2xl bg-card border border-line shadow-xs">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted border-b border-line pb-2 flex items-center gap-1.5">
-              <Layers className="w-4 h-4 text-pine-600" />
+              <Layers className="w-4 h-4 text-pine-text" />
               <span>Step-Up SIP Parameters</span>
             </h3>
 
@@ -1600,7 +1600,7 @@ export const CalculatorsView: React.FC = () => {
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-semibold">
                 <span className="text-muted">Expected Rate of Return (Starts 0%)</span>
-                <span className="font-mono text-pine-700 dark:text-pine-400 font-bold">{stepUpRate}%</span>
+                <span className="font-mono text-pine-text font-bold">{stepUpRate}%</span>
               </div>
               <input
                 type="range"
@@ -1635,7 +1635,7 @@ export const CalculatorsView: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-wider text-pine-800 dark:text-pine-300 block">
                 Step-Up SIP Maturity Wealth
               </span>
-              <div className="font-display font-black num-hero text-pine-700 dark:text-pine-300 num mt-1">
+              <div className="font-display font-black num-hero text-pine-text num mt-1">
                 {formatCurrency(stepUpResults.maturity, baseCurrency, numberFormat, isPrivacyMode)}
               </div>
             </div>
@@ -1660,8 +1660,8 @@ export const CalculatorsView: React.FC = () => {
                 </span>
               </div>
               <div className="p-3.5 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
-                <span className="text-xs text-pine-700 dark:text-pine-400 font-semibold block">Compound Gain</span>
-                <span className="font-display font-bold num-card num text-pine-700 dark:text-pine-400 block mt-0.5">
+                <span className="text-xs text-pine-text font-semibold block">Compound Gain</span>
+                <span className="font-display font-bold num-card num text-pine-text block mt-0.5">
                   +{formatCurrency(stepUpResults.wealthGain, baseCurrency, numberFormat, isPrivacyMode)}
                 </span>
               </div>
@@ -1677,7 +1677,7 @@ export const CalculatorsView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 space-y-4 p-5 rounded-2xl bg-card border border-line shadow-xs">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted border-b border-line pb-2 flex items-center gap-1.5">
-              <PieChart className="w-4 h-4 text-pine-600" />
+              <PieChart className="w-4 h-4 text-pine-text" />
               <span>Lumpsum Investment</span>
             </h3>
 
@@ -1702,7 +1702,7 @@ export const CalculatorsView: React.FC = () => {
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-semibold">
                 <span className="text-muted">Expected Return Rate (0% to 30%)</span>
-                <span className="font-mono text-pine-700 dark:text-pine-400 font-bold">{lumpRate}%</span>
+                <span className="font-mono text-pine-text font-bold">{lumpRate}%</span>
               </div>
               <input
                 type="range"
@@ -1748,8 +1748,8 @@ export const CalculatorsView: React.FC = () => {
                 </span>
               </div>
               <div className="p-3.5 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
-                <span className="text-xs text-pine-700 dark:text-pine-400 font-semibold block">Total Growth</span>
-                <span className="font-display font-bold num-card num text-pine-700 dark:text-pine-400 block mt-0.5">
+                <span className="text-xs text-pine-text font-semibold block">Total Growth</span>
+                <span className="font-display font-bold num-card num text-pine-text block mt-0.5">
                   +{formatCurrency(lumpResults.wealthGain, baseCurrency, numberFormat, isPrivacyMode)}
                 </span>
               </div>
@@ -1765,7 +1765,7 @@ export const CalculatorsView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 space-y-4 p-5 rounded-2xl bg-card border border-line shadow-xs">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted border-b border-line pb-2 flex items-center gap-1.5">
-              <ArrowDownRight className="w-4 h-4 text-pine-600" />
+              <ArrowDownRight className="w-4 h-4 text-pine-text" />
               <span>SWP Parameters</span>
             </h3>
 
@@ -1808,7 +1808,7 @@ export const CalculatorsView: React.FC = () => {
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-semibold">
                 <span className="text-muted">Portfolio Return Rate (0% to 25%)</span>
-                <span className="font-mono text-pine-700 dark:text-pine-400 font-bold">{swpRate}%</span>
+                <span className="font-mono text-pine-text font-bold">{swpRate}%</span>
               </div>
               <input
                 type="range"
@@ -1950,7 +1950,7 @@ export const CalculatorsView: React.FC = () => {
               </div>
               <div className="p-3.5 rounded-xl bg-moss border border-line min-w-0 overflow-hidden">
                 <span className="text-xs text-muted font-semibold block">Survival Runway Today</span>
-                <span className="font-display font-extrabold num-card text-pine-700 dark:text-pine-400 block mt-0.5">
+                <span className="font-display font-extrabold num-card text-pine-text block mt-0.5">
                   {fireResults.currentRunwayMonths} Mos
                 </span>
               </div>

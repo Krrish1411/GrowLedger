@@ -20,23 +20,23 @@ export default {
         muted: 'var(--muted)',
         line: 'var(--line)',
 
-        // Emerald / Pine (or Neel / Gulal primary accent)
+        // Emerald / Pine (or Neel / Gulal / Custom primary accent)
         pine: {
           DEFAULT: 'var(--pine)',
           strong: 'var(--pine-strong)',
           soft: 'var(--pine-soft)',
           text: 'var(--pine-text)',
-          50: '#eef7f1',
-          100: '#d9eee2',
-          200: '#b3dcc6',
-          300: '#86c5a5',
-          400: '#4fa881',
-          500: '#228a61',
+          50: 'var(--pine-soft)',
+          100: 'var(--pine-soft)',
+          200: 'color-mix(in srgb, var(--pine) 25%, var(--card))',
+          300: 'color-mix(in srgb, var(--pine) 45%, var(--card))',
+          400: 'var(--pine)',
+          500: 'var(--pine)',
           600: 'var(--pine)',
           700: 'var(--pine-strong)',
-          800: '#0b3d2e',
-          900: '#082d22',
-          950: '#052018',
+          800: 'var(--pine-strong)',
+          900: 'var(--pine-strong)',
+          950: 'var(--pine-soft)',
         },
         'on-accent': 'var(--on-accent, #ffffff)',
 
@@ -99,10 +99,10 @@ export default {
         // Legacy brand accent aliases mapped to active primary accent tokens
         brand: {
           DEFAULT: 'var(--pine)',
-          50: '#eef7f1',
+          50: 'var(--pine-soft)',
           100: 'var(--pine-soft)',
-          200: '#b3dcc6',
-          300: '#86c5a5',
+          200: 'color-mix(in srgb, var(--pine) 25%, var(--card))',
+          300: 'color-mix(in srgb, var(--pine) 45%, var(--card))',
           400: 'var(--pine-text)',
           500: 'var(--pine)',
           600: 'var(--pine)',

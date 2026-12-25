@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useVault } from '../context/VaultContext';
 import { markFilePickerOpened, markFilePickerClosed } from '../utils/filePickerGuard';
 import { usePrivacy } from '../context/PrivacyContext';
@@ -12,12 +13,16 @@ import { processAttachmentFile } from '../utils/compression';
 import type { VaultNote, NoteFolder, NoteAttachment } from '../types';
 import {
   Search,
+  ArrowLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Folder,
   FolderPlus,
   ChevronRight,
   ChevronDown,
   ChevronLeft,
   FileText,
+  StickyNote,
   Plus,
   Lock,
   Pin,
@@ -50,6 +55,25 @@ import { renderMarkdown } from '../utils/markdown';
 const EMOJI_OPTIONS = ['📝', '💡', '📌', '📑', '📊', '💰', '🛡️', '⚡', '🎯', '🏦', '📜', '⚖️'];
 
 export const NotesView: React.FC = () => {
+  const navigate = useNavigate();
+  const [isNotesSidebarCollapsed, setIsNotesSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('growledger_notes_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const toggleNotesSidebar = () => {
+    setIsNotesSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('growledger_notes_sidebar_collapsed', String(next));
+      } catch {
+        // ignore storage error
+      }
+      return next;
+    });
+  };
   const { notes, folders, addNote, updateNote, deleteNote, addFolder, deleteFolder } = useVault();
   const { isPrivacyMode } = usePrivacy();
   const { toast } = useToast();
@@ -59,12 +83,12 @@ export const NotesView: React.FC = () => {
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
 
   // Expanded folders in the tree
-  const [expandedFolderIds, setExpandedFolderIds] = useState<Set<string>>(new Set(['general', 'all']));
+  const [expandedFolderIds, setExpandedFolderIds] = useState<Set<string>>(new Set(['all']));
 
   // Editor states
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [folderId, setFolderId] = useState('general');
+  const [folderId, setFolderId] = useState('all');
   const [isPinned, setIsPinned] = useState(false);
   const [color, setColor] = useState('#64748b');
   const [icon, setIcon] = useState('📝');
@@ -82,6 +106,8 @@ export const NotesView: React.FC = () => {
   const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [newFolderIcon, setNewFolderIcon] = useState('📁');
+  const [newFolderParentId, setNewFolderParentId] = useState<string | undefined>(undefined);
+  const [isAllNotesExpanded, setIsAllNotesExpanded] = useState(true);
   const [viewingAttachment, setViewingAttachment] = useState<NoteAttachment | null>(null);
 
   // In-App Confirmation Pop-ups (Desktop & Mobile safe, zero window.confirm)
@@ -134,7 +160,7 @@ export const NotesView: React.FC = () => {
 
   // Current folder object
   const currentFolder = useMemo(() => {
-    return allFolders.find((f) => f.id === folderId) || allFolders[0] || { id: 'general', name: 'Personal Memos', icon: 'Sparkles' };
+    return allFolders.find((f) => f.id === folderId) || { id: 'all', name: 'All Notes (No Folder)', icon: 'Layers' };
   }, [allFolders, folderId]);
 
   // Filter notes by search and selection
@@ -165,7 +191,7 @@ export const NotesView: React.FC = () => {
         lastSavedUpdatedAtRef.current = activeNote.updatedAt;
         setTitle(activeNote.title || '');
         setContent(activeNote.content || '');
-        setFolderId(activeNote.folderId || 'general');
+        setFolderId(activeNote.folderId || 'all');
         setIsPinned(activeNote.isPinned || false);
         setColor(activeNote.color || '#64748b');
         setIcon(activeNote.icon || '📝');
@@ -183,7 +209,7 @@ export const NotesView: React.FC = () => {
         lastSavedUpdatedAtRef.current = activeNote.updatedAt;
         setTitle(activeNote.title || '');
         setContent(activeNote.content || '');
-        setFolderId(activeNote.folderId || 'general');
+        setFolderId(activeNote.folderId || 'all');
         setIsPinned(activeNote.isPinned || false);
         setColor(activeNote.color || '#64748b');
         setIcon(activeNote.icon || '📝');
@@ -372,9 +398,14 @@ export const NotesView: React.FC = () => {
     }
   };
 
-  const handleCreateNewNote = async () => {
+  const handleCreateNewNote = async (overrideFolderId?: string) => {
     try {
-      const targetFolderId = selectedFolderId === 'all' || selectedFolderId === 'pinned' ? 'general' : selectedFolderId;
+      const targetFolderId =
+        overrideFolderId !== undefined
+          ? overrideFolderId
+          : selectedFolderId === 'all' || selectedFolderId === 'pinned'
+          ? ''
+          : selectedFolderId;
       const newNote = await addNote({
         title: 'Untitled Note',
         content: '',
@@ -397,7 +428,11 @@ export const NotesView: React.FC = () => {
       setIsSaved(true);
 
       // Expand the folder in tree
-      setExpandedFolderIds((prev) => new Set([...prev, targetFolderId]));
+      if (targetFolderId) {
+        setExpandedFolderIds((prev) => new Set([...prev, targetFolderId]));
+      } else {
+        setIsAllNotesExpanded(true);
+      }
     } catch (err) {
       console.error('Failed to create note:', err);
     }
@@ -446,10 +481,16 @@ export const NotesView: React.FC = () => {
       const created = await addFolder({
         name: newFolderName.trim(),
         icon: newFolderIcon,
+        parentId: newFolderParentId || undefined,
       });
       setSelectedFolderId(created.id);
-      setExpandedFolderIds((prev) => new Set([...prev, created.id]));
+      setExpandedFolderIds((prev) => {
+        const next = new Set([...prev, created.id]);
+        if (newFolderParentId) next.add(newFolderParentId);
+        return next;
+      });
       setNewFolderName('');
+      setNewFolderParentId(undefined);
       setIsNewFolderOpen(false);
     } catch (err) {
       console.error('Failed to create folder:', err);
@@ -639,7 +680,7 @@ export const NotesView: React.FC = () => {
 
   return (
     <div
-      className={`flex gap-4.5 h-full w-full select-none overflow-hidden transition-all ${
+      className={`flex gap-3 md:gap-0 h-full w-full select-none overflow-hidden transition-all ${
         isFullscreen ? 'fixed inset-0 z-50 p-4 bg-ground' : ''
       }`}
     >
@@ -647,12 +688,145 @@ export const NotesView: React.FC = () => {
       {/* LEFT PANEL: FOLDERS & NOTES TREE NAVIGATOR           */}
       {/* ---------------------------------------------------- */}
       <div
-        className={`w-64 sm:w-72 shrink-0 bg-card rounded-2xl border border-line p-3 flex flex-col shadow-xs overflow-hidden h-full ${
+        className={`shrink-0 bg-card/95 rounded-2xl md:rounded-none border border-line md:border-y-0 md:border-l-0 md:border-r flex flex-col overflow-hidden h-full transition-[width] duration-200 ease-out ${
+          isNotesSidebarCollapsed ? 'w-64 sm:w-72 md:w-[64px] md:px-2 md:py-3 p-3' : 'w-64 sm:w-72 md:w-64 p-3'
+        } ${
           mobileView === 'editor' && !isFullscreen ? 'hidden lg:flex' : 'flex'
         }`}
       >
+        {/* Studio Navigation Header */}
+        <div
+          className={`flex items-center mb-2.5 pb-2 border-b border-line/70 shrink-0 ${
+            isNotesSidebarCollapsed ? 'md:hidden justify-between gap-2' : 'justify-between gap-2'
+          }`}
+        >
+          <span className="hidden md:inline text-xs font-extrabold uppercase tracking-wider text-ink px-1 truncate">
+            Notes
+          </span>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            title="Back to GrowLedger"
+            aria-label="Back to GrowLedger"
+            className="md:hidden rounded-xl border border-line bg-card2 hover:bg-pine-soft text-xs font-bold text-ink hover:text-pine-text flex items-center justify-center gap-1.5 px-2.5 py-1.5 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span>Back to App</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleNotesSidebar}
+            title="Collapse notes sidebar"
+            aria-label="Collapse notes sidebar"
+            className="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-xl border border-transparent hover:border-line hover:bg-card2 text-muted hover:text-ink transition-colors cursor-pointer shrink-0"
+          >
+            <PanelLeftClose className="w-4 h-4" />
+          </button>
+        </div>
+
+        {isNotesSidebarCollapsed && (
+          <div className="hidden md:flex flex-col items-center gap-2 w-full flex-1 min-h-0">
+            <button
+              type="button"
+              onClick={toggleNotesSidebar}
+              title="Expand Notes sidebar"
+              aria-label="Expand Notes sidebar"
+              className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink hover:text-pine-text flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+            <div className="w-7 border-t border-line/70 my-0.5 shrink-0" />
+            <button
+              type="button"
+              onClick={() => handleCreateNewNote()}
+              title="New Note"
+              aria-label="New Note"
+              className="w-10 h-10 rounded-xl bg-pine hover:bg-pine-strong text-on-accent flex items-center justify-center shadow-xs transition-colors cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setNewFolderParentId(undefined);
+                setIsNewFolderOpen(true);
+              }}
+              title="New Folder"
+              aria-label="New Folder"
+              className="w-10 h-10 rounded-xl border border-line bg-card2 hover:bg-pine-soft text-ink hover:text-pine-text flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              <FolderPlus className="w-4 h-4" />
+            </button>
+            <div className="w-7 border-t border-line/70 my-0.5 shrink-0" />
+            <div className="flex-1 overflow-y-auto flex flex-col items-center gap-1.5 py-1 w-full custom-scrollbar">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedFolderId('all');
+                  setIsAllNotesExpanded(true);
+                  setIsNotesSidebarCollapsed(false);
+                }}
+                title={`All Notes (${notes.length})`}
+                aria-label={`All Notes (${notes.length})`}
+                className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                  selectedFolderId === 'all'
+                    ? 'bg-pine-soft text-pine-text border border-pine/30'
+                    : 'text-muted hover:bg-card2 hover:text-ink'
+                }`}
+              >
+                <StickyNote className="w-4 h-4" />
+                {notes.length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-pine text-on-accent text-[9px] font-bold flex items-center justify-center leading-none">
+                    {notes.length}
+                  </span>
+                )}
+              </button>
+              {allFolders
+                .filter((f) => !f.parentId)
+                .map((f) => {
+                  const countNotesInSubtree = (folderIdToCount: string): number => {
+                    const direct = notes.filter((n) => n.folderId === folderIdToCount).length;
+                    const children = allFolders.filter((cf) => cf.parentId === folderIdToCount);
+                    return direct + children.reduce((acc, cf) => acc + countNotesInSubtree(cf.id), 0);
+                  };
+                  const count = countNotesInSubtree(f.id);
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedFolderId(f.id);
+                        setExpandedFolderIds((prev) => new Set([...prev, f.id]));
+                        setIsNotesSidebarCollapsed(false);
+                      }}
+                      title={`${f.name} (${count} notes)`}
+                      aria-label={`${f.name} (${count} notes)`}
+                      className={`relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                        selectedFolderId === f.id
+                          ? 'bg-pine-soft text-pine-text border border-pine/30 ring-1 ring-pine/30'
+                          : 'text-muted hover:bg-card2 hover:text-ink'
+                      }`}
+                    >
+                      <span style={f.color ? { color: f.color } : undefined} className="inline-flex shrink-0">
+                        <IconRenderer
+                          name={f.icon || 'Folder'}
+                          className="w-4 h-4"
+                        />
+                      </span>
+                      {count > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-card2 border border-line text-ink text-[9px] font-bold flex items-center justify-center leading-none">
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        )}
+
         {/* Search Notes Bar */}
-        <div className="relative mb-3">
+        <div className={`relative mb-3 ${isNotesSidebarCollapsed ? 'md:hidden' : ''}`}>
           <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -664,19 +838,19 @@ export const NotesView: React.FC = () => {
         </div>
 
         {/* Header Label: FOLDERS & NOTES */}
-        <div className="flex items-center justify-between px-1.5 pb-2 text-xs font-bold text-muted uppercase tracking-wider">
+        <div className={`flex items-center justify-between px-1.5 pb-2 text-xs font-bold text-muted uppercase tracking-wider ${isNotesSidebarCollapsed ? 'md:hidden' : ''}`}>
           <span>Folders & Notes</span>
           <div className="flex items-center gap-1">
             <button
               onClick={() => setIsNewFolderOpen(true)}
-              className="p-1 rounded-md text-muted hover:text-pine-600 hover:bg-moss transition-colors cursor-pointer"
+              className="p-1 rounded-md text-muted hover:text-pine-text hover:bg-moss transition-colors cursor-pointer"
               title="New Folder"
             >
               <FolderPlus className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={handleCreateNewNote}
-              className="text-xs font-bold text-pine-700 dark:text-pine-400 hover:text-pine-800 dark:hover:text-pine-300 hover:underline cursor-pointer ml-1"
+              onClick={() => handleCreateNewNote()}
+              className="text-xs font-bold text-pine-text hover:text-pine-800 dark:hover:text-pine-300 hover:underline cursor-pointer ml-1"
             >
               + Note
             </button>
@@ -684,124 +858,252 @@ export const NotesView: React.FC = () => {
         </div>
 
         {/* Tree List Container */}
-        <div className="flex-1 overflow-y-auto space-y-1 pr-0.5 custom-scrollbar">
-          {/* Item 1: All Notes root */}
-          <button
-            onClick={() => setSelectedFolderId('all')}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              selectedFolderId === 'all'
-                ? 'bg-pine-50/90 dark:bg-pine-950/60 text-pine-900 dark:text-pine-200 font-bold border border-pine-200/80 dark:border-pine-800/60 shadow-2xs'
-                : 'text-muted hover:bg-moss hover:text-ink border border-transparent'
-            }`}
-          >
-            <div className="flex items-center gap-2 truncate">
-              <span className="text-sm">📁</span>
-              <span className="truncate">All notes</span>
-            </div>
-            <span className="text-xs font-mono text-muted tabular-nums">
-              {notes.length}
-            </span>
-          </button>
-
-          {/* Folder Nodes */}
-          {allFolders.map((f) => {
-            const folderNotes = filteredNotes.filter((n) => n.folderId === f.id);
-            const isSelected = selectedFolderId === f.id;
-            const isExpanded = expandedFolderIds.has(f.id) || searchQuery.trim() !== '';
-
-            return (
-              <div key={f.id} className="space-y-0.5">
-                {/* Folder Header Row */}
-                <div
-                  onClick={() => {
-                    setSelectedFolderId(f.id);
-                    toggleFolderExpand(f.id);
+        <div className={`flex-1 overflow-y-auto space-y-1.5 pr-0.5 custom-scrollbar ${isNotesSidebarCollapsed ? 'md:hidden' : ''}`}>
+          {/* Expandable All Notes Root Branch */}
+          <div className="space-y-0.5">
+            <div
+              onClick={() => {
+                setSelectedFolderId('all');
+                setIsAllNotesExpanded((prev) => !prev);
+              }}
+              className={`group flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                selectedFolderId === 'all'
+                  ? 'bg-pine-soft/80 text-pine-text font-bold border border-pine/30 shadow-2xs'
+                  : 'text-muted hover:bg-moss hover:text-ink border border-transparent'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 truncate">
+                {isAllNotesExpanded ? (
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0 text-muted" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0 text-muted" />
+                )}
+                <StickyNote className="w-3.5 h-3.5 shrink-0 text-pine-text" />
+                <span className="truncate">All Notes</span>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <span className="text-xs font-mono text-muted tabular-nums">
+                  {filteredNotes.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCreateNewNote('');
                   }}
-                  className={`group flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                    isSelected && selectedFolderId !== 'all'
-                      ? 'bg-pine-50/90 dark:bg-pine-950/60 text-pine-900 dark:text-pine-200 font-bold border border-pine-200/80 dark:border-pine-800/60 shadow-2xs'
-                      : 'text-muted hover:bg-moss hover:text-ink border border-transparent'
-                  }`}
+                  title="New unfiled note"
+                  className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-card2 text-muted hover:text-pine-text transition-opacity cursor-pointer"
                 >
-                  <div className="flex items-center gap-1.5 truncate">
-                    <button
-                      type="button"
-                      onClick={(e) => toggleFolderExpand(f.id, e)}
-                      className="p-0.5 rounded text-muted hover:text-ink cursor-pointer"
-                    >
-                      <ChevronRight
-                        className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                          isExpanded ? 'rotate-90 text-muted' : ''
-                        }`}
-                      />
-                    </button>
-                    <IconRenderer name={f.icon || 'Folder'} className="w-3.5 h-3.5 shrink-0 text-pine-600 dark:text-pine-400" />
-                    <span className="truncate">{f.name}</span>
-                  </div>
+                  <Plus className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
 
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-mono text-muted tabular-nums">
-                      {folderNotes.length}
-                    </span>
-                    {!f.isDefault && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setFolderToDelete(f);
+            {isAllNotesExpanded && (
+              <div className="ml-3 pl-2.5 border-l border-line/70 space-y-0.5 py-1">
+                {filteredNotes.length === 0 ? (
+                  <div className="px-2 py-1 text-[11px] text-muted italic">
+                    No notes yet
+                  </div>
+                ) : (
+                  filteredNotes.map((note) => {
+                    const isNoteActive = note.id === selectedNoteId;
+                    return (
+                      <div
+                        key={`all-${note.id}`}
+                        data-record-id={note.id}
+                        onClick={() => {
+                          flushSave();
+                          setSelectedNoteId(note.id);
+                          setMobileView('editor');
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-0.5 text-ink/30 hover:text-flare-600 transition-opacity ml-0.5 cursor-pointer"
-                        title="Delete folder"
+                        className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
+                          highlightedId === note.id
+                            ? 'bg-pine-soft/55 ring-2 ring-pine-500 text-ink font-bold shadow-2xs'
+                            : isNoteActive
+                            ? 'bg-pine-soft border border-pine/30 text-pine-text font-bold shadow-2xs'
+                            : 'text-muted hover:bg-moss hover:text-ink border border-transparent'
+                        }`}
                       >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Sub-Items: Notes nested under folder */}
-                {isExpanded && folderNotes.length > 0 && (
-                  <div className="pl-4 space-y-0.5 py-0.5">
-                    {folderNotes.map((note) => {
-                      const isNoteActive = note.id === selectedNoteId;
-
-                      return (
-                        <div
-                          key={note.id}
-                          data-record-id={note.id}
-                          onClick={() => {
-                            flushSave();
-                            setSelectedNoteId(note.id);
-                            setMobileView('editor');
-                          }}
-                          className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                            highlightedId === note.id
-                              ? 'bg-pine-soft/55 ring-2 ring-pine-500 text-ink font-bold shadow-2xs'
-                              : isNoteActive
-                              ? 'bg-pine-50/90 dark:bg-pine-950/70 border border-pine-200 dark:border-pine-800/80 text-pine-950 dark:text-pine-100 font-bold shadow-2xs'
-                              : 'text-muted hover:bg-moss hover:text-ink border border-transparent'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5 min-w-0 pr-1 truncate">
-                            <FileText className="w-3.5 h-3.5 shrink-0 opacity-50" />
-                            <span className="truncate">{note.title || 'Untitled Note'}</span>
-                          </div>
-                          <span className="text-xs font-mono text-muted shrink-0 tabular-nums">
-                            {formatCompactDate(note.updatedAt)}
-                          </span>
+                        <div className="flex items-center gap-1.5 min-w-0 pr-1 truncate">
+                          <FileText className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                          <span className="truncate">{note.title || 'Untitled Note'}</span>
                         </div>
-                      );
-                    })}
-                  </div>
+                        <span className="text-[11px] font-mono text-muted shrink-0 tabular-nums">
+                          {formatCompactDate(note.updatedAt)}
+                        </span>
+                      </div>
+                    );
+                  })
                 )}
               </div>
-            );
-          })}
+            )}
+          </div>
 
-          {/* If All Notes is selected and no notes found */}
-          {filteredNotes.length === 0 && (
-            <div className="p-4 text-center text-xs text-muted">
-              No notes found
+          {/* FOLDERS Section Header */}
+          <div className="flex items-center justify-between px-2 pt-2 pb-1 text-[11px] font-bold text-muted uppercase tracking-wider border-t border-line/60">
+            <span>Folders</span>
+            <button
+              type="button"
+              onClick={() => {
+                setNewFolderParentId(undefined);
+                setIsNewFolderOpen(true);
+              }}
+              className="p-0.5 rounded hover:bg-moss text-muted hover:text-pine-text cursor-pointer"
+              title="New Folder"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {allFolders.length === 0 ? (
+            <div className="px-2.5 py-2 text-xs text-muted">
+              No folders yet — create one to organize notes.{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setNewFolderParentId(undefined);
+                  setIsNewFolderOpen(true);
+                }}
+                className="font-bold text-pine-text hover:underline cursor-pointer"
+              >
+                + New Folder
+              </button>
             </div>
+          ) : (
+            (() => {
+              const countSubtreeNotes = (fId: string): number => {
+                const direct = filteredNotes.filter((n) => n.folderId === fId).length;
+                const children = allFolders.filter((cf) => cf.parentId === fId);
+                return direct + children.reduce((acc, cf) => acc + countSubtreeNotes(cf.id), 0);
+              };
+
+              const renderFolderBranch = (parentId: string | undefined, depth: number): React.ReactNode => {
+                const branchFolders = allFolders.filter((f) => (f.parentId || undefined) === parentId);
+                return branchFolders.map((f) => {
+                  const directNotes = filteredNotes.filter((n) => n.folderId === f.id);
+                  const totalCount = countSubtreeNotes(f.id);
+                  const isSelected = selectedFolderId === f.id;
+                  const isExpanded = expandedFolderIds.has(f.id) || searchQuery.trim() !== '';
+
+                  return (
+                    <div key={f.id} className="space-y-0.5">
+                      <div
+                        onClick={() => {
+                          setSelectedFolderId(f.id);
+                          toggleFolderExpand(f.id);
+                        }}
+                        className={`group flex items-center justify-between px-2 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-pine-soft/80 text-pine-text font-bold border border-pine/30 shadow-2xs'
+                            : 'text-muted hover:bg-moss hover:text-ink border border-transparent'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 truncate min-w-0">
+                          <button
+                            type="button"
+                            onClick={(e) => toggleFolderExpand(f.id, e)}
+                            className="p-0.5 rounded text-muted hover:text-ink cursor-pointer shrink-0"
+                          >
+                            {isExpanded ? (
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            ) : (
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                          <span style={f.color ? { color: f.color } : undefined} className="inline-flex shrink-0">
+                            <IconRenderer
+                              name={f.icon || 'Folder'}
+                              className="w-3.5 h-3.5 text-pine-text"
+                            />
+                          </span>
+                          <span className="truncate">{f.name}</span>
+                        </div>
+
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <span className="text-[11px] font-mono text-muted tabular-nums mr-0.5">
+                            {totalCount}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCreateNewNote(f.id);
+                            }}
+                            className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted hover:text-pine-text transition-opacity cursor-pointer"
+                            title={`New note in ${f.name}`}
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                          {depth <= 2 && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setNewFolderParentId(f.id);
+                                setIsNewFolderOpen(true);
+                              }}
+                              className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted hover:text-pine-text transition-opacity cursor-pointer"
+                              title={`New sub-folder in ${f.name}`}
+                            >
+                              <FolderPlus className="w-3 h-3" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setFolderToDelete(f);
+                            }}
+                            className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted hover:text-flare-600 transition-opacity cursor-pointer"
+                            title="Delete folder"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {isExpanded && (
+                        <div className="ml-3 pl-2.5 border-l border-line/70 space-y-0.5 py-0.5">
+                          {renderFolderBranch(f.id, depth + 1)}
+                          {directNotes.map((note) => {
+                            const isNoteActive = note.id === selectedNoteId;
+                            return (
+                              <div
+                                key={note.id}
+                                data-record-id={note.id}
+                                onClick={() => {
+                                  flushSave();
+                                  setSelectedNoteId(note.id);
+                                  setMobileView('editor');
+                                }}
+                                className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
+                                  highlightedId === note.id
+                                    ? 'bg-pine-soft/55 ring-2 ring-pine-500 text-ink font-bold shadow-2xs'
+                                    : isNoteActive
+                                    ? 'bg-pine-soft border border-pine/30 text-pine-text font-bold shadow-2xs'
+                                    : 'text-muted hover:bg-moss hover:text-ink border border-transparent'
+                                }`}
+                              >
+                                <div className="flex items-center gap-1.5 min-w-0 pr-1 truncate">
+                                  <FileText className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                                  <span className="truncate">{note.title || 'Untitled Note'}</span>
+                                </div>
+                                <span className="text-[11px] font-mono text-muted shrink-0 tabular-nums">
+                                  {formatCompactDate(note.updatedAt)}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                });
+              };
+
+              return renderFolderBranch(undefined, 0);
+            })()
           )}
         </div>
       </div>
@@ -810,7 +1112,7 @@ export const NotesView: React.FC = () => {
       {/* RIGHT PANEL: NOTE CANVAS & EDITOR (Exact Screenshot)  */}
       {/* ---------------------------------------------------- */}
       <div
-        className={`flex-1 flex flex-col min-w-0 bg-card rounded-2xl border border-line shadow-xs relative overflow-hidden ${
+        className={`flex-1 flex flex-col min-w-0 bg-card rounded-2xl md:rounded-none border border-line md:border-0 shadow-xs md:shadow-none relative overflow-hidden ${
           mobileView === 'list' && !isFullscreen ? 'hidden lg:flex' : 'flex'
         }`}
       >
@@ -818,6 +1120,20 @@ export const NotesView: React.FC = () => {
         <div className="flex items-center justify-between px-3 sm:px-7 py-2.5 sm:py-3 border-b border-line/70 shrink-0 bg-card/60 backdrop-blur-xs gap-2">
           {/* Left: Scope title + badge + Saved status */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 truncate">
+            {/* Desktop Home Pill */}
+            <button
+              type="button"
+              onClick={() => {
+                flushSave();
+                navigate('/');
+              }}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pine-soft hover:bg-pine text-pine-text hover:text-on-accent border border-pine/30 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="Back to GrowLedger Home"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+              <span>Home</span>
+            </button>
+
             {/* Mobile Back Button */}
             <button
               onClick={() => {
@@ -839,7 +1155,7 @@ export const NotesView: React.FC = () => {
             </span>
 
             <span className="hidden sm:flex items-center gap-1 text-xs font-mono text-muted ml-1 shrink-0">
-              <Lock className="w-3 h-3 text-pine-600 dark:text-pine-400" />
+              <Lock className="w-3 h-3 text-pine-text" />
               <span>{isSaved ? 'Saved' : 'Saving…'}</span>
             </span>
           </div>
@@ -909,8 +1225,8 @@ export const NotesView: React.FC = () => {
 
             {/* + Note Button */}
             <button
-              onClick={handleCreateNewNote}
-              className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-pine hover:bg-pine-800 dark:bg-pine dark:hover:bg-pine-500 text-on-accent text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer transition-colors"
+              onClick={() => handleCreateNewNote()}
+              className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span className="hidden sm:inline">Note</span>
@@ -973,7 +1289,7 @@ export const NotesView: React.FC = () => {
                   onClick={() => setIsFolderMenuOpen(!isFolderMenuOpen)}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-moss/80 dark:bg-navy-900/60 hover:bg-moss dark:hover:bg-navy-800 text-xs font-semibold text-ink cursor-pointer transition-colors border border-line/50"
                 >
-                  <IconRenderer name={currentFolder.icon || 'Folder'} className="w-3.5 h-3.5 text-pine-600 dark:text-pine-400 shrink-0" />
+                  <IconRenderer name={currentFolder.icon || 'Folder'} className="w-3.5 h-3.5 text-pine-text shrink-0" />
                   <span className="truncate">{currentFolder.name}</span>
                   <ChevronDown className="w-3 h-3 text-muted shrink-0 ml-0.5" />
                 </button>
@@ -984,6 +1300,24 @@ export const NotesView: React.FC = () => {
                       Assign Folder
                     </div>
                     <div className="max-h-56 overflow-y-auto py-0.5 space-y-0.5 custom-scrollbar">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFolderId('all');
+                          triggerSave({ folderId: 'all' });
+                          setIsFolderMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-left transition-colors cursor-pointer ${
+                          !folderId || folderId === 'all' || !allFolders.some((f) => f.id === folderId)
+                            ? 'bg-pine-soft border border-pine/30 text-pine-text font-bold shadow-2xs'
+                            : 'text-ink/80 hover:bg-moss hover:text-ink'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <IconRenderer name="Layers" className="w-3.5 h-3.5 text-pine-text shrink-0" />
+                          <span className="truncate">No Folder (All Notes)</span>
+                        </div>
+                      </button>
                       {allFolders.map((f) => {
                         const isFSelected = f.id === folderId;
                         return (
@@ -997,16 +1331,16 @@ export const NotesView: React.FC = () => {
                             }}
                             className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-left transition-colors cursor-pointer ${
                               isFSelected
-                                ? 'bg-pine-50 dark:bg-pine-950/60 text-pine-900 dark:text-pine-200 font-bold'
+                                ? 'bg-pine-soft border border-pine/30 text-pine-text font-bold shadow-2xs'
                                 : 'text-ink/80 hover:bg-moss hover:text-ink'
                             }`}
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <IconRenderer name={f.icon || 'Folder'} className="w-3.5 h-3.5 text-pine-600 dark:text-pine-400 shrink-0" />
+                              <IconRenderer name={f.icon || 'Folder'} className="w-3.5 h-3.5 text-pine-text shrink-0" />
                               <span className="truncate">{f.name}</span>
                             </div>
                             {isFSelected && (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-pine-600 dark:text-pine-400 shrink-0 ml-2" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-pine-text shrink-0 ml-2" />
                             )}
                           </button>
                         );
@@ -1019,7 +1353,7 @@ export const NotesView: React.FC = () => {
                           setIsFolderMenuOpen(false);
                           setIsNewFolderOpen(true);
                         }}
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-pine-700 dark:text-pine-400 hover:bg-moss transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-pine-text hover:bg-moss transition-colors cursor-pointer"
                       >
                         <FolderPlus className="w-3.5 h-3.5" />
                         <span>New Folder…</span>
@@ -1042,8 +1376,8 @@ export const NotesView: React.FC = () => {
               </div>
 
               {/* Security Pill */}
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine-50/90 dark:bg-pine-950/60 text-pine-800 dark:text-pine-300 border border-pine-200/60 dark:border-pine-800/60 text-xs font-bold">
-                <Lock className="w-3 h-3 text-pine-600 dark:text-pine-400" />
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine-soft text-pine-text border border-pine/30 text-xs font-bold">
+                <Lock className="w-3 h-3 text-pine-text" />
                 <span>AES-256</span>
               </div>
             </div>
@@ -1138,7 +1472,7 @@ export const NotesView: React.FC = () => {
             <p className="text-sm text-muted max-w-xs">
               Select a note from the left navigator or create a new encrypted note to begin writing.
             </p>
-            <Button onClick={handleCreateNewNote} variant="primary" size="sm">
+            <Button onClick={() => handleCreateNewNote()} variant="primary" size="sm">
               <Plus className="w-3.5 h-3.5 mr-1" />
               <span>Create Note</span>
             </Button>
@@ -1308,7 +1642,7 @@ export const NotesView: React.FC = () => {
               className="px-2.5 py-1 rounded-lg bg-moss/80 dark:bg-navy-900/60 hover:bg-moss dark:hover:bg-navy-800 text-ink text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors border border-line/40"
               title="Take a photo with device camera"
             >
-              <ImageIcon className="w-3.5 h-3.5 text-pine-600 dark:text-pine-400" />
+              <ImageIcon className="w-3.5 h-3.5 text-pine-text" />
               <span>Camera</span>
             </button>
             <button
@@ -1354,7 +1688,7 @@ export const NotesView: React.FC = () => {
           </div>
 
           {/* Far Right Status */}
-          <div className="flex items-center gap-1 text-xs font-bold text-pine-700 dark:text-pine-400 shrink-0 ml-3">
+          <div className="flex items-center gap-1 text-xs font-bold text-pine-text shrink-0 ml-3">
             <Lock className="w-3.5 h-3.5" />
             <span>AES-256</span>
           </div>
@@ -1365,9 +1699,16 @@ export const NotesView: React.FC = () => {
       {isNewFolderOpen && (
         <Modal
           isOpen={isNewFolderOpen}
-          onClose={() => setIsNewFolderOpen(false)}
-          title="Create Notes Folder"
-          description="Organize your financial documentation and memos into custom vaults"
+          onClose={() => {
+            setIsNewFolderOpen(false);
+            setNewFolderParentId(undefined);
+          }}
+          title={newFolderParentId ? 'Create Sub-Folder' : 'Create Notes Folder'}
+          description={
+            newFolderParentId
+              ? `Inside: ${allFolders.find((f) => f.id === newFolderParentId)?.name || 'Parent Folder'}`
+              : 'Organize your financial documentation and memos into custom vaults'
+          }
           maxWidth="sm"
         >
           <form onSubmit={handleCreateFolder} className="space-y-4">
@@ -1502,7 +1843,7 @@ export const NotesView: React.FC = () => {
           folderToDelete ? (
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <IconRenderer name={folderToDelete.icon || 'Folder'} className="w-4 h-4 text-pine-600 dark:text-pine-400 shrink-0" />
+                <IconRenderer name={folderToDelete.icon || 'Folder'} className="w-4 h-4 text-pine-text shrink-0" />
                 <span className="font-bold text-xs text-ink truncate">{folderToDelete.name}</span>
               </div>
               <span className="text-xs font-mono text-muted tabular-nums shrink-0">

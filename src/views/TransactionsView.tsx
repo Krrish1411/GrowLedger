@@ -247,7 +247,7 @@ export const TransactionsView: React.FC = () => {
           ? `Lent to ${p.contactName}`
           : isBorrowed
           ? `Borrowed from ${p.contactName}`
-          : `Custodial Deposit from ${p.contactName}`);
+          : `Held for ${p.contactName}`);
       const subtitle = `${isLent ? '🤝 Lent to' : isBorrowed ? '📥 Borrowed from' : '🛡️ Holding for'} ${p.contactName}`;
 
       list.push({
@@ -587,7 +587,7 @@ export const TransactionsView: React.FC = () => {
         );
       case 'income':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-pine-50 dark:bg-pine-950/40 text-pine-600 border border-pine-200/60 dark:border-pine-800/40 shrink-0">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-pine-soft text-pine-text border border-pine/25 shrink-0">
             <ArrowDownLeft className="w-3 h-3" />
             <span>Income</span>
           </span>
@@ -757,7 +757,7 @@ export const TransactionsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center text-pine-600">
+            <span className="w-8 h-8 rounded-xl bg-pine-soft border border-pine/25 grid place-items-center text-pine-text">
               <ArrowLeftRight className="w-4 h-4" />
             </span>
             <h1 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-ink">
@@ -777,7 +777,7 @@ export const TransactionsView: React.FC = () => {
             onClick={handleExportCSV}
             title="Export filtered records as CSV"
           >
-            <Download className="w-4 h-4 text-pine-600" />
+            <Download className="w-4 h-4 text-pine-text" />
             <span>Export CSV</span>
           </Button>
 
@@ -788,7 +788,7 @@ export const TransactionsView: React.FC = () => {
             onClick={handleExportExcel}
             title="Export filtered records as Excel (.xlsx)"
           >
-            <FileSpreadsheet className="w-4 h-4 text-pine-600" />
+            <FileSpreadsheet className="w-4 h-4 text-pine-text" />
             <span>Export Excel</span>
           </Button>
 
@@ -904,10 +904,10 @@ export const TransactionsView: React.FC = () => {
       {/* Filtered Totals Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">
-          <span className="text-xs font-bold uppercase tracking-wider text-pine-700 dark:text-pine-400 block">
+          <span className="text-xs font-bold uppercase tracking-wider text-pine-text block">
             Filtered Inflows
           </span>
-          <div className="font-display font-extrabold num-kpi num text-pine-700 dark:text-pine-400 mt-1">
+          <div className="font-display font-extrabold num-kpi num text-pine-text mt-1">
             +
             <AnimatedNumber
               value={filteredSummary.income}
@@ -941,7 +941,7 @@ export const TransactionsView: React.FC = () => {
           </span>
           <div
             className={`font-display font-extrabold num-kpi num mt-1 ${
-              filteredSummary.net >= 0 ? 'text-pine-700 dark:text-pine-400' : 'text-flare-600'
+              filteredSummary.net >= 0 ? 'text-pine-text ' : 'text-flare-600'
             }`}
           >
             {filteredSummary.net >= 0 ? '+' : ''}
@@ -998,7 +998,7 @@ export const TransactionsView: React.FC = () => {
       <div className="rounded-2xl border border-line bg-card overflow-hidden shadow-sm lift">
         {filteredEntries.length === 0 ? (
           <div className="text-center py-14 text-xs space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 grid place-items-center mx-auto text-pine-600">
+            <div className="w-12 h-12 rounded-2xl bg-pine-soft border border-pine/25 grid place-items-center mx-auto text-pine-text">
               <ArrowLeftRight className="w-6 h-6" />
             </div>
             <div>
@@ -1019,7 +1019,7 @@ export const TransactionsView: React.FC = () => {
           <>
             {/* Keyboard / Click Selection Banner */}
             {selectedEntry && (
-              <div className="px-4 py-2.5 bg-pine-50 dark:bg-pine-950/70 border-b border-pine-200 dark:border-pine-800 flex items-center justify-between gap-3 text-xs">
+              <div className="px-4 py-2.5 bg-pine-soft dark:bg-pine-950/70 border-b border-pine/25 dark:border-pine-800 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2 text-pine-900 dark:text-pine-200 font-semibold min-w-0">
                   <span className="w-2 h-2 rounded-full bg-pine animate-pulse shrink-0" />
                   <span className="truncate">
@@ -1094,7 +1094,7 @@ export const TransactionsView: React.FC = () => {
                             isHighlighted
                               ? 'bg-pine-soft/55 ring-2 ring-inset ring-pine-500 font-medium'
                               : isSelected
-                              ? 'bg-pine-50/90 dark:bg-pine-950/70 ring-1 ring-inset ring-pine-500 font-medium'
+                              ? 'bg-pine-soft/90 dark:bg-pine-950/70 ring-1 ring-inset ring-pine-500 font-medium'
                               : 'hover:bg-moss/40'
                           }`}
                         >
@@ -1167,7 +1167,7 @@ export const TransactionsView: React.FC = () => {
                               isOutflow
                                 ? 'text-flare-600'
                                 : isInflow
-                                ? 'text-pine-700 dark:text-pine-400'
+                                ? 'text-pine-text '
                                 : 'text-ink'
                             }`}
                           >
@@ -1184,7 +1184,7 @@ export const TransactionsView: React.FC = () => {
                               <div
                                 className={`text-xs font-semibold mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md ${
                                   entry.realizedGain >= 0
-                                    ? 'text-pine-700 dark:text-pine-300 bg-pine-500/10 border border-pine-500/20'
+                                    ? 'text-pine-text dark:text-pine-300 bg-pine-500/10 border border-pine/20'
                                     : 'text-flare-600 dark:text-flare-400 bg-flare-500/10 border border-flare-500/20'
                                 }`}
                               >
@@ -1203,7 +1203,7 @@ export const TransactionsView: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleEditEntry(entry)}
-                                className="p-1.5 text-muted hover:text-pine-600 hover:bg-pine-50 dark:hover:bg-pine-950/40 rounded-lg cursor-pointer transition-colors"
+                                className="p-1.5 text-muted hover:text-pine-text hover:bg-pine-soft dark:hover:bg-pine-950/40 rounded-lg cursor-pointer transition-colors"
                                 title="Edit entry"
                                 aria-label="Edit entry"
                               >
@@ -1229,7 +1229,7 @@ export const TransactionsView: React.FC = () => {
                               <div className="rounded-xl border border-line bg-card/90 p-3 space-y-2">
                                 <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted border-b border-line/60 pb-1.5">
                                   <span className="flex items-center gap-1.5">
-                                    <Layers className="w-3.5 h-3.5 text-pine-600" />
+                                    <Layers className="w-3.5 h-3.5 text-pine-text" />
                                     Itemized Split Allocation ({rawTx!.splits!.length} items)
                                   </span>
                                   <span className="font-mono text-muted">
@@ -1299,7 +1299,7 @@ export const TransactionsView: React.FC = () => {
                       isHighlighted
                         ? 'bg-pine-soft/55 ring-2 ring-inset ring-pine-500'
                         : isSelected
-                        ? 'bg-pine-50/90 dark:bg-pine-950/70 ring-1 ring-inset ring-pine-500'
+                        ? 'bg-pine-soft/90 dark:bg-pine-950/70 ring-1 ring-inset ring-pine-500'
                         : 'hover:bg-moss/40'
                     }`}
                   >
@@ -1315,7 +1315,7 @@ export const TransactionsView: React.FC = () => {
                             isOutflow
                               ? 'text-flare-600'
                               : isInflow
-                              ? 'text-pine-700 dark:text-pine-400'
+                              ? 'text-pine-text '
                               : 'text-ink'
                           }`}
                         >
@@ -1331,7 +1331,7 @@ export const TransactionsView: React.FC = () => {
                           <span
                             className={`text-xs font-semibold mt-0.5 px-1.5 py-0.5 rounded-md ${
                               entry.realizedGain >= 0
-                                ? 'text-pine-700 dark:text-pine-300 bg-pine-500/10 border border-pine-500/20'
+                                ? 'text-pine-text dark:text-pine-300 bg-pine-500/10 border border-pine/20'
                                 : 'text-flare-600 dark:text-flare-400 bg-flare-500/10 border border-flare-500/20'
                             }`}
                           >
@@ -1415,7 +1415,7 @@ export const TransactionsView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleEditEntry(entry)}
-                          className="p-1.5 text-muted hover:text-pine-600 rounded-lg cursor-pointer"
+                          className="p-1.5 text-muted hover:text-pine-text rounded-lg cursor-pointer"
                           title="Edit"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
