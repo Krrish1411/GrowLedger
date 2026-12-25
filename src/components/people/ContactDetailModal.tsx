@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, lazy, Suspense } from 'react';
 import { Modal } from '../common/Modal';
 import { Badge } from '../common/Badge';
 import { AnimatedNumber } from '../common/AnimatedNumber';
@@ -28,7 +28,12 @@ import {
   CheckCircle2,
   Landmark,
   FileSpreadsheet,
+  Share2,
 } from 'lucide-react';
+
+const UdharShareModal = lazy(() =>
+  import('./UdharShareModal').then((m) => ({ default: m.UdharShareModal }))
+);
 
 interface ContactDetailModalProps {
   isOpen: boolean;
@@ -70,6 +75,7 @@ export const ContactDetailModal: React.FC<ContactDetailModalProps> = ({
   const [isNewEntryOpen, setIsNewEntryOpen] = useState(false);
   const [newEntryType, setNewEntryType] = useState<PeopleEntryType>('lent');
   const [isContactEditOpen, setIsContactEditOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [currentContactName, setCurrentContactName] = useState(contactName);
 
   React.useEffect(() => {
@@ -290,16 +296,27 @@ export const ContactDetailModal: React.FC<ContactDetailModalProps> = ({
               </button>
             </div>
 
-            {timeline.length > 0 && (
+            <div className="flex items-center gap-2">
               <button
-                onClick={handleExportCSV}
-                className="px-3 py-1.5 rounded-xl bg-card hover:bg-moss text-ink border border-line text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-                title="Download contact ledger as CSV"
+                type="button"
+                onClick={() => setIsShareModalOpen(true)}
+                className="px-3 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                title="Share Udhar / Settlement Card"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-pine-600" />
-                <span>Export CSV</span>
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share / Remind</span>
               </button>
-            )}
+              {timeline.length > 0 && (
+                <button
+                  onClick={handleExportCSV}
+                  className="px-3 py-1.5 rounded-xl bg-card hover:bg-moss text-ink border border-line text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  title="Download contact ledger as CSV"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-pine-600" />
+                  <span>Export CSV</span>
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Contact Notes if any */}
@@ -627,6 +644,25 @@ export const ContactDetailModal: React.FC<ContactDetailModalProps> = ({
             setIsContactEditOpen(false);
           }}
         />
+      )}
+
+      {isShareModalOpen && (
+        <Suspense fallback={null}>
+          <UdharShareModal
+            isOpen={isShareModalOpen}
+            onClose={() => setIsShareModalOpen(false)}
+            mode="contact"
+            title={currentContactName}
+            currency={baseCurrency}
+            netBalance={summary.netReceivable}
+            direction={summary.netReceivable > 0.01 ? 'receive' : summary.netReceivable < -0.01 ? 'pay' : 'settled'}
+            items={timeline.slice(0, 5).map((t) => ({
+              date: t.date,
+              note: t.notes || t.typeLabel,
+              amount: t.amount,
+            }))}
+          />
+        </Suspense>
       )}
     </>
   );

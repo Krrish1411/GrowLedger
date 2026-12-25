@@ -484,7 +484,24 @@ export type RecordType =
   | 'note'
   | 'folder'
   | 'household_prefs'
+  | 'vault_prefs'
   | 'split_group';
+
+export interface VaultPreferences {
+  id: 'vault_prefs' | string;
+  vaultId?: string;
+  starredDocIds: string[];
+  lastAccountId?: string;
+  lastAccountByCategory?: Record<string, string>;
+  peopleViewMode?: 'cards' | 'table';
+  expensePresets?: unknown[];
+  customReminders?: unknown[];
+  weeklyBudget?: number;
+  upiId?: string; // Optional user UPI ID (e.g., "name@bank") for Udhar Share Cards
+  upiDisplayName?: string; // Optional display name on Udhar Share Cards
+  showShareBranding?: boolean; // Default true — subtle GrowLedger footer on share cards
+  updatedAt: string;
+}
 
 export interface HouseholdPresetItem {
   label: string;
@@ -534,6 +551,7 @@ export interface VaultData {
   notes?: VaultNote[];
   folders?: NoteFolder[];
   householdPrefs?: HouseholdPrefsRecord;
+  vaultPrefs?: VaultPreferences;
   docPayloads?: Array<{
     id: string;
     vaultId?: string;

@@ -87,7 +87,7 @@ const TabLoadingFallback: React.FC = () => (
 
 export const SettingsView: React.FC = () => {
   const { activeVault, openWelcomePage } = useAuth();
-  const { accounts, transactions, updateVaultSettings } = useVault();
+  const { accounts, transactions, updateVaultSettings, vaultPrefs, updateVaultPrefs } = useVault();
   const {
     palette,
     setPalette,
@@ -106,6 +106,33 @@ export const SettingsView: React.FC = () => {
   const [isAccentModalOpen, setIsAccentModalOpen] = useState(false);
   const [vaultNameInput, setVaultNameInput] = useState(activeVault?.name || '');
   const [vaultNameSuccess, setVaultNameSuccess] = useState('');
+  const [upiIdInput, setUpiIdInput] = useState(vaultPrefs?.upiId || '');
+  const [upiNameInput, setUpiNameInput] = useState(vaultPrefs?.upiDisplayName || '');
+  const [upiError, setUpiError] = useState('');
+  const [upiSavedMsg, setUpiSavedMsg] = useState('');
+  const [showShareBranding, setShowShareBranding] = useState(vaultPrefs?.showShareBranding ?? true);
+
+  useEffect(() => {
+    setUpiIdInput(vaultPrefs?.upiId || '');
+    setUpiNameInput(vaultPrefs?.upiDisplayName || '');
+    setShowShareBranding(vaultPrefs?.showShareBranding ?? true);
+  }, [vaultPrefs]);
+
+  const handleSaveSharePrefs = async () => {
+    const trimmed = upiIdInput.trim();
+    if (trimmed && !/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(trimmed)) {
+      setUpiError('Please enter a valid UPI ID (e.g., yourname@okaxis).');
+      return;
+    }
+    setUpiError('');
+    await updateVaultPrefs({
+      upiId: trimmed || undefined,
+      upiDisplayName: upiNameInput.trim() || undefined,
+      showShareBranding,
+    });
+    setUpiSavedMsg('Saved encrypted UPI & share preferences.');
+    setTimeout(() => setUpiSavedMsg(''), 2500);
+  };
   const [activeTab, setActiveTab] = useState<
     'general' | 'customize' | 'security' | 'storage' | 'backups'
   >('general');
@@ -374,6 +401,50 @@ export const SettingsView: React.FC = () => {
               <div className="lg:col-span-2 space-y-4">
                 <NotificationSettingsCard />
                 <HouseholdReminderCard />
+              </div>
+
+              {/* UPI & Share Preferences (Encrypted in vault_prefs) */}
+              <div className="rounded-card border border-line bg-card p-5 sm:p-6 space-y-4 shadow-card lift lg:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-sm font-display font-bold text-ink">
+                      UPI &amp; Share Preferences
+                    </span>
+                    <span className="block text-xs text-muted mt-0.5">
+                      Stored encrypted inside your vault and included in backups. Used only on Udhar / Trip Split share cards.
+                    </span>
+                  </div>
+                  <Button type="button" size="sm" onClick={handleSaveSharePrefs}>
+                    Save
+                  </Button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Input
+                    label="Your UPI ID (optional)"
+                    placeholder="yourname@okaxis"
+                    value={upiIdInput}
+                    onChange={(e) => setUpiIdInput(e.target.value)}
+                    error={upiError || undefined}
+                  />
+                  <Input
+                    label="Display Name on Share Cards"
+                    placeholder={activeVault?.name || 'Your Name'}
+                    value={upiNameInput}
+                    onChange={(e) => setUpiNameInput(e.target.value)}
+                  />
+                </div>
+                <label className="flex items-center gap-2.5 text-xs text-ink cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showShareBranding}
+                    onChange={(e) => setShowShareBranding(e.target.checked)}
+                    className="rounded border-line text-pine focus:ring-pine/30"
+                  />
+                  <span>Show &ldquo;Tracked with GrowLedger&rdquo; footer on shared cards</span>
+                </label>
+                {upiSavedMsg && (
+                  <p className="text-xs font-semibold text-pine-text">{upiSavedMsg}</p>
+                )}
               </div>
 
               {/* Default Startup / Interface Mode */}

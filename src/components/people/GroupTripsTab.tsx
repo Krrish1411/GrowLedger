@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Plus,
   Receipt,
+  Share2,
   Sparkles,
   Trash2,
   UserPlus,
@@ -32,6 +33,10 @@ import { round2 } from '../../domain/fx';
 import type { GroupSplitExpense, SplitGroup } from '../../types';
 
 const CURRENCY_OPTIONS = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'CAD', 'AUD'];
+
+const UdharShareModal = lazy(() =>
+  import('./UdharShareModal').then((m) => ({ default: m.UdharShareModal }))
+);
 
 export const GroupTripsTab: React.FC = () => {
   const {
@@ -99,6 +104,7 @@ export const GroupTripsTab: React.FC = () => {
 
   // Settle & Record in Ledger Modal state
   const [transferToSettle, setTransferToSettle] = useState<SimplifiedDebtTransfer | null>(null);
+  const [isShareSplitOpen, setIsShareSplitOpen] = useState(false);
   const [settleAccountId, setSettleAccountId] = useState('');
   const [settleDate, setSettleDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [isSettling, setIsSettling] = useState(false);
@@ -1125,6 +1131,23 @@ export const GroupTripsTab: React.FC = () => {
             </div>
           </div>
         </Modal>
+      )}
+      {isShareSplitOpen && activeGroup && (
+        <Suspense fallback={null}>
+          <UdharShareModal
+            isOpen={isShareSplitOpen}
+            onClose={() => setIsShareSplitOpen(false)}
+            mode="group"
+            title={activeGroup.name}
+            currency={activeGroup.currency}
+            totalSpend={groupTotalSpent}
+            transfers={simplifiedTransfers.map((tr) => ({
+              from: tr.from,
+              to: tr.to,
+              amount: tr.amount,
+            }))}
+          />
+        </Suspense>
       )}
     </div>
   );

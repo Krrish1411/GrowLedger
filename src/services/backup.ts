@@ -359,6 +359,9 @@ export function remapVaultDataIds(data: VaultData, newVaultId: string): VaultDat
   if (data.householdPrefs) {
     registerId(data.householdPrefs.id);
   }
+  if (data.vaultPrefs) {
+    registerId(data.vaultPrefs.id);
+  }
 
   // 2. Build deep-cloned remapped collections
   const accounts = (data.accounts || []).map((a) => ({
@@ -508,6 +511,14 @@ export function remapVaultDataIds(data: VaultData, newVaultId: string): VaultDat
       }
     : undefined;
 
+  const vaultPrefs = data.vaultPrefs
+    ? {
+        ...data.vaultPrefs,
+        id: 'vault_prefs',
+        vaultId: newVaultId,
+      }
+    : undefined;
+
   const splitGroups = (data.splitGroups || []).map((sg) => ({
     ...sg,
     id: registerId(sg.id),
@@ -559,6 +570,7 @@ export function remapVaultDataIds(data: VaultData, newVaultId: string): VaultDat
     notes,
     folders,
     householdPrefs,
+    vaultPrefs,
     docPayloads,
   };
 }
@@ -613,6 +625,10 @@ export async function importVaultEncrypted(
     {
       type: 'household_prefs',
       items: remappedData.householdPrefs ? [remappedData.householdPrefs] : [],
+    },
+    {
+      type: 'vault_prefs',
+      items: remappedData.vaultPrefs ? [remappedData.vaultPrefs] : [],
     },
   ];
 
@@ -732,6 +748,10 @@ export async function importPlainSnapshot(
     {
       type: 'household_prefs',
       items: remappedData.householdPrefs ? [remappedData.householdPrefs] : [],
+    },
+    {
+      type: 'vault_prefs',
+      items: remappedData.vaultPrefs ? [remappedData.vaultPrefs] : [],
     },
   ];
 
