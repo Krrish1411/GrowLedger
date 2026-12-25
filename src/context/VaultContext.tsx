@@ -1725,6 +1725,12 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deleteTransaction = async (id: string): Promise<void> => {
     if (!activeVault || !sessionKey) throw new Error('Vault is locked');
     const txToDel = transactionsRef.current.find((t) => t.id === id);
+    if (!txToDel) return;
+    const prevTransactions = [...transactionsRef.current];
+    const prevAccounts = [...accountsRef.current];
+    const prevAssets = [...assetsRef.current];
+    const prevLiabilities = [...liabilitiesRef.current];
+    const prevPeople = [...peopleLedgerRef.current];
 
     if (txToDel) {
       const balanceDeltas: Record<string, number> = {};
@@ -1934,8 +1940,44 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     transactionsRef.current = transactionsRef.current.filter((t) => t.id !== id);
     setTransactions(transactionsRef.current);
-    await deleteRecord(id);
-    scheduleBroadcast();
+
+    const undoKey = `tx_${id}`;
+    scheduleUndoableDelete({
+      key: undoKey,
+      delayMs: 5500,
+      commit: async () => {
+        await deleteRecord(id);
+        scheduleBroadcast();
+      },
+      rollback: () => {
+        transactionsRef.current = prevTransactions;
+        setTransactions(prevTransactions);
+        accountsRef.current = sortAccountsByOrder(prevAccounts);
+        setAccounts(accountsRef.current);
+        assetsRef.current = prevAssets;
+        setAssets(prevAssets);
+        liabilitiesRef.current = prevLiabilities;
+        setLiabilities(prevLiabilities);
+        peopleLedgerRef.current = prevPeople;
+        setPeopleLedger(prevPeople);
+        void bulkSaveEncryptedRecords('account', prevAccounts, sessionKey);
+      },
+    });
+
+    window.dispatchEvent(
+      new CustomEvent('growledger-toast', {
+        detail: {
+          message: 'Deleted transaction',
+          duration: 5500,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              cancelUndoableDelete(undoKey);
+            },
+          },
+        },
+      })
+    );
   };
 
   const bulkAddTransactions = async (
@@ -2718,70 +2760,105 @@ export const VaultProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deletePeopleEntry = async (id: string): Promise<void> => {
     if (!activeVault || !sessionKey) throw new Error('Vault is locked');
     const target = peopleLedgerRef.current.find((p) => p.id === id);
+    if (!target) return;
 
-    if (target) {
-      const balanceDeltas: Record<string, number> = {};
+    const prevPeople = [...peopleLedgerRef.current];
+    const prevAccounts = [...accountsRef.current];
+    const prevTransactions = [...transactionsRef.current];
+    const accountsToPersist: Account[] = [];
 
-      // 1. Reverse initial principal if linked to an account (and after baseline)
-      if (target.accountId) {
-        const acc = accountsRef.current.find((a) => a.id === target.accountId);
-        if (acc && isTxAfterBaseline(target.date, acc.balanceAsOfDate)) {
-          const revDelta = target.type === 'lent' ? target.amount : -target.amount;
-          balanceDeltas[target.accountId] = (balanceDeltas[target.accountId] || 0) + revDelta;
-        }
-      }
+    const balanceDeltas: Record<string, number> = {};
 
-      // 2. Reverse each settlement (if after baseline)
-      (target.settlements || []).forEach((s) => {
-        if (s.accountId) {
-          const acc = accountsRef.current.find((a) => a.id === s.accountId);
-          if (acc && isTxAfterBaseline(s.date, acc.balanceAsOfDate)) {
-            const sRevDelta = target.type === 'lent' ? -s.amount : s.amount;
-            balanceDeltas[s.accountId] = (balanceDeltas[s.accountId] || 0) + sRevDelta;
-          }
-        }
-      });
-
-      // Apply deltas to accounts atomically
-      const changedIds = Object.keys(balanceDeltas).filter((aId) => Math.abs(balanceDeltas[aId]) > 0.0001);
-      if (changedIds.length > 0) {
-        const accountsToPersist: Account[] = [];
-        accountsRef.current = accountsRef.current.map((acc) => {
-          if (balanceDeltas[acc.id]) {
-            const updatedAcc = {
-              ...acc,
-              balance: round2(acc.balance + balanceDeltas[acc.id]),
-              updatedAt: new Date().toISOString(),
-            };
-            accountsToPersist.push(updatedAcc);
-            return updatedAcc;
-          }
-          return acc;
-        });
-        accountsRef.current = sortAccountsByOrder(accountsRef.current);
-    setAccounts(accountsRef.current);
-        if (accountsToPersist.length > 0) {
-          await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
-        }
+    // 1. Reverse initial principal if linked to an account (and after baseline)
+    if (target.accountId) {
+      const acc = accountsRef.current.find((a) => a.id === target.accountId);
+      if (acc && isTxAfterBaseline(target.date, acc.balanceAsOfDate)) {
+        const revDelta = target.type === 'lent' ? target.amount : -target.amount;
+        balanceDeltas[target.accountId] = (balanceDeltas[target.accountId] || 0) + revDelta;
       }
     }
 
-    // Delete any linked people_settlement transactions directly (balance already reversed once above)
+    // 2. Reverse each settlement (if after baseline)
+    (target.settlements || []).forEach((s) => {
+      if (s.accountId) {
+        const acc = accountsRef.current.find((a) => a.id === s.accountId);
+        if (acc && isTxAfterBaseline(s.date, acc.balanceAsOfDate)) {
+          const sRevDelta = target.type === 'lent' ? -s.amount : s.amount;
+          balanceDeltas[s.accountId] = (balanceDeltas[s.accountId] || 0) + sRevDelta;
+        }
+      }
+    });
+
+    // Apply deltas to accounts optimistically
+    const changedIds = Object.keys(balanceDeltas).filter((aId) => Math.abs(balanceDeltas[aId]) > 0.0001);
+    if (changedIds.length > 0) {
+      accountsRef.current = accountsRef.current.map((acc) => {
+        if (balanceDeltas[acc.id]) {
+          const updatedAcc = {
+            ...acc,
+            balance: round2(acc.balance + balanceDeltas[acc.id]),
+            updatedAt: new Date().toISOString(),
+          };
+          accountsToPersist.push(updatedAcc);
+          return updatedAcc;
+        }
+        return acc;
+      });
+      accountsRef.current = sortAccountsByOrder(accountsRef.current);
+      setAccounts(accountsRef.current);
+    }
+
+    // Remove linked people_settlement transactions optimistically
     const linkedSettlementTxs = transactionsRef.current.filter(
       (t) => t.linkedPeopleEntryId === id && (t.subType === 'people_settlement' || Boolean(t.linkedSettlementId))
     );
-    if (linkedSettlementTxs.length > 0) {
-      const linkedIds = new Set(linkedSettlementTxs.map((t) => t.id));
+    const linkedIds = new Set(linkedSettlementTxs.map((t) => t.id));
+    if (linkedIds.size > 0) {
       transactionsRef.current = transactionsRef.current.filter((t) => !linkedIds.has(t.id));
       setTransactions(transactionsRef.current);
-      for (const txId of linkedIds) {
-        await deleteRecord(txId);
-      }
     }
 
     peopleLedgerRef.current = peopleLedgerRef.current.filter((p) => p.id !== id);
     setPeopleLedger(peopleLedgerRef.current);
-    await deleteRecord(id);
+
+    const undoKey = `people_${id}`;
+    scheduleUndoableDelete({
+      key: undoKey,
+      delayMs: 5500,
+      commit: async () => {
+        if (accountsToPersist.length > 0) {
+          await bulkSaveEncryptedRecords('account', accountsToPersist, sessionKey);
+        }
+        for (const txId of linkedIds) {
+          await deleteRecord(txId);
+        }
+        await deleteRecord(id);
+        scheduleBroadcast();
+      },
+      rollback: () => {
+        peopleLedgerRef.current = prevPeople;
+        setPeopleLedger(prevPeople);
+        accountsRef.current = sortAccountsByOrder(prevAccounts);
+        setAccounts(accountsRef.current);
+        transactionsRef.current = prevTransactions;
+        setTransactions(prevTransactions);
+      },
+    });
+
+    window.dispatchEvent(
+      new CustomEvent('growledger-toast', {
+        detail: {
+          message: `Deleted Udhar entry (${target.contactName})`,
+          duration: 5500,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              cancelUndoableDelete(undoKey);
+            },
+          },
+        },
+      })
+    );
   };
 
   // Budget & Goal Operations

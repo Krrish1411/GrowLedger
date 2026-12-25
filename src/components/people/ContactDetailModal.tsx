@@ -536,7 +536,6 @@ export const ContactDetailModal: React.FC<ContactDetailModalProps> = ({
                                   });
                                   if (ok) {
                                     await deletePeopleEntry(item.rawEntry.id);
-                                    toast({ message: 'Ledger entry deleted' });
                                   }
                                 }}
                                 className="p-1 rounded text-muted hover:text-flare-600 transition-colors cursor-pointer"
