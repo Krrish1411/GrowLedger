@@ -124,7 +124,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-black/55 backdrop-blur-xs z-40 md:hidden"
+          className="fixed inset-0 bg-black/60 md:backdrop-blur-xs z-40 md:hidden"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -132,7 +132,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 h-[100dvh] md:h-screen w-64 flex flex-col shrink-0 overflow-hidden',
+          'fixed inset-y-0 left-0 z-50 md:z-40 h-[100dvh] md:h-screen w-64 flex flex-col shrink-0 overflow-hidden',
+          'pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] md:pt-0 md:pb-0',
           'bg-card border-r border-line',
           'transition-[transform,width] duration-200 ease-out md:translate-x-0',
           isCollapsed ? 'md:w-[72px]' : 'md:w-64',

@@ -787,16 +787,21 @@ export const AppLayout: React.FC = () => {
             : 'pb-24 md:pb-8'
         }`}
       >
+        {/* Solid Mobile Status-Bar Safe-Area Shield (prevents routine scroll from bleeding into Android notification bar) */}
+        <div
+          aria-hidden="true"
+          className="md:hidden fixed top-0 inset-x-0 h-[env(safe-area-inset-top,0px)] bg-moss z-[45] pointer-events-none"
+        />
+
         {!isSimple && (
-          <div className={isFitScreenView ? 'md:hidden' : ''}>
-            <Header
-              onOpenQuickAdd={() => setIsQuickAddOpen(true)}
-              onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              onOpenWelcome={() => setIsWelcomeOpen(true)}
-              onOpenSearch={() => setIsSearchOpen(true)}
-              hasTopBanner={false}
-            />
-          </div>
+          <Header
+            className={isFitScreenView ? 'md:hidden' : ''}
+            onOpenQuickAdd={() => setIsQuickAddOpen(true)}
+            onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onOpenWelcome={() => setIsWelcomeOpen(true)}
+            onOpenSearch={() => setIsSearchOpen(true)}
+            hasTopBanner={false}
+          />
         )}
 
         <main

@@ -40,6 +40,7 @@ interface HeaderProps {
   onOpenSync?: () => void;
   onOpenSearch?: () => void;
   hasTopBanner?: boolean;
+  className?: string;
 }
 
 const CURATED_PALETTES: Array<{ id: CuratedPalette; name: string; color: string }> = [
@@ -54,6 +55,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenWelcome,
   onOpenSearch,
   hasTopBanner = false,
+  className = '',
 }) => {
   const navigate = useNavigate();
   const { activeVault, allVaults, lockVault, unlockVaultWithPassword, isPasswordless, openWelcomePage } = useAuth();
@@ -112,11 +114,11 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className={`sticky top-0 z-30 bg-moss/85 backdrop-blur-md border-b border-line px-3 sm:px-6 flex items-center transition-colors ${
+      className={`sticky top-0 z-30 bg-moss md:bg-moss/85 md:backdrop-blur-md border-b border-line px-3 sm:px-6 flex items-center transition-colors ${
         hasTopBanner
           ? 'h-[60px]'
           : 'pt-[env(safe-area-inset-top,0px)] h-[calc(60px+env(safe-area-inset-top,0px))]'
-      }`}
+      } ${className}`}
     >
       <div className="flex items-center justify-between gap-2 sm:gap-3 w-full max-w-[1600px] mx-auto min-w-0">
         {/* Left: Mobile Menu Trigger + Vault Selector */}

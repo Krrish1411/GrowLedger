@@ -12,7 +12,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
   return (
     <nav
       data-bottom-nav="true"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-card backdrop-blur-md border-t border-line px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-around shadow-card select-none"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-card border-t border-line px-2 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-around shadow-card select-none"
     >
       {/* 1. Home */}
       <NavLink
