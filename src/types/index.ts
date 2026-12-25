@@ -97,7 +97,7 @@ export interface Transaction {
   linkedPeopleEntryId?: string;
   linkedSettlementId?: string;
   trancheId?: string;
-  subType?: 'investment' | 'debt_payment' | 'regular' | 'asset_sale' | 'loan_received' | 'people_settlement';
+  subType?: 'investment' | 'debt_payment' | 'regular' | 'asset_sale' | 'loan_received' | 'people_settlement' | string;
   isInitialPurchase?: boolean;
   isSaleTrancheHandled?: boolean;
   // Split Transaction Support

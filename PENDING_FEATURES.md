@@ -126,7 +126,7 @@ Each item below has an explicit readiness gate and must remain unimplemented unt
 
 Every item has a readiness gate. None of these may be built until the owner says "start E<n>".
 
-1. **E1 — Fingerprint / Face Unlock (Android first)**
+1. **E1 — Fingerprint / Face Unlock (Android first)** — **`[DONE — Shipped in v2.2.1–v2.3.x]`**
    - **Scope:** After a normal password unlock, the user can switch on "Unlock with fingerprint". The vault password is stored in Android Keystore (hardware-backed) and released only after a successful biometric check. Password always stays as fallback. Desktop (Windows Hello / Touch ID) is a separate, later job.
    - **Why gated:** needs a native plugin, a real Android phone for testing (cannot be tested in a browser), careful handling of lockout cases (new fingerprint added, biometric disabled, device lock removed), and a safe path when the biometric fails. Mistakes can lock people out of their own vault.
    - **Rules:** never store the password in localStorage/IndexedDB; never auto-enable; decoy and passwordless vaults must not use it; show a clear message and password fallback on every failure.
@@ -145,11 +145,20 @@ Every item has a readiness gate. None of these may be built until the owner says
    - **Scope:** Show a small "No password" badge in the vault switcher for passwordless vaults, and a yearly reminder in Settings: "Your vault has no password. Add one?"
    - **Gate:** Phase C shipped.
 
-5. **E5 — People Settlement Edit/Delete Linked History Sync**
+5. **E5 — People Settlement Edit/Delete Linked History Sync** — **`[DONE — Shipped in v2.2.1–v2.3.x]`**
    - **Scope:** When editing or deleting an individual settlement inside `PeopleLedgerView` / `ContactDetailModal` (`VaultContext.tsx`), automatically update or remove the corresponding auto-generated `people_settlement` transaction in the main transaction ledger so transaction history stays 100% aligned with People Ledger settlements (currently account balances update accurately, while the linked history row stays untouched).
    - **Gate:** Owner approves `"start E5"`.
 
-6. **E6 — WhatsApp-Ready Plain-Text Balance Summary Copy (Contact Details)**
+6. **E6 — WhatsApp-Ready Plain-Text Balance Summary Copy (Contact Details)** — **`[IN PROGRESS — Upgrading to WhatsApp/UPI Udhar Share Card in v2.5.0]`**
    - **Scope:** Add a 1-tap "Copy Summary" button inside `ContactDetailModal.tsx` that copies a clean, polite, WhatsApp-ready plain-text ledger summary for that person (open lent/borrowed/holding amounts, settlement dates, and net balance — zero external API calls, 100% offline clipboard copy).
    - **Gate:** Owner approves `"start E6"`.
+
+---
+
+## Phase F: Post-v2.5.0 Growth & Smart Automation
+
+1. **F1 — Salary / Income Auto-Split Rules** — 1-click percentage allocation preview across Needs / SIP / Emergency Goals.
+2. **F2 — Unused Monthly Budget Rollover Toggle** — Optional carry-forward of unspent category budget to next month.
+3. **F3 — Indian Tax & CA Year-End Pack** — FY Apr–Mar 80C/80D/Rent/Interest tag filter + CA-ready Excel/PDF bundle.
+4. **F4 — Smart Recurring Expense Detection** — Detect repeating monthly debits and prompt to convert into a Planned Bill.
 

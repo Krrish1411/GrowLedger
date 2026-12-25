@@ -137,7 +137,7 @@ export const ContactDetailModal: React.FC<ContactDetailModalProps> = ({
               ? 'Lent Out'
               : entry.type === 'borrowed'
               ? 'Borrowed In'
-              : 'Custodial Deposit In',
+              : 'Held for Others (In)',
           flow: entry.type === 'lent' ? 'outflow' : 'inflow',
           parentType: entry.type,
           accountId: entry.accountId,

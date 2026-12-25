@@ -347,7 +347,7 @@ export const SettingsView: React.FC = () => {
                           <Layers className="w-3.5 h-3.5" />
                         </span>
                         <span className="text-sm font-bold text-ink">
-                          Merged Enclave Synchronization
+                          Combined Vault Sync
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-mari-100 dark:bg-mari-900/50 text-mari-700 dark:text-mari-300 text-xs font-bold">
                           Multi-Source

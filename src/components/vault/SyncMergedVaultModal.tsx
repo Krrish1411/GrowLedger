@@ -174,7 +174,7 @@ export const SyncMergedVaultModal: React.FC<SyncMergedVaultModalProps> = ({
           </div>
           <div>
             <span className="text-base sm:text-lg font-bold">
-              Re-Sync Merged Enclave
+              Re-Sync Combined Vault
             </span>
           </div>
         </div>
@@ -205,7 +205,7 @@ export const SyncMergedVaultModal: React.FC<SyncMergedVaultModalProps> = ({
                 Master Password for "{mergedVault.name}"
               </span>
               <Badge tone="sky" size="xs">
-                Target Enclave
+                Target Vault
               </Badge>
             </div>
             <Input

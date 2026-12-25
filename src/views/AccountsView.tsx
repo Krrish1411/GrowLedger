@@ -406,7 +406,7 @@ export const AccountsView: React.FC = () => {
             />
           </div>
           <span className="text-xs text-skyx-600/70 dark:text-skyx-400/70 mt-1 block">
-            Custodial funds in your accounts
+            Money held for others in your accounts
           </span>
         </Surface>
 
