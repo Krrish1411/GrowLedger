@@ -1,5 +1,9 @@
 # Memory Changelog — GrowLedger
 
+## 2026-12-25 — v2.5.0 Stable Release (`beta` → `main`, `versionCode 28`)
+- Promoted verified `beta` (`v2.5.0-beta.3`) into `main` cleanly with zero conflicts and synced the full `2.5.0` version matrix (`package.json`, `package-lock.json`, `android/app/build.gradle`, `src/types/updater.ts`, `public/version.json`, `public/notice.json`).
+- Updated stable release notes in `.github/workflows/release.yml` covering the 3-Band Bento Dashboard & collapsible studio sidebars, WhatsApp/UPI Udhar & Trip Split Share Cards, 5-second Undo Toast & encrypted vault preferences, and Android 120Hz smoothness / lighter startup.
+
 ## 2026-12-24 — Quick Expense Preset Auto-Category Fix (`main` `c280393`)
 - Added pure category resolver (`src/domain/presetCategoryResolver.ts`) + unit tests (`src/domain/__tests__/presetCategoryResolver.test.ts`, 4/4 passing) with case-insensitive & singular/plural matching (`hidden`/`income` ignored) and automatic expense category creation with inferred icon/color/essential meta.
 - Wired `resolveOrCreateExpenseCategoryId` into `PresetChips.tsx` (`handleQuickExpense`) and `QuickAddModal.tsx` (`ExpensePresetChips` `onSelectPreset`) so quick presets never log as `Uncategorized`.

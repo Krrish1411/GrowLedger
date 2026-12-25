@@ -1,25 +1,25 @@
 {
-  "version": "2.4.2",
-  "tagName": "v2.4.2",
-  "releaseDate": "2026-12-18",
+  "version": "2.5.0",
+  "tagName": "v2.5.0",
+  "releaseDate": "2026-12-25",
   "minRequiredVersion": "1.0.0",
   "requiresReinstall": false,
-  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.4.2",
+  "htmlUrl": "https://github.com/Krrish1411/GrowLedger/releases/tag/v2.5.0",
   "changelog": [
-    "Custom Notification Tones: Upload your own .mp3/.wav/.ogg/.m4a/.aac alert chime offline, or open your native Android reminder channel sound settings directly from Settings → General → Notifications.",
-    "Updated Developer Notice Card: Refreshed What's New board with the latest v2.4 upgrades and quick GitHub/Instagram support links.",
-    "Custom SVG Charts & Responsive Scaling: Crisp, interactive charts across mobile and desktop with dark/light/privacy sync and zero-bar cleanup.",
-    "Visual PDF Dark-Mode Fix & 3x Share Cards: Crisp White-Paper and seamless dark-mode PDF captures without interactive export buttons, plus 3x retina Household Cash share cards."
+    "3-Band Bento Dashboard & Studio Sidebars: Collapsible desktop sidebar rail (Ctrl+B), Obsidian-style nested Notes tree, Clean Vault Drive, Wallpaper Presets, and a 100% accounted Storage Meter.",
+    "WhatsApp / UPI Udhar & Trip Split Share Cards: Share crisp 3x settlement cards or polite English/Hinglish WhatsApp reminders with your optional encrypted UPI ID.",
+    "5-Second Undo Toast & Encrypted Vault Preferences: Instant Undo on Transaction, Udhar, Planned Bill, and Note deletes, plus encrypted backup sync for starred docs, view modes, last account, and UPI ID.",
+    "Android 120Hz Smoothness & Lighter Startup: Adaptive 90/120/144Hz refresh rate, notch/status-bar shield, modal focus trap, zero technical jargon, and a 115 kB lighter startup bundle."
   ],
   "downloads": {
-    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Windows-Setup-2.4.2.exe",
-    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Windows-Portable-2.4.2.exe",
-    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Linux-2.4.2-x86_64.AppImage",
-    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Linux-2.4.2-amd64.deb",
-    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Linux-2.4.2-x64.tar.gz",
-    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-macOS-2.4.2-arm64.dmg",
-    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-macOS-2.4.2-arm64.zip",
-    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/GrowLedger-Android-v2.4.2.apk",
-    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.4.2/growledger-v2.4.2.zip"
+    "windows": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.5.0/GrowLedger-Windows-Setup-2.5.0.exe",
+    "windowsPortable": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.5.0/GrowLedger-Windows-Portable-2.5.0.exe",
+    "linux": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.5.0/GrowLedger-Linux-2.5.0-x86_64.AppImage",
+    "linuxDeb": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.5.0/GrowLedger-Linux-2.5.0-amd64.deb",
+    "linuxTar": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.5.0/GrowLedger-Linux-2.5.0-x64.tar.gz",
+    "mac": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.5.0/GrowLedger-macOS-2.5.0-arm64.dmg",
+    "macZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.5.0/GrowLedger-macOS-2.5.0-arm64.zip",
+    "android": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.5.0/GrowLedger-Android-v2.5.0.apk",
+    "webZip": "https://github.com/Krrish1411/GrowLedger/releases/download/v2.5.0/growledger-v2.5.0.zip"
   }
 }

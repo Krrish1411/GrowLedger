@@ -50,10 +50,10 @@ jobs:
           > **Beta Testing Build:** This pre-release is published strictly for testing the redesigned UI, mobile phone layouts, and animations. Production users on \`v2.4.2\` are unaffected. Always export a \`.growledger\` backup before testing a beta build.
 
           ### 🆕 What's New in ${TAG_NAME}
-          - **🍱 Collapsible Bento Terminal Dashboard:** New 3-Band Bento Dashboard with collapsible desktop Sidebar (\`Ctrl+B\`), Hero + Net Worth top band, compact Accounts Bento, and Money Pulse + Household Cash insights.
-          - **🗒️ Obsidian-Style Notes & Clean Vault Drive:** Nested branch-tree folders with smart collapsed icon rails, top-left \`← Home\` navigation, zero clutter default folders, and a 100% transparent Storage Meter.
-          - **✨ De-Jargonized Everyday UI & Dynamic Accent Sweep:** Replaced technical enclave/custodial jargon with plain-English labels across core screens and unified dynamic theme accent tokens across Notes, Drive, and Storage.
-          - **📱 Mobile & Android Usability Polish:** Fixed Android soft-keyboard (\`dvh\`) modal heights across key forms, fixed Quick Expense Preset auto-category mapping, and eliminated blank folder dropdowns & ghost note labels.
+          - **🍱 3-Band Bento Dashboard & Collapsible Studio Sidebars:** Collapsible desktop sidebar rail (\`Ctrl+B\`), Obsidian-style nested Notes tree, Clean Vault Drive, Wallpaper Presets, and a 100% accounted Storage Meter.
+          - **💬 WhatsApp / UPI Udhar & Trip Split Share Cards:** Share crisp 3x PNG receipt cards or polite English/Hinglish WhatsApp reminders with your optional encrypted UPI ID.
+          - **↩️ 5-Second Undo Toast & Encrypted Vault Preferences:** Instant Undo on Transaction, Udhar, Bill, and Note deletes; starred docs, view modes, last account, and UPI ID synced in \`.growledger\` backups.
+          - **⚡ Android 120Hz Smoothness & 115 kB Lighter Startup:** Adaptive refresh rate in \`MainActivity.java\`, notch/status-bar shield, lazy-loaded home views, modal keyboard focus trap, and zero technical jargon.
 
           ### 📦 Direct Downloads & Binaries
           - 🤖 **Android APK:** \`GrowLedger-Android-${TAG_NAME}.apk\`
@@ -69,10 +69,10 @@ jobs:
           # 🏛️ GrowLedger ${TAG_NAME} — Count it. Grow it.
 
           ### 🆕 What's New in ${TAG_NAME}
-          - **🍱 Collapsible Bento Terminal Dashboard:** New 3-Band Bento Dashboard with collapsible desktop Sidebar (\`Ctrl+B\`), Hero + Net Worth top band, compact Accounts Bento, and Money Pulse + Household Cash insights.
-          - **🗒️ Obsidian-Style Notes & Clean Vault Drive:** Nested branch-tree folders with smart collapsed icon rails, top-left \`← Home\` navigation, zero clutter default folders, and a 100% transparent Storage Meter.
-          - **✨ De-Jargonized Everyday UI & Dynamic Accent Sweep:** Replaced technical enclave/custodial jargon with plain-English labels across core screens and unified dynamic theme accent tokens across Notes, Drive, and Storage.
-          - **📱 Mobile & Android Usability Polish:** Fixed Android soft-keyboard (\`dvh\`) modal heights across key forms, fixed Quick Expense Preset auto-category mapping, and eliminated blank folder dropdowns & ghost note labels.
+          - **🍱 3-Band Bento Dashboard & Collapsible Studio Sidebars:** Collapsible desktop sidebar rail (\`Ctrl+B\`), Obsidian-style nested Notes tree, Clean Vault Drive, Wallpaper Presets, and a 100% accounted Storage Meter.
+          - **💬 WhatsApp / UPI Udhar & Trip Split Share Cards:** Share crisp 3x PNG receipt cards or polite English/Hinglish WhatsApp reminders with your optional encrypted UPI ID.
+          - **↩️ 5-Second Undo Toast & Encrypted Vault Preferences:** Instant Undo on Transaction, Udhar, Bill, and Note deletes; starred docs, view modes, last account, and UPI ID synced in \`.growledger\` backups.
+          - **⚡ Android 120Hz Smoothness & 115 kB Lighter Startup:** Adaptive refresh rate in \`MainActivity.java\`, notch/status-bar shield, lazy-loaded home views, modal keyboard focus trap, and zero technical jargon.
 
           ### 📦 Direct Downloads & Binaries
           - 🤖 **Android APK:** \`GrowLedger-Android-${TAG_NAME}.apk\`
