@@ -136,9 +136,11 @@ export const AppLayout: React.FC = () => {
     };
   }, []);
 
-  // Idle-preload QuickAddModal chunk so tapping + opens instantaneously
+  // Idle-preload home view & QuickAddModal chunks so navigation and + open instantaneously
   useEffect(() => {
     const preload = () => {
+      void import('../../views/DashboardView');
+      void import('../../views/SimpleHomeView');
       void import('../transactions/QuickAddModal');
     };
     const w = window as Window & {
