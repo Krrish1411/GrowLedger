@@ -1,7 +1,7 @@
 # GrowLedger Beta State (`beta` Branch)
 
-**Last Updated:** 2026-12-24
-**Active Beta Version:** `2.5.0-beta.1` | **Branch:** `beta` | **Base (`main`):** `5a843ef` (`v2.4.2`)
+**Last Updated:** 2026-12-25
+**Active Beta Version:** `2.5.0-beta.2` | **Branch:** `beta` | **Base (`main`):** `5a843ef` (`v2.4.2`)
 **Local Worktree Folder:** `.worktrees/beta/` (Original repo root is `main` — NEVER touch from beta!)
 
 ## Beta Environment Rules
@@ -24,3 +24,4 @@
 - [x] **Main Preset Sync & Pre-Release QA (`dce8017` + theme token sweep):** Cherry-picked `c280393` auto-category preset fix onto `beta`, replaced static `pine-*` hex classes in `DriveDatabaseUsageMeter`, `GoogleDriveView`, and `NotesView` with dynamic tokens, removed unused `AndroidFileManagerView.tsx`, and passed full `tsc`, `eslint --max-warnings 0`, `vitest` (25/25 files), and `vite build` gates.
 - [x] **Deep-Audit Usability, Copy & Theme Polish (`e34da2b`, `516e157`, `f815daa`):** Fixed blank upload folder dropdown, ghost `"Personal Memos"` fallback, dangling receipt/unfiled `folderId`s, and `dvh` Android modal heights; replaced `"Enclave"`/`"Custodial"` jargon across 9 UI files; completed dynamic accent token sweep across 7 views.
 - [x] **Pre-Release `v2.5.0-beta.1` Hardening & Tag (`71751ae`):** Bumped Android `versionCode 25` / `versionName "2.5.0-beta.1"`, synced `package-lock.json`, fixed `prerelease`/`make_latest` guards across `release.yml`, `android-build.yml`, and `desktop-build.yml`, and published annotated pre-release tag `v2.5.0-beta.1` on `beta`.
+- [x] **Pre-Release `v2.5.0-beta.2` Android 120Hz Smoothness, Notch & Instant Modals:** Enabled adaptive LTPO high refresh rate (`preferredRefreshRate` up to 120Hz/144Hz in `MainActivity.java`), tagged `html.gl-native-mobile` in `src/main.tsx`, fixed Sidebar top/bottom notch insets & z-index layering, fixed sticky-breaking `<Header>` wrapper & added solid mobile status-bar shield in `AppLayout.tsx`, added 120Hz GPU compositor fast-path in `src/index.css` (disabling grain, ambient gradient animation, fixed-bar blur, and card shadows on touch/Android), stripped mobile `backdrop-blur` from all modals/sheets, idle-preloaded `QuickAddModal` + replaced `transition-all`, and bumped to `versionCode 26` / `versionName "2.5.0-beta.2"`.
