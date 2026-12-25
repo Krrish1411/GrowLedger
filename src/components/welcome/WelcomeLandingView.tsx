@@ -472,7 +472,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
     },
     {
       icon: Users,
-      title: 'Custodial Funds ("Not Your Money")',
+      title: 'Money Held for Others ("Not Your Money")',
       tag: 'Trust Ledger',
       color: '#388dcb',
       desc: 'Track money held in trust for parents, siblings, or friends, emergency borrowings, and shared group balances so you never accidentally spend custodial capital.',
@@ -1340,7 +1340,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             <div className="rounded-2xl border border-emerald-500/35 bg-card p-4 sm:p-7 shadow-sm space-y-3.5 sm:space-y-4 transition-all duration-300 hover:shadow-lg hover:border-emerald-500/60">
               <div className="flex items-center justify-between">
                 <span className="text-xs sm:text-base font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  GrowLedger Sovereign Financial Enclave
+                  GrowLedger Private Financial Vault
                 </span>
                 <span className="text-lg sm:text-xl">🛡️</span>
               </div>

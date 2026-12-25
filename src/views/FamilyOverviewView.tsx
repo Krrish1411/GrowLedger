@@ -250,7 +250,7 @@ export const FamilyOverviewView: React.FC = () => {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h4 className="font-display font-bold text-sm text-ink">{vault.name}</h4>
                         {vault.isPrimary && <Badge tone="mari">Primary</Badge>}
-                        {vault.isMerged && <Badge tone="sky">Merged Enclave</Badge>}
+                        {vault.isMerged && <Badge tone="sky">Combined Vault</Badge>}
                         {vault.passwordless && <Badge tone="pine">No Password</Badge>}
                         {isActive && <Badge tone="pine">Active</Badge>}
                       </div>

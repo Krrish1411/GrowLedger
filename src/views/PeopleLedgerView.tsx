@@ -514,7 +514,7 @@ export const PeopleLedgerView: React.FC = () => {
               isPrivacyMode={isPrivacyMode}
             />
           </div>
-          <span className="text-xs text-muted block mt-0.5">Custodial deposits in accounts</span>
+          <span className="text-xs text-muted block mt-0.5">Money held for others in accounts</span>
         </div>
 
         <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 shadow-sm lift min-w-0 overflow-hidden">

@@ -336,7 +336,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
             </div>
             {totalCustodialAssets > 0 && (
               <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 rounded-md">
-                🛡️ {formatCompactCurrency(totalCustodialAssets, baseCurrency, numberFormat, isPrivacyMode)} Custodial
+                🛡️ {formatCompactCurrency(totalCustodialAssets, baseCurrency, numberFormat, isPrivacyMode)} Held for Others
               </span>
             )}
           </div>
@@ -679,7 +679,7 @@ export const AssetsLiabilitiesView: React.FC = () => {
                                   <div className="flex flex-wrap items-center justify-between gap-1 text-sky-800 dark:text-sky-300 font-bold">
                                     <span className="flex items-center gap-1">
                                       <ShieldCheck className="w-3.5 h-3.5 text-sky-500 shrink-0" />
-                                      <span>Custodial Holding</span>
+                                      <span>Held for Others</span>
                                     </span>
                                     <span className="font-mono break-words">
                                       {formatCurrency(heldAmount, asset.currency, numberFormat)}

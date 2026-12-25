@@ -247,7 +247,7 @@ export const TransactionsView: React.FC = () => {
           ? `Lent to ${p.contactName}`
           : isBorrowed
           ? `Borrowed from ${p.contactName}`
-          : `Custodial Deposit from ${p.contactName}`);
+          : `Held for ${p.contactName}`);
       const subtitle = `${isLent ? '🤝 Lent to' : isBorrowed ? '📥 Borrowed from' : '🛡️ Holding for'} ${p.contactName}`;
 
       list.push({

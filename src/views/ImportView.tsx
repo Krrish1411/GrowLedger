@@ -1291,7 +1291,7 @@ export const ImportView: React.FC = () => {
                           <option value="lent_repaid">📥 Lent Repaid (Recovery)</option>
                           <option value="borrowed">📥 Borrowed (Loan Taken)</option>
                           <option value="borrowed_repaid">📤 Borrowed Repaid (Paid Back)</option>
-                          <option value="holding">🛡️ Holding (Custodial Deposit)</option>
+                          <option value="holding">🛡️ Held for Others (Deposit)</option>
                           <option value="holding_returned">📤 Holding Returned (Paid Out)</option>
                         </optgroup>
                       </select>
@@ -1392,7 +1392,7 @@ export const ImportView: React.FC = () => {
                               <option value="lent_repaid">📥 Lent Repaid (Recovery - Inflow)</option>
                               <option value="borrowed">📥 Borrowed (Loan Taken - Inflow)</option>
                               <option value="borrowed_repaid">📤 Borrowed Repaid (Paid Back - Outflow)</option>
-                              <option value="holding">🛡️ Holding (Custodial Inflow)</option>
+                              <option value="holding">🛡️ Held for Others (Inflow)</option>
                               <option value="holding_returned">📤 Holding Returned (Paid Out - Outflow)</option>
                             </optgroup>
                           </select>
