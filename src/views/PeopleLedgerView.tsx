@@ -50,7 +50,7 @@ const isEntryActive = (entry: PeopleLedgerEntry) => {
 };
 
 export const PeopleLedgerView: React.FC = () => {
-  const { peopleLedger, splitGroups, activeVault, deletePeopleEntry } = useVault();
+  const { peopleLedger, splitGroups, activeVault, deletePeopleEntry, vaultPrefs, updateVaultPrefs } = useVault();
   const { isPrivacyMode } = usePrivacy();
   const confirm = useConfirm();
 
@@ -59,7 +59,7 @@ export const PeopleLedgerView: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'active' | 'settled'>('active');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>(() => {
     try {
-      const saved = localStorage.getItem('growledger_people_view_mode');
+      const saved = vaultPrefs?.peopleViewMode || localStorage.getItem('growledger_people_view_mode');
       return saved === 'table' ? 'table' : 'cards';
     } catch {
       return 'cards';
@@ -78,6 +78,7 @@ export const PeopleLedgerView: React.FC = () => {
 
   const handleViewModeChange = (mode: 'cards' | 'table') => {
     setViewMode(mode);
+    void updateVaultPrefs({ peopleViewMode: mode });
     try {
       localStorage.setItem('growledger_people_view_mode', mode);
     } catch {

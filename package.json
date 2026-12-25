@@ -1,7 +1,7 @@
 {
   "name": "growledger",
   "private": true,
-  "version": "2.5.0-beta.2",
+  "version": "2.5.0-beta.3",
   "description": "GrowLedger — Count it. Grow it. The personal finance ledger that tracks every rupee and grows your wealth — accounts, investments, loans and udhar, all in one place.",
   "author": "Krish Patel <support@growledger.app>",
   "type": "module",

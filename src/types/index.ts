@@ -483,6 +483,8 @@ export type RecordType =
   | 'plan'
   | 'note'
   | 'folder'
+  | 'doc_payload'
+  | 'doc_folder'
   | 'household_prefs'
   | 'vault_prefs'
   | 'split_group';

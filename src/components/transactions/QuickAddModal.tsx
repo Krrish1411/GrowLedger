@@ -76,6 +76,8 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
     updateLiability,
     addDocument,
     linkDocumentToEntity,
+    vaultPrefs,
+    updateVaultPrefs,
   } = useVault();
 
   const [entryMode, setEntryMode] = useState<TransactionEntryMode>(initialType);
@@ -247,7 +249,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
         preferredAccId = initialAccountId;
       } else {
         try {
-          const lastUsed = localStorage.getItem('growledger_last_account_id');
+          const lastUsed = vaultPrefs?.lastAccountId || localStorage.getItem('growledger_last_account_id');
           if (lastUsed && accounts.some((a) => a.id === lastUsed)) {
             preferredAccId = lastUsed;
           }
@@ -422,6 +424,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
   const rememberLastAccount = (id: string) => {
     if (!id) return;
     try {
+      void updateVaultPrefs({ lastAccountId: id });
       localStorage.setItem('growledger_last_account_id', id);
     } catch {
       // ignore
