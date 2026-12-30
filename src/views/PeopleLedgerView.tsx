@@ -883,7 +883,7 @@ export const PeopleLedgerView: React.FC = () => {
                                   {entry.contactName}
                                 </span>
                                 {entry.contactPhone && (
-                                  <span className="text-[11px] text-muted font-mono block">
+                                  <span className="text-xs text-muted font-mono block">
                                     {entry.contactPhone}
                                   </span>
                                 )}
@@ -910,7 +910,7 @@ export const PeopleLedgerView: React.FC = () => {
                                     style={{ width: `${Math.min(100, progressPct)}%` }}
                                   />
                                 </div>
-                                <span className="text-[11px] text-muted">{formatPercent(progressPct)}</span>
+                                <span className="text-xs text-muted">{formatPercent(progressPct)}</span>
                               </div>
                             )}
                           </td>
@@ -922,7 +922,7 @@ export const PeopleLedgerView: React.FC = () => {
                               {formatReadableDate(entry.date)}
                             </span>
                             {entry.dueDate && (
-                              <span className="text-[11px] text-mari-600 font-semibold flex items-center gap-1 mt-0.5">
+                              <span className="text-xs text-mari-600 font-semibold flex items-center gap-1 mt-0.5">
                                 <Clock className="w-3 h-3" />
                                 Due {formatReadableDate(entry.dueDate)}
                               </span>
@@ -1406,7 +1406,7 @@ export const PeopleLedgerView: React.FC = () => {
                                 <span className="font-semibold text-ink block truncate max-w-[160px] sm:max-w-[220px]">
                                   {contact.name}
                                 </span>
-                                <span className="text-[11px] text-muted block">
+                                <span className="text-xs text-muted block">
                                   {contact.phone ? `${contact.phone} · ` : ''}
                                   {contact.entries.length === 1 && contact.entries[0].amount === 0
                                     ? 'Directory'
