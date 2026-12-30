@@ -332,11 +332,11 @@ export const AccountsView: React.FC = () => {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold text-ink tracking-tight flex items-center gap-2">
             <Wallet className="w-6 h-6 text-amber-500" />
             <span>Liquid Accounts & Wallets</span>
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-muted mt-0.5">
             Manage your bank accounts, cash, credit cards, and money held for others
           </p>
         </div>
@@ -705,7 +705,7 @@ export const AccountsView: React.FC = () => {
                           e.stopPropagation();
                           setRelocateSourceAccount(account);
                         }}
-                        className="w-full py-1 px-2 rounded-lg bg-white/70 dark:bg-navy-900/70 hover:bg-white dark:hover:bg-navy-900 text-xs font-bold text-mari-700 dark:text-mari-300 border border-mari-300/40 dark:border-mari-700/40 flex items-center justify-center gap-1 cursor-pointer transition-all shadow-2xs"
+                        className="w-full py-1.5 px-2 rounded-lg bg-card/80 hover:bg-card text-xs font-bold text-mari-700 dark:text-mari-300 border border-mari-300/40 dark:border-mari-700/40 flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
                       >
                         <ArrowRightLeft className="w-3 h-3" />
                         <span>Move Holding to Another Account / Asset</span>
