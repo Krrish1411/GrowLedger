@@ -744,7 +744,7 @@ export const CalculatorsView: React.FC = () => {
                     disabled={casio.memory === 0}
                     onClick={() => copyAmount(formatCasioNumber(casio.memory), 'mem')}
                     title={casio.memory !== 0 ? 'Tap to copy Memory (M)' : 'Memory empty'}
-                    className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold transition-colors ${
+                    className={`px-2 py-0.5 rounded text-xs font-mono font-bold transition-colors ${
                       casio.memory !== 0
                         ? 'bg-pine text-on-accent cursor-pointer'
                         : 'bg-moss/70 text-muted/60 cursor-default'
@@ -760,7 +760,7 @@ export const CalculatorsView: React.FC = () => {
                     disabled={casio.grandTotal === 0}
                     onClick={() => copyAmount(formatCasioNumber(casio.grandTotal), 'gt')}
                     title={casio.grandTotal !== 0 ? 'Tap to copy Grand Total (GT)' : 'Grand Total empty'}
-                    className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold transition-colors ${
+                    className={`px-2 py-0.5 rounded text-xs font-mono font-bold transition-colors ${
                       casio.grandTotal !== 0
                         ? 'bg-sky-600 text-white cursor-pointer'
                         : 'bg-moss/70 text-muted/60 cursor-default'
@@ -772,14 +772,14 @@ export const CalculatorsView: React.FC = () => {
                   </button>
 
                   {casio.steps.length > 0 && (
-                    <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-moss text-ink border border-line">
+                    <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-moss text-ink border border-line">
                       STEP {String((casio.checkIndex ?? casio.steps.length - 1) + 1).padStart(2, '0')}/
                       {String(casio.steps.length).padStart(2, '0')}
                     </span>
                   )}
 
                   {casio.correctMode && (
-                    <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-500 text-white animate-pulse">
+                    <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-amber-500 text-white animate-pulse">
                       CRT
                     </span>
                   )}
@@ -892,7 +892,7 @@ export const CalculatorsView: React.FC = () => {
                   onClick={() => handleCasioKey('CHECK_PREV')}
                   disabled={casio.steps.length === 0}
                   title="Check previous step (Arrow Up)"
-                  className="min-h-[44px] rounded-xl border border-line bg-card2 hover:bg-moss disabled:opacity-40 text-[11px] font-bold text-ink flex flex-col items-center justify-center cursor-pointer transition-all active:scale-95"
+                  className="min-h-[48px] rounded-xl border border-line bg-card2 hover:bg-moss disabled:opacity-40 text-xs font-bold text-ink flex flex-col items-center justify-center cursor-pointer transition-colors active:scale-95"
                 >
                   <ChevronUp className="w-3.5 h-3.5" />
                   <span>CHK</span>
@@ -902,7 +902,7 @@ export const CalculatorsView: React.FC = () => {
                   onClick={() => handleCasioKey('CHECK_NEXT')}
                   disabled={casio.steps.length === 0}
                   title="Check next step (Arrow Down)"
-                  className="min-h-[44px] rounded-xl border border-line bg-card2 hover:bg-moss disabled:opacity-40 text-[11px] font-bold text-ink flex flex-col items-center justify-center cursor-pointer transition-all active:scale-95"
+                  className="min-h-[48px] rounded-xl border border-line bg-card2 hover:bg-moss disabled:opacity-40 text-xs font-bold text-ink flex flex-col items-center justify-center cursor-pointer transition-colors active:scale-95"
                 >
                   <ChevronDown className="w-3.5 h-3.5" />
                   <span>CHK</span>
@@ -912,7 +912,7 @@ export const CalculatorsView: React.FC = () => {
                   onClick={() => handleCasioKey('CORRECT')}
                   disabled={casio.steps.length === 0}
                   title="Edit selected step and recalculate"
-                  className={`min-h-[44px] rounded-xl border text-[11px] font-extrabold flex items-center justify-center cursor-pointer transition-all active:scale-95 disabled:opacity-40 ${
+                  className={`min-h-[48px] rounded-xl border text-xs font-extrabold flex items-center justify-center cursor-pointer transition-colors active:scale-95 disabled:opacity-40 ${
                     casio.correctMode
                       ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
                       : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/40 hover:bg-amber-500/25'
@@ -1014,7 +1014,7 @@ export const CalculatorsView: React.FC = () => {
             </div>
 
             {!isTouchMobile && (
-              <p className="text-[11px] text-muted pt-1">
+              <p className="text-xs text-muted pt-1">
                 Keyboard: digits, <code className="font-mono">+ - * / %</code>, <code className="font-mono">Enter</code> (=), <code className="font-mono">↑ ↓</code> (Check), <code className="font-mono">M / m</code> (M-/M+), <code className="font-mono">R</code> (MR), <code className="font-mono">G</code> (GT), <code className="font-mono">U</code> (MU), <code className="font-mono">Esc</code> (AC)
               </p>
             )}
@@ -1063,7 +1063,7 @@ export const CalculatorsView: React.FC = () => {
                           }
                           className="flex items-center gap-2 text-left flex-1 min-w-0 cursor-pointer"
                         >
-                          <span className="text-[11px] opacity-70">#{String(idx + 1).padStart(2, '0')}</span>
+                          <span className="text-xs opacity-70">#{String(idx + 1).padStart(2, '0')}</span>
                           <span className="text-ink font-semibold truncate">{step.displayText}</span>
                           <span className="text-pine-text font-bold">{step.operator}</span>
                         </button>
@@ -1278,7 +1278,7 @@ export const CalculatorsView: React.FC = () => {
               </div>
               <div className="h-3.5 w-full rounded-full bg-moss border border-line overflow-hidden flex">
                 <div
-                  className="h-full bg-slate-400 dark:bg-slate-600 transition-all duration-300"
+                  className="h-full bg-muted/50 transition-all duration-300"
                   style={{ width: `${sipResults.maturity > 0 ? (sipResults.totalInvested / sipResults.maturity) * 100 : 100}%` }}
                 />
                 <div
