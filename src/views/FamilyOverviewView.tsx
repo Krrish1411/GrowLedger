@@ -140,13 +140,13 @@ export const FamilyOverviewView: React.FC = () => {
           Each vault stays completely separate on your device with its own password. Switch anytime from the top bar, or use Combine Vaults to view total family net worth together.
         </p>
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <span className="px-2.5 py-1 rounded-full border border-line bg-card text-[11px] font-semibold text-ink">
+          <span className="px-2.5 py-1 rounded-full border border-line bg-card text-xs font-semibold text-ink">
             Own Password per Vault
           </span>
-          <span className="px-2.5 py-1 rounded-full border border-line bg-card text-[11px] font-semibold text-ink">
+          <span className="px-2.5 py-1 rounded-full border border-line bg-card text-xs font-semibold text-ink">
             100% Offline &amp; Private
           </span>
-          <span className="px-2.5 py-1 rounded-full border border-line bg-card text-[11px] font-semibold text-ink">
+          <span className="px-2.5 py-1 rounded-full border border-line bg-card text-xs font-semibold text-ink">
             1-Click Switch
           </span>
         </div>
