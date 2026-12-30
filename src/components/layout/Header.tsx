@@ -125,7 +125,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           <button
             onClick={onToggleMobileMenu}
-            className="md:hidden p-1.5 rounded-xl text-muted hover:bg-moss transition-colors cursor-pointer shrink-0"
+            className="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] -ml-1.5 rounded-xl text-muted hover:bg-moss transition-colors cursor-pointer shrink-0"
             aria-label="Toggle navigation menu"
           >
             <Menu className="w-5 h-5" />
@@ -321,7 +321,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={togglePrivacy}
             title={isPrivacyMode ? 'Show numbers' : 'Hide numbers (Privacy mode)'}
-            className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-btn border transition-all cursor-pointer ${
+            className={`shrink-0 w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-btn border transition-all cursor-pointer ${
               isPrivacyMode
                 ? 'bg-mari-soft border-mari text-mari-text'
                 : 'bg-card border-line text-muted hover:text-ink hover:border-pine'
@@ -362,7 +362,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setMode(effectiveTheme === 'dark' ? 'light' : 'dark')}
             title={effectiveTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label="Toggle dark mode"
-            className="shrink-0 w-9 h-9 flex items-center justify-center rounded-btn bg-card border border-line text-muted hover:text-ink hover:border-pine transition-colors cursor-pointer"
+            className="shrink-0 w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-btn bg-card border border-line text-muted hover:text-ink hover:border-pine transition-colors cursor-pointer"
           >
             <span key={effectiveTheme} className="gl-icon-swap">
               {effectiveTheme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
@@ -385,7 +385,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={lockVault}
             title={isPasswordless ? 'Lock & switch vault' : 'Lock Vault immediately'}
-            className="shrink-0 w-9 h-9 flex items-center justify-center rounded-btn bg-card border border-line text-muted hover:text-flare-600 hover:border-flare-300 transition-colors cursor-pointer"
+            className="shrink-0 w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-btn bg-card border border-line text-muted hover:text-flare-600 hover:border-flare-300 transition-colors cursor-pointer"
             aria-label="Lock Vault"
           >
             <Lock className="w-3.5 h-3.5" />

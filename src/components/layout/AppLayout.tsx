@@ -802,8 +802,8 @@ export const AppLayout: React.FC = () => {
           isFitScreenView
             ? 'h-screen h-[100dvh] overflow-hidden pb-0'
             : isSimple
-            ? 'pb-6'
-            : 'pb-24 md:pb-8'
+            ? 'pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]'
+            : 'pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-8'
         }`}
       >
         {/* Solid Mobile Status-Bar Safe-Area Shield (prevents routine scroll from bleeding into Android notification bar) */}

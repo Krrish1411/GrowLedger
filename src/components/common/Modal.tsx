@@ -197,7 +197,7 @@ export const Modal: React.FC<ModalProps> = ({
           'gl-modal-enter max-h-[96%] sm:max-h-[90%]',
           'rounded-t-3xl sm:rounded-2xl',
           'bg-card border border-line shadow-card',
-          'p-4 sm:p-6',
+          'px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:p-6',
           maxWidthClasses[maxWidth]
         )}
         onClick={(e) => e.stopPropagation()}
@@ -239,7 +239,7 @@ export const Modal: React.FC<ModalProps> = ({
               ref={closeButtonRef}
               onClick={onClose}
               aria-label="Close dialog"
-              className="flex-shrink-0 p-1.5 rounded-xl text-muted hover:text-ink hover:bg-moss transition-colors cursor-pointer -mt-0.5 -mr-0.5"
+              className="flex-shrink-0 inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl text-muted hover:text-ink hover:bg-moss transition-colors cursor-pointer -mt-2 -mr-2 sm:-mt-1 sm:-mr-1"
             >
               <X className="w-4 h-4" />
             </button>

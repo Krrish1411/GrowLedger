@@ -48,12 +48,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizes = {
-      sm: 'text-xs px-3.5 py-1.5 gap-1.5 min-h-[32px]',
-      md: 'text-xs sm:text-[13px] px-4 py-2 gap-2 min-h-[38px]',
-      lg: 'text-sm px-5 py-2.5 gap-2.5 min-h-[44px]',
-      icon: 'p-2.5 min-w-[38px] min-h-[38px]',
-      'icon-sm': 'p-1.5 min-w-[30px] min-h-[30px]',
-      touch: 'min-h-[44px] px-4 text-sm gap-2',
+      sm: 'text-xs px-3.5 py-1.5 gap-1.5 min-h-[40px] sm:min-h-[32px]',
+      md: 'text-xs sm:text-[13px] px-4 py-2 gap-2 min-h-[44px] sm:min-h-[38px]',
+      lg: 'text-sm px-5 py-2.5 gap-2.5 min-h-[48px] sm:min-h-[44px]',
+      icon: 'p-2.5 min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px]',
+      'icon-sm': 'p-1.5 min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px]',
+      touch: 'min-h-[48px] px-4 text-sm gap-2',
     };
 
     return (

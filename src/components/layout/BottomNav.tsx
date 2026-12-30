@@ -20,23 +20,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
         end
         className={({ isActive }) =>
           cn(
-            'flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold active:scale-[0.94] transition-[transform,color] duration-150 ease-out relative',
+            'flex flex-col items-center justify-center min-w-[60px] min-h-[48px] py-1 px-2 rounded-btn text-xs font-semibold active:scale-[0.94] transition-[transform,color] duration-150 ease-out relative',
             isActive ? 'text-pine-text font-bold' : 'text-muted hover:text-ink'
           )
         }
       >
         {({ isActive }) => (
           <>
-            {isActive && (
-              <span
-                aria-hidden="true"
-                className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2.5px] rounded-full bg-pine"
+            <span
+              className={cn(
+                'inline-flex items-center justify-center px-3.5 py-0.5 mb-0.5 rounded-full transition-colors duration-150',
+                isActive ? 'bg-pine-soft' : 'bg-transparent'
+              )}
+            >
+              <Home
+                className={cn('w-5 h-5 transition-transform duration-150 ease-out', isActive ? 'scale-[1.06]' : 'scale-100')}
+                strokeWidth={isActive ? 2.3 : 1.8}
               />
-            )}
-            <Home
-              className={cn('w-5 h-5 mb-0.5 transition-transform duration-150 ease-out', isActive ? 'scale-[1.08]' : 'scale-100')}
-              strokeWidth={isActive ? 2.3 : 1.8}
-            />
+            </span>
             <span>Home</span>
           </>
         )}
@@ -47,23 +48,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
         to="/transactions"
         className={({ isActive }) =>
           cn(
-            'flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold active:scale-[0.94] transition-[transform,color] duration-150 ease-out relative',
+            'flex flex-col items-center justify-center min-w-[60px] min-h-[48px] py-1 px-2 rounded-btn text-xs font-semibold active:scale-[0.94] transition-[transform,color] duration-150 ease-out relative',
             isActive ? 'text-pine-text font-bold' : 'text-muted hover:text-ink'
           )
         }
       >
         {({ isActive }) => (
           <>
-            {isActive && (
-              <span
-                aria-hidden="true"
-                className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2.5px] rounded-full bg-pine"
+            <span
+              className={cn(
+                'inline-flex items-center justify-center px-3.5 py-0.5 mb-0.5 rounded-full transition-colors duration-150',
+                isActive ? 'bg-pine-soft' : 'bg-transparent'
+              )}
+            >
+              <Wallet
+                className={cn('w-5 h-5 transition-transform duration-150 ease-out', isActive ? 'scale-[1.06]' : 'scale-100')}
+                strokeWidth={isActive ? 2.3 : 1.8}
               />
-            )}
-            <Wallet
-              className={cn('w-5 h-5 mb-0.5 transition-transform duration-150 ease-out', isActive ? 'scale-[1.08]' : 'scale-100')}
-              strokeWidth={isActive ? 2.3 : 1.8}
-            />
+            </span>
             <span>Money</span>
           </>
         )}
@@ -85,23 +87,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
         to="/people"
         className={({ isActive }) =>
           cn(
-            'flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold active:scale-[0.94] transition-[transform,color] duration-150 ease-out relative',
+            'flex flex-col items-center justify-center min-w-[60px] min-h-[48px] py-1 px-2 rounded-btn text-xs font-semibold active:scale-[0.94] transition-[transform,color] duration-150 ease-out relative',
             isActive ? 'text-pine-text font-bold' : 'text-muted hover:text-ink'
           )
         }
       >
         {({ isActive }) => (
           <>
-            {isActive && (
-              <span
-                aria-hidden="true"
-                className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[2.5px] rounded-full bg-pine"
+            <span
+              className={cn(
+                'inline-flex items-center justify-center px-3.5 py-0.5 mb-0.5 rounded-full transition-colors duration-150',
+                isActive ? 'bg-pine-soft' : 'bg-transparent'
+              )}
+            >
+              <Users2
+                className={cn('w-5 h-5 transition-transform duration-150 ease-out', isActive ? 'scale-[1.06]' : 'scale-100')}
+                strokeWidth={isActive ? 2.3 : 1.8}
               />
-            )}
-            <Users2
-              className={cn('w-5 h-5 mb-0.5 transition-transform duration-150 ease-out', isActive ? 'scale-[1.08]' : 'scale-100')}
-              strokeWidth={isActive ? 2.3 : 1.8}
-            />
+            </span>
             <span>People</span>
           </>
         )}
@@ -110,10 +113,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onOpenMore, onOpenQuickAdd
       {/* 5. More */}
       <button
         onClick={onOpenMore}
-        className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-btn text-xs font-semibold text-muted hover:text-ink active:scale-[0.94] transition-[transform,color] duration-150 ease-out cursor-pointer"
+        className="flex flex-col items-center justify-center min-w-[60px] min-h-[48px] py-1 px-2 rounded-btn text-xs font-semibold text-muted hover:text-ink active:scale-[0.94] transition-[transform,color] duration-150 ease-out cursor-pointer"
         aria-label="Open Navigation Menu"
       >
-        <Menu className="w-5 h-5 mb-0.5" strokeWidth={1.8} />
+        <span className="inline-flex items-center justify-center px-3.5 py-0.5 mb-0.5 rounded-full">
+          <Menu className="w-5 h-5" strokeWidth={1.8} />
+        </span>
         <span>More</span>
       </button>
     </nav>
