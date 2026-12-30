@@ -660,7 +660,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
               <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-line bg-moss px-2 py-0.5 text-xs font-mono font-bold tracking-wide text-pine-600 dark:text-pine-400 whitespace-nowrap">
                 v{APP_VERSION}
                 {APP_VERSION.includes('beta') && (
-                  <span className="rounded-full bg-pine-soft border border-pine/30 px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider text-pine-text">
+                  <span className="rounded-full bg-pine-soft border border-pine/30 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-pine-text">
                     BETA
                   </span>
                 )}
@@ -819,7 +819,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             {canGoBackToLock && onBackToLock && (
               <button
                 onClick={onBackToLock}
-                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-line bg-card hover:bg-moss text-[11px] sm:text-xs font-bold text-ink whitespace-nowrap shrink-0 transition-all cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-line bg-card hover:bg-moss text-xs font-bold text-ink whitespace-nowrap shrink-0 transition-colors cursor-pointer shadow-xs"
                 title={isUnlockedSession ? 'Return to your unlocked vault' : 'Unlock or return to your vault'}
               >
                 <ArrowLeft size={13} className="shrink-0" />
@@ -831,7 +831,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
             {/* Primary Action Button */}
             <button
               onClick={() => setIsCreateOpen(true)}
-              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all shadow-sm shadow-pine-900/20 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent px-2.5 sm:px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors shadow-sm shadow-pine-900/20 active:scale-95 cursor-pointer"
             >
               <KeyRound size={13} className="shrink-0" />
               <span className="hidden sm:inline">Create Vault</span>
@@ -1035,7 +1035,7 @@ export const WelcomeLandingView: React.FC<WelcomeLandingViewProps> = ({
                     <div className="hero-weave hero-sheen rounded-2xl p-4 sm:p-5 text-[#EAF5EE] space-y-3 overflow-hidden">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
-                          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest text-[#9DC3AC] leading-snug">
+                          <div className="text-xs font-bold uppercase tracking-wider sm:tracking-widest text-[#9DC3AC] leading-snug">
                             Liquid Cash Balance (Bank + Cash)
                           </div>
                           <div className="font-mono text-2xl sm:text-3xl font-bold mt-0.5 tabular-nums truncate">
