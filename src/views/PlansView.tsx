@@ -300,19 +300,19 @@ export const PlansView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <div className="rounded-2xl border border-line bg-card px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+            <div className="text-xs font-bold uppercase tracking-wider text-muted">
               Monthly Recurring Burn
             </div>
             <div className="font-display font-extrabold text-base sm:text-lg num text-ink mt-0.5">
               {formatCurrency(Math.round(monthlyRecurringBurn), baseCurrency, numberFormat, isPrivacyMode)}
             </div>
           </div>
-          <span className="text-[11px] font-semibold text-muted shrink-0">EMIs + SIPs</span>
+          <span className="text-xs font-semibold text-muted shrink-0">EMIs + SIPs</span>
         </div>
 
         <div className="rounded-2xl border border-line bg-card px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+            <div className="text-xs font-bold uppercase tracking-wider text-muted">
               Due Next 7 Days
             </div>
             <div className="font-display font-extrabold text-base sm:text-lg num text-ink mt-0.5">
@@ -326,7 +326,7 @@ export const PlansView: React.FC = () => {
 
         <div className="rounded-2xl border border-line bg-card px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+            <div className="text-xs font-bold uppercase tracking-wider text-muted">
               Price Hike Alerts
             </div>
             <div className="font-display font-extrabold text-base sm:text-lg num text-ink mt-0.5">
@@ -339,7 +339,7 @@ export const PlansView: React.FC = () => {
               Increased
             </span>
           ) : (
-            <span className="text-[11px] font-semibold text-muted shrink-0">Stable</span>
+            <span className="text-xs font-semibold text-muted shrink-0">Stable</span>
           )}
         </div>
       </div>
@@ -460,7 +460,7 @@ export const PlansView: React.FC = () => {
                             {priceHikeMap.has(plan.id) && (
                               <span
                                 title={`Previously paid ${formatCurrency(priceHikeMap.get(plan.id)!.previousAmount, baseCurrency, numberFormat, isPrivacyMode)}`}
-                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-bold"
+                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-bold"
                               >
                                 <TrendingUp className="w-3 h-3" />
                                 ↑ +{priceHikeMap.get(plan.id)!.pct}% hike
@@ -980,7 +980,7 @@ const PlanModal: React.FC<PlanModalProps> = ({ isOpen, onClose, plan, initialDue
                 onChange={(e) => setReminderEnabled(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-9 h-5 bg-ink/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-pine"></div>
+              <div className="w-9 h-5 bg-ink/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-pine"></div>
             </label>
           </div>
 
