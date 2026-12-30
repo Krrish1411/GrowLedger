@@ -1275,24 +1275,24 @@ export const ImportView: React.FC = () => {
                         defaultValue=""
                       >
                         <option value="" disabled>Choose Entry Type...</option>
-                        <option value="expense">🔴 Expense (Outflow)</option>
-                        <option value="income">🟢 Income (Inflow)</option>
-                        <option value="transfer">🔄 Self-Transfer</option>
+                        <option value="expense">Expense (Outflow)</option>
+                        <option value="income">Income (Inflow)</option>
+                        <option value="transfer">Self-Transfer</option>
                         <optgroup label="Assets">
-                          <option value="invest">📈 Asset Buy / SIP (Outflow)</option>
-                          <option value="asset_sale">📤 Asset Sale / Redemption (Inflow)</option>
+                          <option value="invest">Asset Buy / SIP (Outflow)</option>
+                          <option value="asset_sale">Asset Sale / Redemption (Inflow)</option>
                         </optgroup>
                         <optgroup label="Loans & Debt">
-                          <option value="debt_payment">🏛️ Loan EMI / Debt Payment</option>
-                          <option value="loan_received">🏦 Loan Disbursement Received (Inflow)</option>
+                          <option value="debt_payment">Loan EMI / Debt Payment</option>
+                          <option value="loan_received">Loan Disbursement Received (Inflow)</option>
                         </optgroup>
                         <optgroup label="People & Custody">
-                          <option value="lent">🤝 Lent (Given Out)</option>
-                          <option value="lent_repaid">📥 Lent Repaid (Recovery)</option>
-                          <option value="borrowed">📥 Borrowed (Loan Taken)</option>
-                          <option value="borrowed_repaid">📤 Borrowed Repaid (Paid Back)</option>
-                          <option value="holding">🛡️ Held for Others (Deposit)</option>
-                          <option value="holding_returned">📤 Holding Returned (Paid Out)</option>
+                          <option value="lent">Lent (Given Out)</option>
+                          <option value="lent_repaid">Lent Repaid (Recovery)</option>
+                          <option value="borrowed">Borrowed (Loan Taken)</option>
+                          <option value="borrowed_repaid">Borrowed Repaid (Paid Back)</option>
+                          <option value="holding">Held for Others (Deposit)</option>
+                          <option value="holding_returned">Holding Returned (Paid Out)</option>
                         </optgroup>
                       </select>
                     </div>
@@ -1374,26 +1374,26 @@ export const ImportView: React.FC = () => {
                             onChange={(e) => updateStagedType(t.id, e.target.value as StagedEntryType)}
                             className="px-2 py-1 rounded-lg bg-card border border-line text-xs font-semibold text-ink shadow-xs outline-none focus:border-pine-500 cursor-pointer"
                           >
-                            <option value="expense">🔴 Expense (Outflow)</option>
-                            <option value="income">🟢 Income (Inflow)</option>
+                            <option value="expense">Expense (Outflow)</option>
+                            <option value="income">Income (Inflow)</option>
                             <option value="transfer">
                               {t.rawFlow === 'inflow' ? '🔄 Transfer (Received From)' : '🔄 Transfer (Sent To)'}
                             </option>
                             <optgroup label="Assets">
-                              <option value="invest">📈 Asset Buy / SIP (Outflow)</option>
-                              <option value="asset_sale">📤 Asset Sale / Redemption (Inflow)</option>
+                              <option value="invest">Asset Buy / SIP (Outflow)</option>
+                              <option value="asset_sale">Asset Sale / Redemption (Inflow)</option>
                             </optgroup>
                             <optgroup label="Loans & Debt">
-                              <option value="debt_payment">🏛️ Loan EMI / Debt Paydown</option>
-                              <option value="loan_received">🏦 Loan Disbursement Received (Inflow)</option>
+                              <option value="debt_payment">Loan EMI / Debt Paydown</option>
+                              <option value="loan_received">Loan Disbursement Received (Inflow)</option>
                             </optgroup>
                             <optgroup label="People & Custody">
-                              <option value="lent">🤝 Lent (Udhar Given - Outflow)</option>
-                              <option value="lent_repaid">📥 Lent Repaid (Recovery - Inflow)</option>
-                              <option value="borrowed">📥 Borrowed (Loan Taken - Inflow)</option>
-                              <option value="borrowed_repaid">📤 Borrowed Repaid (Paid Back - Outflow)</option>
-                              <option value="holding">🛡️ Held for Others (Inflow)</option>
-                              <option value="holding_returned">📤 Holding Returned (Paid Out - Outflow)</option>
+                              <option value="lent">Lent (Udhar Given - Outflow)</option>
+                              <option value="lent_repaid">Lent Repaid (Recovery - Inflow)</option>
+                              <option value="borrowed">Borrowed (Loan Taken - Inflow)</option>
+                              <option value="borrowed_repaid">Borrowed Repaid (Paid Back - Outflow)</option>
+                              <option value="holding">Held for Others (Inflow)</option>
+                              <option value="holding_returned">Holding Returned (Paid Out - Outflow)</option>
                             </optgroup>
                           </select>
                         </td>
