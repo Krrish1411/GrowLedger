@@ -447,7 +447,7 @@ export const ReportsView: React.FC = () => {
         if (ratios.expenseToIncomeRatio <= 0.85) return { tone: 'mari' as const, label: 'Elevated' };
         return { tone: 'flare' as const, label: 'Deficit Risk' };
       case 'debtToIncome':
-        if (ratios.debtToIncomeRatio === 0) return { tone: 'pine' as const, label: 'Debt-Free ✨' };
+        if (ratios.debtToIncomeRatio === 0) return { tone: 'pine' as const, label: 'Debt-Free' };
         if (ratios.debtToIncomeRatio <= 0.3) return { tone: 'pine' as const, label: 'Safe Zone' };
         if (ratios.debtToIncomeRatio <= 0.45) return { tone: 'mari' as const, label: 'Moderate' };
         return { tone: 'flare' as const, label: 'High Debt' };
@@ -461,7 +461,7 @@ export const ReportsView: React.FC = () => {
         if (ratios.runwayMonths >= 3) return { tone: 'mari' as const, label: 'Moderate' };
         return { tone: 'flare' as const, label: 'Low Buffer' };
       case 'emergencyBuffer':
-        if (ratios.emergencyFundCoverageMonths >= 999) return { tone: 'pine' as const, label: 'Fully Funded ✨' };
+        if (ratios.emergencyFundCoverageMonths >= 999) return { tone: 'pine' as const, label: 'Fully Funded' };
         if (ratios.emergencyFundCoverageMonths >= 6) return { tone: 'pine' as const, label: 'Resilient' };
         if (ratios.emergencyFundCoverageMonths >= 3) return { tone: 'mari' as const, label: 'Moderate' };
         return { tone: 'flare' as const, label: 'Low Buffer' };
@@ -530,7 +530,7 @@ export const ReportsView: React.FC = () => {
 
     let radarTone: 'pine' | 'mari' | 'flare' = 'pine';
     let radarStatus = isCashflowPositive
-      ? 'Cashflow Positive ✨ (Self-Sustaining)'
+      ? 'Cashflow Positive (Self-Sustaining)'
       : 'Resilient Buffer';
 
     if (!isCashflowPositive) {
@@ -1036,7 +1036,7 @@ export const ReportsView: React.FC = () => {
                   <span className="font-display font-extrabold num-card num text-ink block mt-1">
                     {formatCurrency(emergencySurvival.netLiquid, baseCurrency, numberFormat, isPrivacyMode)}
                   </span>
-                  <span className="text-[11px] text-muted block mt-0.5">Bank + cash after held funds</span>
+                  <span className="text-xs text-muted block mt-0.5">Bank + cash after held funds</span>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-card2 border border-line min-w-0">
@@ -1044,7 +1044,7 @@ export const ReportsView: React.FC = () => {
                   <span className="font-display font-extrabold num-card num text-flare-600 block mt-1">
                     {formatCurrency(emergencySurvival.totalMonthlyEssentialOutflow, baseCurrency, numberFormat, isPrivacyMode)}
                   </span>
-                  <span className="text-[11px] text-muted block mt-0.5">Essential spend + monthly EMIs</span>
+                  <span className="text-xs text-muted block mt-0.5">Essential spend + monthly EMIs</span>
                 </div>
 
                 <div
@@ -1064,7 +1064,7 @@ export const ReportsView: React.FC = () => {
                       ? `+${formatCompactCurrency(Math.abs(emergencySurvival.bufferGap), baseCurrency, numberFormat, isPrivacyMode)}`
                       : `-${formatCompactCurrency(emergencySurvival.bufferGap, baseCurrency, numberFormat, isPrivacyMode)}`}
                   </span>
-                  <span className="text-[11px] text-muted block mt-0.5">
+                  <span className="text-xs text-muted block mt-0.5">
                     {emergencySurvival.bufferGap <= 0 ? 'Surplus above 6-mo goal' : 'Shortfall to 6-mo target'}
                   </span>
                 </div>
@@ -1078,7 +1078,7 @@ export const ReportsView: React.FC = () => {
                       { label: '90d', val: cashflowStats.proj90 },
                     ].map((p) => (
                       <div key={p.label} className="px-1.5 py-1 rounded-lg bg-moss border border-line/70 min-w-0">
-                        <span className="text-[10px] font-bold text-muted block">{p.label}</span>
+                        <span className="text-xs font-bold text-muted block">{p.label}</span>
                         <span className="text-xs font-mono font-bold text-ink truncate block">
                           {formatCompactCurrency(p.val, baseCurrency, numberFormat, isPrivacyMode)}
                         </span>
@@ -1195,7 +1195,7 @@ export const ReportsView: React.FC = () => {
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
                             <span className="font-bold text-ink truncate">{item.name}</span>
-                            <span className="text-[11px] text-muted shrink-0">{item.isEssential ? 'Essential' : 'Discretionary'}</span>
+                            <span className="text-xs text-muted shrink-0">{item.isEssential ? 'Essential' : 'Discretionary'}</span>
                           </div>
                           <div className="flex items-center gap-2 sm:gap-3 max-w-full sm:shrink-0 font-mono ml-auto">
                             <span className="font-bold text-ink tabular-nums break-words text-right">
@@ -1526,7 +1526,7 @@ export const ReportsView: React.FC = () => {
                       <div key={grp} className="space-y-2.5">
                         <div className="px-1 flex items-center justify-between">
                           <span className="text-xs font-bold uppercase tracking-wider text-muted">{grp}</span>
-                          <span className="text-[11px] text-muted">{groupTiles.length} metrics</span>
+                          <span className="text-xs text-muted">{groupTiles.length} metrics</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
                           {groupTiles.map((tile) => (
@@ -1543,7 +1543,7 @@ export const ReportsView: React.FC = () => {
                                 <span className="font-display font-extrabold num-card num text-ink">
                                   {tile.val}
                                 </span>
-                                <span className="text-[11px] font-semibold text-muted shrink-0">
+                                <span className="text-xs font-semibold text-muted shrink-0">
                                   {tile.target}
                                 </span>
                               </div>
@@ -1557,7 +1557,7 @@ export const ReportsView: React.FC = () => {
                                 </div>
                               )}
 
-                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-line/50 text-[11px] text-muted">
+                              <div className="flex items-center justify-between gap-2 pt-1 border-t border-line/50 text-xs text-muted">
                                 <span className="truncate">{tile.formula}</span>
                                 {tile.route && tile.routeLabel && (
                                   <button
