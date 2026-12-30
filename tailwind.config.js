@@ -45,7 +45,7 @@ export default {
           DEFAULT: 'var(--mari)',
           soft: 'var(--mari-soft)',
           text: 'var(--mari-text)',
-          50: '#fef8ec',
+          50: 'var(--mari-soft)',
           100: 'var(--mari-soft)',
           200: '#f9dea6',
           300: '#f3c76f',
@@ -54,6 +54,8 @@ export default {
           600: '#c47a05',
           700: 'var(--mari-text)',
           800: '#6f4708',
+          900: 'var(--mari-soft)',
+          950: 'var(--mari-soft)',
         },
 
         // Flare / Rose (Debt / Overdue / Outflows)
@@ -61,6 +63,7 @@ export default {
           DEFAULT: 'var(--flare)',
           soft: 'var(--flare-soft)',
           text: 'var(--flare-text)',
+          50: 'var(--flare-soft)',
           100: 'var(--flare-soft)',
           200: '#f7c2cb',
           300: '#f097a8',
@@ -68,6 +71,9 @@ export default {
           500: 'var(--flare)',
           600: 'var(--flare-text)',
           700: '#962a3d',
+          800: '#7a2232',
+          900: 'var(--flare-soft)',
+          950: 'var(--flare-soft)',
         },
 
         // Sky / Blue (Custodial / People / Lent / Borrowed)
