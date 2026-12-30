@@ -97,7 +97,7 @@ export const SimpleHomeView: React.FC = () => {
             <button
               type="button"
               onClick={() => setLens('essentials')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-sm transition-all active:scale-[0.97] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-pine hover:bg-pine-strong text-on-accent text-xs font-bold shadow-sm transition-colors active:scale-[0.97] cursor-pointer whitespace-nowrap"
             >
               Full App ↗
             </button>
@@ -107,7 +107,7 @@ export const SimpleHomeView: React.FC = () => {
               onClick={togglePrivacy}
               title={isPrivacyMode ? 'Show numbers' : 'Hide numbers (Privacy mode)'}
               aria-label="Toggle Privacy Mask"
-              className={`min-w-[40px] min-h-[40px] rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
+              className={`min-w-[44px] min-h-[44px] rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
                 isPrivacyMode
                   ? 'bg-mari-soft border-mari text-mari-text'
                   : 'bg-card border-line text-muted hover:text-ink hover:border-pine'
@@ -323,17 +323,17 @@ export const SimpleHomeView: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsGuideOpen(true)}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-card border border-line text-muted hover:text-ink font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-card border border-line text-muted hover:text-ink font-semibold cursor-pointer"
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <BookOpen className="w-4 h-4" />
             <span>Tips &amp; Guide</span>
           </button>
           <button
             type="button"
             onClick={openWelcomePage}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-card border border-line text-pine-text hover:bg-moss font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-card border border-line text-pine-text hover:bg-moss font-semibold cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-4 h-4" />
             <span>Welcome Page</span>
           </button>
         </div>
