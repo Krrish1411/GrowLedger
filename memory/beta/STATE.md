@@ -1,7 +1,7 @@
 # GrowLedger Beta State (`beta` Branch)
 
 **Last Updated:** 2026-12-25
-**Active Beta Version:** `2.6.0-beta.1` (`versionCode 29`) | **Branch:** `beta` | **Base (`main`):** `603d70a` (`v2.5.0`)
+**Active Beta Version:** `2.6.0-beta.2` (`versionCode 30`) | **Branch:** `beta` | **Base (`main`):** `603d70a` (`v2.5.0`)
 **Local Worktree Folder:** `.worktrees/beta/` (Original repo root is `main` — NEVER touch from beta!)
 
 ## Beta Environment Rules
