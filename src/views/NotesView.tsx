@@ -776,7 +776,7 @@ export const NotesView: React.FC = () => {
               >
                 <StickyNote className="w-4 h-4" />
                 {notes.length > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-pine text-on-accent text-[9px] font-bold flex items-center justify-center leading-none">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-pine text-on-accent text-[11px] font-bold flex items-center justify-center leading-none">
                     {notes.length}
                   </span>
                 )}
@@ -814,7 +814,7 @@ export const NotesView: React.FC = () => {
                         />
                       </span>
                       {count > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-card2 border border-line text-ink text-[9px] font-bold flex items-center justify-center leading-none">
+                        <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-card2 border border-line text-ink text-[11px] font-bold flex items-center justify-center leading-none">
                           {count}
                         </span>
                       )}
@@ -902,7 +902,7 @@ export const NotesView: React.FC = () => {
             {isAllNotesExpanded && (
               <div className="ml-3 pl-2.5 border-l border-line/70 space-y-0.5 py-1">
                 {filteredNotes.length === 0 ? (
-                  <div className="px-2 py-1 text-[11px] text-muted italic">
+                  <div className="px-2 py-1 text-xs text-muted italic">
                     No notes yet
                   </div>
                 ) : (
@@ -941,7 +941,7 @@ export const NotesView: React.FC = () => {
           </div>
 
           {/* FOLDERS Section Header */}
-          <div className="flex items-center justify-between px-2 pt-2 pb-1 text-[11px] font-bold text-muted uppercase tracking-wider border-t border-line/60">
+          <div className="flex items-center justify-between px-2 pt-2 pb-1 text-xs font-bold text-muted uppercase tracking-wider border-t border-line/60">
             <span>Folders</span>
             <button
               type="button"
@@ -1021,7 +1021,7 @@ export const NotesView: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-0.5 shrink-0">
-                          <span className="text-[11px] font-mono text-muted tabular-nums mr-0.5">
+                          <span className="text-xs font-mono text-muted tabular-nums mr-0.5">
                             {totalCount}
                           </span>
                           <button
@@ -1089,7 +1089,7 @@ export const NotesView: React.FC = () => {
                                   <FileText className="w-3.5 h-3.5 shrink-0 opacity-60" />
                                   <span className="truncate">{note.title || 'Untitled Note'}</span>
                                 </div>
-                                <span className="text-[11px] font-mono text-muted shrink-0 tabular-nums">
+                                <span className="text-xs font-mono text-muted shrink-0 tabular-nums">
                                   {formatCompactDate(note.updatedAt)}
                                 </span>
                               </div>
