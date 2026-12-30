@@ -654,7 +654,7 @@ export const HealthScoreView: React.FC = () => {
                 <span className="text-xs text-muted mt-0.5 block">Max total EMIs as % of income</span>
               </div>
               <Badge tone={health.debtToIncomeScore.value <= 30 ? 'pine' : 'flare'}>
-                {health.debtToIncomeScore.value === 0 ? 'Debt-Free ✨' : health.debtToIncomeScore.value <= 30 ? 'Safe Debt' : 'Elevated'}
+                {health.debtToIncomeScore.value === 0 ? 'Debt-Free' : health.debtToIncomeScore.value <= 30 ? 'Safe Debt' : 'Elevated'}
               </Badge>
             </div>
             <div className="space-y-1.5 pt-1 text-xs">
