@@ -44,7 +44,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       ghost:
         'text-muted hover:text-ink hover:bg-moss',
       dark:
-        'bg-pine-900 hover:bg-pine-800 text-pine-50 shadow-sm',
+        'bg-ink hover:bg-ink/90 text-bg shadow-sm',
     };
 
     const sizes = {

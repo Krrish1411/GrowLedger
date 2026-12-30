@@ -87,7 +87,7 @@ export const SettingsStorageTab: React.FC = () => {
                 </Button>
               </div>
               {reconcileSuccess && (
-                <div className="p-2.5 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 text-pine-800 dark:text-pine-200 text-xs font-semibold flex items-center gap-1.5">
+                <div className="p-2.5 rounded-xl bg-pine-soft border border-pine/25 text-pine-text text-xs font-semibold flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-pine-600 shrink-0" />
                   <span>{reconcileSuccess}</span>
                 </div>
@@ -118,7 +118,7 @@ export const SettingsStorageTab: React.FC = () => {
                 </Button>
               </div>
               {demoSuccess && (
-                <div className="p-2.5 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 text-pine-800 dark:text-pine-200 text-xs font-semibold flex items-center gap-1.5">
+                <div className="p-2.5 rounded-xl bg-pine-soft border border-pine/25 text-pine-text text-xs font-semibold flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-pine-600 shrink-0" />
                   <span>{demoSuccess}</span>
                 </div>

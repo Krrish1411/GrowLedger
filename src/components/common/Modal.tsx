@@ -169,7 +169,10 @@ export const Modal: React.FC<ModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
-      className="fixed inset-0 z-[100] flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 overflow-hidden modal-contain"
+      className={cn(
+        'fixed inset-0 z-[100] flex flex-col items-center overflow-hidden modal-contain',
+        swipeToClose ? 'justify-end sm:justify-center p-0 sm:p-4' : 'justify-center p-3 sm:p-4'
+      )}
     >
       {/* Backdrop */}
       <div
@@ -194,10 +197,10 @@ export const Modal: React.FC<ModalProps> = ({
         }
         className={cn(
           'relative z-10 w-full flex flex-col text-left overflow-hidden',
-          'gl-modal-enter max-h-[96%] sm:max-h-[90%]',
-          'rounded-t-3xl sm:rounded-2xl',
+          'gl-modal-enter max-h-[92%] sm:max-h-[90%]',
+          swipeToClose ? 'rounded-t-3xl sm:rounded-2xl' : 'rounded-2xl',
           'bg-card border border-line shadow-card',
-          'px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:p-6',
+          swipeToClose ? 'px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:p-6' : 'p-4 sm:p-6',
           maxWidthClasses[maxWidth]
         )}
         onClick={(e) => e.stopPropagation()}

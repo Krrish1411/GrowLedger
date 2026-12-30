@@ -313,7 +313,7 @@ export const AmortizationScheduleModal: React.FC<AmortizationScheduleModalProps>
         {/* Prepayment Acceleration Simulator Card */}
         <div className="p-4 rounded-2xl bg-pine-50/70 dark:bg-pine-950/30 border border-pine-200/70 dark:border-pine-800/60 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs uppercase font-bold tracking-wider text-pine-900 dark:text-pine-200 flex items-center gap-1.5">
+            <span className="text-xs uppercase font-bold tracking-wider text-pine-text flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-pine-600" />
               Prepayment & Early Payoff Accelerator
             </span>

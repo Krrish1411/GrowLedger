@@ -74,7 +74,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({ isOpen, onClos
           {/* Installation Instructions / Trigger */}
           {isInstalled ? (
             <div className="p-4 rounded-2xl bg-pine-50 dark:bg-pine-950/50 border border-pine-200 dark:border-pine-800 text-center space-y-1">
-              <span className="font-bold text-pine-800 dark:text-pine-200 text-xs flex items-center justify-center gap-1.5">
+              <span className="font-bold text-pine-text text-xs flex items-center justify-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-pine-600" /> App Already Installed
               </span>
               <p className="text-sm text-muted">

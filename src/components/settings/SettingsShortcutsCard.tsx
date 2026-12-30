@@ -85,7 +85,7 @@ export const SettingsShortcutsCard: React.FC = memo(() => {
 
       {recordingActionId && (
         <div className="p-3.5 rounded-xl bg-pine-50 dark:bg-pine-950/60 border-2 border-pine-500 animate-pulse flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 text-pine-800 dark:text-pine-200 font-semibold">
+          <div className="flex items-center gap-2 text-pine-text font-semibold">
             <Keyboard className="w-4 h-4 text-pine-600 animate-bounce" />
             <span>
               Press any key on your keyboard to assign to{' '}
@@ -152,7 +152,7 @@ export const SettingsShortcutsCard: React.FC = memo(() => {
                             isRecording
                               ? 'bg-pine text-on-accent border-pine-600 ring-2 ring-pine-400 ring-offset-1 animate-pulse'
                               : isCustomized
-                              ? 'bg-pine-100 dark:bg-pine-900/40 text-pine-800 dark:text-pine-200 border-pine-300 dark:border-pine-700 shadow-xs'
+                              ? 'bg-pine-soft text-pine-text border-pine/40 shadow-xs'
                               : 'bg-moss border-line text-ink hover:border-pine-400 hover:bg-card'
                           }`}
                           title="Click to rebind this key"

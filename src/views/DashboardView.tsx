@@ -372,22 +372,22 @@ export const DashboardView: React.FC = () => {
       >
         <div className="xl:col-span-5 group-data-[sidebar-collapsed=true]/shell:lg:col-span-5 flex flex-col min-w-0">
           {/* 1. HERO WEAVE CARD (PaisaBook Exact Signature) */}
-          <section className="hero-weave hero-sheen gl-ambient-gradient relative overflow-hidden rounded-2xl text-pine-50 p-4 sm:p-5 h-full flex flex-col justify-between anim-fade-up shadow-lg shadow-pine-900/25">
+          <section className="hero-weave hero-sheen gl-ambient-gradient relative overflow-hidden rounded-2xl text-white p-4 sm:p-5 h-full flex flex-col justify-between anim-fade-up shadow-lg shadow-black/25">
             <div className="rupee-watermark">₹</div>
             <div className="relative h-full flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-pine-200 min-w-0">
-                    <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] font-semibold text-white/85 min-w-0">
+                    <CalendarClock className="w-3.5 h-3.5 shrink-0 text-white/85" />
                     <span>{currentMonthLabel} · {showLiquidCash ? 'Total Liquid Cash' : 'Available to spend'}</span>
                   </div>
                   <button
                     type="button"
                     onClick={toggleShowLiquidCash}
-                    className="min-h-[44px] text-xs font-bold px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-pine-100 transition-colors cursor-pointer border border-white/20 flex items-center gap-1.5 shrink-0"
+                    className="min-h-[44px] text-xs font-bold px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer border border-white/25 flex items-center gap-1.5 shrink-0"
                     title="Toggle between Available to spend and Total Liquid Cash"
                   >
-                    <Wallet className="w-3 h-3 text-pine-200" />
+                    <Wallet className="w-3.5 h-3.5 text-white/90" />
                     <span>{showLiquidCash ? 'Show Spendable' : 'Show Liquid Cash'}</span>
                   </button>
                 </div>
@@ -402,7 +402,7 @@ export const DashboardView: React.FC = () => {
             />
           </div>
 
-          <div className="text-xs text-pine-200/90 font-medium mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="text-xs text-white/85 font-medium mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             {transactions.length === 0 && peopleLedger.length === 0 ? (
               <span>No entries yet — tap Record Entry to add your first transaction.</span>
             ) : transactions.length === 0 ? (
@@ -420,24 +420,24 @@ export const DashboardView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsSpendableWhyOpen(true)}
-              className="min-h-[44px] inline-flex items-center px-1.5 underline text-pine-100 hover:text-white font-semibold cursor-pointer"
+              className="min-h-[44px] inline-flex items-center px-1.5 underline text-white hover:text-white/90 font-semibold cursor-pointer"
             >
               Why this number?
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2 text-[12.5px]">
-            <span className="flex items-center gap-1.5 text-pine-200 min-w-0 max-w-full">
-              <ArrowDownLeft className="w-3.5 h-3.5 text-pine-300 shrink-0" />
+            <span className="flex items-center gap-1.5 text-white/85 min-w-0 max-w-full">
+              <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
               <span className="shrink-0">In</span>
-              <b className="num text-pine-50 break-words min-w-0">
+              <b className="num text-white break-words min-w-0">
                 {formatCurrency(d.thisMonthIncome, baseCurrency, numberFormat, isPrivacyMode)}
               </b>
             </span>
-            <span className="flex items-center gap-1.5 text-pine-200 min-w-0 max-w-full flex-wrap">
-              <ArrowUpRight className="w-3.5 h-3.5 text-mari-300 shrink-0" />
+            <span className="flex items-center gap-1.5 text-white/85 min-w-0 max-w-full flex-wrap">
+              <ArrowUpRight className="w-3.5 h-3.5 text-amber-300 shrink-0" />
               <span className="shrink-0">Out</span>
-              <b className="num text-pine-50 break-words min-w-0">
+              <b className="num text-white break-words min-w-0">
                 {formatCurrency(d.thisMonthExpense, baseCurrency, numberFormat, isPrivacyMode)}
               </b>
               {!isPrivacyMode && d.lastMonthExpense > 0 && (() => {
@@ -463,7 +463,7 @@ export const DashboardView: React.FC = () => {
           <div className="flex flex-wrap gap-1.5 mt-3.5">
             <Badge
               tone="gray"
-              className="!bg-white/10 !text-pine-100 !border-white/20 cursor-help"
+              className="!bg-white/15 !text-white !border-white/25 cursor-help"
               icon={<Wallet className="w-3 h-3" />}
               title="Verified liquid money across active bank and cash accounts"
             >
@@ -477,7 +477,7 @@ export const DashboardView: React.FC = () => {
             </Badge>
             <Badge
               tone="gray"
-              className="!bg-white/10 !text-pine-100 !border-white/20 cursor-help"
+              className="!bg-white/15 !text-white !border-white/25 cursor-help"
               icon={<CalendarClock className="w-3 h-3" />}
               title={
                 d.committedPaidThisMonth > 0
@@ -490,7 +490,7 @@ export const DashboardView: React.FC = () => {
             {d.goalReservations > 0 && (
               <Badge
                 tone="pine"
-                className="!bg-white/10 !text-pine-100 !border-white/20 cursor-help"
+                className="!bg-white/15 !text-white !border-white/25 cursor-help"
                 icon={<Target className="w-3 h-3" />}
                 title={`${formatCurrency(d.goalReservations, baseCurrency, numberFormat, isPrivacyMode)} saved in goals (deducted from available to spend)`}
               >
@@ -507,7 +507,7 @@ export const DashboardView: React.FC = () => {
                 setQuickAddType('expense');
                 setIsQuickAddOpen(true);
               }}
-              className="px-4 py-2 rounded-xl bg-white text-pine-900 hover:bg-pine-soft active:scale-[0.97] transition-all text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-white text-[#141418] hover:bg-white/90 active:scale-[0.97] transition-all text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Record Entry</span>
@@ -527,14 +527,14 @@ export const DashboardView: React.FC = () => {
             <div className="flex items-center gap-2 sm:ml-auto">
               <button
                 onClick={() => navigate('/monthly-review')}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.97] text-pine-100 border border-white/15 transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/20 active:scale-[0.97] text-white border border-white/25 transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
                 <CalendarClock className="w-3.5 h-3.5" />
                 <span>Monthly Review</span>
               </button>
               <button
                 onClick={() => setIsBreakdownOpen(true)}
-                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 active:scale-[0.97] text-pine-100 border border-white/15 transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/20 active:scale-[0.97] text-white border border-white/25 transition-all text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
                 <BarChart3 className="w-3.5 h-3.5" />
                 <span>Monthly Breakdown</span>

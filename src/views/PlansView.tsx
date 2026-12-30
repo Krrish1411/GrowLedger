@@ -265,9 +265,9 @@ export const PlansView: React.FC = () => {
       </div>
 
       {/* Hero Weave Summary Banner (PaisaBook Signature) */}
-      <section className="hero-weave rounded-2xl px-5 py-4 text-pine-50 flex flex-wrap items-center justify-between gap-4 relative overflow-hidden shadow-lg shadow-pine-900/20 anim-fade-up">
+      <section className="hero-weave rounded-2xl px-5 py-4 text-white flex flex-wrap items-center justify-between gap-4 relative overflow-hidden shadow-lg shadow-black/20 anim-fade-up">
         <div className="relative min-w-0">
-          <div className="text-xs uppercase tracking-[0.14em] font-bold text-pine-200">
+          <div className="text-xs uppercase tracking-[0.14em] font-bold text-white/85">
             Due in next 30 days
           </div>
           <div className="font-display font-extrabold num-hero num tracking-tight mt-0.5 text-white">
@@ -280,16 +280,16 @@ export const PlansView: React.FC = () => {
           </div>
         </div>
 
-        <div className="text-right text-[12px] text-pine-200 space-y-0.5">
+        <div className="text-right text-xs text-white/85 space-y-0.5">
           <div>
             This Month:{' '}
-            <b className="num text-pine-50 font-bold">
+            <b className="num text-white font-bold">
               {formatCompactCurrency(thisMonthTotal, baseCurrency, numberFormat, isPrivacyMode)}
             </b>
           </div>
           {overduePlans.length > 0 && (
-            <div className="text-mari-300 font-bold flex items-center gap-1 justify-end">
-              <AlertCircle className="w-3.5 h-3.5 text-mari-300" />
+            <div className="text-amber-300 font-bold flex items-center gap-1 justify-end">
+              <AlertCircle className="w-3.5 h-3.5 text-amber-300" />
               <span>{overduePlans.length} bill(s) overdue</span>
             </div>
           )}

@@ -829,12 +829,12 @@ export const CalculatorsView: React.FC = () => {
               </button>
             </div>
 
-            {/* Quick Copy & Send to Financial Calculators */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Fixed Quick Copy Bar (never jumps while typing) */}
+            <div className="flex items-center gap-2 min-h-[36px]">
               <button
                 type="button"
                 onClick={() => copyAmount(casio.display, 'btn-copy')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-card2 hover:bg-moss text-xs font-bold text-ink cursor-pointer transition-all"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-card2 hover:bg-moss text-xs font-bold text-ink cursor-pointer transition-colors"
               >
                 {copiedId === 'btn-copy' ? (
                   <Check className="w-3.5 h-3.5 text-pine-text" />
@@ -843,44 +843,6 @@ export const CalculatorsView: React.FC = () => {
                 )}
                 <span>{copiedId === 'btn-copy' ? 'Copied!' : 'Copy Value'}</span>
               </button>
-              {(() => {
-                const numericVal = Number(casio.display);
-                if (!Number.isFinite(numericVal) || numericVal <= 0) return null;
-                return (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSipMonthly(Math.round(numericVal));
-                        setActiveTab('sip');
-                      }}
-                      className="px-2.5 py-1.5 rounded-lg bg-pine-soft text-pine-text text-xs font-bold hover:opacity-90 cursor-pointer transition-all"
-                    >
-                      Use in SIP →
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoanAmount(Math.round(numericVal));
-                        setActiveTab('loan');
-                      }}
-                      className="px-2.5 py-1.5 rounded-lg bg-pine-soft text-pine-text text-xs font-bold hover:opacity-90 cursor-pointer transition-all"
-                    >
-                      Use in Loan →
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLumpAmount(Math.round(numericVal));
-                        setActiveTab('lumpsum');
-                      }}
-                      className="px-2.5 py-1.5 rounded-lg bg-pine-soft text-pine-text text-xs font-bold hover:opacity-90 cursor-pointer transition-all"
-                    >
-                      Use in Lumpsum →
-                    </button>
-                  </>
-                );
-              })()}
             </div>
 
             {/* Desk Calculator Keypad */}
@@ -1012,6 +974,49 @@ export const CalculatorsView: React.FC = () => {
                 })}
               </div>
             </div>
+
+            {/* Send to Financial Calculators (below keypad so numbers never shift while typing) */}
+            {(() => {
+              const numericVal = Number(casio.display);
+              const disabled = !Number.isFinite(numericVal) || numericVal <= 0;
+              return (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                      setSipMonthly(Math.round(numericVal));
+                      setActiveTab('sip');
+                    }}
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-pine-soft text-pine-text text-xs font-bold hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-opacity"
+                  >
+                    Use in SIP →
+                  </button>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                      setLoanAmount(Math.round(numericVal));
+                      setActiveTab('loan');
+                    }}
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-pine-soft text-pine-text text-xs font-bold hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-opacity"
+                  >
+                    Use in Loan →
+                  </button>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                      setLumpAmount(Math.round(numericVal));
+                      setActiveTab('lumpsum');
+                    }}
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-pine-soft text-pine-text text-xs font-bold hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-opacity"
+                  >
+                    Use in Lumpsum →
+                  </button>
+                </div>
+              );
+            })()}
 
             {!isTouchMobile && (
               <p className="text-xs text-muted pt-1">
@@ -1249,7 +1254,7 @@ export const CalculatorsView: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-wider text-pine-800 dark:text-pine-300 block">
                 Projected Maturity Wealth
               </span>
-              <div className="font-display font-black num-hero text-pine-900 dark:text-pine-100 num mt-1">
+              <div className="font-display font-black num-hero text-pine-text num mt-1">
                 {formatCurrency(sipResults.maturity, baseCurrency, numberFormat, isPrivacyMode)}
               </div>
             </div>

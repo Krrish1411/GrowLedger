@@ -1020,7 +1020,7 @@ export const TransactionsView: React.FC = () => {
             {/* Keyboard / Click Selection Banner */}
             {selectedEntry && (
               <div className="px-4 py-2.5 bg-pine-soft dark:bg-pine-950/70 border-b border-pine/25 dark:border-pine-800 flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 text-pine-900 dark:text-pine-200 font-semibold min-w-0">
+                <div className="flex items-center gap-2 text-pine-text font-semibold min-w-0">
                   <span className="w-2 h-2 rounded-full bg-pine animate-pulse shrink-0" />
                   <span className="truncate">
                     Selected: {selectedEntry.title} (

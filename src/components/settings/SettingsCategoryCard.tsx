@@ -236,7 +236,7 @@ export const SettingsCategoryCard: React.FC = memo(() => {
                       onClick={() => setCatEditIsEssential(true)}
                       className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                         catEditIsEssential
-                          ? 'bg-pine-100/70 border-pine-500 text-pine-800 dark:bg-pine-950/60 dark:text-pine-200 shadow-xs'
+                          ? 'bg-pine-soft border-pine text-pine-text shadow-xs'
                           : 'bg-moss/40 border-line text-muted hover:text-ink'
                       }`}
                     >

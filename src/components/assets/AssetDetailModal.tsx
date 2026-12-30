@@ -310,7 +310,7 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-display font-bold text-sm text-pine-900 dark:text-pine-200">
+                <span className="font-display font-bold text-sm text-pine-text">
                   Position Fully Liquidated (100% Redeemed)
                 </span>
                 <Badge tone="pine" size="xs">
@@ -535,7 +535,7 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({
               className="p-4 sm:p-5 rounded-2xl border border-pine-200 dark:border-pine-800 bg-pine-50/40 dark:bg-pine-950/20 space-y-3.5 shadow-xs"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-pine-800 dark:text-pine-200 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-pine-text flex items-center gap-1.5">
                   <Coins className="w-3.5 h-3.5 text-pine-600" />
                   <span>Record Dividend / Payout Inflow (Income Only)</span>
                 </span>
@@ -773,7 +773,7 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({
               className="p-4 sm:p-5 rounded-2xl border border-pine-200 dark:border-pine-800 bg-pine-50/40 dark:bg-pine-950/20 space-y-3.5 shadow-xs"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-pine-800 dark:text-pine-200 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-pine-text flex items-center gap-1.5">
                   <Coins className="w-3.5 h-3.5 text-pine-600" />
                   <span>Record New SIP Installment or Purchase Tranche</span>
                 </span>

@@ -185,7 +185,7 @@ export const ReconciliationDiffModal: React.FC<ReconciliationDiffModalProps> = (
 
         {/* Success Alert */}
         {successMessage && (
-          <div className="p-3 rounded-xl bg-pine-100/80 dark:bg-pine-950/60 border border-pine-400 text-pine-800 dark:text-pine-200 text-xs font-bold flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-pine-soft border border-pine text-pine-text text-xs font-bold flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-pine-600 shrink-0" />
             <span>{successMessage}</span>
           </div>

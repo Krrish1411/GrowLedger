@@ -865,7 +865,7 @@ export const ImportView: React.FC = () => {
       </div>
 
       {importSuccessMessage && (
-        <div className="p-3.5 rounded-2xl bg-pine-soft border border-pine/25 text-pine-800 dark:text-pine-200 text-xs font-semibold flex items-center gap-2">
+        <div className="p-3.5 rounded-2xl bg-pine-soft border border-pine/25 text-pine-text text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-pine-text flex-shrink-0" />
           <span>{importSuccessMessage}</span>
         </div>
@@ -1235,7 +1235,7 @@ export const ImportView: React.FC = () => {
               {/* Batch Selection Action Bar */}
               {stagedTxs.filter((t) => t.selected).length > 0 && (
                 <div className="px-4 py-2.5 bg-pine-soft border-b border-pine/25 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2 font-bold text-pine-900 dark:text-pine-200">
+                  <div className="flex items-center gap-2 font-bold text-pine-text">
                     <Layers className="w-4 h-4 text-pine-text" />
                     <span>Batch Actions for {stagedTxs.filter((t) => t.selected).length} selected rows:</span>
                   </div>

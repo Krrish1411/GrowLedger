@@ -717,7 +717,7 @@ export const DebtSimulatorModal: React.FC<DebtSimulatorModalProps> = ({
           </div>
 
           {(investmentCagr === 0 || inflationRate === 0) && (
-            <div className="p-2.5 rounded-xl bg-pine-100/60 dark:bg-pine-950/40 border border-pine-200 dark:border-pine-800 text-xs text-pine-900 dark:text-pine-200 flex items-center gap-2">
+            <div className="p-2.5 rounded-xl bg-pine-soft border border-pine/30 text-xs text-pine-text flex items-center gap-2">
               <Zap className="w-3.5 h-3.5 text-pine-600 shrink-0" />
               <span>
                 {investmentCagr === 0 && inflationRate === 0

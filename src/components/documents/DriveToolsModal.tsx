@@ -471,7 +471,7 @@ export const DriveToolsModal: React.FC<DriveToolsModalProps> = ({
               <div className="p-3 rounded-2xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/60 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-pine-600" />
-                  <span className="font-semibold text-pine-800 dark:text-pine-200">
+                  <span className="font-semibold text-pine-text">
                     Reclaimable local storage: {formatFileSize(totalReclaimableBytes)}
                   </span>
                 </div>

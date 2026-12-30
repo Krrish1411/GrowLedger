@@ -451,7 +451,7 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
                   onClick={() => setInterestRate('0')}
                   className={`text-xs px-2 py-0.5 rounded-lg border font-bold cursor-pointer transition-all ${
                     interestRate === '0'
-                      ? 'bg-pine-100 border-pine-400 text-pine-800 dark:bg-pine-900/50 dark:text-pine-200'
+                      ? 'bg-pine-soft border-pine text-pine-text'
                       : 'bg-card border-line text-muted hover:text-ink'
                   }`}
                 >
@@ -462,7 +462,7 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
                   onClick={() => setInterestRate('8.5')}
                   className={`text-xs px-2 py-0.5 rounded-lg border font-bold cursor-pointer transition-all ${
                     interestRate === '8.5'
-                      ? 'bg-pine-100 border-pine-400 text-pine-800 dark:bg-pine-900/50 dark:text-pine-200'
+                      ? 'bg-pine-soft border-pine text-pine-text'
                       : 'bg-card border-line text-muted hover:text-ink'
                   }`}
                 >
@@ -473,7 +473,7 @@ export const LiabilityModal: React.FC<LiabilityModalProps> = ({
                   onClick={() => setInterestRate('12.0')}
                   className={`text-xs px-2 py-0.5 rounded-lg border font-bold cursor-pointer transition-all ${
                     interestRate === '12.0'
-                      ? 'bg-pine-100 border-pine-400 text-pine-800 dark:bg-pine-900/50 dark:text-pine-200'
+                      ? 'bg-pine-soft border-pine text-pine-text'
                       : 'bg-card border-line text-muted hover:text-ink'
                   }`}
                 >

@@ -196,7 +196,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 onClick={() => {
                   setLens(mode);
-                  onCloseMobile?.();
+                  if (mode === 'simple') {
+                    onCloseMobile?.();
+                  }
                 }}
                 className={cn(
                   'min-h-[40px] rounded-lg text-xs font-bold capitalize transition-colors cursor-pointer',

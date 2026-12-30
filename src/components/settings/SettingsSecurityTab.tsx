@@ -525,7 +525,7 @@ export const SettingsSecurityTab: React.FC = () => {
             </p>
 
             {passwordChangeSuccess && (
-              <div className="p-3 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 text-pine-800 dark:text-pine-200 text-xs font-semibold">
+              <div className="p-3 rounded-xl bg-pine-soft border border-pine/25 text-pine-text text-xs font-semibold">
                 {passwordChangeSuccess}
               </div>
             )}
@@ -668,7 +668,7 @@ export const SettingsSecurityTab: React.FC = () => {
             </div>
 
             {decoyMsg && (
-              <div className="p-3 rounded-xl bg-pine-50 dark:bg-pine-950/40 border border-pine-200/60 dark:border-pine-800/40 text-pine-800 dark:text-pine-200 text-xs font-semibold">
+              <div className="p-3 rounded-xl bg-pine-soft border border-pine/25 text-pine-text text-xs font-semibold">
                 {decoyMsg}
               </div>
             )}
