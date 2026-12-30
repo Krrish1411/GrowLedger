@@ -687,7 +687,7 @@ export const SettingsView: React.FC = () => {
                           }}
                         />
                         <div
-                          className="h-9 w-full rounded-lg border border-line/70 mb-1.5 bg-cover bg-center grid place-items-center text-[10px] font-bold text-muted"
+                          className="h-9 w-full rounded-lg border border-line/70 mb-1.5 bg-cover bg-center grid place-items-center text-xs font-bold text-muted"
                           style={
                             wallpaper.customDataUrl
                               ? { backgroundImage: `url("${wallpaper.customDataUrl}")` }
