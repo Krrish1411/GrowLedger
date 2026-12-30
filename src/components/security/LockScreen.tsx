@@ -248,12 +248,12 @@ export const LockScreen: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen min-h-[100dvh] bg-ground text-ink flex flex-col items-center justify-center p-4 sm:p-6 relative select-none selection:bg-pine-500/20 selection:text-pine-600"
+      className="min-h-screen min-h-[100dvh] bg-ground text-ink flex flex-col items-center justify-center pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))] px-4 sm:p-6 relative select-none selection:bg-pine-500/20 selection:text-pine-600"
     >
-      <div className="w-full max-w-[588px] space-y-7">
+      <div className="w-full max-w-[588px] space-y-6 sm:space-y-7">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-[74px] h-[74px] rounded-[20px] bg-pine text-on-accent shadow-button-primary mb-1">
+          <div className="inline-flex items-center justify-center w-[72px] h-[72px] rounded-[20px] gl-brand-badge text-on-accent mb-1">
             {isSelectedPasswordless ? (
               <Unlock className="w-9 h-9 stroke-[2.2]" />
             ) : (
@@ -270,7 +270,7 @@ export const LockScreen: React.FC = () => {
 
         {/* Unlock Card */}
         <div
-          className={`bg-card border border-line rounded-[28px] p-7 sm:p-9 shadow-card transition-transform lift ${
+          className={`bg-card border border-line rounded-3xl p-5 sm:p-9 shadow-card transition-transform lift ${
             shake ? 'gl-error-shake' : ''
           }`}
         >
