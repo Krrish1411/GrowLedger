@@ -1702,9 +1702,10 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleRemoveSplitRow(s.id)}
-                          className="p-1 rounded-lg text-muted hover:text-flare-600 hover:bg-flare-50 transition-colors shrink-0 cursor-pointer"
+                          aria-label="Remove split row"
+                          className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] sm:min-w-[32px] sm:min-h-[32px] rounded-xl text-muted hover:text-flare-600 hover:bg-flare-soft transition-colors shrink-0 cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         </button>
                       )}
                     </div>
@@ -1715,7 +1716,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({
                   <button
                     type="button"
                     onClick={handleAddSplitRow}
-                    className="text-xs font-bold text-pine-700 dark:text-pine-400 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-pine-text hover:underline inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 px-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Another Line Item</span>
